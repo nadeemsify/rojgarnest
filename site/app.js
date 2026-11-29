@@ -1,4 +1,4 @@
-/* ================= Naukrenest — app ================= */
+/* ================= JobSamaachaar — app ================= */
 (() => {
 'use strict';
 
@@ -37,7 +37,7 @@ const T = {
     alertNew: n => n ? `पिछली बार के बाद ${n} नई सूचनाएँ` : 'अभी कोई नई सूचना नहीं', markRead: 'सब पढ़ लिया', save: 'सेव करें',
     toastNew: n => `🔔 आपके लिए ${n} नई सूचनाएँ आई हैं`, toastBtn: 'देखें', saved: 'अलर्ट सेव हो गए ✓',
     footer: 'सरकारी और प्राइवेट नौकरियों की जानकारी, आधिकारिक स्रोतों से।',
-    disclaimer: 'Naukrenest किसी सरकारी विभाग या कंपनी से जुड़ा नहीं है।',
+    disclaimer: 'JobSamaachaar किसी सरकारी विभाग या कंपनी से जुड़ा नहीं है।',
     portalGo: 'आधिकारिक साइट खोलें →', copied: 'लिंक कॉपी हो गया ✓',
     latest: 'ताज़ा अपडेट', gs: 'नौकरी, विभाग, कंपनी या राज्य खोजें...', gsNone: 'कुछ नहीं मिला', gsAll: n => `सभी ${n} परिणाम देखें →`,
     qNotice: '📄 नोटिफ़िकेशन', qApply: '✅ आवेदन करें', qOfficial: '🔗 आधिकारिक साइट',
@@ -75,7 +75,7 @@ const T = {
     alertNew: n => n ? `${n} new updates since your last visit` : 'No new updates right now', markRead: 'Mark all read', save: 'Save',
     toastNew: n => `🔔 ${n} new updates for you`, toastBtn: 'View', saved: 'Alerts saved ✓',
     footer: 'Government and private job updates from official sources.',
-    disclaimer: 'Naukrenest is not affiliated with any government department or company.',
+    disclaimer: 'JobSamaachaar is not affiliated with any government department or company.',
     portalGo: 'Open official site →', copied: 'Link copied ✓',
     latest: 'Latest Updates', gs: 'Search jobs, departments, companies or states...', gsNone: 'No matches', gsAll: n => `See all ${n} results →`,
     qNotice: '📄 Notification', qApply: '✅ Apply', qOfficial: '🔗 Official site',
@@ -512,7 +512,7 @@ async function share(id) {
   const it = DATA.items.find(i => i.id === id);
   const url = location.origin + location.pathname + '#job=' + id;
   const text = `${it.title} — ${orgName(it)}`;
-  if (navigator.share) { try { await navigator.share({ title: 'Naukrenest', text, url }); } catch {} return; }
+  if (navigator.share) { try { await navigator.share({ title: 'JobSamaachaar', text, url }); } catch {} return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast(t('copied')); }
   catch { window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener'); }
 }
@@ -560,7 +560,7 @@ function notifyIfNew() {
   if (!fresh.length) return;
   toast(t('toastNew')(fresh.length), t('toastBtn'), openAlerts);
   if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification('Naukrenest', { body: t('toastNew')(fresh.length) + '\n' + fresh.slice(0, 3).map(i => '• ' + i.title.slice(0, 70)).join('\n') });
+    new Notification('JobSamaachaar', { body: t('toastNew')(fresh.length) + '\n' + fresh.slice(0, 3).map(i => '• ' + i.title.slice(0, 70)).join('\n') });
   }
 }
 

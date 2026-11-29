@@ -1,4 +1,4 @@
-// Naukrenest scraper — sabhi sources se jobs/notices uthakar site/data/jobs.json banata hai,
+// JobSamaachaar scraper — sabhi sources se jobs/notices uthakar site/data/jobs.json banata hai,
 // aur purani / expired / band ho chuki jobs apne aap hata deta hai.
 // Chalane ke liye:  npm run scrape        (sirf kuch sources:  node scraper/run.js ssc swiggy)
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-# Naukrenest — Aapka Apna Job Portal
+# JobSamaachaar — Sarkari + Private Naukri Ki Har Khabar
 
 Sarkari aur private naukriyan, admit card, result aur answer key. Saara data official websites aur companies ke career pages se apne aap aata hai.
 

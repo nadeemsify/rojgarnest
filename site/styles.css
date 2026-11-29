@@ -28,7 +28,7 @@ button { font-family: inherit; cursor: pointer; }
 .logo-box { display: inline-flex; align-items: center; padding: 0; background: transparent; transition: transform .3s var(--ease), box-shadow .3s; }
 [data-theme="dark"] .logo-box img { filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.25)); }
 .logo:hover .logo-box { transform: translateY(-1px) scale(1.02); }
-.logo-full { height: 58px; width: auto; display: block; }
+.logo-full { height: 50px; width: auto; display: block; }
 .logo-mini { display: none; height: 38px; width: 38px; }
 .foot-logo { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; border-radius: 6px; }
 @media (max-width: 520px) { .logo-full { display: none; } .logo-mini { display: block; } }
@@ -472,3 +472,4 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .adv-ok, .adv-no { padding-left: 22px; }
 .adv-ban{margin:18px 0;padding:14px 16px;border-radius:14px;background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.55);color:inherit;line-height:1.6}
 .adv-ban b{color:#dc2626}
+[data-theme="dark"] .logo-full { content: url(assets/logo-header-dark.png); }

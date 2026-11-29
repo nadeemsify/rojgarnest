@@ -1,4 +1,4 @@
-/* ================= Naukrenest — Railway & Flights pages =================
+/* ================= JobSamaachaar — Railway & Flights pages =================
    Naukri wale home page se bilkul alag. <body data-page="railway"> ya data-page="flights". */
 (() => {
 'use strict';
