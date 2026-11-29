@@ -440,3 +440,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .quiz-result { text-align: center; }
 .score-ring { --p: 0; width: 140px; height: 140px; margin: 10px auto 14px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand-2) calc(var(--p) * 1%), var(--surface-2) 0); animation: pop .6s var(--ease); }
 .score-ring span { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 28px; font-weight: 800; }
+
+/* ---------- Header: live data pill ---------- */
+.nav-live { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 760px) { .nav-live #updated { display: none; } .nav-live { padding: 0 12px; } }
