@@ -51,7 +51,7 @@ button { font-family: inherit; cursor: pointer; }
 .ticker-move a { display: inline-flex; align-items: center; gap: 8px; padding: 0 26px; color: #dfe5ff; text-decoration: none; font-size: 16px; border-right: 1px solid rgba(255,255,255,.15); cursor: pointer; }
 .ticker-move a:hover { color: #fff; text-decoration: underline; }
 .ticker-move .tk { font-size: 12.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,.14); color: #fff; }
-.ticker-move .tk.job { background: #3b5bfd; } .ticker-move .tk.admit { background: #0891b2; } .ticker-move .tk.result { background: #10a36b; } .ticker-move .tk.answerkey { background: #c026d3; }
+.ticker-move .tk.job { background: #3b5bfd; } .ticker-move .tk.admit { background: #0891b2; } .ticker-move .tk.result { background: #10a36b; } .ticker-move .tk.answerkey { background: #c026d3; } .ticker-move .tk.fair { background: #e07b00; } .ticker-move .tk.material { background: #6d28d9; }
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 
 /* ---------- Card quick links ---------- */

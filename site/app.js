@@ -574,7 +574,7 @@ function toast(msg, btn, fn) {
 
 // ---------------- Latest updates marquee (right → left) ----------------
 function renderTicker() {
-  const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', notice: '📢' };
+  const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', notice: '📢', fair: '🤝', material: '📚' };
   const items = DATA.items.filter(i => i.level !== 'private').sort((a, b) => sortKey(b).localeCompare(sortKey(a))).slice(0, 25);
   if (!items.length) { $('ticker').style.display = 'none'; return; }
   const html = items.map(i => `<a data-open="${i.id}"><span class="tk ${i.kind}">${icons[i.kind]} ${esc(t('kind')[i.kind])}</span>${esc(i.title.slice(0, 110))}</a>`).join('');
