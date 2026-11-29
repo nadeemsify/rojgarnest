@@ -3,7 +3,7 @@
 //  a = sahi jawab ka index (0 se shuru)
 // ===================================================================
 const MOCK_SETS = [
-  { id: 'gk', icon: '🇮🇳', name: { en: 'India GK', hi: 'भारत सामान्य ज्ञान' }, d: { en: 'National symbols, firsts, states and capitals', hi: 'राष्ट्रीय प्रतीक, प्रथम व्यक्ति, राज्य और राजधानियाँ' }, qs: [
+  { id: 'gk', icon: '🗺️', name: { en: 'India GK', hi: 'भारत सामान्य ज्ञान' }, d: { en: 'National symbols, firsts, states and capitals', hi: 'राष्ट्रीय प्रतीक, प्रथम व्यक्ति, राज्य और राजधानियाँ' }, qs: [
     { q: { en: 'What is the national animal of India?', hi: 'भारत का राष्ट्रीय पशु कौन-सा है?' }, o: [{ en: 'Lion', hi: 'शेर' }, { en: 'Tiger', hi: 'बाघ' }, { en: 'Elephant', hi: 'हाथी' }, { en: 'Leopard', hi: 'तेंदुआ' }], a: 1, e: { en: 'The Bengal tiger is the national animal of India.', hi: 'बंगाल टाइगर (बाघ) भारत का राष्ट्रीय पशु है।' } },
     { q: { en: 'Who was the first President of India?', hi: 'भारत के पहले राष्ट्रपति कौन थे?' }, o: [{ en: 'Jawaharlal Nehru', hi: 'जवाहरलाल नेहरू' }, { en: 'Dr. Rajendra Prasad', hi: 'डॉ. राजेंद्र प्रसाद' }, { en: 'Dr. S. Radhakrishnan', hi: 'डॉ. एस. राधाकृष्णन' }, { en: 'Sardar Patel', hi: 'सरदार पटेल' }], a: 1, e: { en: 'Dr. Rajendra Prasad served as President from 1950 to 1962.', hi: 'डॉ. राजेंद्र प्रसाद 1950 से 1962 तक राष्ट्रपति रहे।' } },
     { q: { en: 'What is the capital of Arunachal Pradesh?', hi: 'अरुणाचल प्रदेश की राजधानी क्या है?' }, o: [{ en: 'Itanagar', hi: 'ईटानगर' }, { en: 'Dispur', hi: 'दिसपुर' }, { en: 'Shillong', hi: 'शिलांग' }, { en: 'Kohima', hi: 'कोहिमा' }], a: 0, e: { en: 'Itanagar is the capital of Arunachal Pradesh.', hi: 'ईटानगर अरुणाचल प्रदेश की राजधानी है।' } },

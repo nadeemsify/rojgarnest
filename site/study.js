@@ -4,7 +4,7 @@
 'use strict';
 const T = {
   hi: {
-    all: 'सभी', india: '🇮🇳 भारत', source: 'स्रोत', open: 'खोलें →', updated: d => `अपडेट: ${d}`, none: 'अभी कोई खबर नहीं — कुछ देर बाद देखें।',
+    all: 'सभी', india: '📍 भारत', source: 'स्रोत', open: 'खोलें →', updated: d => `अपडेट: ${d}`, none: 'अभी कोई खबर नहीं — कुछ देर बाद देखें।',
     credit: 'स्रोत: <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia — Current events</a> (CC BY-SA 4.0)। ख़बरें अंग्रेज़ी में हैं; हर ख़बर के साथ मूल समाचार का लिंक है।',
     affairsNote: 'हर दिन की मुख्य देश-दुनिया की घटनाएँ — प्रतियोगी परीक्षाओं (SSC, बैंक, UPSC, राज्य PSC) के करेंट अफेयर्स के लिए।',
     mockHead: '📝 प्रैक्टिस टेस्ट चुनें', mockNote: 'हर टेस्ट में 10 सवाल, 10 मिनट। हर जवाब के बाद सही उत्तर और व्याख्या दिखेगी।', start: 'टेस्ट शुरू करें →', best: n => `आपका सबसे अच्छा स्कोर: ${n}/10`, qOf: (i, n) => `सवाल ${i} / ${n}`,
@@ -13,7 +13,7 @@ const T = {
     disclaimer: 'ये अभ्यास प्रश्न केवल तैयारी के लिए हैं — किसी आधिकारिक परीक्षा के प्रश्न नहीं हैं।',
   },
   en: {
-    all: 'All', india: '🇮🇳 India', source: 'Source', open: 'Open →', updated: d => `Updated: ${d}`, none: 'No news right now — please check back later.',
+    all: 'All', india: '📍 India', source: 'Source', open: 'Open →', updated: d => `Updated: ${d}`, none: 'No news right now — please check back later.',
     credit: 'Source: <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia — Current events</a> (CC BY-SA 4.0). Each item links to the original news report.',
     affairsNote: 'Key national and world events of each day — for current-affairs preparation for SSC, banking, UPSC and state PSC exams.',
     mockHead: '📝 Choose a practice test', mockNote: '10 questions, 10 minutes each. You see the correct answer and explanation after every question.', start: 'Start test →', best: n => `Your best score: ${n}/10`, qOf: (i, n) => `Question ${i} of ${n}`,
@@ -46,7 +46,7 @@ function renderAffairs() {
     <div class="chip-wrap">${chip('', t('all'), all.length)}${chip('india', t('india'), all.filter(e => e.india).length)}${cats.map(c => { const s = all.find(e => e.cat === c); return chip(c, `${CAT_ICON[c] || '📰'} ${esc(catName(s))}`, all.filter(e => e.cat === c).length); }).join('')}</div>
     ${AFF.days.map(d => { const ev = d.events.filter(pass); return ev.length ? `<section class="group">${head('🗓️ ' + fmtDay(d.date), ev.length)}
       <div class="ca-grid">${ev.map(e => `<article class="ca-card${e.india ? ' in' : ''}">
-        <div class="tags"><span class="tag">${CAT_ICON[e.cat] || '📰'} ${esc(catName(e))}</span>${e.india ? '<span class="tag k-job">🇮🇳 India</span>' : ''}</div>
+        <div class="tags"><span class="tag">${CAT_ICON[e.cat] || '📰'} ${esc(catName(e))}</span>${e.india ? '<span class="tag k-job">📍 India</span>' : ''}</div>
         ${e.topic ? `<h3>${esc(e.topic)}</h3>` : ''}<p>${esc(e.text)}</p>
         ${e.src && e.src.length ? `<div class="ca-src">${t('source')}: ${e.src.map(s => `<a href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener noreferrer nofollow">${esc(s.t || 'link')}</a>`).join(' · ')}</div>` : ''}
       </article>`).join('')}</div></section>` : ''; }).join('') || `<div class="empty">${t('none')}</div>`}
