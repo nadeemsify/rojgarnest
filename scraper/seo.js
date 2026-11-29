@@ -9,6 +9,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
 export const BASE = 'https://nadeemsify.github.io/naukrinest/'; // domain lene par sirf yahan badlein
 const YEAR = new Date().getFullYear();
+// Titles mein "2026-27"; keywords mein dono saal ("2026" aur "2027") — har saal apne aap aage badhega
+const YR = `${YEAR}-${String(YEAR + 1).slice(-2)}`;
+const expandKw = k => [...new Set(k.split(",").map(p => p.trim()).filter(Boolean).flatMap(p => p.includes('%Y%') ? [p.replace('%Y%', YEAR), p.replace('%Y%', YEAR + 1), p.replace('%Y%', YR)] : [p]))].join(', ');
 
 const STATES = {
   'Andhra Pradesh': 'आंध्र प्रदेश', 'Arunachal Pradesh': 'अरुणाचल प्रदेश', 'Assam': 'असम', 'Bihar': 'बिहार', 'Chhattisgarh': 'छत्तीसगढ़',
@@ -73,7 +76,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="${esc(keywords)}">
+<meta name="keywords" content="${esc(expandKw(keywords))}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${list.length || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="NaukriNest">
@@ -115,10 +118,10 @@ export function buildSeo(data) {
     const list = items.filter(i => i.state === st && ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind));
     pages.push({
       file: `${slug(st)}-sarkari-naukri.html`, group: 'state', label: `${st} (${hi})`,
-      title: `${st} Sarkari Naukri ${YEAR} — ${hi} सरकारी नौकरी, Latest Jobs, Admit Card, Result | NaukriNest`,
-      h1: `${st} Sarkari Naukri ${YEAR} — ${hi} की सरकारी व प्राइवेट नौकरियाँ`,
-      desc: `${st} (${hi}) की नई सरकारी और प्राइवेट नौकरियाँ ${YEAR}: भर्ती, एडमिट कार्ड, रिजल्ट, आंसर की, रोज़गार मेला — ज़िलेवार, आधिकारिक वेबसाइटों से रोज़ अपडेट।`,
-      keywords: `${st} sarkari naukri ${YEAR}, ${st} govt jobs, ${hi} सरकारी नौकरी, ${st} latest jobs, ${st} admit card, ${st} result, ${st} rozgar mela, ${st} private jobs, ${st} vacancy ${YEAR}`,
+      title: `${st} Sarkari Naukri ${YR} — ${hi} सरकारी नौकरी, Latest Jobs, Admit Card, Result | NaukriNest`,
+      h1: `${st} Sarkari Naukri ${YR} — ${hi} की सरकारी व प्राइवेट नौकरियाँ`,
+      desc: `${st} (${hi}) की नई सरकारी और प्राइवेट नौकरियाँ ${YR}: भर्ती, एडमिट कार्ड, रिजल्ट, आंसर की, रोज़गार मेला — ज़िलेवार, आधिकारिक वेबसाइटों से रोज़ अपडेट।`,
+      keywords: `${st} sarkari naukri %Y%, ${st} govt jobs, ${hi} सरकारी नौकरी, ${st} latest jobs, ${st} admit card, ${st} result, ${st} rozgar mela, ${st} private jobs, ${st} vacancy %Y%`,
       intro: `${hi} सरकार, ज़िला रोज़गार कार्यालय और ${st} की प्राइवेट कंपनियों की ताज़ा भर्तियाँ — आधिकारिक लिंक के साथ।`, items: list,
     });
   }
@@ -126,10 +129,10 @@ export function buildSeo(data) {
   for (const [k, [file, en, hi]] of Object.entries(KINDS)) {
     pages.push({
       file: `${file}.html`, group: 'kind', label: `${en} (${hi})`,
-      title: `${en} ${YEAR} — ${hi} | Latest ${en} Updates | NaukriNest`,
-      h1: `${en} ${YEAR} — ${hi}`,
-      desc: `सबसे ताज़ा ${hi} ${YEAR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। Latest ${en} ${YEAR} with official links.`,
-      keywords: `${en.toLowerCase()} ${YEAR}, latest ${en.toLowerCase()}, ${hi}, sarkari ${en.toLowerCase()}, ${en.toLowerCase()} today, govt ${en.toLowerCase()} ${YEAR}`,
+      title: `${en} ${YR} — ${hi} | Latest ${en} Updates | NaukriNest`,
+      h1: `${en} ${YR} — ${hi}`,
+      desc: `सबसे ताज़ा ${hi} ${YR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। Latest ${en} ${YR} with official links.`,
+      keywords: `${en.toLowerCase()} %Y%, latest ${en.toLowerCase()}, ${hi}, sarkari ${en.toLowerCase()}, ${en.toLowerCase()} today, govt ${en.toLowerCase()} %Y%`,
       intro: `${hi} की सभी नई सूचनाएँ एक जगह — आधिकारिक नोटिफ़िकेशन लिंक के साथ।`, items: items.filter(i => i.kind === k),
     });
   }
@@ -137,10 +140,10 @@ export function buildSeo(data) {
   for (const [t, [file, en, hi]] of Object.entries(TAGS)) {
     pages.push({
       file: `${file}.html`, group: 'tag', label: `${en} (${hi})`,
-      title: `${en} ${YEAR} — ${hi} | Govt & Private Vacancies | NaukriNest`,
-      h1: `${en} ${YEAR} — ${hi}`,
-      desc: `${hi} ${YEAR}: सरकारी और प्राइवेट ${en} की नई भर्तियाँ — योग्यता, पद, अंतिम तिथि और आधिकारिक आवेदन लिंक के साथ।`,
-      keywords: `${en.toLowerCase()} ${YEAR}, ${en.toLowerCase()} govt, ${en.toLowerCase()} private, ${hi}, latest ${en.toLowerCase()}, sarkari naukri ${en.toLowerCase()}`,
+      title: `${en} ${YR} — ${hi} | Govt & Private Vacancies | NaukriNest`,
+      h1: `${en} ${YR} — ${hi}`,
+      desc: `${hi} ${YR}: सरकारी और प्राइवेट ${en} की नई भर्तियाँ — योग्यता, पद, अंतिम तिथि और आधिकारिक आवेदन लिंक के साथ।`,
+      keywords: `${en.toLowerCase()} %Y%, ${en.toLowerCase()} govt, ${en.toLowerCase()} private, ${hi}, latest ${en.toLowerCase()}, sarkari naukri ${en.toLowerCase()}`,
       intro: `${hi} — केंद्र, राज्य और प्राइवेट कंपनियों की ताज़ा रिक्तियाँ।`, items: items.filter(i => (i.tags || []).includes(t) && ['job', 'fair'].includes(i.kind)),
     });
   }
@@ -149,8 +152,8 @@ export function buildSeo(data) {
   for (const p of pages) fs.writeFileSync(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
   // Index of all SEO pages
   fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({
-    file: 'index.html', title: `Sarkari Naukri ${YEAR} — State-wise, Qualification-wise Jobs | NaukriNest`, h1: `सभी राज्य और श्रेणियाँ — Sarkari Naukri ${YEAR}`,
-    desc: `राज्य-वार, योग्यता-वार (10वीं, 12वीं, ग्रेजुएट, B.Tech) और विभाग-वार सरकारी व प्राइवेट नौकरियाँ ${YEAR}।`, keywords: `sarkari naukri ${YEAR}, state wise govt jobs, qualification wise jobs`,
+    file: 'index.html', title: `Sarkari Naukri ${YR} — State-wise, Qualification-wise Jobs | NaukriNest`, h1: `सभी राज्य और श्रेणियाँ — Sarkari Naukri ${YR}`,
+    desc: `राज्य-वार, योग्यता-वार (10वीं, 12वीं, ग्रेजुएट, B.Tech) और विभाग-वार सरकारी व प्राइवेट नौकरियाँ ${YR}।`, keywords: `sarkari naukri ${YR}, state wise govt jobs, qualification wise jobs`,
     intro: 'अपना राज्य या श्रेणी चुनें।', items: [], orgs,
   }).replace('__MORE__', moreHtml));
 
