@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nadeemsify.github.io/naukrinest/sitemap.xml
+Sitemap: https://nadeemsify.github.io/jobsamaachaar/sitemap.xml

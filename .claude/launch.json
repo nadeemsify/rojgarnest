@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "naukrinest", "runtimeExecutable": "npx", "runtimeArgs": ["-y", "http-server", "site", "-p", "8766", "-c-1"], "port": 8766 }
+    { "name": "jobsamaachaar", "runtimeExecutable": "npx", "runtimeArgs": ["-y", "http-server", "site", "-p", "8766", "-c-1"], "port": 8766 }
   ]
 }
