@@ -579,7 +579,12 @@ function renderTicker() {
   if (!items.length) { $('ticker').style.display = 'none'; return; }
   const html = items.map(i => `<a data-open="${i.id}"><span class="tk ${i.kind}">${icons[i.kind]} ${esc(t('kind')[i.kind])}</span>${esc(i.title.slice(0, 110))}</a>`).join('');
   $('tickerMove').innerHTML = html + html; // do baar — taaki loop bina jhatke chale
-  $('tickerMove').style.setProperty('--dur', Math.max(70, items.length * 12) + 's');
+  // Raftaar: TICKER_SPEED pixel / second (kam = dheema). Aadhi chaudai = ek poora chakkar.
+  const TICKER_SPEED = 35;
+  requestAnimationFrame(() => {
+    const half = $('tickerMove').scrollWidth / 2;
+    $('tickerMove').style.setProperty('--dur', Math.max(60, Math.round(half / TICKER_SPEED)) + 's');
+  });
 }
 $('tickerMove').addEventListener('click', e => { const a = e.target.closest('[data-open]'); if (a) openItem(a.dataset.open); });
 
