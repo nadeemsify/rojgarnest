@@ -42,15 +42,15 @@ button { font-family: inherit; cursor: pointer; }
 .seg .pill { position: absolute; z-index: 0; top: 3px; bottom: 3px; border-radius: 9px; background: var(--surface); box-shadow: var(--shadow); transition: left .35s var(--ease), width .35s var(--ease); }
 
 /* ---------- Latest updates marquee (right → left) ---------- */
-.ticker { position: relative; z-index: 45; display: flex; align-items: stretch; height: 42px; background: linear-gradient(90deg, #141a2e, #1e2850); color: #fff; overflow: hidden; }
-.ticker-label { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 800; font-size: 13px; letter-spacing: .3px; background: linear-gradient(135deg, #ff5e62, var(--accent)); color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); padding-right: 26px; }
+.ticker { position: relative; z-index: 45; display: flex; align-items: stretch; height: 50px; background: linear-gradient(90deg, #141a2e, #1e2850); color: #fff; overflow: hidden; }
+.ticker-label { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 800; font-size: 15px; letter-spacing: .3px; background: linear-gradient(135deg, #ff5e62, var(--accent)); color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); padding-right: 26px; }
 .ticker-label .live { background: #fff; }
 .ticker-track { flex: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .ticker-move { display: inline-flex; white-space: nowrap; height: 100%; align-items: center; animation: marquee var(--dur, 90s) linear infinite; }
 .ticker:hover .ticker-move { animation-play-state: paused; }
-.ticker-move a { display: inline-flex; align-items: center; gap: 8px; padding: 0 22px; color: #dfe5ff; text-decoration: none; font-size: 13.5px; border-right: 1px solid rgba(255,255,255,.15); cursor: pointer; }
+.ticker-move a { display: inline-flex; align-items: center; gap: 8px; padding: 0 26px; color: #dfe5ff; text-decoration: none; font-size: 16px; border-right: 1px solid rgba(255,255,255,.15); cursor: pointer; }
 .ticker-move a:hover { color: #fff; text-decoration: underline; }
-.ticker-move .tk { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,.14); color: #fff; }
+.ticker-move .tk { font-size: 12.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,.14); color: #fff; }
 .ticker-move .tk.job { background: #3b5bfd; } .ticker-move .tk.admit { background: #0891b2; } .ticker-move .tk.result { background: #10a36b; } .ticker-move .tk.answerkey { background: #c026d3; }
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 

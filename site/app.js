@@ -579,7 +579,7 @@ function renderTicker() {
   if (!items.length) { $('ticker').style.display = 'none'; return; }
   const html = items.map(i => `<a data-open="${i.id}"><span class="tk ${i.kind}">${icons[i.kind]} ${esc(t('kind')[i.kind])}</span>${esc(i.title.slice(0, 110))}</a>`).join('');
   $('tickerMove').innerHTML = html + html; // do baar — taaki loop bina jhatke chale
-  $('tickerMove').style.setProperty('--dur', Math.max(40, items.length * 7) + 's');
+  $('tickerMove').style.setProperty('--dur', Math.max(70, items.length * 12) + 's');
 }
 $('tickerMove').addEventListener('click', e => { const a = e.target.closest('[data-open]'); if (a) openItem(a.dataset.open); });
 
