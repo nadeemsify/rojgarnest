@@ -1,4 +1,4 @@
-/* ================= NaukriNest — Current Affairs & Mock Test pages =================
+/* ================= Naukrenest — Current Affairs & Mock Test pages =================
    <body data-page="affairs"> ya data-page="mock". Bhasha page.js badalta hai (html lang). */
 (() => {
 'use strict';
