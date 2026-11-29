@@ -1,0 +1,683 @@
+/* ================= NaukriNest — app ================= */
+(() => {
+'use strict';
+
+// ---------------- Bhasha (Hindi / English) ----------------
+const T = {
+  hi: {
+    alerts: 'अलर्ट', heroTitle: 'हर <span class="grad">सरकारी और प्राइवेट नौकरी</span>, एक ही जगह',
+    heroSub: 'केंद्र सरकार, आपके राज्य और बड़ी कंपनियों की नई भर्तियाँ, एडमिट कार्ड, रिजल्ट और आंसर की — सीधे आधिकारिक वेबसाइटों से।',
+    search: 'खोजें: SSC, पुलिस, इंजीनियर, बिहार, Amazon...', searchBtn: 'खोजें',
+    updated: d => `लाइव डेटा · अपडेट: ${d}`,
+    statJobs: 'खुली भर्तियाँ', statUpdates: 'एडमिट/रिजल्ट/की', statSources: 'आधिकारिक स्रोत', statStates: 'राज्य कवर',
+    tabs: { job: 'नई भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', railway: 'रेलवे', travel: 'फ़्लाइट / यात्रा', notice: 'सूचनाएँ', portals: 'आधिकारिक पोर्टल', fair: 'रोज़गार मेला' },
+    pdfHead: '📄 नोटिफ़िकेशन से मुख्य जानकारी', pdfNote: 'यह जानकारी नोटिफ़िकेशन PDF से अपने आप निकाली गई है — आवेदन से पहले PDF से मिलान ज़रूर करें।', pdfScanned: 'यह नोटिफ़िकेशन स्कैन की हुई PDF है — पूरी जानकारी के लिए PDF खोलें।', fStart: 'आवेदन शुरू', fExam: 'परीक्षा तिथि', fFee: 'आवेदन शुल्क', fPay: 'वेतन / पे लेवल', fSel: 'चयन प्रक्रिया', fMode: 'आवेदन का तरीका', modes: { online: '🌐 ऑनलाइन', offline: '✉️ ऑफ़लाइन / डाक से', walkin: '🚶 वॉक-इन इंटरव्यू' },
+    allDist: '🏘️ सभी ज़िले', fPosts: 'पद', fSalary: 'वेतन', fQual: 'योग्यता', fExp: 'अनुभव', fAge: 'आयु सीमा', fCompany: 'कंपनी / विभाग', fVenue: 'स्थान (मेला)', fDesc: 'विवरण', fDistrict: 'ज़िला', years: n => n === 0 ? 'फ़्रेशर' : `${n} साल`, posts: n => `${n} पद`, pdfAd: '📄 विज्ञापन / नोटिफ़िकेशन PDF',
+    flLive: '🛫 अभी उड़ान में — भारत के आसमान में (लाइव)', flNote: 'डेटा अपडेट के समय भारत के ऊपर उड़ रहे यात्री विमान, उनका रूट, ऊँचाई और रफ़्तार। रूट आम तौर पर चलने वाला रूट है — देरी, गेट और ताज़ा स्टेटस के लिए एयरलाइन या एयरपोर्ट की आधिकारिक साइट देखें।', allAirlines: 'सभी एयरलाइंस', onGround: 'ज़मीन पर', credit: 'फ़्लाइट डेटा: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL लाइसेंस) · रूट डेटा: VRS Standing Data',
+    rTitle: '🔎 रूट खोजें — दो शहरों के बीच कौन-सी फ़्लाइट चलती है', rFromPh: 'कहाँ से (जैसे Delhi या DEL)', rToPh: 'कहाँ तक (जैसे Patna या PAT)', rHint: 'दोनों शहर लिखें — उस रूट पर चलने वाली सभी फ़्लाइट नंबर दिखेंगे (बीच के स्टॉप समेत)। दिन और समय के लिए एयरलाइन की साइट देखें।', rNoCity: 'यह शहर / एयरपोर्ट नहीं मिला — अंग्रेज़ी नाम या 3 अक्षर का कोड लिखें (जैसे BOM, BLR)।', rNone: 'इस रूट पर कोई फ़्लाइट नहीं मिली।', rFound: n => `${n} फ़्लाइट इस रूट पर चलती हैं:`, flAll: 'सभी एयरपोर्ट', flEnRoute: 'उड़ान जारी', flUnknown: 'अज्ञात', flDep: 'रवाना', flNone: 'अभी उड़ानों का डेटा उपलब्ध नहीं है — कुछ देर बाद देखें।', flUpdated: d => `डेटा अपडेट: ${d}`, ago: m => m < 60 ? `${m} मिनट पहले` : `${Math.floor(m / 60)} घंटे पहले`,
+    airlinesT: '✈️ एयरलाइंस — बुकिंग, किराया और आधिकारिक ऑफ़र', airportsT: '🛬 एयरपोर्ट — लाइव फ़्लाइट स्टेटस', travelT: '🧳 यात्रा के लिए ज़रूरी', fareNote: 'ℹ️ किराया (fare) और ऑफ़र हर पल बदलते हैं और इनका कोई मुफ़्त आधिकारिक API नहीं है — सही किराया और ऑफ़र एयरलाइन की आधिकारिक साइट या IRCTC Air पर ही देखें।',
+    kind: { job: 'भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', notice: 'सूचना', fair: 'रोज़गार मेला' },
+    searchFor: (q, n) => `“${q}” के लिए ${n} परिणाम (सभी सेक्शन में)`, seeAll: n => `सभी ${n} देखें →`, clearSearch: '✕ खोज हटाएँ', searchEmpty: q => `“${q}” के लिए कुछ नहीं मिला`, searchTip: 'कोई और शब्द आज़माएँ — जैसे SSC, डॉक्टर, 10th, बैंक, बिहार, Amazon',
+    tagPost: 'श्रेणी', tagQual: 'योग्यता', all: 'सभी', qualNote: 'योग्यता पद के नाम से अनुमानित है — पक्की योग्यता आधिकारिक नोटिफ़िकेशन में देखें।',
+    studyFree: '📚 मुफ़्त आधिकारिक पढ़ाई प्लेटफ़ॉर्म', studyPapers: '📝 सिलेबस और पिछले प्रश्न पत्र (आधिकारिक साइटों से)', studyKeys: '🔑 ताज़ा आंसर की देखें →',
+    railServices: '🚆 रेलवे सेवाएँ — लाइव ट्रेन, PNR, टिकट (आधिकारिक)', railJobs: '💼 रेलवे नौकरियाँ और सूचनाएँ', railNone: 'अभी कोई रेलवे भर्ती सूचना नहीं मिली — RRB आवेदन पोर्टल ऊपर है।', open: 'खोलें →',
+    allStates: '📍 सभी राज्य', allOrgs: '🏢 सभी विभाग / कंपनियाँ', lvAll: 'सभी', lv: { central: 'केंद्र', state: 'राज्य', private: 'प्राइवेट' },
+    clear: 'फ़िल्टर हटाएँ',
+    groups: { state: s => s ? `${s} सरकार` : 'राज्य सरकारें', central: 'केंद्र सरकार (सभी राज्यों के लिए)', private: 'प्राइवेट कंपनियाँ' },
+    found: n => `${n} परिणाम`, sources: (ok, all) => `${ok}/${all} स्रोत आज सफलतापूर्वक पढ़े गए`,
+    more: n => `और देखें (${n})`, view: 'देखें', newB: 'नया',
+    daysLeft: n => n === 0 ? 'आज अंतिम दिन' : `${n} दिन बाकी`, closed: 'आवेदन बंद',
+    empty: 'इस फ़िल्टर में कुछ नहीं मिला', emptySub: 'राज्य, श्रेणी या खोज बदलकर देखें।',
+    published: 'प्रकाशित', lastDate: 'अंतिम तिथि', location: 'स्थान', dept: 'विभाग', source: 'स्रोत', firstSeen: 'हमें मिला',
+    openNotice: '📄 आधिकारिक नोटिफ़िकेशन देखें', openPage: '🔗 आधिकारिक पेज देखें', apply: '✅ आवेदन करें / आधिकारिक वेबसाइट', share: '📤 शेयर करें',
+    warn: '⚠️ यह जानकारी आधिकारिक वेबसाइट से अपने आप ली गई है। आवेदन से पहले वहाँ योग्यता, फ़ीस और अंतिम तिथि ज़रूर जाँचें। नौकरी के बदले पैसे माँगने वालों से बचें।',
+    panIndia: 'पूरे भारत में', na: '—',
+    alertTitle: '🔔 नई नौकरी अलर्ट', alertSub: 'अपना राज्य और श्रेणी चुनें। साइट खोलने पर आपके लिए आई नई सूचनाएँ यहाँ और ब्राउज़र नोटिफ़िकेशन में दिखेंगी।',
+    alertOn: 'अलर्ट चालू करें', browserNotif: 'ब्राउज़र नोटिफ़िकेशन की अनुमति दें', notifOk: 'ब्राउज़र नोटिफ़िकेशन चालू हैं ✓',
+    alertNew: n => n ? `पिछली बार के बाद ${n} नई सूचनाएँ` : 'अभी कोई नई सूचना नहीं', markRead: 'सब पढ़ लिया', save: 'सेव करें',
+    toastNew: n => `🔔 आपके लिए ${n} नई सूचनाएँ आई हैं`, toastBtn: 'देखें', saved: 'अलर्ट सेव हो गए ✓',
+    footer: 'सरकारी और प्राइवेट नौकरियों की जानकारी, आधिकारिक स्रोतों से।',
+    disclaimer: 'NaukriNest किसी सरकारी विभाग या कंपनी से जुड़ा नहीं है।',
+    portalGo: 'आधिकारिक साइट खोलें →', copied: 'लिंक कॉपी हो गया ✓',
+    latest: 'ताज़ा अपडेट', gs: 'नौकरी, विभाग, कंपनी या राज्य खोजें...', gsNone: 'कुछ नहीं मिला', gsAll: n => `सभी ${n} परिणाम देखें →`,
+    qNotice: '📄 नोटिफ़िकेशन', qApply: '✅ आवेदन करें', qOfficial: '🔗 आधिकारिक साइट',
+  },
+  en: {
+    alerts: 'Alerts', heroTitle: 'Every <span class="grad">government & private job</span>, in one place',
+    heroSub: 'New recruitments, admit cards, results and answer keys from the Central Government, your state and top companies — straight from official websites.',
+    search: 'Search: SSC, police, engineer, Bihar, Amazon...', searchBtn: 'Search',
+    updated: d => `Live data · Updated: ${d}`,
+    statJobs: 'Open recruitments', statUpdates: 'Admit/Result/Keys', statSources: 'Official sources', statStates: 'States covered',
+    tabs: { job: 'Latest Jobs', admit: 'Admit Card', result: 'Results', answerkey: 'Answer Key', material: 'Study Material', railway: 'Railway', travel: 'Flights & Travel', notice: 'Notices', portals: 'Official Portals', fair: 'Job Fairs' },
+    pdfHead: '📄 Key details from the notification', pdfNote: 'These details are extracted automatically from the notification PDF — always verify with the PDF before applying.', pdfScanned: 'This notification is a scanned PDF — open the PDF for full details.', fStart: 'Application starts', fExam: 'Exam date', fFee: 'Application fee', fPay: 'Pay / Pay level', fSel: 'Selection process', fMode: 'How to apply', modes: { online: '🌐 Online', offline: '✉️ Offline / by post', walkin: '🚶 Walk-in interview' },
+    allDist: '🏘️ All districts', fPosts: 'Posts', fSalary: 'Salary', fQual: 'Qualification', fExp: 'Experience', fAge: 'Age limit', fCompany: 'Company / Department', fVenue: 'Venue (fair)', fDesc: 'Description', fDistrict: 'District', years: n => n === 0 ? 'Fresher' : `${n} yrs`, posts: n => `${n} posts`, pdfAd: '📄 Advertisement / notification PDF',
+    flLive: '🛫 In the air now — over India (live)', flNote: 'Passenger flights flying over India at the time of the last update, with route, altitude and speed. The route is the usual scheduled route — for delays, gates and live status check the airline or airport official site.', allAirlines: 'All airlines', onGround: 'On ground', credit: 'Flight data: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL licence) · Route data: VRS Standing Data',
+    rTitle: '🔎 Route finder — which flights fly between two cities', rFromPh: 'From (e.g. Delhi or DEL)', rToPh: 'To (e.g. Patna or PAT)', rHint: 'Enter both cities to see every flight number on that route (including stopovers). Check the airline site for days and timings.', rNoCity: 'City / airport not found — type the English name or 3-letter code (e.g. BOM, BLR).', rNone: 'No flights found on this route.', rFound: n => `${n} flights fly on this route:`, flAll: 'All airports', flEnRoute: 'In flight', flUnknown: 'Unknown', flDep: 'Departed', flNone: 'Flight data is not available right now — please check back later.', flUpdated: d => `Data updated: ${d}`, ago: m => m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} hr ago`,
+    airlinesT: '✈️ Airlines — booking, fares and official offers', airportsT: '🛬 Airports — live flight status', travelT: '🧳 Travel essentials', fareNote: 'ℹ️ Fares and offers change every moment and there is no free official API for them — check the exact fare and offers only on the airline official site or IRCTC Air.',
+    kind: { job: 'Recruitment', admit: 'Admit Card', result: 'Result', answerkey: 'Answer Key', material: 'Study Material', notice: 'Notice', fair: 'Job Fair' },
+    searchFor: (q, n) => `${n} results for “${q}” (across all sections)`, seeAll: n => `See all ${n} →`, clearSearch: '✕ Clear search', searchEmpty: q => `Nothing found for “${q}”`, searchTip: 'Try another word — e.g. SSC, doctor, 10th, bank, Bihar, Amazon',
+    tagPost: 'Category', tagQual: 'Qualification', all: 'All', qualNote: 'Qualification is estimated from the post name — check the official notification for exact eligibility.',
+    studyFree: '📚 Free official study platforms', studyPapers: '📝 Syllabus & previous question papers (from official sites)', studyKeys: '🔑 See latest answer keys →',
+    railServices: '🚆 Railway services — live train, PNR, tickets (official)', railJobs: '💼 Railway jobs & notices', railNone: 'No railway recruitment notice right now — the RRB apply portal is above.', open: 'Open →',
+    allStates: '📍 All states', allOrgs: '🏢 All departments / companies', lvAll: 'All', lv: { central: 'Central', state: 'State', private: 'Private' },
+    clear: 'Clear filters',
+    groups: { state: s => s ? `${s} Government` : 'State Governments', central: 'Central Government (open to all states)', private: 'Private Companies' },
+    found: n => `${n} results`, sources: (ok, all) => `${ok}/${all} sources read successfully today`,
+    more: n => `Show more (${n})`, view: 'View', newB: 'NEW',
+    daysLeft: n => n === 0 ? 'Last day today' : `${n} days left`, closed: 'Applications closed',
+    empty: 'Nothing found for this filter', emptySub: 'Try changing the state, category or search.',
+    published: 'Published', lastDate: 'Last date', location: 'Location', dept: 'Department', source: 'Source', firstSeen: 'Found on',
+    openNotice: '📄 View official notification', openPage: '🔗 View official page', apply: '✅ Apply / Official website', share: '📤 Share',
+    warn: '⚠️ This information is collected automatically from the official website. Verify eligibility, fees and last date there before applying. Beware of anyone asking for money for a job.',
+    panIndia: 'Across India', na: '—',
+    alertTitle: '🔔 New job alerts', alertSub: 'Pick your state and categories. When you open the site, new updates for you appear here and as a browser notification.',
+    alertOn: 'Turn on alerts', browserNotif: 'Allow browser notifications', notifOk: 'Browser notifications are on ✓',
+    alertNew: n => n ? `${n} new updates since your last visit` : 'No new updates right now', markRead: 'Mark all read', save: 'Save',
+    toastNew: n => `🔔 ${n} new updates for you`, toastBtn: 'View', saved: 'Alerts saved ✓',
+    footer: 'Government and private job updates from official sources.',
+    disclaimer: 'NaukriNest is not affiliated with any government department or company.',
+    portalGo: 'Open official site →', copied: 'Link copied ✓',
+    latest: 'Latest Updates', gs: 'Search jobs, departments, companies or states...', gsNone: 'No matches', gsAll: n => `See all ${n} results →`,
+    qNotice: '📄 Notification', qApply: '✅ Apply', qOfficial: '🔗 Official site',
+  },
+};
+const KINDS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice'];
+const TABS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice', 'portals'];
+const LEVELS = ['state', 'central', 'private'];
+const PAGE = 12;
+
+// ---------------- State ----------------
+const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: localStorage.getItem('jd-lang') || 'hi', tab: 'job', st: '', level: '', org: '', q: '', ptag: '', qtag: '', shown: {} };
+let DATA = { items: [], orgs: {}, sources: [] };
+const $ = id => document.getElementById(id);
+const t = k => T[S.lang][k];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const stName = s => s ? (S.lang === 'hi' ? (STATES[s] || s) : s) : '';
+const deptName = d => DEPTS[d] ? DEPTS[d][S.lang] : d;
+const orgName = it => (it.org && it.org[S.lang]) || it.source;
+const TODAY = new Date(new Date().toDateString());
+const daysFrom = iso => Math.round((new Date(iso + 'T00:00:00') - TODAY) / 864e5);
+const fmtDate = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : t('na');
+const when = it => it.date || it.firstSeen;
+// Sort ke liye: asli tareekh; na ho to pehli baar dikhne ki tareekh (pehle run wale bina-tareekh items neeche)
+const sortKey = it => it.date || (it.firstSeen !== DATA.firstRun ? it.firstSeen : '0000');
+const isNew = it => {
+  if (it.date) return daysFrom(it.date) >= -3;
+  return it.firstSeen !== DATA.firstRun && daysFrom(it.firstSeen) >= -3;
+};
+const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('')).slice(0, 3).toUpperCase() || '★';
+
+// ---------------- Filtering ----------------
+// State chuna ho to: sirf usi state ki sarkari naukriyan + kendra sarkar + (us state ki ya pan-India) private.
+function inState(it) {
+  if (!S.st) return true;
+  if (it.level === 'state') return it.state === S.st;
+  if (it.level === 'central') return true;
+  return it.panIndia || it.state === S.st;
+}
+// ---------- Search: text ko ek jaisa banao (b.tech = btech jaisa), shabd alag karo ----------
+const norm = s => String(s || '').toLowerCase().replace(/[.\-\/_,()'"’‘“”|:;+&]+/g, ' ').replace(/\s+/g, ' ').trim();
+const compact = s => s.replace(/ /g, '');
+// Ek-akshar wale shabd pichhle shabd se jude rehte hain: "group d", "b tech"
+function qTerms() {
+  const out = [];
+  for (const w of norm(S.q).split(' ').filter(Boolean)) {
+    const last = out[out.length - 1];
+    if (last && (w.length === 1 || last.length === 1)) out[out.length - 1] += ' ' + w; else out.push(w);
+  }
+  return out;
+}
+// Field category ke aam shabd (dono bhasha) — "doctor", "रेलवे", "पुलिस" se bhi mile
+const SYN = {
+  medical: 'doctor hospital medical health nurse डॉक्टर अस्पताल चिकित्सा स्वास्थ्य', railway: 'railway rail train रेलवे रेल',
+  defence: 'police army defence force पुलिस सेना फ़ौज', teaching: 'teacher teaching शिक्षक अध्यापक', banking: 'bank banking finance बैंक',
+  it: 'it software tech आईटी सॉफ्टवेयर', engineering: 'engineer engineering इंजीनियर', apprentice: 'apprentice intern internship अप्रेंटिस',
+  admin: 'clerk office admin क्लर्क', legal: 'law legal कानून', research: 'research scientist अनुसंधान', sales: 'sales marketing सेल्स',
+  operations: 'operations logistics delivery', support: 'customer support', civil: 'civil services ias pcs सिविल सेवा',
+};
+function itemHay(it) {
+  if (it._hay) return it._hay;
+  const parts = [it.title, it.org?.en, it.org?.hi, it.source, it.location, it.team, it.district, it.company, it.qual, it.state, STATES[it.state], DEPTS[it.dept]?.en, DEPTS[it.dept]?.hi,
+    T.hi.kind[it.kind], T.en.kind[it.kind], SYN[it.cat], it.level === 'private' ? 'private प्राइवेट' : 'sarkari govt government सरकारी',
+    ...(it.tags || []).flatMap(k => { const d = TAGS.post[k] || TAGS.qual[k]; return d ? [d.en, d.hi, d.en.replace(/[^a-z0-9]/gi, '')] : []; })];
+  const h = ' ' + norm(parts.join(' ')) + ' ';
+  it._hay = h;
+  return it._hay;
+}
+// Chhote shabd (jaise "it", "ssc") sirf shabd ki shuruaat se mile, taaki galat match na ho
+function matchHay(h) {
+  const terms = qTerms();
+  // "b tech" jaise do-hisse wale shabd "btech" se bhi milein
+  return terms.every(w => w.includes(' ')
+    ? h.includes(' ' + w + ' ') || h.includes(' ' + compact(w))
+    : h.includes(w.length <= 3 ? ' ' + w : w));
+}
+function matchQ(hay) { return !S.q.trim() || matchHay(' ' + norm(hay) + ' '); }
+const linkMatch = l => matchQ([l.name.en, l.name.hi, l.d.en, l.d.hi].join(' '));
+const hasTag = (it, t) => !t || (it.tags || []).includes(t);
+const isRail = it => it.cat === 'railway' || (it.tags || []).includes('railway');
+function filtered(kind = S.tab, ignoreOrg = false, ignore = '') {
+  return DATA.items.filter(it =>
+    (kind === 'railway' ? isRail(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || it.district === S.dist) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
+    (ignore === 'p' || hasTag(it, S.ptag)) && (ignore === 'q' || hasTag(it, S.qtag)) &&
+    (!S.q.trim() || matchHay(itemHay(it))));
+}
+function portalList() {
+  return PORTALS.filter(p => {
+    const lvl = p.level;
+    if (S.level && lvl !== S.level) return false;
+    if (S.st && lvl === 'state' && p.state !== S.st) return false;
+    return matchQ([p.name, p.name_hi, p.en, p.hi, p.state, STATES[p.state], deptName(p.dept)].join(' '));
+  });
+}
+
+// ---------------- Render helpers ----------------
+function moveSegPill(seg) {
+  const b = seg.querySelector('button.active'); const pill = seg.querySelector('.pill');
+  if (!b || !pill) return;
+  pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px';
+}
+function applyText() {
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-t-html]').forEach(el => el.innerHTML = t(el.dataset.tHtml));
+  $('q').placeholder = t('search');
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('active', b.dataset.l === S.lang));
+  const lvBtns = document.querySelectorAll('#fLevel button');
+  lvBtns.forEach(b => { b.textContent = b.dataset.v ? t('lv')[b.dataset.v] : t('lvAll'); b.classList.toggle('active', b.dataset.v === S.level); });
+  requestAnimationFrame(() => { moveSegPill($('lang')); moveSegPill($('fLevel')); });
+  if (DATA.updatedAt) $('updated').textContent = t('updated')(new Date(DATA.updatedAt).toLocaleString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+}
+
+function renderStateSelect() {
+  const keys = Object.keys(STATES).sort();
+  $('fState').innerHTML = `<option value="">${t('allStates')}</option>` + keys.map(k => `<option value="${esc(k)}">${esc(stName(k))}</option>`).join('');
+  $('fState').value = S.st;
+}
+// Jile ka filter — sirf tab dikhe jab chuni hui jobs mein jile ki jaankari ho
+function renderDistSelect() {
+  const sel = $('fDist'); if (!sel) return;
+  const pool = TABS.includes(S.tab) && S.tab !== 'portals' ? filtered(S.tab, true, 'd') : [];
+  const counts = {}; pool.forEach(i => { if (i.district) counts[i.district] = (counts[i.district] || 0) + 1; });
+  const ds = Object.keys(counts).sort();
+  if (S.dist && !counts[S.dist]) S.dist = '';
+  sel.parentElement.style.display = ds.length ? '' : 'none';
+  sel.innerHTML = `<option value="">${t('allDist')}</option>` + ds.map(d => `<option value="${esc(d)}">${esc(d)} (${counts[d]})</option>`).join('');
+  sel.value = S.dist;
+}
+function renderOrgSelect() {
+  let opts = [];
+  if (S.tab === 'portals') { $('fOrg').parentElement.style.display = 'none'; return; }
+  $('fOrg').parentElement.style.display = '';
+  const pool = filtered(S.tab, true);
+  const counts = {};
+  pool.forEach(i => counts[i.source] = (counts[i.source] || 0) + 1);
+  opts = Object.keys(counts).map(id => ({ id, name: (DATA.orgs[id]?.org?.[S.lang]) || id, n: counts[id] })).sort((a, b) => a.name.localeCompare(b.name));
+  if (S.org && !counts[S.org]) S.org = '';
+  $('fOrg').innerHTML = `<option value="">${t('allOrgs')}</option>` + opts.map(o => `<option value="${esc(o.id)}">${esc(o.name)} (${o.n})</option>`).join('');
+  $('fOrg').value = S.org;
+}
+function renderTabs() {
+  const tabs = TABS;
+  const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
+  $('tabs').innerHTML = tabs.map(k => {
+    const n = k === 'portals' ? portalList().length : k === 'material' ? STUDY_LINKS.filter(linkMatch).length + filtered(k).length : filtered(k).length;
+    return `<button class="tab ${S.tab === k && !searchMode() ? 'active' : ''}" data-k="${k}">${icons[k]} ${esc(t('tabs')[k])} <span class="count">${n}</span></button>`;
+  }).join('');
+}
+// Category (exam/post/group) aur qualification ke chips — har chip par ginti
+function renderTagRows() {
+  const box = $('tagRows');
+  if (S.tab === 'portals') { box.innerHTML = ''; return; }
+  const row = (key, label, defs, which) => {
+    const pool = filtered(S.tab, false, which);
+    const counts = {};
+    pool.forEach(i => (i.tags || []).forEach(tg => { if (defs[tg]) counts[tg] = (counts[tg] || 0) + 1; }));
+    const keys = Object.keys(defs).filter(k => counts[k] || S[key] === k);
+    if (!keys.length) return '';
+    return `<div class="chip-line"><span class="chip-label">${esc(label)}</span>
+      <div class="hs"><button class="hs-btn l" aria-label="Scroll left">‹</button>
+      <div class="chip-row hs-track" data-hs="${key}">
+      <button class="chip ${S[key] ? '' : 'active'}" data-tk="${key}" data-tv="">${esc(t('all'))}</button>
+      ${keys.map(k => `<button class="chip ${S[key] === k ? 'active' : ''}" data-tk="${key}" data-tv="${k}">${esc(defs[k][S.lang])} <small>${counts[k] || 0}</small></button>`).join('')}</div>
+      <button class="hs-btn r" aria-label="Scroll right">›</button></div></div>`;
+  };
+  // Re-render ke baad pehle jaisi scroll position wapas
+  const saved = {};
+  box.querySelectorAll('[data-hs]').forEach(el => saved[el.dataset.hs] = el.scrollLeft);
+  box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
+    (S.qtag ? `<div class="qual-note">ℹ️ ${esc(t('qualNote'))}</div>` : '');
+  box.querySelectorAll('[data-hs]').forEach(el => { if (saved[el.dataset.hs]) el.scrollLeft = saved[el.dataset.hs]; });
+  requestAnimationFrame(hsRefresh);
+}
+
+// ---------------- Horizontal scroll (chips / tabs): mouse wheel, drag, arrows ----------------
+function hsUpdate(hs) {
+  const tr = hs.querySelector('.hs-track'); if (!tr) return;
+  hs.classList.toggle('can-l', tr.scrollLeft > 2);
+  hs.classList.toggle('can-r', tr.scrollLeft + tr.clientWidth < tr.scrollWidth - 2);
+}
+function hsRefresh() { document.querySelectorAll('.hs').forEach(hsUpdate); }
+// Mouse wheel upar/neeche ghumane par row left/right chalti hai
+document.addEventListener('wheel', e => {
+  const tr = e.target.closest?.('.hs-track');
+  if (!tr || tr.scrollWidth <= tr.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const atStart = tr.scrollLeft <= 0 && e.deltaY < 0;
+  const atEnd = tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 1 && e.deltaY > 0;
+  if (atStart || atEnd) return; // kinare par ho to page normal scroll ho
+  e.preventDefault();
+  tr.scrollLeft += e.deltaY;
+  hsUpdate(tr.parentElement);
+}, { passive: false });
+// Arrow buttons
+document.addEventListener('click', e => {
+  const b = e.target.closest('.hs-btn'); if (!b) return;
+  const tr = b.parentElement.querySelector('.hs-track');
+  tr.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * tr.clientWidth * 0.7, behavior: 'smooth' });
+});
+document.addEventListener('scroll', e => { if (e.target.classList?.contains('hs-track')) hsUpdate(e.target.parentElement); }, true);
+// Mouse se pakadkar kheenchna (drag)
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const tr = e.target.closest('.hs-track');
+  if (!tr || e.pointerType !== 'mouse' || e.button !== 0) return;
+  drag = { tr, x: e.clientX, left: tr.scrollLeft, moved: false };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; drag.tr.classList.add('dragging'); }
+  if (drag.moved) drag.tr.scrollLeft = drag.left - dx;
+});
+document.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag; drag = null; d.tr.classList.remove('dragging');
+  // Kheenchne ke baad chip par galti se click na ho
+  if (d.moved) document.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+});
+window.addEventListener('resize', hsRefresh);
+
+function renderStats() {
+  const jobs = DATA.items.filter(i => i.kind === 'job').length;
+  const upd = DATA.items.filter(i => i.kind !== 'job' && i.kind !== 'notice').length;
+  const srcOk = DATA.sources.filter(s => s.ok).length;
+  const states = new Set(DATA.items.filter(i => i.state).map(i => i.state)).size;
+  const cells = [[jobs, 'statJobs'], [upd, 'statUpdates'], [srcOk, 'statSources'], [states, 'statStates']];
+  $('stats').innerHTML = cells.map(([n, k]) => `<div class="stat"><b data-count="${n}">0</b><small>${esc(t(k))}</small></div>`).join('');
+  $('stats').querySelectorAll('[data-count]').forEach(el => countUp(el, +el.dataset.count));
+}
+function countUp(el, to) {
+  const t0 = performance.now(), dur = 1100;
+  const step = now => { const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function card(it) {
+  const dl = it.lastDate ? daysFrom(it.lastDate) : null;
+  const where = it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : t('lv').central;
+  return `<article class="card ${it.level}" data-id="${it.id}" tabindex="0">
+    ${isNew(it) ? `<span class="new-badge">${t('newB')}</span>` : ''}
+    <div class="org"><span class="avatar">${esc(initials(it.org?.en || it.source))}</span><span>${esc(orgName(it))}</span></div>
+    <h3>${esc(it.title)}</h3>
+    <div class="meta">
+      <span class="tag k-${it.kind}">${esc(t('kind')[it.kind])}</span>
+      <span class="tag">📍 ${esc(where)}</span>
+      ${it.team ? `<span class="tag">${esc(it.team.slice(0, 28))}</span>` : ''}
+      ${(it.tags || []).filter(x => TAGS.qual[x]).slice(0, 3).map(x => `<span class="tag q">🎓 ${esc(TAGS.qual[x][S.lang])}</span>`).join('')}
+      ${dl !== null ? `<span class="tag last">⏳ ${esc(dl >= 0 ? t('daysLeft')(dl) : t('closed'))}</span>` : ''}
+    </div>
+    ${it.vacancies || it.salary || it.pdfInfo?.age || it.pdfInfo?.mode ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.age ? `<span>🎂 ${esc(it.pdfInfo.age)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
+    <div class="quick">${quickLinks(it)}</div>
+    <div class="card-foot"><span>🗓️ ${esc(fmtDate(when(it)))}</span><span class="cta">${t('view')} →</span></div>
+  </article>`;
+}
+// Card par seedhe links: notification (PDF/page) aur apply
+function quickLinks(it) {
+  const a = (href, cls, label) => `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  if (it.level === 'private') return a(it.apply || it.url, 'apply', t('qApply'));
+  const notice = a(it.url, '', it.isPdf ? t('qNotice') : t('qOfficial'));
+  return it.kind === 'job' ? notice + a(it.apply, 'apply', t('qApply')) : notice;
+}
+function portalCard(p) {
+  return `<article class="card portal ${p.level}">
+    <div class="org"><span class="avatar">${esc(initials(p.name))}</span><span>${esc(p.level === 'state' ? stName(p.state) : t('lv')[p.level])} · ${esc(deptName(p.dept))}</span></div>
+    <h3>${esc(S.lang === 'hi' && p.name_hi ? p.name_hi : p.name)}</h3>
+    <p>${esc(p[S.lang])}</p>
+    <a class="go-link" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer">${t('portalGo')}</a>
+  </article>`;
+}
+
+function linkCard(l) {
+  return `<a class="card link-card in" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
+    <span class="lc-icon">${l.icon}</span><div><h3>${esc(l.name[S.lang])}</h3><p>${esc(l.d[S.lang])}</p></div><span class="cta">${t('open')}</span></a>`;
+}
+function sectionHead(title, n) { return `<div class="group-head"><span class="bar" style="background:var(--brand)"></span><h2>${esc(title)}</h2>${n != null ? `<span class="n">${n}</span>` : ''}</div>`; }
+
+const searchMode = () => S.searchAll && !!S.q.trim();
+
+// Poori site mein search: har section ke results alag-alag
+function renderSearch() {
+  const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
+  const by = (a, b) => sortKey(b).localeCompare(sortKey(a));
+  const sections = [];
+  for (const k of KINDS) {
+    const list = filtered(k).sort(by);
+    const links = k === 'material' ? STUDY_LINKS.filter(linkMatch) : [];
+    if (list.length || links.length) sections.push({ k, n: list.length + links.length, html: links.map(linkCard).join('') + list.slice(0, 6).map(card).join('') });
+  }
+  const portals = portalList();
+  if (portals.length) sections.push({ k: 'portals', n: portals.length, html: portals.slice(0, 6).map(portalCard).join('') });
+  const total = sections.reduce((a, x) => a + x.n, 0);
+  $('resultLine').textContent = t('searchFor')(S.q.trim(), total);
+  $('sourceLine').innerHTML = `<button class="chip-clear" data-clearq>${t('clearSearch')}</button>`;
+  $('results').innerHTML = total ? sections.map(x => `<section class="group">${sectionHead(icons[x.k] + ' ' + t('tabs')[x.k], x.n)}
+      ${x.html ? `<div class="grid">${x.html}</div>` : ''}${x.after || ''}
+      ${x.n > 6 ? `<button class="more" data-goto="${x.k}">${t('seeAll')(x.n)}</button>` : ''}</section>`).join('')
+    : `<div class="empty"><span class="big">🔎</span><b>${esc(t('searchEmpty')(S.q.trim()))}</b><br>${t('searchTip')}</div>`;
+  reveal();
+}
+
+function render() {
+  renderTabs();
+  if (searchMode()) { $('tagRows').innerHTML = ''; $('fOrg').parentElement.style.display = 'none'; return renderSearch(); }
+  renderOrgSelect(); renderDistSelect(); renderTagRows();
+  if (S.tab === 'material') return renderSpecial(STUDY_LINKS, t('studyFree'), t('studyPapers'), '', true);
+  const isPortal = S.tab === 'portals';
+  const list = isPortal ? portalList() : filtered().sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  $('resultLine').textContent = t('found')(list.length);
+  const ok = DATA.sources.filter(s => s.ok).length;
+  $('sourceLine').textContent = isPortal || !DATA.sources.length ? '' : t('sources')(ok, DATA.sources.length);
+
+  if (!list.length) {
+    $('results').innerHTML = `<div class="empty"><span class="big">🔎</span><b>${t('empty')}</b><br>${t('emptySub')}</div>`;
+    return;
+  }
+  // Teen alag group: rajya sarkar / kendra sarkar / private
+  const order = S.st ? ['state', 'central', 'private'] : ['central', 'state', 'private'];
+  $('results').innerHTML = order.map(lv => {
+    const items = list.filter(i => i.level === lv);
+    if (!items.length) return '';
+    const shown = S.shown[lv] || PAGE;
+    const title = lv === 'state' ? t('groups').state(stName(S.st)) : t('groups')[lv];
+    return `<section class="group g-${lv}">
+      <div class="group-head"><span class="bar"></span><h2>${esc(title)}</h2><span class="n">${items.length}</span></div>
+      <div class="grid">${items.slice(0, shown).map(isPortal ? portalCard : card).join('')}</div>
+      ${items.length > shown ? `<button class="more" data-more="${lv}">${t('more')(items.length - shown)}</button>` : ''}
+    </section>`;
+  }).join('');
+  reveal();
+}
+
+// Railway / Study: upar official links, neeche scraper ka data
+function renderSpecial(links, linksTitle, listTitle, emptyMsg, study) {
+  links = links.filter(linkMatch);
+  const list = filtered().sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  $('resultLine').textContent = t('found')(list.length + links.length);
+  $('sourceLine').textContent = '';
+  const shown = S.shown.special || PAGE;
+  $('results').innerHTML = `<section class="group">${sectionHead(linksTitle, links.length)}<div class="grid links">${links.map(linkCard).join('')}</div></section>
+    <section class="group">${sectionHead(listTitle, list.length)}
+      ${study ? `<button class="chip-clear" data-goto="answerkey">${t('studyKeys')}</button>` : ''}
+      ${list.length ? `<div class="grid">${list.slice(0, shown).map(card).join('')}</div>` : (emptyMsg ? `<div class="empty">${esc(emptyMsg)}</div>` : '')}
+      ${list.length > shown ? `<button class="more" data-more="special">${t('more')(list.length - shown)}</button>` : ''}
+    </section>`;
+  reveal();
+}
+
+// Cards scroll karne par ek-ek karke animate hote hain
+let io;
+function reveal() {
+  io?.disconnect();
+  io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.card:not(.in)').forEach((c, i) => { c.style.transitionDelay = `${(i % 6) * 55}ms`; io.observe(c); });
+}
+
+// ---------------- Detail modal ----------------
+function openItem(id) {
+  const it = DATA.items.find(i => i.id === id); if (!it) return;
+  const dl = it.lastDate ? daysFrom(it.lastDate) : null;
+  const where = it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
+  const m = $('modal');
+  m.style.setProperty('--c', `var(--${it.level})`);
+  m.innerHTML = `
+    <div class="modal-top">
+      <button class="close" data-close aria-label="Close">✕</button>
+      <div class="org"><span class="avatar" style="--c:var(--${it.level})">${esc(initials(it.org?.en || it.source))}</span><b>${esc(orgName(it))}</b></div>
+      <h2>${esc(it.title)}</h2>
+      <div class="meta" style="margin-top:12px"><span class="tag k-${it.kind}">${esc(t('kind')[it.kind])}</span><span class="tag">${esc(t('lv')[it.level])}</span>${isNew(it) ? `<span class="tag last">${t('newB')}</span>` : ''}</div>
+    </div>
+    <div class="modal-body">
+      <div class="facts">
+        <div class="fact"><small>${t('published')}</small><b>${esc(fmtDate(it.date))}</b></div>
+        <div class="fact"><small>${t('lastDate')}</small><b>${it.lastDate ? esc(fmtDate(it.lastDate)) + (dl !== null ? ` · ${esc(dl >= 0 ? t('daysLeft')(dl) : t('closed'))}` : '') : t('na')}</b></div>
+        <div class="fact"><small>${t('location')}</small><b>📍 ${esc(where)}</b></div>
+        <div class="fact"><small>${t('dept')}</small><b>${esc(it.team || deptName(it.dept))}</b></div>
+        <div class="fact"><small>${t('source')}</small><b>${esc(new URL(it.site || it.url).hostname)}</b></div>
+        <div class="fact"><small>${t('firstSeen')}</small><b>${esc(fmtDate(it.firstSeen))}</b></div>
+        ${it.company ? `<div class="fact"><small>${t('fCompany')}</small><b>${esc(it.company)}</b></div>` : ''}
+        ${it.district ? `<div class="fact"><small>${t('fDistrict')}</small><b>🏘️ ${esc(it.district)}</b></div>` : ''}
+        ${it.vacancies ? `<div class="fact"><small>${t('fPosts')}</small><b>👥 ${esc(it.vacancies)}</b></div>` : ''}
+        ${it.salary ? `<div class="fact"><small>${t('fSalary')}</small><b>💰 ${esc(it.salary)}</b></div>` : ''}
+        ${it.exp != null ? `<div class="fact"><small>${t('fExp')}</small><b>${esc(t('years')(+it.exp))}</b></div>` : ''}
+        ${it.minAge || it.maxAge ? `<div class="fact"><small>${t('fAge')}</small><b>${esc([it.minAge, it.maxAge].filter(Boolean).join(' – '))}</b></div>` : ''}
+      </div>
+      ${it.qual ? `<div class="detail-block"><small>🎓 ${t('fQual')}</small><p>${esc(it.qual)}</p></div>` : ''}
+      ${it.venue ? `<div class="detail-block"><small>📍 ${t('fVenue')}</small><p>${esc(it.venue)}</p></div>` : ''}
+      ${it.desc ? `<div class="detail-block"><small>📝 ${t('fDesc')}</small><p>${esc(it.desc)}</p></div>` : ''}
+      ${pdfBlock(it)}
+      <div class="actions">
+        ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
+        <a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${t('apply')}</a>
+        ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
+        <button class="btn" data-share="${it.id}">${t('share')}</button>
+      </div>
+      <div class="warn">${t('warn')}</div>
+    </div>`;
+  $('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  history.replaceState(null, '', '#job=' + it.id);
+}
+// Notification PDF se nikali jaankari (scraper/pdfinfo.js)
+function pdfBlock(it) {
+  if (it.pdfScanned) return `<div class="pdf-box"><b>${t('pdfHead')}</b><p class="pdf-note">${t('pdfScanned')}</p></div>`;
+  const p = it.pdfInfo; if (!p) return '';
+  const today = new Date().toISOString().slice(0, 10);
+  const facts = [
+    p.posts && [t('fPosts'), '👥 ' + p.posts],
+    p.startDate && [t('fStart'), fmtDate(p.startDate)],
+    p.lastDate && p.lastDate >= today && [t('lastDate'), '⏳ ' + fmtDate(p.lastDate)],
+    p.examDate && p.examDate >= today && [t('fExam'), '📝 ' + fmtDate(p.examDate)],
+    p.age && [t('fAge'), p.age + (S.lang === 'hi' ? ' वर्ष' : ' yrs')],
+    p.mode && [t('fMode'), t('modes')[p.mode]],
+  ].filter(Boolean);
+  const blocks = [
+    p.fee && [t('fFee'), '💳', p.fee],
+    p.pay && it.salary !== p.pay && [t('fPay'), '💰', p.pay],
+    p.selection && [t('fSel'), '✅', p.selection],
+  ].filter(Boolean);
+  if (!facts.length && !blocks.length) return '';
+  return `<div class="pdf-box"><b>${t('pdfHead')}</b>
+    ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<div class="fact"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    ${blocks.map(([k, i, v]) => `<div class="detail-block"><small>${i} ${esc(k)}</small><p>${esc(v)}</p></div>`).join('')}
+    <p class="pdf-note">ℹ️ ${t('pdfNote')}</p></div>`;
+}
+function closeModal() {
+  $('overlay').classList.remove('open'); document.body.style.overflow = '';
+  if (location.hash) history.replaceState(null, '', location.pathname);
+}
+async function share(id) {
+  const it = DATA.items.find(i => i.id === id);
+  const url = location.origin + location.pathname + '#job=' + id;
+  const text = `${it.title} — ${orgName(it)}`;
+  if (navigator.share) { try { await navigator.share({ title: 'NaukriNest', text, url }); } catch {} return; }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast(t('copied')); }
+  catch { window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener'); }
+}
+
+// ---------------- Alerts ----------------
+// Site static hai, isliye alert tab dikhte hain jab user site kholta hai (ya tab khula ho).
+const getAlerts = () => JSON.parse(localStorage.getItem('jd-alerts') || '{"on":false,"state":"","kinds":["job","admit","result"]}');
+const getSeen = () => new Set(JSON.parse(localStorage.getItem('jd-seen') || 'null') || []);
+function newForMe() {
+  const a = getAlerts(); if (!a.on) return [];
+  const raw = localStorage.getItem('jd-seen'); if (!raw) return [];
+  const seen = getSeen();
+  return DATA.items.filter(it => !seen.has(it.id) && a.kinds.includes(it.kind) &&
+    (!a.state || (it.level === 'state' ? it.state === a.state : it.level === 'central' || it.panIndia || it.state === a.state)));
+}
+function markSeen() { localStorage.setItem('jd-seen', JSON.stringify(DATA.items.map(i => i.id))); updateBell(); }
+function updateBell() {
+  const n = newForMe().length;
+  $('alertBtn').querySelector('.dot')?.remove();
+  if (n) $('alertBtn').insertAdjacentHTML('beforeend', `<span class="dot">${n > 99 ? '99+' : n}</span>`);
+}
+function openAlerts() {
+  const a = getAlerts(); const fresh = newForMe();
+  const perm = 'Notification' in window ? Notification.permission : 'denied';
+  $('modal').style.removeProperty('--c');
+  $('modal').innerHTML = `
+    <div class="modal-top"><button class="close" data-close aria-label="Close">✕</button><h2>${t('alertTitle')}</h2></div>
+    <div class="modal-body panel">
+      <p>${t('alertSub')}</p>
+      <label class="row"><input type="checkbox" id="aOn" ${a.on ? 'checked' : ''}> <b>${t('alertOn')}</b></label>
+      <div class="select" style="margin:10px 0"><select id="aState"><option value="">${t('allStates')}</option>${Object.keys(STATES).sort().map(k => `<option value="${esc(k)}" ${a.state === k ? 'selected' : ''}>${esc(stName(k))}</option>`).join('')}</select></div>
+      ${KINDS.map(k => `<label class="row"><input type="checkbox" class="aKind" value="${k}" ${a.kinds.includes(k) ? 'checked' : ''}> ${esc(t('tabs')[k])}</label>`).join('')}
+      <div class="actions" style="margin-top:14px">
+        <button class="btn primary" id="aSave">${t('save')}</button>
+        ${'Notification' in window ? (perm === 'granted' ? `<div class="warn" style="margin:0">${t('notifOk')}</div>` : `<button class="btn" id="aPerm">${t('browserNotif')}</button>`) : ''}
+      </div>
+      <h3 style="margin-top:22px">${esc(t('alertNew')(fresh.length))}</h3>
+      <ul class="new-list">${fresh.slice(0, 30).map(i => `<li data-open="${i.id}"><b>${esc(orgName(i))}</b> · ${esc(i.title.slice(0, 120))}</li>`).join('')}</ul>
+      ${fresh.length ? `<button class="more" id="aRead">${t('markRead')}</button>` : ''}
+    </div>`;
+  $('overlay').classList.add('open'); document.body.style.overflow = 'hidden';
+}
+function notifyIfNew() {
+  const fresh = newForMe(); updateBell();
+  if (!fresh.length) return;
+  toast(t('toastNew')(fresh.length), t('toastBtn'), openAlerts);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('NaukriNest', { body: t('toastNew')(fresh.length) + '\n' + fresh.slice(0, 3).map(i => '• ' + i.title.slice(0, 70)).join('\n') });
+  }
+}
+
+let toastTimer;
+function toast(msg, btn, fn) {
+  const el = $('toast');
+  el.innerHTML = `<span>${esc(msg)}</span>${btn ? `<button>${esc(btn)}</button>` : ''}`;
+  if (btn) el.querySelector('button').onclick = () => { el.classList.remove('show'); fn(); };
+  el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 6000);
+}
+
+// ---------------- Latest updates marquee (right → left) ----------------
+function renderTicker() {
+  const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', notice: '📢' };
+  const items = DATA.items.filter(i => i.level !== 'private').sort((a, b) => sortKey(b).localeCompare(sortKey(a))).slice(0, 25);
+  if (!items.length) { $('ticker').style.display = 'none'; return; }
+  const html = items.map(i => `<a data-open="${i.id}"><span class="tk ${i.kind}">${icons[i.kind]} ${esc(t('kind')[i.kind])}</span>${esc(i.title.slice(0, 110))}</a>`).join('');
+  $('tickerMove').innerHTML = html + html; // do baar — taaki loop bina jhatke chale
+  $('tickerMove').style.setProperty('--dur', Math.max(40, items.length * 7) + 's');
+}
+$('tickerMove').addEventListener('click', e => { const a = e.target.closest('[data-open]'); if (a) openItem(a.dataset.open); });
+
+// '/' dabane par search box par jao
+document.addEventListener('keydown', e => { if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); $('q').scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+
+// ---------------- Events ----------------
+function resetPaging() { S.shown = {}; }
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  S.tab = b.dataset.k; S.searchAll = false; S.org = ''; S.ptag = ''; S.qtag = ''; resetPaging(); render();
+  b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+});
+$('fState').addEventListener('change', e => { S.st = e.target.value; S.dist = ''; resetPaging(); render(); });
+$('fOrg').addEventListener('change', e => { S.org = e.target.value; resetPaging(); render(); });
+$('fDist').addEventListener('change', e => { S.dist = e.target.value; resetPaging(); render(); });
+$('fLevel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.level = b.dataset.v; resetPaging();
+  $('fLevel').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); moveSegPill($('fLevel')); render();
+});
+$('clear').addEventListener('click', () => {
+  Object.assign(S, { st: '', level: '', org: '', q: '', ptag: '', qtag: '', searchAll: false, dist: '' }); $('q').value = ''; $('fState').value = ''; resetPaging(); applyText(); render();
+});
+let qTimer;
+$('q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; S.searchAll = true; resetPaging(); render(); }, 180); });
+$('searchForm').addEventListener('submit', e => { e.preventDefault(); S.q = $('q').value; S.searchAll = true; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); });
+$('tagRows').addEventListener('click', e => {
+  const c = e.target.closest('[data-tk]'); if (!c) return;
+  S[c.dataset.tk] = c.dataset.tv; resetPaging(); render();
+});
+$('results').addEventListener('click', e => {
+  const go = e.target.closest('[data-goto]');
+  if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (e.target.closest('[data-clearq]')) { S.q = ''; $('q').value = ''; S.searchAll = false; resetPaging(); render(); return; }
+  const more = e.target.closest('[data-more]');
+  if (more) { const lv = more.dataset.more; const base = lv === 'flights' ? 30 : PAGE; S.shown[lv] = (S.shown[lv] || base) + base; render(); return; }
+  if (e.target.closest('a')) return;
+  const c = e.target.closest('.card[data-id]'); if (c) openItem(c.dataset.id);
+});
+$('sourceLine').addEventListener('click', e => {
+  if (e.target.closest('[data-clearq]')) { S.q = ''; $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
+});
+$('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
+$('overlay').addEventListener('click', async e => {
+  if (e.target === $('overlay') || e.target.closest('[data-close]')) return closeModal();
+  const sh = e.target.closest('[data-share]'); if (sh) return share(sh.dataset.share);
+  const op = e.target.closest('[data-open]'); if (op) return openItem(op.dataset.open);
+  if (e.target.id === 'aSave') {
+    const kinds = [...document.querySelectorAll('.aKind:checked')].map(x => x.value);
+    const first = !localStorage.getItem('jd-seen');
+    localStorage.setItem('jd-alerts', JSON.stringify({ on: $('aOn').checked, state: $('aState').value, kinds }));
+    if (first) markSeen(); // pehli baar: abhi tak ki sab purani maan lo
+    updateBell(); toast(t('saved')); closeModal();
+  }
+  if (e.target.id === 'aPerm') { await Notification.requestPermission(); openAlerts(); }
+  if (e.target.id === 'aRead') { markSeen(); openAlerts(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('alertBtn').addEventListener('click', openAlerts);
+$('lang').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.lang = b.dataset.l; localStorage.setItem('jd-lang', S.lang); applyText(); renderStateSelect(); renderStats(); render(); renderTicker();
+});
+$('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; localStorage.setItem('jd-theme', next); $('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+});
+window.addEventListener('scroll', () => {
+  $('nav').classList.toggle('scrolled', scrollY > 10);
+  $('backTop').classList.toggle('show', scrollY > 700);
+}, { passive: true });
+$('backTop').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+window.addEventListener('resize', () => { moveSegPill($('lang')); moveSegPill($('fLevel')); });
+
+// ---------------- Start ----------------
+async function init() {
+  $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+  applyText(); renderStateSelect(); renderSiteFooter($('siteFooter'));
+  $('serviceCards').innerHTML = serviceCardsHtml();
+  $('results').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
+  try {
+    const res = await fetch('data/jobs.json', { cache: 'no-cache' });
+    DATA = await res.json();
+    // Har item mein vibhag/company ka naam aur site jodo (file chhoti rakhne ke liye ye alag rakhe gaye hain)
+    DATA.items.forEach(i => { const o = DATA.orgs[i.source] || {}; i.org = o.org; i.site = o.site; });
+  } catch (e) {
+    console.error(e);
+  }
+  applyText(); renderStats(); render(); renderTicker();
+  const m = location.hash.match(/job=([a-f0-9]+)/); if (m) openItem(m[1]);
+  // Sitemap jaise links: index.html#tab=material&qtag=grad
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('tab') && TABS.includes(hp.get('tab'))) {
+    S.tab = hp.get('tab'); S.ptag = hp.get('ptag') || ''; S.qtag = hp.get('qtag') || ''; render();
+    $('main').scrollIntoView();
+  }
+  notifyIfNew();
+}
+init();
+})();

@@ -1,0 +1,39 @@
+// About / Disclaimer / Terms / Privacy / Contact / Sitemap pages ke liye common script:
+// header (logo + bhasha + theme), footer, aur Hindi/English badalna.
+(() => {
+  const root = document.documentElement;
+  root.dataset.theme = localStorage.getItem('jd-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const setLang = l => {
+    root.lang = l; localStorage.setItem('jd-lang', l);
+    document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('active', b.dataset.l === l));
+    const h = document.querySelector('[data-title-' + l + ']');
+    if (h) document.title = h.getAttribute('data-title-' + l) + ' — ' + SITE.name;
+  };
+
+  document.getElementById('pageNav').innerHTML = `
+    <div class="wrap">
+      <a class="logo" href="index.html" aria-label="${SITE.name} — Home"><span class="logo-box">
+        <img class="logo-full" src="assets/logo-header.png" alt="${SITE.name} — ${SITE.tagline.en}">
+        <img class="logo-mini" src="assets/logo-icon-t.png" alt="${SITE.name}"></span></a>
+      <div class="nav-actions">
+        <a class="icon-btn" href="index.html">🏠 <span class="lang-label only-hi">होम</span><span class="lang-label only-en">Home</span></a>
+        <button class="icon-btn" id="themeBtn" aria-label="Theme">${root.dataset.theme === 'dark' ? '☀️' : '🌙'}</button>
+        <div class="seg seg-simple" id="lang"><button data-l="hi">हिं</button><button data-l="en">EN</button></div>
+      </div>
+    </div>`;
+  renderSiteFooter(document.getElementById('siteFooter'));
+  document.querySelectorAll('[data-fraud]').forEach(renderFraud);
+
+  document.getElementById('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); });
+  document.getElementById('themeBtn').addEventListener('click', e => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next; localStorage.setItem('jd-theme', next); e.currentTarget.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+  // Contact email (site-config.js se)
+  document.querySelectorAll('[data-email]').forEach(el => {
+    el.innerHTML = SITE.contactEmail ? `<a href="mailto:${SITE.contactEmail}">${SITE.contactEmail}</a>` : el.dataset.email;
+  });
+  setLang(localStorage.getItem('jd-lang') || 'hi');
+  // #fraud jaise link par seedha us hisse tak
+  if (location.hash) requestAnimationFrame(() => (document.querySelector(`.only-${root.lang} ${location.hash}`) || document.querySelector(location.hash))?.scrollIntoView({ block: 'start' }));
+})();

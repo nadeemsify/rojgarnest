@@ -1,0 +1,59 @@
+// ===================================================================
+//  Health department (scraper ke naye sources ke liye)
+// ===================================================================
+DEPTS.health = { en: 'Hospital / Health', hi: 'अस्पताल / स्वास्थ्य' };
+DEPTS.exchange = { en: 'Employment Exchange / Rozgar', hi: 'रोज़गार कार्यालय' };
+
+// Rajyon ke rozgar / employment exchange portals (district-wise registration aur vacancy)
+PORTALS.push(
+  { level: 'state', state: 'Uttar Pradesh', dept: 'exchange', name: 'UP Sewayojan / Rojgaar Sangam', name_hi: 'उ.प्र. सेवायोजन / रोज़गार संगम', url: 'https://rojgaarsangam.up.gov.in', en: 'Private & outsourcing jobs, Rozgar Mela, district employment offices', hi: 'प्राइवेट व आउटसोर्सिंग नौकरियाँ, रोज़गार मेला, ज़िला सेवायोजन कार्यालय' },
+  { level: 'state', state: 'Haryana', dept: 'exchange', name: 'HREX — Haryana Employment', name_hi: 'HREX — हरियाणा रोज़गार विभाग', url: 'https://hrex.gov.in', en: 'Registration, renewal, allowance and latest vacancies', hi: 'पंजीकरण, नवीनीकरण, भत्ता और नई रिक्तियाँ' },
+  { level: 'state', state: 'Punjab', dept: 'exchange', name: 'Punjab Rozgar Portal', name_hi: 'पंजाब रोज़गार पोर्टल', url: 'https://punjabrozgar.punjab.gov.in', en: 'Govt & private jobs, job fairs, District Bureau of Employment', hi: 'सरकारी व प्राइवेट नौकरियाँ, रोज़गार मेले, ज़िला रोज़गार ब्यूरो' },
+  { level: 'state', state: 'Himachal Pradesh', dept: 'exchange', name: 'HP Employment (EEMIS)', name_hi: 'हिमाचल रोज़गार (EEMIS)', url: 'https://eemis.hp.nic.in', en: 'Employment exchange registration and vacancies', hi: 'रोज़गार कार्यालय पंजीकरण और रिक्तियाँ' },
+  { level: 'state', state: 'Madhya Pradesh', dept: 'exchange', name: 'MP Rojgar Portal', name_hi: 'म.प्र. रोज़गार पोर्टल', url: 'https://mprojgar.gov.in', en: 'Registration, job fairs and career portal', hi: 'पंजीकरण, रोज़गार मेले और करियर पोर्टल' },
+  { level: 'state', state: 'Maharashtra', dept: 'exchange', name: 'Mahaswayam Rojgar', name_hi: 'महास्वयं रोज़गार', url: 'https://rojgar.mahaswayam.gov.in', en: 'Division-wise vacancy lists and job fairs', hi: 'विभाग-वार रिक्ति सूची और रोज़गार मेले' },
+  { level: 'state', state: 'Tamil Nadu', dept: 'exchange', name: 'TN Private Jobs Portal', name_hi: 'तमिलनाडु प्राइवेट जॉब्स पोर्टल', url: 'https://www.tnprivatejobs.tn.gov.in', en: 'District job fairs and private vacancies', hi: 'ज़िला रोज़गार मेले और प्राइवेट रिक्तियाँ' },
+  { level: 'state', state: 'West Bengal', dept: 'exchange', name: 'Employment Bank WB', name_hi: 'एम्प्लॉयमेंट बैंक पश्चिम बंगाल', url: 'https://employmentbankwb.gov.in', en: 'Job advertisements and job drives', hi: 'नौकरी विज्ञापन और जॉब ड्राइव' },
+  { level: 'state', state: 'Jharkhand', dept: 'exchange', name: 'Jharniyojan', name_hi: 'झारनियोजन', url: 'https://jharniyojan.jharkhand.gov.in', en: 'Live vacancies with district, salary and last date', hi: 'ज़िला, वेतन और अंतिम तिथि के साथ लाइव रिक्तियाँ' },
+  { level: 'state', state: 'Chhattisgarh', dept: 'exchange', name: 'e-Rojgar Chhattisgarh', name_hi: 'ई-रोज़गार छत्तीसगढ़', url: 'https://erojgar.cg.gov.in', en: 'Employment registration, Rozgar Mela, Agniveer training', hi: 'रोज़गार पंजीकरण, रोज़गार मेला, अग्निवीर प्रशिक्षण' },
+  { level: 'state', state: 'Uttarakhand', dept: 'exchange', name: 'Uttarakhand Rojgar (Sewayojan)', name_hi: 'उत्तराखंड सेवायोजन', url: 'https://rojgar.uk.gov.in', en: 'Training & employment directorate, district offices', hi: 'प्रशिक्षण एवं सेवायोजन निदेशालय, ज़िला कार्यालय' },
+  { level: 'state', state: 'Telangana', dept: 'exchange', name: 'Telangana Employment', name_hi: 'तेलंगाना रोज़गार', url: 'https://employment.telangana.gov.in', en: 'Job fairs, registration and vacancies', hi: 'रोज़गार मेले, पंजीकरण और रिक्तियाँ' },
+  { level: 'state', state: 'Assam', dept: 'exchange', name: 'Assam Employment', name_hi: 'असम रोज़गार', url: 'https://employment.assam.gov.in', en: 'Employment exchange services', hi: 'रोज़गार कार्यालय सेवाएँ' },
+);
+
+// ===================================================================
+//  Job tags — Exam / Post / Group aur Qualification (scraper/tags.js jaisa)
+// ===================================================================
+const TAGS = {
+  post: {
+    upsc: { en: 'UPSC', hi: 'UPSC' }, ssc: { en: 'SSC', hi: 'SSC' },
+    bank: { en: 'Bank', hi: 'बैंक' }, railway: { en: 'Railway', hi: 'रेलवे' },
+    police: { en: 'Police / Defence', hi: 'पुलिस / सेना' }, teacher: { en: 'Teacher', hi: 'शिक्षक' },
+    hospital: { en: 'Hospital / Doctor', hi: 'अस्पताल / डॉक्टर' }, jr: { en: 'Junior Resident', hi: 'जूनियर रेज़िडेंट' }, sr: { en: 'Senior Resident', hi: 'सीनियर रेज़िडेंट' },
+    clerk: { en: 'Clerk', hi: 'क्लर्क' }, jrclerk: { en: 'Junior Clerk', hi: 'जूनियर क्लर्क' },
+    grpA: { en: 'Group A', hi: 'ग्रुप A' }, grpB: { en: 'Group B', hi: 'ग्रुप B' }, grpC: { en: 'Group C', hi: 'ग्रुप C' }, grpD: { en: 'Group D', hi: 'ग्रुप D' },
+    itsec: { en: 'IT Sector', hi: 'IT सेक्टर' }, engg: { en: 'Engineering', hi: 'इंजीनियरिंग' }, apprentice: { en: 'Apprentice / Intern', hi: 'अप्रेंटिस / इंटर्न' },
+  },
+  qual: {
+    q10: { en: '10th Pass', hi: '10वीं पास' }, q12: { en: '12th Pass', hi: '12वीं पास' }, grad: { en: 'Graduate', hi: 'ग्रेजुएट' },
+    btech: { en: 'B.Tech / BE', hi: 'B.Tech / BE' }, mtech: { en: 'M.Tech', hi: 'M.Tech' }, bca: { en: 'BCA / MCA', hi: 'BCA / MCA' },
+    bba: { en: 'BBA', hi: 'BBA' }, mba: { en: 'MBA', hi: 'MBA' }, accounts: { en: 'Accounts', hi: 'अकाउंट्स' },
+    ca: { en: 'CA', hi: 'CA' }, icwa: { en: 'ICWA / CMA', hi: 'ICWA / CMA' }, phd: { en: 'PhD', hi: 'PhD' },
+    mbbs: { en: 'MBBS / MD', hi: 'MBBS / MD' }, nursing: { en: 'Nursing', hi: 'नर्सिंग' }, diploma: { en: 'Diploma', hi: 'डिप्लोमा' }, iti: { en: 'ITI', hi: 'ITI' },
+  },
+};
+
+// ===================================================================
+//  Study material — sarkari / official free platforms
+// ===================================================================
+const STUDY_LINKS = [
+  { icon: '📗', url: 'https://ncert.nic.in/textbook.php', name: { en: 'NCERT Textbooks', hi: 'NCERT किताबें' }, d: { en: 'Free PDF books for Class 1–12 — the base for UPSC, SSC and state exams', hi: 'कक्षा 1–12 की मुफ़्त PDF किताबें — UPSC, SSC, राज्य परीक्षाओं का आधार' } },
+  { icon: '🎓', url: 'https://swayam.gov.in', name: { en: 'SWAYAM', hi: 'SWAYAM' }, d: { en: 'Free online courses by IITs, IIMs and central universities', hi: 'IIT, IIM और केंद्रीय विश्वविद्यालयों के मुफ़्त ऑनलाइन कोर्स' } },
+  { icon: '⚙️', url: 'https://nptel.ac.in', name: { en: 'NPTEL', hi: 'NPTEL' }, d: { en: 'Engineering & science video lectures from IITs (GATE, PSU prep)', hi: 'IIT के इंजीनियरिंग और विज्ञान वीडियो लेक्चर (GATE, PSU तैयारी)' } },
+  { icon: '📱', url: 'https://diksha.gov.in', name: { en: 'DIKSHA', hi: 'दीक्षा (DIKSHA)' }, d: { en: 'School content, practice and teacher training', hi: 'स्कूल सामग्री, अभ्यास और शिक्षक प्रशिक्षण' } },
+  { icon: '🏫', url: 'https://www.nios.ac.in', name: { en: 'NIOS', hi: 'NIOS' }, d: { en: 'Open schooling — 10th/12th study material', hi: 'ओपन स्कूलिंग — 10वीं/12वीं की पढ़ाई सामग्री' } },
+  { icon: '📚', url: 'https://ndl.iitkgp.ac.in', name: { en: 'National Digital Library', hi: 'राष्ट्रीय डिजिटल लाइब्रेरी' }, d: { en: 'Lakhs of free books, papers and exam resources', hi: 'लाखों मुफ़्त किताबें, पेपर और परीक्षा संसाधन' } },
+  { icon: '🛠️', url: 'https://www.skillindiadigital.gov.in', name: { en: 'Skill India Digital', hi: 'स्किल इंडिया डिजिटल' }, d: { en: 'Free skill courses and certificates', hi: 'मुफ़्त स्किल कोर्स और सर्टिफ़िकेट' } },
+  { icon: '📝', url: 'https://mppsc.mp.gov.in/Syllabus', name: { en: 'MPPSC Syllabus & Old Papers', hi: 'MPPSC सिलेबस व पुराने पेपर' }, d: { en: 'Official syllabus and previous question papers', hi: 'आधिकारिक सिलेबस और पिछले प्रश्न पत्र' } },
+  { icon: '📝', url: 'https://apsc.nic.in/questions_2023.php', name: { en: 'APSC Previous Papers', hi: 'APSC पिछले प्रश्न पत्र' }, d: { en: 'Assam PSC question papers, exam-wise', hi: 'असम PSC के प्रश्न पत्र, परीक्षा के अनुसार' } },
+];

@@ -1,0 +1,38 @@
+# Har din 3 baar official websites se naya data laata hai aur site ko GitHub Pages par publish karta hai.
+name: Update jobs & deploy
+
+on:
+  schedule:
+    - cron: '30 1,7,13 * * *'   # 7:00, 13:00, 19:00 IST
+  workflow_dispatch:            # GitHub par "Run workflow" button se haath se bhi chala sakte hain
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency: { group: jobs, cancel-in-progress: false }
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run scrape
+      - name: Naya data commit karein
+        run: |
+          git config user.name "naukrinest-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/data/jobs.json site/data/flights.json site/data/routes.json scraper/cache/pdf-info.json
+          git diff --cached --quiet || git commit -m "Update jobs data"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

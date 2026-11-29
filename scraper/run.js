@@ -1,0 +1,214 @@
+// NaukriNest scraper — sabhi sources se jobs/notices uthakar site/data/jobs.json banata hai,
+// aur purani / expired / band ho chuki jobs apne aap hata deta hai.
+// Chalane ke liye:  npm run scrape        (sirf kuch sources:  node scraper/run.js ssc swiggy)
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { SOURCES } from './sources.js';
+import { fetchText, fetchJSON } from './fetch.js';
+import { extractLinks, classify, findDate } from './parse.js';
+import { stateFromLocation, isIndia } from './geo.js';
+import { categorize } from './category.js';
+import { tagItem } from './tags.js';
+import { scrapeFlights } from './flights.js';
+import { enrichWithPdf } from './pdfinfo.js';
+import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar } from './exchanges.js';
+
+// ---------------- Safai ke niyam (cleanup rules) ----------------
+const RULES = {
+  maxAgeDays: { job: 90, admit: 45, result: 45, answerkey: 30, notice: 30, material: 400, news: 15, fair: 60 }, // isse purani sarkari suchna hata do
+  govtMissingDays: 21,     // sarkari item site se hat gaya ho to itne din baad hata do
+  privateMissingDays: 2,   // private job API mein na mile (band ho gayi) — source fail ho to bhi 2 din se zyada nahi
+  maxPerSource: 150,       // ek source se zyada se zyada items
+};
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'site', 'data', 'jobs.json');
+const today = new Date().toISOString().slice(0, 10);
+const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const only = process.argv.slice(2);
+const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
+
+// ---------------- Har source type ka parser ----------------
+const PARSERS = {
+  // Rajya ke rozgar portals (scraper/exchanges.js)
+  jharniyojan, wbbank: wbEmploymentBank, tnfair: tnJobFairs, hrex, punjab: punjabRozgar,
+
+  async html(src) {
+    const html = await fetchText(src.url);
+    return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
+  },
+
+  // RSS feed (jaise PIB) — sirf filter se match karne wali khabrein
+  async rss(src) {
+    const xml = await fetchText(src.url);
+    const pick = (b, tag) => (b.match(new RegExp('<' + tag + '>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</' + tag + '>')) || [])[1]?.trim() || '';
+    return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => m[1])
+      .map(b => ({ title: pick(b, 'title').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'"), url: pick(b, 'link'), date: (() => { const d = new Date(pick(b, 'pubDate')); return isNaN(d) ? null : d.toISOString().slice(0, 10); })() }))
+      .filter(x => x.title && x.url && (!src.filter || src.filter.test(x.title)))
+      .map(x => ({ ...x, kind: src.kind || 'news' }));
+  },
+
+  async ssc() {
+    const api = 'https://ssc.gov.in/api/general-website/portal/notice-boards?page=1&limit=40&contentType=notice-boards&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt';
+    const j = await fetchJSON(api);
+    return (j.data || []).map(n => {
+      const att = (n.attachments || [])[0];
+      const url = att ? 'https://ssc.gov.in/api/attachment/' + att.path.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/')
+                      : (n.redirectUrl || 'https://ssc.gov.in');
+      const title = n.headline.replace(/\s+/g, ' ').trim();
+      return { title, url, isPdf: !!att, kind: classify(title), date: n.createdAt?.slice(0, 10), lastDate: n.endDate || null };
+    });
+  },
+
+  async lever(src) {
+    const list = await fetchJSON(`https://api.lever.co/v0/postings/${src.board}?mode=json`);
+    return list.filter(p => isIndia(p.categories?.location || '') || isIndia((p.categories?.allLocations || []).join(' ')))
+      .map(p => {
+        const loc = p.categories?.location || '';
+        return { title: p.text, url: p.hostedUrl, apply: p.applyUrl || p.hostedUrl, kind: 'job', date: new Date(p.createdAt).toISOString().slice(0, 10),
+          location: loc, state: stateFromLocation(loc), team: p.categories?.team || p.categories?.department || '' };
+      });
+  },
+
+  async greenhouse(src) {
+    const j = await fetchJSON(`https://boards-api.greenhouse.io/v1/boards/${src.board}/jobs`);
+    return (j.jobs || []).filter(p => isIndia(p.location?.name || ''))
+      .map(p => ({ title: p.title, url: p.absolute_url, apply: p.absolute_url, kind: 'job',
+        date: (p.first_published || p.updated_at || '').slice(0, 10) || null, location: p.location?.name || '', state: stateFromLocation(p.location?.name || '') }));
+  },
+
+  // SmartRecruiters public postings API (Swiggy, Bosch, Freshworks...) — state code bhi deta hai
+  async smartrecruiters(src) {
+    const all = [];
+    for (let off = 0; off < (src.max || 300); off += 100) {
+      const j = await fetchJSON(`https://api.smartrecruiters.com/v1/companies/${src.board}/postings?country=in&limit=100&offset=${off}`);
+      all.push(...(j.content || []));
+      if ((j.content || []).length < 100) break;
+    }
+    return all.map(p => {
+      const l = p.location || {};
+      const loc = [l.city, l.region].filter(Boolean).join(', ');
+      const url = `https://jobs.smartrecruiters.com/${p.company?.identifier || src.board}/${p.id}`;
+      return { title: p.name, url, apply: url, kind: 'job', date: (p.releasedDate || '').slice(0, 10) || null,
+        location: l.remote ? `${loc} (Remote)` : loc, state: stateFromLocation(l.city || '', l.region), team: p.function?.label || p.department?.label || '' };
+    });
+  },
+
+  async amazon(src) {
+    const all = [];
+    for (let off = 0; off < (src.max || 300); off += 100) {
+      const j = await fetchJSON(`https://www.amazon.jobs/en/search.json?normalized_country_code%5B%5D=IND&result_limit=100&sort=recent&offset=${off}`, { timeout: 90000 });
+      all.push(...(j.jobs || []));
+      if ((j.jobs || []).length < 100) break;
+    }
+    return all.filter(p => p.country_code === 'IND').map(p => {
+      const loc = (p.city || '') + (p.state ? ', ' + p.state : '');
+      return { title: p.title, url: 'https://www.amazon.jobs' + p.job_path, apply: 'https://www.amazon.jobs' + p.job_path, kind: 'job',
+        date: findDate(p.posted_date), location: p.normalized_location || loc, state: stateFromLocation(p.city || '', p.state), team: p.job_category || '' };
+    });
+  },
+};
+
+// ---------------- Chalao ----------------
+const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { items: [] };
+const prevById = new Map(prev.items.map(i => [i.id, i]));
+const sources = only.length ? SOURCES.filter(s => only.includes(s.id)) : SOURCES;
+const SRC = new Map(SOURCES.map(s => [s.id, s]));
+
+const status = [];
+const fresh = [];
+await Promise.all(sources.map(async src => {
+  const t0 = Date.now();
+  try {
+    const raw = await PARSERS[src.type](src);
+    const seen = new Set();
+    for (const r of raw) {
+      const id = hash(src.id + '|' + r.url + '|' + r.title);
+      if (seen.has(id)) continue; seen.add(id);
+      const old = prevById.get(id);
+      fresh.push({
+        // Parser khud level/state bata sakta hai (jaise HREX mein kendra + rajya dono jobs)
+        id, source: src.id, level: r.level || src.level, dept: src.dept,
+        state: (r.level || src.level) === 'state' ? (r.state || src.state) : (r.state || null),
+        kind: r.kind, title: r.title, url: r.url, isPdf: !!r.isPdf || undefined,
+        // Agar notice ka link khud online form / registration portal hai, wahi "Apply" link banega
+        apply: r.apply || (!r.isPdf && /ibpsreg|apply|registration|onlineform|online-application|recruitment\.|hryssc|mponline|ojas|apscrecruitment|pscwbapplication|\/login/i.test(r.url) ? r.url : null) || src.apply || src.site,
+        date: r.date || null, lastDate: r.lastDate || null,
+        location: r.location || null, team: r.team || null,
+        // Poori jaankari (jahan source deta hai)
+        district: r.district || null, company: r.company || null, vacancies: r.vacancies || null, salary: r.salary || null,
+        exp: r.exp ?? null, qual: r.qual || null, maxAge: r.maxAge || null, minAge: r.minAge || null, desc: r.desc || null, venue: r.venue || null, pdf: r.pdf || null,
+        // Private job jiski location "India"/remote/kai shehar ho — wo har state mein dikhegi
+        panIndia: src.level === 'private' && !r.state && (!r.location || /^\s*india\s*$|remote|virtual|multiple|anywhere|pan.?india/i.test(r.location)) || undefined,
+        firstSeen: old?.firstSeen || today, lastSeen: today,
+      });
+    }
+    status.push({ id: src.id, ok: true, count: seen.size, ms: Date.now() - t0 });
+    console.log(`✔ ${src.id.padEnd(14)} ${String(seen.size).padStart(4)} items`);
+  } catch (e) {
+    status.push({ id: src.id, ok: false, error: String(e.message).slice(0, 200) });
+    console.log(`✘ ${src.id.padEnd(14)} ${e.message.slice(0, 120)}`);
+  }
+}));
+
+// ---------------- Safai: expired / band / purani jobs hatao ----------------
+const freshIds = new Set(fresh.map(i => i.id));
+const removed = { expired: 0, closed: 0, old: 0, gone: 0, cap: 0 };
+const carried = prev.items.filter(i => !freshIds.has(i.id) && SRC.has(i.source));
+const keep = it => {
+  // 1) Antim tithi nikal gayi
+  if (it.lastDate && it.lastDate < today) { removed.expired++; return false; }
+  const missing = it.lastSeen !== today;
+  // 2) Private job ab company ki site par nahi hai = band ho gayi
+  if (it.level === 'private') {
+    if (missing && it.lastSeen < daysAgo(RULES.privateMissingDays)) { removed.closed++; return false; }
+    return true;
+  }
+  // 3) Sarkari suchna bahut purani
+  const d = it.date || it.firstSeen;
+  if (d < daysAgo(RULES.maxAgeDays[it.kind] ?? 60)) { removed.old++; return false; }
+  // 4) Sarkari site se kaafi din pehle hat chuki
+  if (missing && it.lastSeen < daysAgo(RULES.govtMissingDays)) { removed.gone++; return false; }
+  return true;
+};
+let items = [...fresh, ...carried].filter(keep);
+
+// 5) Har source se sirf sabse naye N items
+const sortKey = i => i.date || i.firstSeen;
+items.sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+const perSrc = {};
+items = items.filter(i => { perSrc[i.source] = (perSrc[i.source] || 0) + 1; if (perSrc[i.source] > (SRC.get(i.source).max || RULES.maxPerSource)) { removed.cap++; return false; } return true; });
+
+// Notification PDF se poori jaankari (pad, tareekh, umar, fees, yogyata, vetan) — cache ke saath
+try { await enrichWithPdf(items); } catch (e) { console.log('✘ pdf', e.message); }
+
+// Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
+for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (!i.tags.length) delete i.tags; }
+
+// Khaali fields hata do (file chhoti rahe)
+items = items.map(i => Object.fromEntries(Object.entries(i).filter(([, v]) => v !== null && v !== undefined && v !== '')));
+
+const prevStatus = new Map((prev.sources || []).map(s => [s.id, s]));
+for (const s of status) prevStatus.set(s.id, s);
+for (const id of prevStatus.keys()) if (!SRC.has(id)) prevStatus.delete(id);
+
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+const out = {
+  updatedAt: new Date().toISOString(), firstRun: prev.firstRun || today,
+  sources: [...prevStatus.values()],
+  orgs: Object.fromEntries(SOURCES.map(s => [s.id, { org: s.org, site: s.site, level: s.level, state: s.state || null }])),
+  items,
+};
+fs.writeFileSync(OUT, JSON.stringify(out)); // minified — website jaldi load ho
+
+const by = k => items.reduce((m, i) => (m[i[k]] = (m[i[k]] || 0) + 1, m), {});
+console.log(`\nKul ${items.length} items →`, by('kind'), by('level'));
+console.log('Hataye gaye:', removed);
+console.log(`Saved: ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
+
+// Flights (OpenSky) — sirf poore run mein, ya `node scraper/run.js flights` se
+if (!only.length || only.includes('flights')) {
+  try { await scrapeFlights(); } catch (e) { console.log('✘ flights', e.message); }
+}

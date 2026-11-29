@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NaukriNest — Aapka Apna Job Portal</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo-icon.png">
+<meta name="description" content="Sarkari aur private naukriyan, admit card, result aur answer key — state-wise, official websites se.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('jd-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="NaukriNest — Aapka Apna Job Portal"><span class="logo-box"><img class="logo-full" src="assets/logo-header.png" alt="NaukriNest — Aapka Apna Job Portal"><img class="logo-mini" src="assets/logo-icon-t.png" alt="NaukriNest"></span></a>
+    <div class="nav-actions">
+      <button class="icon-btn" id="alertBtn" aria-label="Alerts">🔔 <span class="lang-label" data-t="alerts"></span></button>
+      <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
+      <div class="seg" id="lang"><span class="pill"></span><button data-l="hi">हिं</button><button data-l="en">EN</button></div>
+    </div>
+  </div>
+</nav>
+
+<div class="ticker" id="ticker">
+  <span class="ticker-label"><span class="live"></span><span data-t="latest"></span></span>
+  <div class="ticker-track"><div class="ticker-move" id="tickerMove"></div></div>
+</div>
+
+<header class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="wrap">
+    <div class="eyebrow fade-up"><span class="live"></span><span id="updated"></span></div>
+    <h1 class="fade-up d1" data-t-html="heroTitle"></h1>
+    <p class="sub fade-up d2" data-t="heroSub"></p>
+    <form class="searchbox fade-up d3" id="searchForm">
+      <span>🔍</span>
+      <input id="q" type="search" autocomplete="off">
+      <button class="go" type="submit" data-t="searchBtn"></button>
+    </form>
+    <div class="stats fade-up d4" id="stats"></div>
+    <div class="svc-row fade-up d4" id="serviceCards"></div>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <div class="wrap"><div class="hs"><button class="hs-btn l" aria-label="Scroll left">‹</button><div class="tabs hs-track" id="tabs"></div><button class="hs-btn r" aria-label="Scroll right">›</button></div></div>
+</div>
+
+<main class="wrap" id="main">
+  <div class="filters">
+    <div class="select"><select id="fState"></select></div>
+    <div class="select" style="display:none"><select id="fDist"></select></div>
+    <div class="seg" id="fLevel"><span class="pill"></span>
+      <button data-v="">—</button><button data-v="central"></button><button data-v="state"></button><button data-v="private"></button>
+    </div>
+    <div class="select"><select id="fOrg"></select></div>
+    <button class="chip-clear" id="clear" data-t="clear"></button>
+  </div>
+  <div id="tagRows"></div>
+  <div class="result-line"><span id="resultLine"></span><span id="sourceLine"></span></div>
+  <div id="results"></div>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<button class="back-top" id="backTop" aria-label="Top">↑</button>
+
+<script src="site-config.js"></script>
+<script src="portals.js"></script>
+<script src="extras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

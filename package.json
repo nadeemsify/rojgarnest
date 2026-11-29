@@ -1,0 +1,20 @@
+{
+  "name": "naukrinest",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "scrape": "node scraper/run.js",
+    "serve": "npx -y http-server site -p 8765 -c-1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

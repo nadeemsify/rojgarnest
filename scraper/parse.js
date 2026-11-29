@@ -1,0 +1,118 @@
+import { load } from 'cheerio';
+
+// ---------- Notice ka prakar (kind) pehchanna ----------
+// job = nayi bharti / vacancy, admit = admit card, result, answerkey, notice = baaki suchnayein
+export function classify(text) {
+  const t = text.toLowerCase();
+  if (/answer ?key|key answer|उत्तर कुंजी|response sheet|submit objection|ಕೀ ಉತ್ತರ/.test(t)) return 'answerkey';
+  // Padhai ki samagri: syllabus, purane question papers, exam plan
+  if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
+  if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
+  if (/admit card|e-?admit|admission cert|call letter|interview|hall ticket|exam city|city of exam|city intimation|\bpst\b|\bpet\b|physical (screening|standard|efficiency)|document verification|skill test|प्रवेश पत्र|साक्षात्‍?कार/.test(t)) return 'admit';
+  if (/recruit|advertis|\badvt|vacanc|selection of|inviting|apply|application|engagement|walk.?in|notification|corrigendum|bharti|भर्ती|विज्ञापन|रिक्ति|online form|hiring/.test(t)) return 'job';
+  return 'notice';
+}
+
+// Menu / navigation jaise chhote ya bekaar links hatana
+const JUNK = /annual report|booklet|procedure|prescribed format|registration$|dashboard|^login|login at|tender|vendor|export|\brti\b|gallery|sitemap|disclaimer|faq|act,|recruitment rules|instructions to exam|explore recruitment|common mistakes|representation on question/i;
+export function isQuality(title) {
+  if (JUNK.test(title)) return false;
+  const words = title.split(/\s+/).length;
+  return words >= 7 || (words >= 4 && /20\d{2}|\d+\/\d+|advt/i.test(title));
+}
+
+// ---------- Text ya URL se tareekh nikalna ----------
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function iso(d, m, y) {
+  d = +d; m = +m; y = +y; if (y < 100) y += 2000;
+  if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 2015 && y <= 2035)) return null;
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+export function findDate(str = '') {
+  let m = str.match(/\b(\d{1,2})[./_-](\d{1,2})[./_-](20\d{2})\b/);
+  if (m) return iso(m[1], m[2], m[3]);
+  m = str.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  if (m) return iso(m[3], m[2], m[1]);
+  m = str.match(/\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,'-]+(20\d{2}|\d{2})\b/i);
+  if (m) return iso(m[1], MONTHS[m[2].toLowerCase()], m[3]);
+  m = str.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b/i); // "November 27, 2026"
+  if (m) return iso(m[2], MONTHS[m[1].toLowerCase()], m[3]);
+  m = str.match(/(?:^|[^\d])([0-3]\d)([01]\d)(20\d{2})(?:[^\d]|$)/); // 27112026 jaisa (file names mein)
+  if (m) return iso(m[1], m[2], m[3]);
+  return null;
+}
+// "last date ... 15/12/2026" jaisi lines se antim tithi
+export function findLastDate(str = '') {
+  const m = str.match(/(last date|closing date|till|upto|up to|अंतिम तिथि)[^0-9]{0,40}([^\n]{0,30})/i);
+  return m ? findDate(m[2]) : null;
+}
+
+// ---------- Title saaf karna ----------
+const GENERIC = /^(click here|download|view|read more|details?|pdf|here|link|apply( online)?|notification|advertisement|detailed advertisement)\b/i;
+export function cleanTitle(t) {
+  return t.replace(/&amp;(amp;)*/g, '&').replace(/&ndash;/g, '–').replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\bread more\b/ig, '')
+    .replace(/open_in_new/g, '')
+    .replace(/\(opens in a new tab\)/ig, '')
+    .replace(/-?\s*\[?pdf,?\s*[\d.]+\s*[kmg]b\]?/ig, '')
+    .replace(/\bnew\b\s*$/i, '')
+    .replace(/\s+[|:-]\s*$/, '')
+    .trim();
+}
+
+// ---------- Generic HTML notice extractor ----------
+// cfg: { url, include?: RegExp (href ya text par), exclude?: RegExp, scope?: css, limit? }
+export function extractLinks(html, cfg) {
+  const $ = load(html);
+  const root = cfg.scope ? $(cfg.scope) : $('body');
+  const seen = new Set();
+  const items = [];
+  root.find('a').each((_, a) => {
+    const $a = $(a);
+    const href = ($a.attr('href') || '').trim();
+    if (!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto')) return;
+    let text = $a.text();
+    const own = cleanTitle(text);
+    if (cfg.rowTitle) {
+      // Table row: exam ka naam (sabse lamba cell) + link ka text (jaise subject)
+      const row = $a.closest('tr');
+      if (!row.length) return;
+      const cells = row.find('td').map((_, td) => { const c = $(td).clone(); c.find('a').remove(); return cleanTitle(c.text()); }).get();
+      const exam = cells.sort((a, b) => b.length - a.length)[0] || '';
+      text = `${exam.slice(0, 160)} — ${own}`;
+    } else if (cfg.titleSel) {
+      // Source batata hai ki title kis container ke heading mein hai (jaise BEL)
+      const box = $a.closest(cfg.titleSel[0]);
+      if (!box.length) return;
+      text = box.find(cfg.titleSel[1]).first().text();
+    } else if (own.length < 20 || GENERIC.test(own)) {
+      // "Click here" jaisi link ho to upar ke container (row / card) ka text title banega
+      let el = $a.parent();
+      for (let i = 0; i < 5 && el.length; i++, el = el.parent()) {
+        const t = cleanTitle(el.text());
+        if (t.length > own.length + 25) { text = t.replace(own, '').slice(0, 300); break; }
+      }
+    }
+    const title = cleanTitle(text);
+    if (title.length < 20 || title.length > 400 || (!cfg.rowTitle && !isQuality(title))) return;
+    if (cfg.requireYear && !/20\d{2}/.test(title)) return;
+    const probe = title + ' ' + href;
+    if (cfg.include && !cfg.include.test(probe)) return;
+    if (cfg.exclude && cfg.exclude.test(probe)) return;
+    let url;
+    try { url = new URL(href, cfg.url).href; } catch { return; }
+    const key = cfg.titleSel ? title : url + title; // ek heading ke kai PDF ho to ek hi item
+    if (seen.has(key)) return;
+    seen.add(key);
+    items.push({
+      title: title.slice(0, 260),
+      url,
+      isPdf: /\.pdf(\?|$)/i.test(url),
+      date: findDate(title) || findDate(decodeURIComponent(href)),
+      lastDate: findLastDate(title),
+    });
+  });
+  return items.slice(0, cfg.limit || 40);
+}
+
