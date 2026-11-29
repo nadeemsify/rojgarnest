@@ -398,3 +398,45 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .seo-updated, .seo-note { color: var(--muted); font-size: 13px; }
 .seo-more { margin-top: 18px; } .seo-more h2 { font-size: 18px; margin: 0 0 10px; }
 .seo-foot { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; } .seo-foot a { color: var(--brand); }
+
+/* ---------- Service cards: 5 cards ---------- */
+.svc-row { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 1180px; }
+.svc.news { background: linear-gradient(135deg, #6d28d9, #a855f7); }
+.svc.mock { background: linear-gradient(135deg, #be123c, #f43f5e); }
+.svc { text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+
+/* ---------- Current affairs ---------- */
+.ca-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.ca-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-left: 4px solid var(--brand-2); animation: fadeUp .45s var(--ease) both; transition: transform .25s var(--ease); }
+.ca-card.in { border-left-color: var(--accent); }
+.ca-card:hover { transform: translateY(-3px); }
+.ca-card h3 { margin: 0; font-size: 15px; color: var(--brand); }
+.ca-card p { margin: 0; font-size: 14px; line-height: 1.6; flex: 1; }
+.ca-src { font-size: 12.5px; color: var(--muted); } .ca-src a { color: var(--brand); }
+
+/* ---------- Mock test ---------- */
+.mock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.mock-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow); transition: transform .25s var(--ease), border-color .25s; }
+.mock-card:hover { transform: translateY(-4px); border-color: var(--brand); }
+.mock-icon { font-size: 32px; } .mock-card b { font-size: 17px; } .mock-card small { color: var(--muted); font-size: 13px; }
+.mock-best { font-size: 12.5px; font-weight: 700; color: var(--ok); }
+.mock-go { margin-top: 6px; font-weight: 800; color: var(--brand); }
+.quiz { max-width: 760px; margin: 0 auto; padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); animation: fadeUp .4s var(--ease) both; }
+.quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.quiz-timer { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--danger); }
+.quiz-progress { height: 6px; border-radius: 6px; background: var(--surface-2); margin: 14px 0 6px; overflow: hidden; }
+.quiz-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: width .4s var(--ease); }
+.quiz-count { color: var(--muted); font-size: 13px; margin: 6px 0; }
+.quiz-q { font-size: 19px; line-height: 1.5; margin: 6px 0 16px; }
+.quiz-opts { display: grid; gap: 10px; }
+.quiz-opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); font-size: 15px; transition: all .2s var(--ease); }
+.quiz-opt span { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; background: var(--surface-2); }
+.quiz-opt:hover:not(:disabled) { border-color: var(--brand); transform: translateX(3px); }
+.quiz-opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+.quiz-opt.wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+.quiz-fb { margin: 14px 0; padding: 12px 14px; border-radius: 12px; animation: fadeUp .3s var(--ease) both; }
+.quiz-fb.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); } .quiz-fb.no { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.quiz-fb p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.quiz-result { text-align: center; }
+.score-ring { --p: 0; width: 140px; height: 140px; margin: 10px auto 14px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand-2) calc(var(--p) * 1%), var(--surface-2) 0); animation: pop .6s var(--ease); }
+.score-ring span { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 28px; font-weight: 800; }
