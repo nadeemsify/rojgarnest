@@ -14,6 +14,7 @@ import { tagItem } from './tags.js';
 import { scrapeFlights } from './flights.js';
 import { enrichWithPdf } from './pdfinfo.js';
 import { buildSeo } from './seo.js';
+import { scrapeAffairs } from './affairs.js';
 import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar } from './exchanges.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
@@ -215,4 +216,5 @@ try { buildSeo(out); } catch (e) { console.log('✘ seo', e.message); }
 // Flights (OpenSky) — sirf poore run mein, ya `node scraper/run.js flights` se
 if (!only.length || only.includes('flights')) {
   try { await scrapeFlights(); } catch (e) { console.log('✘ flights', e.message); }
+  try { await scrapeAffairs(); } catch (e) { console.log('✘ affairs', e.message); }
 }

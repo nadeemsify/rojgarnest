@@ -33,12 +33,18 @@ jobs:
         run: |
           git config user.name "naukrinest-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add site/data/jobs.json site/data/flights.json site/data/routes.json scraper/cache/pdf-info.json site/naukri site/sitemap.xml site/robots.txt
+          git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/affairs.json scraper/cache/pdf-info.json site/naukri site/sitemap.xml site/robots.txt
           git diff --cached --quiet || git commit -m "Update jobs data"
           git pull --rebase -X theirs origin main || true
           git push
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
+      # GitHub kabhi-kabhi artifact turant nahi dhoondh pata — fail ho to 30 sec rukkar dobara
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4

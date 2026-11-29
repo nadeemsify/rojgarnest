@@ -156,7 +156,7 @@ export function buildSeo(data) {
 
   // sitemap.xml + robots.txt
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ['', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
+  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
   const urls = [...staticPages.map(u => [BASE + u, u === '' ? 'hourly' : 'monthly', u === '' ? '1.0' : '0.5']),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length).map(p => [BASE + 'naukri/' + p.file, 'daily', p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8'])];
