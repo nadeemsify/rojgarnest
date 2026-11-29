@@ -662,7 +662,7 @@ window.addEventListener('resize', () => { moveSegPill($('lang')); moveSegPill($(
 async function init() {
   $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
   applyText(); renderStateSelect(); renderSiteFooter($('siteFooter'));
-  $('serviceCards').innerHTML = serviceCardsHtml(); $('why').innerHTML = whyHtml(); $('browse').innerHTML = browseHtml();
+  $('serviceCards').innerHTML = serviceCardsHtml(); $('why').innerHTML = whyHtml(); $('browse').innerHTML = browseHtml(); renderAds();
   $('results').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
   try {
     const res = await fetch('data/jobs.json', { cache: 'no-cache' });

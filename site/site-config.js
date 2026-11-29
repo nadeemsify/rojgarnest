@@ -80,6 +80,31 @@ function browseHtml() {
     <p><a class="chip-clear" href="naukri/index.html"><span class="only-en">All states & categories →</span><span class="only-hi">सभी राज्य और श्रेणियाँ →</span></a></p>`;
 }
 
+// ===================================================================
+//  Advertisement — yahan ad jodein. Har ad par "विज्ञापन / Advertisement" label apne aap lagta hai.
+//  slot: 'home' (home page, cards ke neeche) | 'page' (Current Affairs, Mock Test, About... pages)
+//  until: is tareekh ke baad ad apne aap hat jayega (YYYY-MM-DD)
+//  Udaharan:
+//  { slot: 'home', img: 'assets/ads/abc-coaching.jpg', url: 'https://example.com', alt: { en: 'ABC Coaching — SSC batch', hi: 'ABC कोचिंग — SSC बैच' }, until: '2027-01-31' },
+// ===================================================================
+const ADS = [];
+
+// Site ka rule: betting / gambling / casino jaise ads kabhi nahi chalenge — ADS list mein galti se aa jayen to bhi yahin ruk jayenge
+const BANNED_AD = /bet|gambl|casino|satta|matka|rumm?y|poker|teen ?patti|lotter|jackpot|fantasy|1xbet|dafa|parimatch|aviator|जुआ|सट्टा|कसीनो|लॉटरी/i;
+function adHtml(slot) {
+  const today = new Date().toISOString().slice(0, 10);
+  const list = ADS.filter(a => a.slot === slot && (!a.until || a.until >= today) && !BANNED_AD.test([a.url, a.alt, a.title, a.img].join(' ')));
+  const label = '<span class="ad-label"><span class="only-hi">विज्ञापन</span><span class="only-en">Advertisement</span></span>';
+  if (list.length) {
+    const a = list[Math.floor(Math.random() * list.length)]; // kai ads hon to baari-baari
+    return `<div class="ad-box">${label}<a href="${a.url}" target="_blank" rel="sponsored noopener noreferrer">
+      <img src="${a.img}" alt="${(a.alt && (a.alt.en || a.alt.hi)) || 'Advertisement'}" loading="lazy"></a></div>`;
+  }
+  // Koi ad nahi: advertisers ke liye chhota sa box
+  return `<a class="ad-house" href="advertise.html">📣 <span class="only-hi">अपनी कोचिंग, किताबें या कोर्स लाखों नौकरी खोजने वालों तक पहुँचाएँ — <b>यहाँ विज्ञापन दें →</b></span><span class="only-en">Reach job seekers across India with your coaching, books or courses — <b>Advertise here →</b></span></a>`;
+}
+function renderAds() { document.querySelectorAll('[data-ad-slot]').forEach(el => { el.innerHTML = adHtml(el.dataset.adSlot); }); }
+
 // Footer — home page aur baaki sab pages par ek jaisa
 const FOOTER_LINKS = [
   { href: 'about.html', hi: 'हमारे बारे में', en: 'About Us' },
@@ -87,6 +112,7 @@ const FOOTER_LINKS = [
   { href: 'terms.html', hi: 'नियम और शर्तें', en: 'Terms and Conditions' },
   { href: 'privacy.html', hi: 'गोपनीयता नीति', en: 'Privacy Policy' },
   { href: 'contact.html', hi: 'संपर्क करें', en: 'Contact Us' },
+  { href: 'advertise.html', hi: 'विज्ञापन दें', en: 'Advertise with us' },
   { href: 'sitemap.html', hi: 'साइटमैप', en: 'Sitemap' },
 ];
 

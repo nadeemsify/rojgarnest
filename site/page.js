@@ -24,6 +24,10 @@
   renderSiteFooter(document.getElementById('siteFooter'));
   document.querySelectorAll('[data-fraud]').forEach(renderFraud);
   const why = document.getElementById('why'); if (why) why.innerHTML = whyHtml();
+  // Ad ki jagah (header ke neeche)
+  const hero = document.querySelector('.page-hero');
+  if (hero && !document.body.hasAttribute('data-no-ads') && !document.querySelector('[data-ad-slot]')) hero.insertAdjacentHTML('afterend', '<div class="wrap ad-slot" data-ad-slot="page"></div>');
+  renderAds();
 
   document.getElementById('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); });
   document.getElementById('themeBtn').addEventListener('click', e => {
