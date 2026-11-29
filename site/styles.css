@@ -472,4 +472,4 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .adv-ok, .adv-no { padding-left: 22px; }
 .adv-ban{margin:18px 0;padding:14px 16px;border-radius:14px;background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.55);color:inherit;line-height:1.6}
 .adv-ban b{color:#dc2626}
-[data-theme="dark"] .logo-full { content: url(assets/logo-header-dark.png); }
+[data-theme="dark"] .logo-full { content: url(assets/logo-header-dark.png?v=2); }

@@ -13,8 +13,8 @@
   document.getElementById('pageNav').innerHTML = `
     <div class="wrap">
       <a class="logo" href="index.html" aria-label="${SITE.name} — Home"><span class="logo-box">
-        <img class="logo-full" src="assets/logo-header.png" alt="${SITE.name} — ${SITE.tagline.en}">
-        <img class="logo-mini" src="assets/logo-icon-t.png" alt="${SITE.name}"></span></a>
+        <img class="logo-full" src="assets/logo-header.png?v=2" alt="${SITE.name} — ${SITE.tagline.en}">
+        <img class="logo-mini" src="assets/logo-icon-t.png?v=2" alt="${SITE.name}"></span></a>
       <div class="nav-actions">
         <a class="icon-btn" href="index.html">🏠 <span class="lang-label only-hi">होम</span><span class="lang-label only-en">Home</span></a>
         <button class="icon-btn" id="themeBtn" aria-label="Theme">${root.dataset.theme === 'dark' ? '☀️' : '🌙'}</button>

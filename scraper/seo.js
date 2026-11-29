@@ -81,15 +81,15 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <meta name="robots" content="${list.length || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JobSamaachaar">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png"><meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=2"><meta property="og:locale" content="hi_IN">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/logo-icon.png">
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2"><link rel="apple-touch-icon" href="../assets/logo-icon.png?v=2">
 <meta name="theme-color" content="#1f3f94">
 <link rel="stylesheet" href="../styles.css">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="logo" href="../index.html"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png" alt="JobSamaachaar — Sarkari + Private Naukri Ki Har Khabar"><img class="logo-mini" src="../assets/logo-icon-t.png" alt="JobSamaachaar"></span></a>
+<nav class="nav"><div class="wrap"><a class="logo" href="../index.html"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png?v=2" alt="JobSamaachaar — Sarkari + Private Naukri Ki Har Khabar"><img class="logo-mini" src="../assets/logo-icon-t.png?v=2" alt="JobSamaachaar"></span></a>
 <div class="nav-actions"><a class="icon-btn" href="../index.html">🏠 Home</a></div></div></nav>
 <header class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1><p>${esc(intro)}</p></div></header>
 <main class="page-body seo-page">
