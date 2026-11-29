@@ -13,6 +13,7 @@ import { categorize } from './category.js';
 import { tagItem } from './tags.js';
 import { scrapeFlights } from './flights.js';
 import { enrichWithPdf } from './pdfinfo.js';
+import { buildSeo } from './seo.js';
 import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar } from './exchanges.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
@@ -207,6 +208,9 @@ const by = k => items.reduce((m, i) => (m[i[k]] = (m[i[k]] || 0) + 1, m), {});
 console.log(`\nKul ${items.length} items →`, by('kind'), by('level'));
 console.log('Hataye gaye:', removed);
 console.log(`Saved: ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
+
+// Google ke liye state/category pages + sitemap.xml
+try { buildSeo(out); } catch (e) { console.log('✘ seo', e.message); }
 
 // Flights (OpenSky) — sirf poore run mein, ya `node scraper/run.js flights` se
 if (!only.length || only.includes('flights')) {

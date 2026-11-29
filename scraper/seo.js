@@ -1,0 +1,171 @@
+// SEO: Google ke liye static pages + sitemap.xml + robots.txt
+// Har state, category (10th pass, bank, railway...) aur prakar (admit card, result...) ka alag HTML page banta hai,
+// jisme naukriyan seedhe HTML mein hoti hain — Google inhe aasaani se padh kar search results mein dikhata hai.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = path.join(ROOT, 'site');
+export const BASE = 'https://nadeemsify.github.io/naukrinest/'; // domain lene par sirf yahan badlein
+const YEAR = new Date().getFullYear();
+
+const STATES = {
+  'Andhra Pradesh': 'आंध्र प्रदेश', 'Arunachal Pradesh': 'अरुणाचल प्रदेश', 'Assam': 'असम', 'Bihar': 'बिहार', 'Chhattisgarh': 'छत्तीसगढ़',
+  'Delhi': 'दिल्ली', 'Goa': 'गोवा', 'Gujarat': 'गुजरात', 'Haryana': 'हरियाणा', 'Himachal Pradesh': 'हिमाचल प्रदेश', 'Jammu & Kashmir': 'जम्मू और कश्मीर',
+  'Jharkhand': 'झारखंड', 'Karnataka': 'कर्नाटक', 'Kerala': 'केरल', 'Madhya Pradesh': 'मध्य प्रदेश', 'Maharashtra': 'महाराष्ट्र', 'Manipur': 'मणिपुर',
+  'Meghalaya': 'मेघालय', 'Mizoram': 'मिज़ोरम', 'Nagaland': 'नागालैंड', 'Odisha': 'ओडिशा', 'Punjab': 'पंजाब', 'Rajasthan': 'राजस्थान', 'Sikkim': 'सिक्किम',
+  'Tamil Nadu': 'तमिलनाडु', 'Telangana': 'तेलंगाना', 'Tripura': 'त्रिपुरा', 'Uttar Pradesh': 'उत्तर प्रदेश', 'Uttarakhand': 'उत्तराखंड', 'West Bengal': 'पश्चिम बंगाल',
+};
+const KINDS = {
+  job: ['latest-govt-jobs', 'Latest Govt Jobs & Sarkari Naukri', 'नई सरकारी नौकरी / भर्ती'],
+  admit: ['admit-card', 'Admit Card', 'एडमिट कार्ड'],
+  result: ['result', 'Sarkari Result', 'रिजल्ट'],
+  answerkey: ['answer-key', 'Answer Key', 'आंसर की'],
+  fair: ['rozgar-mela', 'Rozgar Mela / Job Fair', 'रोज़गार मेला'],
+  material: ['syllabus-previous-papers', 'Syllabus & Previous Year Papers', 'सिलेबस और पिछले प्रश्न पत्र'],
+};
+const TAGS = {
+  q10: ['10th-pass-jobs', '10th Pass Jobs', '10वीं पास नौकरी'], q12: ['12th-pass-jobs', '12th Pass Jobs', '12वीं पास नौकरी'],
+  grad: ['graduate-jobs', 'Graduate Jobs', 'ग्रेजुएट नौकरी'], btech: ['btech-engineering-jobs', 'B.Tech / Engineering Jobs', 'इंजीनियरिंग नौकरी'],
+  diploma: ['diploma-jobs', 'Diploma Jobs', 'डिप्लोमा नौकरी'], iti: ['iti-jobs', 'ITI Jobs', 'ITI नौकरी'], mba: ['mba-jobs', 'MBA Jobs', 'MBA नौकरी'],
+  ca: ['ca-jobs', 'CA Jobs', 'CA नौकरी'], phd: ['phd-jobs', 'PhD / Research Jobs', 'PhD नौकरी'], mbbs: ['doctor-mbbs-jobs', 'Doctor / MBBS Jobs', 'डॉक्टर नौकरी'],
+  nursing: ['nursing-jobs', 'Nursing Jobs', 'नर्सिंग नौकरी'], bank: ['bank-jobs', 'Bank Jobs', 'बैंक नौकरी'], railway: ['railway-jobs', 'Railway Jobs', 'रेलवे नौकरी'],
+  police: ['police-defence-jobs', 'Police & Defence Jobs', 'पुलिस / सेना भर्ती'], teacher: ['teacher-jobs', 'Teacher Jobs', 'शिक्षक भर्ती'],
+  hospital: ['hospital-medical-jobs', 'Hospital & Medical Jobs', 'अस्पताल / मेडिकल नौकरी'], itsec: ['it-software-jobs', 'IT & Software Jobs', 'IT सॉफ्टवेयर नौकरी'],
+  ssc: ['ssc-jobs', 'SSC Jobs', 'SSC भर्ती'], upsc: ['upsc-jobs', 'UPSC Jobs', 'UPSC भर्ती'], clerk: ['clerk-jobs', 'Clerk Jobs', 'क्लर्क भर्ती'],
+  apprentice: ['apprentice-jobs', 'Apprentice & Internship', 'अप्रेंटिस'], jr: ['junior-resident-jobs', 'Junior Resident Jobs', 'जूनियर रेज़िडेंट'],
+  sr: ['senior-resident-jobs', 'Senior Resident Jobs', 'सीनियर रेज़िडेंट'],
+};
+const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const sortKey = i => i.date || i.firstSeen || '';
+const KIND_LABEL = { job: 'भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', fair: 'रोज़गार मेला', material: 'स्टडी मटेरियल', notice: 'सूचना' };
+
+function itemHtml(it, orgs) {
+  const org = orgs[it.source]?.org?.en || it.company || '';
+  const facts = [
+    KIND_LABEL[it.kind], it.district ? `📍 ${it.district}` : (it.state ? `📍 ${it.state}` : ''),
+    it.vacancies ? `👥 ${it.vacancies} posts` : '', it.lastDate ? `⏳ Last date: ${fmt(it.lastDate)}` : '',
+    it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
+  ].filter(Boolean);
+  return `<li class="seo-item">
+  <h3><a href="../index.html#job=${it.id}">${esc(it.title)}</a></h3>
+  <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${esc(fmt(sortKey(it)))}</p>
+  ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
+  <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Official notification</a>${it.apply && it.apply !== it.url ? ` · <a href="${esc(it.apply)}" rel="nofollow noopener" target="_blank">Apply / official website</a>` : ''}</p>
+</li>`;
+}
+
+function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
+  const url = BASE + 'naukri/' + file;
+  const list = items.slice(0, 120);
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url, inLanguage: ['hi-IN', 'en-IN'],
+    isPartOf: { '@type': 'WebSite', name: 'NaukriNest', url: BASE },
+    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: BASE + 'index.html#job=' + it.id })) },
+  };
+  return `<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="keywords" content="${esc(keywords)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="${list.length || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NaukriNest">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/logo.webp"><meta property="og:locale" content="hi_IN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/logo-icon.png">
+<meta name="theme-color" content="#1f3f94">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="logo" href="../index.html"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png" alt="NaukriNest — Aapka Apna Job Portal"><img class="logo-mini" src="../assets/logo-icon-t.png" alt="NaukriNest"></span></a>
+<div class="nav-actions"><a class="icon-btn" href="../index.html">🏠 Home</a></div></div></nav>
+<header class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1><p>${esc(intro)}</p></div></header>
+<main class="page-body seo-page">
+  <article class="page-card">
+    <p class="seo-updated">Last updated: ${esc(fmt(new Date().toISOString().slice(0, 10)))} · ${list.length} updates</p>
+    ${list.length ? `<ul class="seo-list">${list.map(i => itemHtml(i, orgs)).join('\n')}</ul>` : '<p>Abhi koi update nahi — jald hi nayi jaankari aayegi.</p>'}
+    <p class="seo-note">ℹ️ NaukriNest केवल मुफ़्त जानकारी देता है — हम नौकरी की गारंटी नहीं देते, किसी भर्ती/परीक्षा में हमारी कोई भूमिका नहीं है और हम कोई शुल्क नहीं लेते। आवेदन से पहले आधिकारिक नोटिफ़िकेशन ज़रूर पढ़ें।</p>
+  </article>
+  <nav class="page-card seo-more" aria-label="More pages"><h2>और देखें / More</h2>__MORE__</nav>
+</main>
+<footer class="seo-foot"><div class="wrap">© ${YEAR} NaukriNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></div></footer>
+</body>
+</html>`;
+}
+
+export function buildSeo(data) {
+  const items = [...data.items].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const orgs = data.orgs || {};
+  const dir = path.join(SITE, 'naukri');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const pages = [];
+
+  // States
+  for (const [st, hi] of Object.entries(STATES)) {
+    const list = items.filter(i => i.state === st && ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind));
+    pages.push({
+      file: `${slug(st)}-sarkari-naukri.html`, group: 'state', label: `${st} (${hi})`,
+      title: `${st} Sarkari Naukri ${YEAR} — ${hi} सरकारी नौकरी, Latest Jobs, Admit Card, Result | NaukriNest`,
+      h1: `${st} Sarkari Naukri ${YEAR} — ${hi} की सरकारी व प्राइवेट नौकरियाँ`,
+      desc: `${st} (${hi}) की नई सरकारी और प्राइवेट नौकरियाँ ${YEAR}: भर्ती, एडमिट कार्ड, रिजल्ट, आंसर की, रोज़गार मेला — ज़िलेवार, आधिकारिक वेबसाइटों से रोज़ अपडेट।`,
+      keywords: `${st} sarkari naukri ${YEAR}, ${st} govt jobs, ${hi} सरकारी नौकरी, ${st} latest jobs, ${st} admit card, ${st} result, ${st} rozgar mela, ${st} private jobs, ${st} vacancy ${YEAR}`,
+      intro: `${hi} सरकार, ज़िला रोज़गार कार्यालय और ${st} की प्राइवेट कंपनियों की ताज़ा भर्तियाँ — आधिकारिक लिंक के साथ।`, items: list,
+    });
+  }
+  // Kinds
+  for (const [k, [file, en, hi]] of Object.entries(KINDS)) {
+    pages.push({
+      file: `${file}.html`, group: 'kind', label: `${en} (${hi})`,
+      title: `${en} ${YEAR} — ${hi} | Latest ${en} Updates | NaukriNest`,
+      h1: `${en} ${YEAR} — ${hi}`,
+      desc: `सबसे ताज़ा ${hi} ${YEAR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। Latest ${en} ${YEAR} with official links.`,
+      keywords: `${en.toLowerCase()} ${YEAR}, latest ${en.toLowerCase()}, ${hi}, sarkari ${en.toLowerCase()}, ${en.toLowerCase()} today, govt ${en.toLowerCase()} ${YEAR}`,
+      intro: `${hi} की सभी नई सूचनाएँ एक जगह — आधिकारिक नोटिफ़िकेशन लिंक के साथ।`, items: items.filter(i => i.kind === k),
+    });
+  }
+  // Tags / categories
+  for (const [t, [file, en, hi]] of Object.entries(TAGS)) {
+    pages.push({
+      file: `${file}.html`, group: 'tag', label: `${en} (${hi})`,
+      title: `${en} ${YEAR} — ${hi} | Govt & Private Vacancies | NaukriNest`,
+      h1: `${en} ${YEAR} — ${hi}`,
+      desc: `${hi} ${YEAR}: सरकारी और प्राइवेट ${en} की नई भर्तियाँ — योग्यता, पद, अंतिम तिथि और आधिकारिक आवेदन लिंक के साथ।`,
+      keywords: `${en.toLowerCase()} ${YEAR}, ${en.toLowerCase()} govt, ${en.toLowerCase()} private, ${hi}, latest ${en.toLowerCase()}, sarkari naukri ${en.toLowerCase()}`,
+      intro: `${hi} — केंद्र, राज्य और प्राइवेट कंपनियों की ताज़ा रिक्तियाँ।`, items: items.filter(i => (i.tags || []).includes(t) && ['job', 'fair'].includes(i.kind)),
+    });
+  }
+  // "More" links (internal linking — Google ke liye zaroori)
+  const moreHtml = ['state', 'kind', 'tag'].map(g => `<p class="seo-chips">${pages.filter(p => p.group === g).map(p => `<a href="${p.file}">${esc(p.label)}</a>`).join(' ')}</p>`).join('');
+  for (const p of pages) fs.writeFileSync(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
+  // Index of all SEO pages
+  fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({
+    file: 'index.html', title: `Sarkari Naukri ${YEAR} — State-wise, Qualification-wise Jobs | NaukriNest`, h1: `सभी राज्य और श्रेणियाँ — Sarkari Naukri ${YEAR}`,
+    desc: `राज्य-वार, योग्यता-वार (10वीं, 12वीं, ग्रेजुएट, B.Tech) और विभाग-वार सरकारी व प्राइवेट नौकरियाँ ${YEAR}।`, keywords: `sarkari naukri ${YEAR}, state wise govt jobs, qualification wise jobs`,
+    intro: 'अपना राज्य या श्रेणी चुनें।', items: [], orgs,
+  }).replace('__MORE__', moreHtml));
+
+  // sitemap.xml + robots.txt
+  const today = new Date().toISOString().slice(0, 10);
+  const staticPages = ['', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
+  const urls = [...staticPages.map(u => [BASE + u, u === '' ? 'hourly' : 'monthly', u === '' ? '1.0' : '0.5']),
+    // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
+    ...pages.filter(p => p.items.length).map(p => [BASE + 'naukri/' + p.file, 'daily', p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8'])];
+  fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f, p]) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
+  console.log(`🔎 SEO: ${pages.length + 1} pages + sitemap.xml (${urls.length} URLs)`);
+}
+
+// Seedha chalane par: maujooda jobs.json se pages banao
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  buildSeo(JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'jobs.json'), 'utf8')));
+}

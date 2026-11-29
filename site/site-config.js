@@ -34,6 +34,50 @@ function serviceCardsHtml() {
     <span class="svc-go">→</span></a>`).join('');
 }
 
+// ===================================================================
+//  Why NaukriNest — hamari khaasiyat (home page + About page)
+// ===================================================================
+const WHY_POINTS = [
+  { icon: '🏛️🏢', en: ['Government + Private jobs, together', 'Most job sites show only sarkari jobs or only private jobs. NaukriNest brings both — Central & State Government, PSUs, banks, hospitals, and openings from top private companies — on one page.'],
+    hi: ['सरकारी + प्राइवेट नौकरियाँ, एक साथ', 'ज़्यादातर साइटें या तो सिर्फ़ सरकारी या सिर्फ़ प्राइवेट नौकरी दिखाती हैं। NaukriNest पर केंद्र व राज्य सरकार, PSU, बैंक, अस्पताल और बड़ी प्राइवेट कंपनियों की भर्तियाँ — सब एक जगह।'] },
+  { icon: '📍', en: ['State & district-wise', 'Pick your state — and even your district — to see only what matters to you: state government jobs, Central jobs open to all, private openings near you, and Rozgar Melas from District Employment Exchanges.'],
+    hi: ['राज्य और ज़िले के हिसाब से', 'अपना राज्य — और ज़िला भी — चुनें: राज्य सरकार की नौकरियाँ, सभी के लिए खुली केंद्र सरकार की भर्तियाँ, आपके पास की प्राइवेट नौकरियाँ और ज़िला रोज़गार कार्यालयों के रोज़गार मेले।'] },
+  { icon: '✅', en: ['Straight from official sources', 'Every update is collected automatically from official commission, department, employment-exchange and company career websites — with the official notification and apply link. No rumours, no copy-paste.'],
+    hi: ['सीधे आधिकारिक स्रोतों से', 'हर जानकारी आयोगों, विभागों, रोज़गार कार्यालयों और कंपनियों की आधिकारिक वेबसाइटों से अपने आप ली जाती है — आधिकारिक नोटिफ़िकेशन और आवेदन लिंक के साथ। कोई अफ़वाह नहीं।'] },
+  { icon: '🔄', en: ['Updated daily, expired jobs removed', 'Our system checks sources every day. Jobs whose last date has passed or that companies have closed are removed automatically — so you never waste time on an old vacancy.'],
+    hi: ['रोज़ अपडेट, पुरानी नौकरियाँ अपने आप हटें', 'हमारा सिस्टम हर दिन स्रोत जाँचता है। जिनकी अंतिम तिथि निकल गई या जो बंद हो गईं, वे अपने आप हट जाती हैं — पुरानी भर्ती पर समय बर्बाद नहीं।'] },
+  { icon: '📄', en: ['Key details without opening the PDF', 'We read the notification PDF for you and show posts, age limit, application fee, qualification, salary and selection process right on the job card.'],
+    hi: ['PDF खोले बिना मुख्य जानकारी', 'हम आपके लिए नोटिफ़िकेशन PDF पढ़कर पद, आयु सीमा, आवेदन शुल्क, योग्यता, वेतन और चयन प्रक्रिया सीधे दिखाते हैं।'] },
+  { icon: '🎓', en: ['Find jobs by your qualification', 'Filter by 10th, 12th, ITI, Diploma, Graduate, B.Tech, MBA, CA, PhD, MBBS or Nursing — and by category like Bank, Railway, Police, Teacher, Hospital or IT.'],
+    hi: ['अपनी योग्यता से नौकरी खोजें', '10वीं, 12वीं, ITI, डिप्लोमा, ग्रेजुएट, B.Tech, MBA, CA, PhD, MBBS या नर्सिंग — और बैंक, रेलवे, पुलिस, शिक्षक, अस्पताल, IT जैसी श्रेणियों से छाँटें।'] },
+  { icon: '📚', en: ['More than jobs', 'Admit cards, results, answer keys, syllabus and previous papers, free official study platforms — plus Railway and Flight enquiry for your exam travel.'],
+    hi: ['नौकरी से भी ज़्यादा', 'एडमिट कार्ड, रिजल्ट, आंसर की, सिलेबस और पिछले प्रश्न पत्र, मुफ़्त आधिकारिक पढ़ाई प्लेटफ़ॉर्म — साथ में परीक्षा यात्रा के लिए रेलवे और फ़्लाइट इंक्वायरी।'] },
+  { icon: '🆓', en: ['100% free, honest and safe', 'No registration, no fees, no agents, no "guaranteed job" promises. Available in Hindi and English. We only share information — you always apply on the official website.'],
+    hi: ['100% मुफ़्त, ईमानदार और सुरक्षित', 'न रजिस्ट्रेशन, न फ़ीस, न एजेंट, न "पक्की नौकरी" का वादा। हिंदी और अंग्रेज़ी दोनों में। हम सिर्फ़ जानकारी देते हैं — आवेदन हमेशा आधिकारिक वेबसाइट पर।'] },
+];
+function whyHtml() {
+  return `<div class="why-head"><h2><span class="only-en">Why NaukriNest? What makes us different</span><span class="only-hi">NaukriNest क्यों? हम दूसरों से अलग कैसे हैं</span></h2>
+    <p><span class="only-en">One place for every job seeker in India — government and private, from your state to your district.</span><span class="only-hi">भारत के हर नौकरी खोजने वाले के लिए एक जगह — सरकारी और प्राइवेट, आपके राज्य से आपके ज़िले तक।</span></p></div>
+    <div class="why-grid">${WHY_POINTS.map(p => `<div class="why-card"><span class="why-icon">${p.icon}</span>
+      <h3><span class="only-en">${p.en[0]}</span><span class="only-hi">${p.hi[0]}</span></h3>
+      <p><span class="only-en">${p.en[1]}</span><span class="only-hi">${p.hi[1]}</span></p></div>`).join('')}</div>`;
+}
+
+// Home page: state / category ke SEO pages ke links (Google ke liye andar ke links)
+const BROWSE = {
+  states: ['Uttar Pradesh', 'Bihar', 'Rajasthan', 'Madhya Pradesh', 'Maharashtra', 'Haryana', 'Punjab', 'Delhi', 'Gujarat', 'West Bengal', 'Jharkhand', 'Odisha', 'Tamil Nadu', 'Karnataka', 'Telangana', 'Andhra Pradesh', 'Kerala', 'Assam', 'Uttarakhand', 'Himachal Pradesh', 'Chhattisgarh', 'Jammu & Kashmir'],
+  cats: [['10th-pass-jobs', '10th Pass'], ['12th-pass-jobs', '12th Pass'], ['graduate-jobs', 'Graduate'], ['btech-engineering-jobs', 'B.Tech / Engineering'], ['iti-jobs', 'ITI'], ['diploma-jobs', 'Diploma'],
+    ['bank-jobs', 'Bank'], ['railway-jobs', 'Railway'], ['police-defence-jobs', 'Police & Defence'], ['teacher-jobs', 'Teacher'], ['hospital-medical-jobs', 'Hospital & Medical'], ['it-software-jobs', 'IT & Software'],
+    ['ssc-jobs', 'SSC'], ['admit-card', 'Admit Card'], ['result', 'Result'], ['answer-key', 'Answer Key'], ['rozgar-mela', 'Rozgar Mela']],
+};
+const stSlug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function browseHtml() {
+  return `<h2><span class="only-en">Browse jobs by state & category</span><span class="only-hi">राज्य और श्रेणी के हिसाब से नौकरियाँ</span></h2>
+    <p class="seo-chips">${BROWSE.states.map(s => `<a href="naukri/${stSlug(s)}-sarkari-naukri.html">${s} Sarkari Naukri</a>`).join(' ')}</p>
+    <p class="seo-chips">${BROWSE.cats.map(([f, l]) => `<a href="naukri/${f}.html">${l} Jobs</a>`).join(' ')}</p>
+    <p><a class="chip-clear" href="naukri/index.html"><span class="only-en">All states & categories →</span><span class="only-hi">सभी राज्य और श्रेणियाँ →</span></a></p>`;
+}
+
 // Footer — home page aur baaki sab pages par ek jaisa
 const FOOTER_LINKS = [
   { href: 'about.html', hi: 'हमारे बारे में', en: 'About Us' },

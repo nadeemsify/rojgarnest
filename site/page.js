@@ -23,6 +23,7 @@
     </div>`;
   renderSiteFooter(document.getElementById('siteFooter'));
   document.querySelectorAll('[data-fraud]').forEach(renderFraud);
+  const why = document.getElementById('why'); if (why) why.innerHTML = whyHtml();
 
   document.getElementById('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); });
   document.getElementById('themeBtn').addEventListener('click', e => {

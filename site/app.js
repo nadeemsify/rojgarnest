@@ -581,10 +581,8 @@ function renderTicker() {
   $('tickerMove').innerHTML = html + html; // do baar — taaki loop bina jhatke chale
   // Raftaar: TICKER_SPEED pixel / second (kam = dheema). Aadhi chaudai = ek poora chakkar.
   const TICKER_SPEED = 35;
-  requestAnimationFrame(() => {
-    const half = $('tickerMove').scrollWidth / 2;
-    $('tickerMove').style.setProperty('--dur', Math.max(60, Math.round(half / TICKER_SPEED)) + 's');
-  });
+  const half = $('tickerMove').scrollWidth / 2; // innerHTML ke turant baad layout naap lete hain
+  $('tickerMove').style.setProperty('--dur', Math.max(60, Math.round((half || items.length * 750) / TICKER_SPEED)) + 's');
 }
 $('tickerMove').addEventListener('click', e => { const a = e.target.closest('[data-open]'); if (a) openItem(a.dataset.open); });
 
@@ -664,7 +662,7 @@ window.addEventListener('resize', () => { moveSegPill($('lang')); moveSegPill($(
 async function init() {
   $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
   applyText(); renderStateSelect(); renderSiteFooter($('siteFooter'));
-  $('serviceCards').innerHTML = serviceCardsHtml();
+  $('serviceCards').innerHTML = serviceCardsHtml(); $('why').innerHTML = whyHtml(); $('browse').innerHTML = browseHtml();
   $('results').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
   try {
     const res = await fetch('data/jobs.json', { cache: 'no-cache' });
@@ -677,6 +675,9 @@ async function init() {
   applyText(); renderStats(); render(); renderTicker();
   const m = location.hash.match(/job=([a-f0-9]+)/); if (m) openItem(m[1]);
   // Sitemap jaise links: index.html#tab=material&qtag=grad
+  // Google ke search box se aaye: ?q=SSC
+  const sq = new URLSearchParams(location.search).get('q');
+  if (sq) { S.q = sq; $('q').value = sq; S.searchAll = true; render(); $('main').scrollIntoView(); }
   const hp = new URLSearchParams(location.hash.slice(1));
   if (hp.get('tab') && TABS.includes(hp.get('tab'))) {
     S.tab = hp.get('tab'); S.ptag = hp.get('ptag') || ''; S.qtag = hp.get('qtag') || ''; render();
