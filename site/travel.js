@@ -49,7 +49,7 @@ const links = (title, list, note) => list.length ? `<section class="group">${hea
 // ---------------- Railway ----------------
 function renderRailway() {
   root.innerHTML = links(t('railT'), RAIL_LINKS, t('railNote')) +
-    `<p><a class="chip-clear" href="index.html#tab=job&ptag=railway">${t('railJobs')}</a></p>`;
+    `<p><a class="chip-clear" href="./#tab=job&ptag=railway">${t('railJobs')}</a></p>`;
 }
 
 // ---------------- Flights ----------------

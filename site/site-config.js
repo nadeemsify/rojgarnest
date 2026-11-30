@@ -11,13 +11,13 @@ const SITE = {
 
 // Header ka main menu — teen alag hisse: Naukriyan / Railway / Flights
 const MAIN_NAV = [
-  { href: 'index.html', icon: '💼', hi: 'नौकरियाँ', en: 'Jobs' },
+  { href: './', icon: '💼', hi: 'नौकरियाँ', en: 'Jobs' },
   { href: 'railway.html', icon: '🚆', hi: 'रेलवे', en: 'Railway' },
   { href: 'flights.html', icon: '✈️', hi: 'फ़्लाइट', en: 'Flights' },
 ];
 function mainNavHtml() {
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  return `<nav class="main-nav" aria-label="Main">${MAIN_NAV.map(l => `<a href="${l.href}" class="${here === l.href ? 'active' : ''}"><span>${l.icon}</span><span class="only-hi">${l.hi}</span><span class="only-en">${l.en}</span></a>`).join('')}</nav>`;
+  return `<nav class="main-nav" aria-label="Main">${MAIN_NAV.map(l => `<a href="${l.href}" class="${here === (l.href === './' ? 'index.html' : l.href) ? 'active' : ''}"><span>${l.icon}</span><span class="only-hi">${l.hi}</span><span class="only-en">${l.en}</span></a>`).join('')}</nav>`;
 }
 
 // Home page par bade service cards (Railway / Flights / Study)
@@ -27,7 +27,7 @@ function serviceCardsHtml() {
     { href: 'flights.html', cls: 'air', icon: '✈️', hi: ['फ़्लाइट इंक्वायरी', 'रूट खोजें · अभी उड़ रही फ़्लाइट · एयरलाइन ऑफ़र'], en: ['Flight Enquiry', 'Route finder · Flights in the air now · Airline offers'] },
     { href: 'current-affairs.html', cls: 'news', icon: '📰', hi: ['डेली करेंट अफेयर्स', 'आज की देश-दुनिया की मुख्य ख़बरें · श्रेणी के हिसाब से'], en: ['Daily Current Affairs', 'National & world events of the day · category-wise'] },
     { href: 'mock-test.html', cls: 'mock', icon: '📝', hi: ['फ्री मॉक टेस्ट', 'GK · संविधान · विज्ञान · गणित — उत्तर व व्याख्या के साथ'], en: ['Free Mock Tests', 'GK · Polity · Science · Maths — with answers'] },
-    { href: 'index.html#tab=material', cls: 'study', icon: '📚', hi: ['स्टडी मटेरियल', 'NCERT · सिलेबस · पिछले प्रश्न पत्र · मुफ़्त कोर्स'], en: ['Study Material', 'NCERT · Syllabus · Previous papers · Free courses'] },
+    { href: './#tab=material', cls: 'study', icon: '📚', hi: ['स्टडी मटेरियल', 'NCERT · सिलेबस · पिछले प्रश्न पत्र · मुफ़्त कोर्स'], en: ['Study Material', 'NCERT · Syllabus · Previous papers · Free courses'] },
   ];
   return cards.map(c => `<a class="svc ${c.cls}" href="${c.href}">
     <span class="svc-icon">${c.icon}</span>

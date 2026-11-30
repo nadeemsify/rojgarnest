@@ -54,7 +54,7 @@ function itemHtml(it, orgs) {
     it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
   ].filter(Boolean);
   return `<li class="seo-item">
-  <h3><a href="../index.html#job=${it.id}">${esc(it.title)}</a></h3>
+  <h3><a href="../#job=${it.id}">${esc(it.title)}</a></h3>
   <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${esc(fmt(sortKey(it)))}</p>
   ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
   <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Official notification</a>${it.apply && it.apply !== it.url ? ` · <a href="${esc(it.apply)}" rel="nofollow noopener" target="_blank">Apply / official website</a>` : ''}</p>
@@ -67,7 +67,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url, inLanguage: ['hi-IN', 'en-IN'],
     isPartOf: { '@type': 'WebSite', name: 'RojgarNest', url: BASE },
-    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: BASE + 'index.html#job=' + it.id })) },
+    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: BASE + '#job=' + it.id })) },
   };
   return `<!DOCTYPE html>
 <html lang="hi">
@@ -89,8 +89,8 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="logo" href="../index.html"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png?v=3" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.png?v=3" alt="RojgarNest"></span></a>
-<div class="nav-actions"><a class="icon-btn" href="../index.html">🏠 Home</a></div></div></nav>
+<nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png?v=3" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.png?v=3" alt="RojgarNest"></span></a>
+<div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
 <header class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1><p>${esc(intro)}</p></div></header>
 <main class="page-body seo-page">
   <article class="page-card">

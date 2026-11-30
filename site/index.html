@@ -2,6 +2,14 @@
 <html lang="hi" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script>
+if (location.pathname.endsWith('/index.html')) {
+  const home = new URL('./', location.href);
+  home.search = location.search;
+  home.hash = location.hash;
+  location.replace(home.href);
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RojgarNest — Sarkari Naukri 2026-27 & Private Jobs, Admit Card, Result</title>
 <meta name="description" content="RojgarNest: Government AND private jobs in one place — Sarkari Naukri 2026-27, state & district-wise vacancies, admit cards, results, answer keys, Rozgar Mela, 10th/12th/Graduate jobs. Free, daily updated from official sources. सरकारी व प्राइवेट नौकरी एक जगह।">
