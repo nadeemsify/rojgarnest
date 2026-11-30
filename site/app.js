@@ -678,11 +678,17 @@ async function init() {
   // Google ke search box se aaye: ?q=SSC
   const sq = new URLSearchParams(location.search).get('q');
   if (sq) { S.q = sq; $('q').value = sq; S.searchAll = true; render(); $('main').scrollIntoView(); }
-  const hp = new URLSearchParams(location.hash.slice(1));
-  if (hp.get('tab') && TABS.includes(hp.get('tab'))) {
-    S.tab = hp.get('tab'); S.ptag = hp.get('ptag') || ''; S.qtag = hp.get('qtag') || ''; render();
-    $('main').scrollIntoView();
-  }
+  // #tab=... — page khulte waqt bhi, aur home par hi card dabane par bhi (jaise Study Material card)
+  const applyHashTab = () => {
+    const hp = new URLSearchParams(location.hash.slice(1));
+    if (!hp.get('tab') || !TABS.includes(hp.get('tab'))) return;
+    S.tab = hp.get('tab'); S.ptag = hp.get('ptag') || ''; S.qtag = hp.get('qtag') || '';
+    S.searchAll = false; resetPaging(); render();
+    $('main').scrollIntoView({ behavior: 'smooth' });
+    history.replaceState(null, '', location.pathname + location.search); // agli baar dabane par bhi chale
+  };
+  applyHashTab();
+  window.addEventListener('hashchange', applyHashTab);
   notifyIfNew();
 }
 init();

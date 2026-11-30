@@ -1,16 +1,24 @@
-// Visitor counter: aaj ke aur kul visitors footer mein.
+// Digital visitor counter: aaj ke aur kul visitors footer mein (odometer jaise ghoomte digits).
 // Free counter service: Abacus (https://abacus.jasoncameron.dev). Isme signup nahi chahiye aur ye koi cookie nahi lagata.
 // Ek browser ko din mein sirf ek baar gina jata hai (localStorage mein aaj ki tareekh rakhte hain),
 // isliye page refresh karne se ginti nahi badhti.
 (function () {
   const API = 'https://abacus.jasoncameron.dev';
   const NS = 'rojgarnest-in';
-  // Bharat ka din (IST) — raat 12 baje naya din shuru
+  // Bharat ka din (IST): raat 12 baje naya din shuru
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const KEY = 'rn_visit_day';
   let seen = false;
   try { seen = localStorage.getItem(KEY) === today; } catch (e) {}
   const op = seen ? 'get' : 'hit';
+
+  // Digital font sirf counter ke liye
+  if (!document.querySelector('link[data-vc-font]')) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.dataset.vcFont = '1';
+    l.href = 'https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap';
+    document.head.appendChild(l);
+  }
 
   const num = async (key) => {
     try {
@@ -21,18 +29,46 @@
     } catch (e) { return null; }
   };
 
-  const fmt = n => n == null ? '—' : n.toLocaleString('en-IN');
+  // Ek digit = 0-9 ki khadi patti, jo sahi number tak ghoomti hai
+  const reel = () => `<span class="vc-d"><span class="vc-reel">${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}</span></span>`;
+  const digitsHtml = (len) => Array.from({ length: len }, reel).join('');
+
+  function setDigits(box, value, minLen) {
+    const s = value == null ? '' : String(value).padStart(minLen, '0');
+    const len = Math.max(minLen, s.length);
+    if (box.children.length !== len) box.innerHTML = digitsHtml(len);
+    [...box.children].forEach((d, i) => {
+      const n = s ? +s[i] : 0;
+      const reelEl = d.firstElementChild;
+      reelEl.style.transitionDelay = `${(len - i) * 90}ms`;
+      reelEl.style.transform = `translateY(-${n * 10}%)`;
+      d.classList.toggle('lead', !!s && i < len - String(value).length); // aage ke faltu zero halke
+    });
+    if (value == null) box.closest('.vc-box').classList.add('vc-off');
+  }
+
+  function shell(el) {
+    el.innerHTML = `
+      <div class="vc">
+        <div class="vc-head"><span class="vc-live"></span><span class="only-hi">लाइव विज़िटर</span><span class="only-en">Live visitors</span></div>
+        <div class="vc-row">
+          <div class="vc-box"><div class="vc-label">📅 <span class="only-hi">आज</span><span class="only-en">Today</span></div><div class="vc-digits" data-k="day">${digitsHtml(4)}</div></div>
+          <div class="vc-box vc-total"><div class="vc-label">🌐 <span class="only-hi">कुल</span><span class="only-en">Total</span></div><div class="vc-digits" data-k="total">${digitsHtml(7)}</div></div>
+        </div>
+      </div>`;
+    el.hidden = false;
+  }
 
   async function run() {
+    const els = document.querySelectorAll('[data-visits]');
+    els.forEach(shell);
     const [day, total] = await Promise.all([num('d' + today), num('total')]);
     if (!seen && day != null) { try { localStorage.setItem(KEY, today); } catch (e) {} }
-    document.querySelectorAll('[data-visits]').forEach(el => {
-      el.innerHTML = `<span class="v-ico">👁️</span>`
-        + `<span class="only-hi">आज के विज़िटर</span><span class="only-en">Today</span> <b>${fmt(day)}</b>`
-        + `<span class="v-sep">•</span>`
-        + `<span class="only-hi">कुल विज़िटर</span><span class="only-en">Total visitors</span> <b>${fmt(total)}</b>`;
-      el.hidden = false;
-    });
+    // Thoda ruk kar ghumao taaki animation dikhe
+    requestAnimationFrame(() => setTimeout(() => els.forEach(el => {
+      setDigits(el.querySelector('[data-k="day"]'), day, 4);
+      setDigits(el.querySelector('[data-k="total"]'), total, 7);
+    }), 120));
   }
 
   // Footer JS se banta hai, isliye poora page load hone ke baad chalao
