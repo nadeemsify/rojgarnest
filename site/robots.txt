@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rojgarnest.in/sitemap.xml
+Sitemap: https://www.rojgarnest.in/sitemap.xml
