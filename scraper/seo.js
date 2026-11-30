@@ -100,7 +100,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
   </article>
   <nav class="page-card seo-more" aria-label="More pages"><h2>और देखें / More</h2>__MORE__</nav>
 </main>
-<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></div></footer>
+<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a><div class="visits" data-visits hidden></div></div></footer><script src="../counter.js"></script>
 </body>
 </html>`;
 }
