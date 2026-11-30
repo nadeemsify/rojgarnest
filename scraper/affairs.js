@@ -9,7 +9,7 @@ import { load } from 'cheerio';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site', 'data', 'affairs.json');
 // Wikimedia ki policy: bot apna naam aur contact link bataye
-const WIKI_UA = 'RojgarNestBot/1.0 (https://nadeemsify.github.io/rojgarnest/contact.html)';
+const WIKI_UA = 'RojgarNestBot/1.0 (https://rojgarnest.in/contact.html)';
 const DAYS = 7;
 
 const CAT_HI = {

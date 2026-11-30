@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nadeemsify.github.io/rojgarnest/sitemap.xml
+Sitemap: https://rojgarnest.in/sitemap.xml
