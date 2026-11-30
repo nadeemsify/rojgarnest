@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
-export const BASE = 'https://nadeemsify.github.io/jobsamaachaar/'; // domain lene par sirf yahan badlein
+export const BASE = 'https://nadeemsify.github.io/rojgarnest/'; // domain lene par sirf yahan badlein
 const YEAR = new Date().getFullYear();
 // Titles mein "2026-27"; keywords mein dono saal ("2026" aur "2027") — har saal apne aap aage badhega
 const YR = `${YEAR}-${String(YEAR + 1).slice(-2)}`;
