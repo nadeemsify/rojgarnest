@@ -507,3 +507,23 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .vc::before, .vc-live { animation: none; } .vc-reel { transition: none; } }
 .vc-head .only-hi { letter-spacing: 0; font-size: 12.5px; text-transform: none; }
 @media (max-width: 520px) { .vc-box { flex: 1 1 100%; } .vc-digits { justify-content: center; } }
+
+/* Counter footer mein right side */
+.foot-bar { align-items: center; }
+.foot-left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.foot-bar > .visits { margin: 0 0 0 auto; }
+.seo-foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.seo-foot .visits { margin: 0 0 0 auto; }
+@media (max-width: 720px) { .foot-bar { flex-direction: column; align-items: stretch; } .foot-bar > .visits, .seo-foot .visits { margin: 8px auto 0; } }
+/* Compact counter: ek line, chhote tiles */
+.vc { display: inline-flex; align-items: center; gap: 10px; padding: 7px 10px 7px 12px; border-radius: 14px; }
+.vc-row { display: contents; }
+.vc-box { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 8px; border-radius: 10px; }
+.vc-label { margin: 0; font-size: 11px; white-space: nowrap; }
+.vc-digits { gap: 2px; }
+.vc-d { width: 17px; height: 25px; border-radius: 5px; }
+.vc-reel i { height: 25px; line-height: 25px; font-size: 13.5px; }
+@media (max-width: 520px) { .vc { display: inline-flex; } .vc-box { flex: 0 0 auto; } .vc-d { width: 15px; height: 23px; } .vc-reel i { height: 23px; line-height: 23px; font-size: 12.5px; } }
+@media (max-width: 380px) { .vc { flex-wrap: wrap; justify-content: center; } }
+@media (min-width: 721px) { .foot-bar { padding-right: 78px; } } /* upar jaane wala button counter ko na dhake */
+@media (max-width: 720px) { .foot-bar { padding-bottom: 80px; } }

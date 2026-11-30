@@ -49,12 +49,10 @@
 
   function shell(el) {
     el.innerHTML = `
-      <div class="vc">
-        <div class="vc-head"><span class="vc-live"></span><span class="only-hi">लाइव विज़िटर</span><span class="only-en">Live visitors</span></div>
-        <div class="vc-row">
-          <div class="vc-box"><div class="vc-label">📅 <span class="only-hi">आज</span><span class="only-en">Today</span></div><div class="vc-digits" data-k="day">${digitsHtml(4)}</div></div>
-          <div class="vc-box vc-total"><div class="vc-label">🌐 <span class="only-hi">कुल</span><span class="only-en">Total</span></div><div class="vc-digits" data-k="total">${digitsHtml(7)}</div></div>
-        </div>
+      <div class="vc" title="Live visitors">
+        <span class="vc-live"></span>
+        <div class="vc-box"><span class="vc-label"><span class="only-hi">आज</span><span class="only-en">Today</span></span><div class="vc-digits" data-k="day">${digitsHtml(4)}</div></div>
+        <div class="vc-box vc-total"><span class="vc-label"><span class="only-hi">कुल</span><span class="only-en">Total</span></span><div class="vc-digits" data-k="total">${digitsHtml(7)}</div></div>
       </div>`;
     el.hidden = false;
   }
