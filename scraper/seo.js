@@ -66,7 +66,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
   const list = items.slice(0, 120);
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url, inLanguage: ['hi-IN', 'en-IN'],
-    isPartOf: { '@type': 'WebSite', name: 'JobSamaachaar', url: BASE },
+    isPartOf: { '@type': 'WebSite', name: 'RojgarNest', url: BASE },
     mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: BASE + 'index.html#job=' + it.id })) },
   };
   return `<!DOCTYPE html>
@@ -79,28 +79,28 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <meta name="keywords" content="${esc(expandKw(keywords))}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${list.length || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="JobSamaachaar">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=2"><meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta property="og:locale" content="hi_IN">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="../assets/favicon.png?v=2"><link rel="apple-touch-icon" href="../assets/logo-icon.png?v=2">
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link rel="apple-touch-icon" href="../assets/logo-icon.png?v=3">
 <meta name="theme-color" content="#1f3f94">
 <link rel="stylesheet" href="../styles.css">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="logo" href="../index.html"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png?v=2" alt="JobSamaachaar — Sarkari + Private Naukri Ki Har Khabar"><img class="logo-mini" src="../assets/logo-icon-t.png?v=2" alt="JobSamaachaar"></span></a>
+<nav class="nav"><div class="wrap"><a class="logo" href="../index.html"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png?v=3" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.png?v=3" alt="RojgarNest"></span></a>
 <div class="nav-actions"><a class="icon-btn" href="../index.html">🏠 Home</a></div></div></nav>
 <header class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1><p>${esc(intro)}</p></div></header>
 <main class="page-body seo-page">
   <article class="page-card">
     <p class="seo-updated">Last updated: ${esc(fmt(new Date().toISOString().slice(0, 10)))} · ${list.length} updates</p>
     ${list.length ? `<ul class="seo-list">${list.map(i => itemHtml(i, orgs)).join('\n')}</ul>` : '<p>Abhi koi update nahi — jald hi nayi jaankari aayegi.</p>'}
-    <p class="seo-note">ℹ️ JobSamaachaar केवल मुफ़्त जानकारी देता है — हम नौकरी की गारंटी नहीं देते, किसी भर्ती/परीक्षा में हमारी कोई भूमिका नहीं है और हम कोई शुल्क नहीं लेते। आवेदन से पहले आधिकारिक नोटिफ़िकेशन ज़रूर पढ़ें।</p>
+    <p class="seo-note">ℹ️ RojgarNest केवल मुफ़्त जानकारी देता है — हम नौकरी की गारंटी नहीं देते, किसी भर्ती/परीक्षा में हमारी कोई भूमिका नहीं है और हम कोई शुल्क नहीं लेते। आवेदन से पहले आधिकारिक नोटिफ़िकेशन ज़रूर पढ़ें।</p>
   </article>
   <nav class="page-card seo-more" aria-label="More pages"><h2>और देखें / More</h2>__MORE__</nav>
 </main>
-<footer class="seo-foot"><div class="wrap">© ${YEAR} JobSamaachaar · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></div></footer>
+<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></div></footer>
 </body>
 </html>`;
 }
@@ -118,7 +118,7 @@ export function buildSeo(data) {
     const list = items.filter(i => i.state === st && ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind));
     pages.push({
       file: `${slug(st)}-sarkari-naukri.html`, group: 'state', label: `${st} (${hi})`,
-      title: `${st} Sarkari Naukri ${YR} — ${hi} सरकारी नौकरी, Latest Jobs, Admit Card, Result | JobSamaachaar`,
+      title: `${st} Sarkari Naukri ${YR} — ${hi} सरकारी नौकरी, Latest Jobs, Admit Card, Result | RojgarNest`,
       h1: `${st} Sarkari Naukri ${YR} — ${hi} की सरकारी व प्राइवेट नौकरियाँ`,
       desc: `${st} (${hi}) की नई सरकारी और प्राइवेट नौकरियाँ ${YR}: भर्ती, एडमिट कार्ड, रिजल्ट, आंसर की, रोज़गार मेला — ज़िलेवार, आधिकारिक वेबसाइटों से रोज़ अपडेट।`,
       keywords: `${st} sarkari naukri %Y%, ${st} govt jobs, ${hi} सरकारी नौकरी, ${st} latest jobs, ${st} admit card, ${st} result, ${st} rozgar mela, ${st} private jobs, ${st} vacancy %Y%`,
@@ -129,7 +129,7 @@ export function buildSeo(data) {
   for (const [k, [file, en, hi]] of Object.entries(KINDS)) {
     pages.push({
       file: `${file}.html`, group: 'kind', label: `${en} (${hi})`,
-      title: `${en} ${YR} — ${hi} | Latest ${en} Updates | JobSamaachaar`,
+      title: `${en} ${YR} — ${hi} | Latest ${en} Updates | RojgarNest`,
       h1: `${en} ${YR} — ${hi}`,
       desc: `सबसे ताज़ा ${hi} ${YR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। Latest ${en} ${YR} with official links.`,
       keywords: `${en.toLowerCase()} %Y%, latest ${en.toLowerCase()}, ${hi}, sarkari ${en.toLowerCase()}, ${en.toLowerCase()} today, govt ${en.toLowerCase()} %Y%`,
@@ -140,7 +140,7 @@ export function buildSeo(data) {
   for (const [t, [file, en, hi]] of Object.entries(TAGS)) {
     pages.push({
       file: `${file}.html`, group: 'tag', label: `${en} (${hi})`,
-      title: `${en} ${YR} — ${hi} | Govt & Private Vacancies | JobSamaachaar`,
+      title: `${en} ${YR} — ${hi} | Govt & Private Vacancies | RojgarNest`,
       h1: `${en} ${YR} — ${hi}`,
       desc: `${hi} ${YR}: सरकारी और प्राइवेट ${en} की नई भर्तियाँ — योग्यता, पद, अंतिम तिथि और आधिकारिक आवेदन लिंक के साथ।`,
       keywords: `${en.toLowerCase()} %Y%, ${en.toLowerCase()} govt, ${en.toLowerCase()} private, ${hi}, latest ${en.toLowerCase()}, sarkari naukri ${en.toLowerCase()}`,
@@ -152,7 +152,7 @@ export function buildSeo(data) {
   for (const p of pages) fs.writeFileSync(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
   // Index of all SEO pages
   fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({
-    file: 'index.html', title: `Sarkari Naukri ${YR} — State-wise, Qualification-wise Jobs | JobSamaachaar`, h1: `सभी राज्य और श्रेणियाँ — Sarkari Naukri ${YR}`,
+    file: 'index.html', title: `Sarkari Naukri ${YR} — State-wise, Qualification-wise Jobs | RojgarNest`, h1: `सभी राज्य और श्रेणियाँ — Sarkari Naukri ${YR}`,
     desc: `राज्य-वार, योग्यता-वार (10वीं, 12वीं, ग्रेजुएट, B.Tech) और विभाग-वार सरकारी व प्राइवेट नौकरियाँ ${YR}।`, keywords: `sarkari naukri ${YR}, state wise govt jobs, qualification wise jobs`,
     intro: 'अपना राज्य या श्रेणी चुनें।', items: [], orgs,
   }).replace('__MORE__', moreHtml));

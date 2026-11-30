@@ -1,4 +1,4 @@
-# JobSamaachaar — Sarkari + Private Naukri Ki Har Khabar
+# RojgarNest — Sarkari + Private Jobs
 
 Sarkari aur private naukriyan, admit card, result aur answer key. Saara data official websites aur companies ke career pages se apne aap aata hai.
 

@@ -1,5 +1,5 @@
 // Rajya ke rozgar / employment exchange portals ke parsers.
-// Har parser poori jaankari laata hai taaki candidate ko JobSamaachaar par hi sab dikhe:
+// Har parser poori jaankari laata hai taaki candidate ko RojgarNest par hi sab dikhe:
 // post, padon ki sankhya, company, yogyata, salary, experience, jila (district), antim tithi.
 import { load } from 'cheerio';
 import { fetchText } from './fetch.js';

@@ -1,4 +1,4 @@
-# JobSamaachaar — aapke PC se roz ka update.
+# RojgarNest — aapke PC se roz ka update.
 # GitHub ke videshi server se kai Bharatiya sarkari sites nahi khulti, isliye ye script
 # aapke PC (Bharat ke internet) se saare sources padhti hai aur naya data GitHub par bhej deti hai.
 # GitHub us data se website apne aap dobara publish kar deta hai.

@@ -2,8 +2,8 @@
 //  Website ki basic jaankari — yahan badlein, har page par apne aap lagu hogi
 // ===================================================================
 const SITE = {
-  name: 'JobSamaachaar',
-  tagline: { hi: 'सरकारी + प्राइवेट नौकरी की हर ख़बर', en: 'Sarkari + Private Naukri Ki Har Khabar' },
+  name: 'RojgarNest',
+  tagline: { hi: 'सरकारी + प्राइवेट नौकरी की हर ख़बर', en: 'Sarkari + Private Jobs' },
   startYear: 2026,
   // Contact page par dikhne wala email. Khaali ho to "jald update hoga" dikhega.
   contactEmail: '',
@@ -37,11 +37,11 @@ function serviceCardsHtml() {
 }
 
 // ===================================================================
-//  Why JobSamaachaar — hamari khaasiyat (home page + About page)
+//  Why RojgarNest — hamari khaasiyat (home page + About page)
 // ===================================================================
 const WHY_POINTS = [
-  { icon: '🏛️🏢', en: ['Government + Private jobs, together', 'Most job sites show only sarkari jobs or only private jobs. JobSamaachaar brings both — Central & State Government, PSUs, banks, hospitals, and openings from top private companies — on one page.'],
-    hi: ['सरकारी + प्राइवेट नौकरियाँ, एक साथ', 'ज़्यादातर साइटें या तो सिर्फ़ सरकारी या सिर्फ़ प्राइवेट नौकरी दिखाती हैं। JobSamaachaar पर केंद्र व राज्य सरकार, PSU, बैंक, अस्पताल और बड़ी प्राइवेट कंपनियों की भर्तियाँ — सब एक जगह।'] },
+  { icon: '🏛️🏢', en: ['Government + Private jobs, together', 'Most job sites show only sarkari jobs or only private jobs. RojgarNest brings both — Central & State Government, PSUs, banks, hospitals, and openings from top private companies — on one page.'],
+    hi: ['सरकारी + प्राइवेट नौकरियाँ, एक साथ', 'ज़्यादातर साइटें या तो सिर्फ़ सरकारी या सिर्फ़ प्राइवेट नौकरी दिखाती हैं। RojgarNest पर केंद्र व राज्य सरकार, PSU, बैंक, अस्पताल और बड़ी प्राइवेट कंपनियों की भर्तियाँ — सब एक जगह।'] },
   { icon: '📍', en: ['State & district-wise', 'Pick your state — and even your district — to see only what matters to you: state government jobs, Central jobs open to all, private openings near you, and Rozgar Melas from District Employment Exchanges.'],
     hi: ['राज्य और ज़िले के हिसाब से', 'अपना राज्य — और ज़िला भी — चुनें: राज्य सरकार की नौकरियाँ, सभी के लिए खुली केंद्र सरकार की भर्तियाँ, आपके पास की प्राइवेट नौकरियाँ और ज़िला रोज़गार कार्यालयों के रोज़गार मेले।'] },
   { icon: '✅', en: ['Straight from official sources', 'Every update is collected automatically from official commission, department, employment-exchange and company career websites — with the official notification and apply link. No rumours, no copy-paste.'],
@@ -58,7 +58,7 @@ const WHY_POINTS = [
     hi: ['100% मुफ़्त, ईमानदार और सुरक्षित', 'न रजिस्ट्रेशन, न फ़ीस, न एजेंट, न "पक्की नौकरी" का वादा। हिंदी और अंग्रेज़ी दोनों में। हम सिर्फ़ जानकारी देते हैं — आवेदन हमेशा आधिकारिक वेबसाइट पर।'] },
 ];
 function whyHtml() {
-  return `<div class="why-head"><h2><span class="only-en">Why JobSamaachaar? What makes us different</span><span class="only-hi">JobSamaachaar क्यों? हम दूसरों से अलग कैसे हैं</span></h2>
+  return `<div class="why-head"><h2><span class="only-en">Why RojgarNest? What makes us different</span><span class="only-hi">RojgarNest क्यों? हम दूसरों से अलग कैसे हैं</span></h2>
     <p><span class="only-en">One place for every job seeker in India — government and private, from your state to your district.</span><span class="only-hi">भारत के हर नौकरी खोजने वाले के लिए एक जगह — सरकारी और प्राइवेट, आपके राज्य से आपके ज़िले तक।</span></p></div>
     <div class="why-grid">${WHY_POINTS.map(p => `<div class="why-card"><span class="why-icon">${p.icon}</span>
       <h3><span class="only-en">${p.en[0]}</span><span class="only-hi">${p.hi[0]}</span></h3>
@@ -166,7 +166,7 @@ function renderSiteFooter(el) {
       <p class="only-en fraud-line">⚠️ We charge no fees, run no funding campaigns and have no agents or employees. Report anyone demanding money in our name to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
     </div>
     <div class="wrap foot-bar">
-      <div class="copy"><img src="assets/logo-icon-t.png?v=2" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
+      <div class="copy"><img src="assets/logo-icon-t.png?v=3" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
       <nav class="foot-links" aria-label="Footer">${FOOTER_LINKS.map(l => `<a href="${l.href}"><span class="only-hi">${l.hi}</span><span class="only-en">${l.en}</span></a>`).join('')}</nav>
     </div>`;
 }
