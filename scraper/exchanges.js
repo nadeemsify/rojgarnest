@@ -57,6 +57,9 @@ export async function wbEmploymentBank(src) {
 }
 
 // ---- Tamil Nadu: rozgar mele (Job Fairs), jile ke hisaab se ----
+// Tamil Nadu ke 38 zile
+const TN_DISTRICTS = ["Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kancheepuram","Kanniyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"];
+
 export async function tnJobFairs(src) {
   const url = 'https://www.tnprivatejobs.tn.gov.in/Home/job_mela';
   const $ = load(await fetchText(url));
@@ -67,8 +70,9 @@ export async function tnJobFairs(src) {
     const box = clean($(a).closest('div').text()).replace(name, '').replace(/Read more\s*\.*/gi, '').trim();
     // Jile ka naam: venue mein ", Dindigul ," jaisa, warna title ka pehla shabd
     // Jile ka naam: mele ke naam ka pehla shabd ("DINDIGUL MEGA JOB FAIR" → Dindigul)
-    const w = name.split(/[\s-]+/)[0];
-    const district = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    // Sirf asli TN zila maano ("MEGA JOB FAIR" jaise naam mein zila nahi hota)
+    const district = TN_DISTRICTS.find(d => new RegExp('\\b' + d.replace(/ /g, '\\s*') + '\\b', 'i').test(name))
+      || TN_DISTRICTS.find(d => new RegExp('\\b' + d.replace(/ /g, '\\s*') + '\\b', 'i').test(box)) || null;
     out.push({
       title: name, kind: 'fair', url: new URL(href, url).href, apply: 'https://www.tnprivatejobs.tn.gov.in/Auth/Auth/ca_login',
       venue: box.slice(0, 240) || null, district, state: 'Tamil Nadu', date: findDate(name) || findDate(box),

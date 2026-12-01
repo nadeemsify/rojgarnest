@@ -7,11 +7,12 @@ export const REGION_CODES = {
   MP: 'Madhya Pradesh', MH: 'Maharashtra', MN: 'Manipur', ML: 'Meghalaya', MZ: 'Mizoram', NL: 'Nagaland',
   OR: 'Odisha', OD: 'Odisha', PB: 'Punjab', RJ: 'Rajasthan', SK: 'Sikkim', TN: 'Tamil Nadu', TG: 'Telangana', TS: 'Telangana',
   TR: 'Tripura', UP: 'Uttar Pradesh', UT: 'Uttarakhand', UK: 'Uttarakhand', WB: 'West Bengal', DL: 'Delhi', JK: 'Jammu & Kashmir',
+  CH: 'Chandigarh', LA: 'Ladakh', PY: 'Puducherry', AN: 'Andaman & Nicobar Islands', LD: 'Lakshadweep', DH: 'Dadra & Nagar Haveli and Daman & Diu', DN: 'Dadra & Nagar Haveli and Daman & Diu', DD: 'Dadra & Nagar Haveli and Daman & Diu',
 };
 
 // Shehar → rajya. Lambe naam pehle (taaki "navi mumbai" jaisa sahi mile).
 const CITIES = {
-  'Andhra Pradesh': 'visakhapatnam vishakapatnam vizag vijayawada guntur nellore kurnool tirupati kakinada rajahmundry rajamahendravaram anantapur kadapa eluru ongole srikakulam vizianagaram machilipatnam andhra',
+  'Andhra Pradesh': 'visakhapatnam vishakapatnam vizag vijayawada guntur nellore kurnool tirupati kakinada rajahmundry rajamahendravaram anantapur kadapa eluru ongole srikakulam vizianagaram machilipatnam sriharikota andhra',
   'Arunachal Pradesh': 'itanagar arunachal',
   'Assam': 'guwahati dibrugarh silchar jorhat tezpur nagaon tinsukia assam',
   'Bihar': 'patna gaya bhagalpur muzaffarpur darbhanga purnia arrah begusarai katihar hajipur bihar sharif chapra sasaram motihari bihar',
@@ -19,7 +20,7 @@ const CITIES = {
   'Delhi': 'new delhi delhi',
   'Goa': 'panaji panjim margao vasco goa',
   'Gujarat': 'ahmedabad gandhinagar surat vadodara baroda rajkot bhavnagar jamnagar junagadh anand bharuch vapi sanand mehsana morbi gujarat',
-  'Haryana': 'gurugram gurgaon faridabad panipat ambala karnal hisar rohtak sonipat yamunanagar panchkula kurukshetra manesar bahadurgarh rewari haryana',
+  'Haryana': 'gurugram gurgaon faridabad panipat ambala karnal hisar rohtak sonipat yamunanagar panchkula kurukshetra sonepat kundli manesar bahadurgarh rewari haryana',
   'Himachal Pradesh': 'shimla solan baddi dharamshala mandi kullu himachal',
   'Jharkhand': 'ranchi jamshedpur dhanbad bokaro deoghar hazaribagh giridih jharkhand',
   'Jammu & Kashmir': 'srinagar jammu anantnag baramulla kashmir',
@@ -40,13 +41,19 @@ const CITIES = {
   'Tripura': 'agartala tripura',
   'Uttar Pradesh': 'greater noida noida lucknow kanpur ghaziabad agra varanasi prayagraj allahabad meerut moradabad bareilly aligarh gorakhpur jhansi mathura saharanpur firozabad ayodhya uttar pradesh',
   'Uttarakhand': 'dehradun haridwar roorkee haldwani rudrapur rishikesh uttarakhand',
+  'Chandigarh': 'chandigarh',
+  'Ladakh': 'leh kargil ladakh',
+  'Puducherry': 'puducherry pondicherry karaikal yanam',
+  'Andaman & Nicobar Islands': 'port blair andaman nicobar',
+  'Lakshadweep': 'kavaratti lakshadweep',
+  'Dadra & Nagar Haveli and Daman & Diu': 'silvassa daman diu dadra',
   'West Bengal': 'kolkata calcutta kalyani howrah durgapur asansol siliguri bardhaman burdwan kharagpur haldia salt lake west bengal',
 };
 // Ek hi naam do jagah ho to galti na ho: "bihar sharif" Bihar mein; "hosur road" Karnataka (Bengaluru) mein, "hosur" Tamil Nadu.
 const PAIRS = [];
 for (const [state, list] of Object.entries(CITIES)) {
   // do-shabd wale naam alag pehchane: list mein known multi-word names
-  const multi = ['navi mumbai', 'new delhi', 'greater noida', 'uttar pradesh', 'madhya pradesh', 'west bengal', 'tamil nadu', 'salt lake', 'electronic city', 'hosur road', 'sri ganganagar', 'bihar sharif', 'chhatrapati sambhajinagar'];
+  const multi = ['navi mumbai', 'new delhi', 'greater noida', 'uttar pradesh', 'madhya pradesh', 'west bengal', 'tamil nadu', 'salt lake', 'electronic city', 'hosur road', 'sri ganganagar', 'bihar sharif', 'chhatrapati sambhajinagar', 'port blair'];
   let rest = ' ' + list + ' ';
   for (const m of multi) if (rest.includes(' ' + m + ' ')) { PAIRS.push([m, state]); rest = rest.replace(' ' + m + ' ', ' '); }
   rest.trim().split(/\s+/).forEach(c => c && PAIRS.push([c, state]));

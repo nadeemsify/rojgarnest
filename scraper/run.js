@@ -11,10 +11,12 @@ import { extractLinks, classify, findDate } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
 import { categorize } from './category.js';
 import { tagItem } from './tags.js';
+import { placeOf } from './place.js';
 import { scrapeFlights } from './flights.js';
 import { enrichWithPdf } from './pdfinfo.js';
 import { buildSeo } from './seo.js';
 import { scrapeAffairs } from './affairs.js';
+import { scrapeAdmissions } from './admissions.js';
 import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar } from './exchanges.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
@@ -113,6 +115,7 @@ const PARSERS = {
   },
 };
 
+
 // ---------------- Chalao ----------------
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { items: [] };
 const prevById = new Map(prev.items.map(i => [i.id, i]));
@@ -130,10 +133,11 @@ await Promise.all(sources.map(async src => {
       const id = hash(src.id + '|' + r.url + '|' + r.title);
       if (seen.has(id)) continue; seen.add(id);
       const old = prevById.get(id);
+      const place = placeOf(src, r);
       fresh.push({
         // Parser khud level/state bata sakta hai (jaise HREX mein kendra + rajya dono jobs)
-        id, source: src.id, level: r.level || src.level, dept: src.dept,
-        state: (r.level || src.level) === 'state' ? (r.state || src.state) : (r.state || null),
+        id, source: src.id, level: place.level, dept: src.dept,
+        state: place.state, states: place.states,
         kind: r.kind, title: r.title, url: r.url, isPdf: !!r.isPdf || undefined,
         // Agar notice ka link khud online form / registration portal hai, wahi "Apply" link banega
         apply: r.apply || (!r.isPdf && /ibpsreg|apply|registration|onlineform|online-application|recruitment\.|hryssc|mponline|ojas|apscrecruitment|pscwbapplication|\/login/i.test(r.url) ? r.url : null) || src.apply || src.site,
@@ -201,6 +205,8 @@ const out = {
   updatedAt: new Date().toISOString(), firstRun: prev.firstRun || today,
   sources: [...prevStatus.values()],
   orgs: Object.fromEntries(SOURCES.map(s => [s.id, { org: s.org, site: s.site, level: s.level, state: s.state || null }])),
+  // UI mein state/district/sector/field breakdown isi canonical snapshot se banta hai.
+  summary: { scope: 'job', total: items.filter(i => i.kind === 'job').length, govt: items.filter(i => i.kind === 'job' && i.level !== 'private').length, private: items.filter(i => i.kind === 'job' && i.level === 'private').length },
   items,
 };
 fs.writeFileSync(OUT, JSON.stringify(out)); // minified — website jaldi load ho
@@ -217,4 +223,5 @@ try { buildSeo(out); } catch (e) { console.log('✘ seo', e.message); }
 if (!only.length || only.includes('flights')) {
   try { await scrapeFlights(); } catch (e) { console.log('✘ flights', e.message); }
   try { await scrapeAffairs(); } catch (e) { console.log('✘ affairs', e.message); }
+  try { await scrapeAdmissions(); } catch (e) { console.log('✘ admissions', e.message); }
 }

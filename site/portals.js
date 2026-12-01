@@ -130,6 +130,19 @@ const PORTALS = [
     en: "Goa Public Service Commission", hi: "राज्य सरकार के विभिन्न पद" },
   { level: "state", state: "Delhi", dept: "sssb", name: "DSSSB", name_hi: "दिल्ली अधीनस्थ सेवा चयन बोर्ड", url: "https://dsssb.delhi.gov.in",
     en: "Delhi Subordinate Services Selection Board (teacher, clerk)", hi: "शिक्षक, क्लर्क और अन्य पद" },
+  // ----- Kendra shasit pradesh (UT) -----
+  { level: "state", state: "Chandigarh", dept: "civil", name: "Chandigarh Administration — Recruitment", name_hi: "चंडीगढ़ प्रशासन — भर्ती", url: "https://chandigarh.gov.in/recruitment",
+    en: "Vacancies in UT Chandigarh departments", hi: "चंडीगढ़ के विभागों में भर्तियाँ" },
+  { level: "state", state: "Puducherry", dept: "civil", name: "Puducherry Govt — Recruitment", name_hi: "पुडुचेरी सरकार — भर्ती पोर्टल", url: "https://recruitment.py.gov.in",
+    en: "Direct recruitment and contract posts", hi: "सीधी भर्ती और संविदा पद" },
+  { level: "state", state: "Ladakh", dept: "civil", name: "UT Ladakh Administration", name_hi: "लद्दाख प्रशासन", url: "https://ladakh.gov.in/notice_category/recruitment/",
+    en: "Recruitment notices of UT Ladakh, Leh and Kargil", hi: "लद्दाख, लेह और कारगिल की भर्ती सूचनाएँ" },
+  { level: "state", state: "Andaman & Nicobar Islands", dept: "civil", name: "Andaman & Nicobar Administration", name_hi: "अंडमान और निकोबार प्रशासन", url: "https://southandaman.nic.in/notice_category/recruitment/",
+    en: "Recruitment notices from the islands", hi: "द्वीपसमूह की भर्ती सूचनाएँ" },
+  { level: "state", state: "Lakshadweep", dept: "civil", name: "Lakshadweep Administration", name_hi: "लक्षद्वीप प्रशासन", url: "https://lakshadweep.gov.in/notice_category/recruitment/",
+    en: "Recruitment and interview notices", hi: "भर्ती और साक्षात्कार सूचनाएँ" },
+  { level: "state", state: "Dadra & Nagar Haveli and Daman & Diu", dept: "civil", name: "DNH & DD Administration", name_hi: "दादरा नगर हवेली और दमन दीव प्रशासन", url: "https://ddd.gov.in/notice_category/recruitment/",
+    en: "Recruitment notices of the UT", hi: "केंद्र शासित प्रदेश की भर्ती सूचनाएँ" },
   { level: "state", state: "Arunachal Pradesh", dept: "spsc", name: "APPSC Arunachal", name_hi: "अरुणाचल प्रदेश लोक सेवा आयोग", url: "https://appsc.gov.in",
     en: "Arunachal Pradesh Public Service Commission", hi: "राज्य सरकार के विभिन्न पद" },
   { level: "state", state: "Manipur", dept: "spsc", name: "MPSC Manipur", name_hi: "मणिपुर लोक सेवा आयोग", url: "https://mpscmanipur.gov.in",
@@ -218,4 +231,10 @@ const STATES = {
   "Manipur": "मणिपुर", "Meghalaya": "मेघालय", "Mizoram": "मिज़ोरम", "Nagaland": "नागालैंड", "Odisha": "ओडिशा",
   "Punjab": "पंजाब", "Rajasthan": "राजस्थान", "Sikkim": "सिक्किम", "Tamil Nadu": "तमिलनाडु", "Telangana": "तेलंगाना",
   "Tripura": "त्रिपुरा", "Uttar Pradesh": "उत्तर प्रदेश", "Uttarakhand": "उत्तराखंड", "West Bengal": "पश्चिम बंगाल",
+  // Kendra shasit pradesh (UT)
+  "Andaman & Nicobar Islands": "अंडमान और निकोबार द्वीपसमूह", "Chandigarh": "चंडीगढ़",
+  "Dadra & Nagar Haveli and Daman & Diu": "दादरा और नगर हवेली और दमन और दीव", "Ladakh": "लद्दाख",
+  "Lakshadweep": "लक्षद्वीप", "Puducherry": "पुडुचेरी",
 };
+// Inhe dropdown mein "केंद्र शासित प्रदेश" ke neeche dikhate hain
+const UTS = new Set(["Andaman & Nicobar Islands", "Chandigarh", "Dadra & Nagar Haveli and Daman & Diu", "Delhi", "Jammu & Kashmir", "Ladakh", "Lakshadweep", "Puducherry"]);

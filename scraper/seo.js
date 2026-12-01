@@ -19,6 +19,9 @@ const STATES = {
   'Jharkhand': 'झारखंड', 'Karnataka': 'कर्नाटक', 'Kerala': 'केरल', 'Madhya Pradesh': 'मध्य प्रदेश', 'Maharashtra': 'महाराष्ट्र', 'Manipur': 'मणिपुर',
   'Meghalaya': 'मेघालय', 'Mizoram': 'मिज़ोरम', 'Nagaland': 'नागालैंड', 'Odisha': 'ओडिशा', 'Punjab': 'पंजाब', 'Rajasthan': 'राजस्थान', 'Sikkim': 'सिक्किम',
   'Tamil Nadu': 'तमिलनाडु', 'Telangana': 'तेलंगाना', 'Tripura': 'त्रिपुरा', 'Uttar Pradesh': 'उत्तर प्रदेश', 'Uttarakhand': 'उत्तराखंड', 'West Bengal': 'पश्चिम बंगाल',
+  // Kendra shasit pradesh
+  'Andaman & Nicobar Islands': 'अंडमान और निकोबार', 'Chandigarh': 'चंडीगढ़', 'Dadra & Nagar Haveli and Daman & Diu': 'दादरा नगर हवेली और दमन दीव',
+  'Ladakh': 'लद्दाख', 'Lakshadweep': 'लक्षद्वीप', 'Puducherry': 'पुडुचेरी',
 };
 const KINDS = {
   job: ['latest-govt-jobs', 'Latest Govt Jobs & Sarkari Naukri', 'नई सरकारी नौकरी / भर्ती'],
@@ -115,7 +118,7 @@ export function buildSeo(data) {
 
   // States
   for (const [st, hi] of Object.entries(STATES)) {
-    const list = items.filter(i => i.state === st && ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind));
+    const list = items.filter(i => (i.state === st || i.states?.includes(st)) && ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind));
     pages.push({
       file: `${slug(st)}-sarkari-naukri.html`, group: 'state', label: `${st} (${hi})`,
       title: `${st} Sarkari Naukri ${YR} — ${hi} सरकारी नौकरी, Latest Jobs, Admit Card, Result | RojgarNest`,
@@ -159,7 +162,7 @@ export function buildSeo(data) {
 
   // sitemap.xml + robots.txt
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
+  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
   const urls = [...staticPages.map(u => [BASE + u, u === '' ? 'hourly' : 'monthly', u === '' ? '1.0' : '0.5']),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length).map(p => [BASE + 'naukri/' + p.file, 'daily', p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8'])];

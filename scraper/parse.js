@@ -9,7 +9,7 @@ export function classify(text) {
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
   if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
   if (/admit card|e-?admit|admission cert|call letter|interview|hall ticket|exam city|city of exam|city intimation|\bpst\b|\bpet\b|physical (screening|standard|efficiency)|document verification|skill test|प्रवेश पत्र|साक्षात्‍?कार/.test(t)) return 'admit';
-  if (/recruit|advertis|\badvt|vacanc|selection of|inviting|apply|application|engagement|walk.?in|notification|corrigendum|bharti|भर्ती|विज्ञापन|रिक्ति|online form|hiring/.test(t)) return 'job';
+  if (/recruit|advertis|\badvt|vacanc|selection of|inviting|apply|application|engagement|walk.?in|notification|corrigendum|bharti|भर्ती|विज्ञापन|रिक्ति|online form|hiring|filling up|fill.?up (the |of )?(\d+ )?posts?|post of|deputation basis|on deputation|expressions? of interest/.test(t)) return 'job';
   return 'notice';
 }
 

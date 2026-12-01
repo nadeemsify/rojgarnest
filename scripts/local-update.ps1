@@ -37,7 +37,7 @@ if (-not (Test-Path (Join-Path $project 'node_modules'))) {
 node scraper/run.js 2>&1 | ForEach-Object { Write-Log "scrape: $_" }
 
 # 4) Naya data GitHub par bhejo — "[local-data]" se GitHub dobara scrape nahi karega, seedha publish karega
-git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/affairs.json scraper/cache/pdf-info.json site/naukri site/sitemap.xml site/robots.txt
+git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/affairs.json site/data/admissions.json scraper/cache/pdf-info.json site/naukri site/sitemap.xml site/robots.txt
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
   git commit -m "Update jobs data from PC [local-data]" 2>&1 | Select-Object -First 1 | ForEach-Object { Write-Log "git: $_" }

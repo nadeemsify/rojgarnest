@@ -224,6 +224,10 @@ button { font-family: inherit; cursor: pointer; }
 .chip.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
 .chip.active small { color: rgba(255,255,255,.85); }
 .qual-note { font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
+.coverage { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.coverage-head { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+.coverage h3,.coverage h4 { margin:0 0 6px; }.coverage p { margin:0; color:var(--muted); font-size:12px; }.coverage-pills { display:flex; gap:6px; flex-wrap:wrap; }.coverage-pill { padding:7px 10px; border-radius:999px; background:var(--surface-2); font-size:12px; font-weight:800; }.coverage-pill.govt { color:#166534; }.coverage-pill.private { color:#7c2d12; }
+.coverage-table { margin-top:14px; overflow:auto; }.coverage-grid { display:grid; grid-template-columns:minmax(150px,1fr) repeat(3,70px); gap:0; font-size:12px; }.coverage-grid > div { padding:6px 4px; border-bottom:1px solid var(--line); }.coverage-grid > div:not(:first-child) { text-align:right; }.coverage-breakdown { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:14px; }.coverage-list h4 { color:var(--brand); }.coverage-list div { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); font-size:12px; }.coverage-list b { color:var(--brand); }
 .tag.q { background: color-mix(in srgb, var(--accent) 16%, transparent); color: #b45309; }
 [data-theme="dark"] .tag.q { color: #fbbf24; }
 
@@ -527,3 +531,43 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 @media (max-width: 380px) { .vc { flex-wrap: wrap; justify-content: center; } }
 @media (min-width: 721px) { .foot-bar { padding-right: 78px; } } /* upar jaane wala button counter ko na dhake */
 @media (max-width: 720px) { .foot-bar { padding-bottom: 80px; } }
+/* ---------- Admissions page ---------- */
+.svc.adm { background: linear-gradient(135deg, #0e7490, #22c55e); }
+.adm-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 18px; position: sticky; top: 72px; z-index: 5; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); border: 1px solid var(--line); }
+.adm-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.adm-seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 9px; cursor: pointer; transition: all .25s var(--ease); }
+.adm-seg button.active { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 16px -8px var(--brand); }
+.adm-q { flex: 1 1 220px; min-width: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.adm-q:focus { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); }
+.adm-sec { margin-bottom: 28px; }
+.adm-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 12px; }
+.adm-head h2 { margin: 0; font-size: 20px; }
+.adm-sub { font-size: 12.5px; color: var(--muted); }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.adm-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 14px; border-radius: 18px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s; }
+.adm-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #0e7490, #22c55e); }
+.adm-card.private::before { background: linear-gradient(180deg, #e07b00, #f43f5e); }
+.adm-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.adm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.adm-src { font-size: 12px; font-weight: 800; color: var(--brand); letter-spacing: .2px; }
+.adm-new { font-size: 10.5px; font-weight: 900; color: #fff; padding: 3px 8px; border-radius: 999px; background: linear-gradient(135deg, #e5484d, #f7931e); animation: admPulse 1.8s infinite; }
+@keyframes admPulse { 50% { box-shadow: 0 0 0 6px rgba(229,72,77,.12); } }
+.adm-card h3 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 700; flex: 1; }
+.adm-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adm-tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.adm-tag.s-govt { color: #0f9f6e; border-color: color-mix(in srgb, #0f9f6e 35%, transparent); }
+.adm-tag.s-private { color: #e07b00; border-color: color-mix(in srgb, #e07b00 35%, transparent); }
+.adm-tag.pdf { color: #e5484d; }
+.adm-date { margin-left: auto; font-size: 12px; color: var(--muted); }
+.adm-pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.adm-portal { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--text); background: linear-gradient(160deg, var(--surface), var(--surface-2)); border: 1px solid var(--line); transition: transform .25s var(--ease), border-color .25s; }
+.adm-portal:hover { transform: translateY(-3px); border-color: var(--brand-2); }
+.adm-ico { flex: none; width: 42px; height: 42px; display: grid; place-items: center; font-size: 21px; border-radius: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 16%, transparent), color-mix(in srgb, var(--brand-2) 18%, transparent)); }
+.adm-ptext { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.adm-ptext b { font-size: 14px; }
+.adm-ptext small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.adm-badge { flex: none; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; color: #fff; background: #0f9f6e; }
+.adm-badge.private { background: #e07b00; }
+.adm-note { font-size: 13px; color: var(--muted); padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--line); }
+@media (max-width: 560px) { .adm-bar { top: 62px; } .adm-seg button { padding: 6px 9px; font-size: 12.5px; } }
+@media (min-width: 1101px) { .svc-row { grid-template-columns: repeat(6, 1fr); max-width: 1240px; } }

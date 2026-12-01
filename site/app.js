@@ -88,6 +88,13 @@ const PAGE = 12;
 
 // ---------------- State ----------------
 const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: localStorage.getItem('jd-lang') || 'hi', tab: 'job', st: '', level: '', org: '', q: '', ptag: '', qtag: '', shown: {} };
+// Refresh par wahi tab aur filter wapas aayen (sirf isi browser tab ke session tak); page hamesha upar se khule
+const VIEW_KEY = 'rn-view';
+const VIEW_FIELDS = ['tab', 'st', 'dist', 'level', 'org', 'ptag', 'qtag', 'q', 'searchAll'];
+try { const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || '{}'); VIEW_FIELDS.forEach(k => { if (k in v) S[k] = v[k]; }); } catch (e) {}
+function saveView() { try { sessionStorage.setItem(VIEW_KEY, JSON.stringify(Object.fromEntries(VIEW_FIELDS.map(k => [k, S[k]])))); } catch (e) {} }
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
 let DATA = { items: [], orgs: {}, sources: [] };
 const $ = id => document.getElementById(id);
 const t = k => T[S.lang][k];
@@ -109,11 +116,16 @@ const isNew = it => {
 const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('')).slice(0, 3).toUpperCase() || '★';
 
 // ---------------- Filtering ----------------
-// State chuna ho to: sirf usi state ki sarkari naukriyan + kendra sarkar + (us state ki ya pan-India) private.
+// State chuna ho to: usi state ki state-government naukriyan + us state/location wali
+// private jobs. Generic pan-India central jobs ko state result mein mix nahi karte;
+// wo alag Central tab mein milti hain.
+// Kendra ki job jiski posting kisi ek rajya mein hai (AIIMS Bhopal, BEL Panchkula...) sirf usi rajya mein; bina jagah wali sab jagah.
+// Kai rajyon wali job (Chandigarh, "Mumbai / Bangalore") un sab rajyon mein.
 function inState(it) {
   if (!S.st) return true;
   if (it.level === 'state') return it.state === S.st;
-  if (it.level === 'central') return true;
+  if (it.states?.length) return it.states.includes(S.st);
+  if (it.level === 'central') return it.state === S.st;
   return it.panIndia || it.state === S.st;
 }
 // ---------- Search: text ko ek jaisa banao (b.tech = btech jaisa), shabd alag karo ----------
@@ -159,7 +171,7 @@ const hasTag = (it, t) => !t || (it.tags || []).includes(t);
 const isRail = it => it.cat === 'railway' || (it.tags || []).includes('railway');
 function filtered(kind = S.tab, ignoreOrg = false, ignore = '') {
   return DATA.items.filter(it =>
-    (kind === 'railway' ? isRail(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || it.district === S.dist) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
+    (kind === 'railway' ? isRail(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || norm(it.district) === norm(S.dist)) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
     (ignore === 'p' || hasTag(it, S.ptag)) && (ignore === 'q' || hasTag(it, S.qtag)) &&
     (!S.q.trim() || matchHay(itemHay(it))));
 }
@@ -192,19 +204,41 @@ function applyText() {
 
 function renderStateSelect() {
   const keys = Object.keys(STATES).sort();
-  $('fState').innerHTML = `<option value="">${t('allStates')}</option>` + keys.map(k => `<option value="${esc(k)}">${esc(stName(k))}</option>`).join('');
+  const opt = k => `<option value="${esc(k)}">${esc(stName(k))}</option>`;
+  // Rajya aur kendra shasit pradesh alag-alag group mein
+  $('fState').innerHTML = `<option value="">${t('allStates')}</option>`
+    + `<optgroup label="${S.lang === 'hi' ? 'राज्य' : 'States'}">${keys.filter(k => !UTS.has(k)).map(opt).join('')}</optgroup>`
+    + `<optgroup label="${S.lang === 'hi' ? 'केंद्र शासित प्रदेश' : 'Union Territories'}">${keys.filter(k => UTS.has(k)).map(opt).join('')}</optgroup>`;
   $('fState').value = S.st;
 }
-// Jile ka filter — sirf tab dikhe jab chuni hui jobs mein jile ki jaankari ho
+// Jile ka filter — chune hue rajya/UT ke saare jile hamesha dikhenge. Data item
+// ki spelling/case alag ho to bhi normalised comparison se filter chalega.
 function renderDistSelect() {
   const sel = $('fDist'); if (!sel) return;
   const pool = TABS.includes(S.tab) && S.tab !== 'portals' ? filtered(S.tab, true, 'd') : [];
-  const counts = {}; pool.forEach(i => { if (i.district) counts[i.district] = (counts[i.district] || 0) + 1; });
-  const ds = Object.keys(counts).sort();
-  if (S.dist && !counts[S.dist]) S.dist = '';
-  sel.parentElement.style.display = ds.length ? '' : 'none';
-  sel.innerHTML = `<option value="">${t('allDist')}</option>` + ds.map(d => `<option value="${esc(d)}">${esc(d)} (${counts[d]})</option>`).join('');
+  const directory = S.st && typeof DISTRICTS !== 'undefined' ? (DISTRICTS[S.st] || []) : [];
+  const extra = pool.map(i => i.district).filter(Boolean);
+  const ds = [...new Set([...directory, ...extra])].sort((a, b) => a.localeCompare(b));
+  const counts = Object.fromEntries(ds.map(d => [d, pool.filter(i => norm(i.district) === norm(d)).length]));
+  if (S.dist && !ds.some(d => norm(d) === norm(S.dist))) S.dist = '';
+  sel.parentElement.style.display = S.st && ds.length ? '' : 'none';
+  sel.innerHTML = `<option value="">${t('allDist')}</option>` + ds.map(d => `<option value="${esc(d)}">${esc(d)}${counts[d] ? ` (${counts[d]})` : ''}</option>`).join('');
   sel.value = S.dist;
+}
+function renderCoverage() {
+  const el = $('coverage'); if (!el) return;
+  const pool = DATA.items.filter(i => i.kind === 'job' && inState(i));
+  if (!S.st || !pool.length) { el.innerHTML = ''; return; }
+  const count = (arr, key) => Object.entries(arr.reduce((m, i) => { const v = i[key] || (key === 'source' ? i.org?.en : '') || 'Other'; m[v] = (m[v] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const districtRows = (DISTRICTS[S.st] || []).map(d => {
+    const a = pool.filter(i => norm(i.district) === norm(d));
+    return [d, a.filter(i => i.level !== 'private').length, a.filter(i => i.level === 'private').length, a.length];
+  }).filter(r => r[3]).sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0]));
+  const sectors = `<span class="coverage-pill">${pool.length} ${S.lang === 'hi' ? 'कुल नौकरियाँ' : 'total jobs'}</span><span class="coverage-pill govt">${pool.filter(i => i.level !== 'private').length} ${S.lang === 'hi' ? 'सरकारी' : 'govt'}</span><span class="coverage-pill private">${pool.filter(i => i.level === 'private').length} ${S.lang === 'hi' ? 'प्राइवेट' : 'private'}</span>`;
+  const list = (rows, label) => `<div class="coverage-list"><h4>${label}</h4>${rows.slice(0, 8).map(([n, c]) => `<div><span>${esc(n)}</span><b>${c}</b></div>`).join('') || `<small>${S.lang === 'hi' ? 'डेटा उपलब्ध नहीं' : 'No data available'}</small>`}</div>`;
+  el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज का जॉब कवरेज' : 'today’s job coverage'}</h3><p>${S.lang === 'hi' ? 'आधिकारिक state/district portals और free company career feeds से fetched records' : 'Fetched from official state/district portals and free company career feeds'}</p></div><div class="coverage-pills">${sectors}</div></div>`
+    + (districtRows.length ? `<div class="coverage-table"><h4>🏘️ ${S.lang === 'hi' ? 'जिला-वार नौकरियाँ' : 'District-wise jobs'}</h4><div class="coverage-grid"><div><b>District</b></div><div><b>Govt</b></div><div><b>Private</b></div><div><b>Total</b></div>${districtRows.map(r => `<div>${esc(r[0])}</div><div>${r[1]}</div><div>${r[2]}</div><div><b>${r[3]}</b></div>`).join('')}</div></div>` : '')
+    + `<div class="coverage-breakdown">${list(count(pool, 'cat'), S.lang === 'hi' ? 'Field / क्षेत्र' : 'Field')}${list(count(pool, 'source'), S.lang === 'hi' ? 'Department / Company' : 'Department / Company')}</div>`;
 }
 function renderOrgSelect() {
   let opts = [];
@@ -379,9 +413,10 @@ function renderSearch() {
 }
 
 function render() {
+  saveView();
   renderTabs();
   if (searchMode()) { $('tagRows').innerHTML = ''; $('fOrg').parentElement.style.display = 'none'; return renderSearch(); }
-  renderOrgSelect(); renderDistSelect(); renderTagRows();
+  renderOrgSelect(); renderDistSelect(); renderCoverage(); renderTagRows();
   if (S.tab === 'material') return renderSpecial(STUDY_LINKS, t('studyFree'), t('studyPapers'), '', true);
   const isPortal = S.tab === 'portals';
   const list = isPortal ? portalList() : filtered().sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
@@ -596,7 +631,7 @@ $('tabs').addEventListener('click', e => {
   S.tab = b.dataset.k; S.searchAll = false; S.org = ''; S.ptag = ''; S.qtag = ''; resetPaging(); render();
   b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 });
-$('fState').addEventListener('change', e => { S.st = e.target.value; S.dist = ''; resetPaging(); render(); });
+$('fState').addEventListener('change', e => { S.st = e.target.value; S.dist = ''; resetPaging(); renderDistSelect(); render(); });
 $('fOrg').addEventListener('change', e => { S.org = e.target.value; resetPaging(); render(); });
 $('fDist').addEventListener('change', e => { S.dist = e.target.value; resetPaging(); render(); });
 $('fLevel').addEventListener('click', e => {
@@ -672,7 +707,10 @@ async function init() {
   } catch (e) {
     console.error(e);
   }
-  applyText(); renderStats(); render(); renderTicker();
+  if (!TABS.includes(S.tab)) S.tab = 'job';
+  if (S.q) $('q').value = S.q;
+  applyText(); renderStateSelect(); renderStats(); render(); renderTicker();
+  window.scrollTo(0, 0);
   const m = location.hash.match(/job=([a-f0-9]+)/); if (m) openItem(m[1]);
   // Sitemap jaise links: index.html#tab=material&qtag=grad
   // Google ke search box se aaye: ?q=SSC
