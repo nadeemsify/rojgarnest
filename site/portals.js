@@ -9,6 +9,7 @@
 //  en/hi : English aur Hindi description
 // ===================================================================
 const PORTALS = [
+  { level: "state", state: "Himachal Pradesh", dept: "sssb", name: "HP Rajya Chayan Aayog (HPRCA)", name_hi: "हिमाचल प्रदेश राज्य चयन आयोग (HPRCA)", url: "https://hprca.hp.gov.in/", en: "Official Group-C recruitment, admit card, result and syllabus portal", hi: "आधिकारिक ग्रुप-C भर्ती, एडमिट कार्ड, रिजल्ट और सिलेबस पोर्टल" },
   // ================= KENDRA SARKAR / CENTRAL GOVT =================
   { level: "central", dept: "civil", name: "UPSC – Union Public Service Commission", name_hi: "संघ लोक सेवा आयोग (UPSC)", url: "https://upsc.gov.in",
     en: "IAS, IPS, IFS, CDS, NDA, ESE, CAPF and other Group A/B posts", hi: "IAS, IPS, IFS, CDS, NDA, ESE, CAPF और अन्य ग्रुप A/B पद" },
