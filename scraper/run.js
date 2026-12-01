@@ -18,6 +18,7 @@ import { buildSeo } from './seo.js';
 import { scrapeAffairs } from './affairs.js';
 import { scrapeAdmissions } from './admissions.js';
 import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar } from './exchanges.js';
+import { scrapeHprca } from './hprca.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
 const RULES = {
@@ -36,6 +37,7 @@ const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12)
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
+  hprca: scrapeHprca,
   // Rajya ke rozgar portals (scraper/exchanges.js)
   jharniyojan, wbbank: wbEmploymentBank, tnfair: tnJobFairs, hrex, punjab: punjabRozgar,
 

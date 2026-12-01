@@ -154,7 +154,7 @@ export const SOURCES = [
   { id: 'hppsc', type: 'html', level: 'state', state: 'Himachal Pradesh', dept: 'spsc',
     org: { en: 'Himachal Pradesh Public Service Commission (HPPSC)', hi: 'हिमाचल प्रदेश लोक सेवा आयोग (HPPSC)' }, site: 'https://hppsc.hp.gov.in/hppsc/',
     url: 'https://hppsc.hp.gov.in/hppsc/', include: /advertis|recruit|notification|\.pdf/i, exclude: NOISE },
-  { id: 'hprca', type: 'html', level: 'state', state: 'Himachal Pradesh', dept: 'sssb',
+  { id: 'hprca', type: 'hprca', level: 'state', state: 'Himachal Pradesh', dept: 'sssb',
     org: { en: 'Himachal Pradesh Rajya Chayan Aayog (HPRCA)', hi: 'हिमाचल प्रदेश राज्य चयन आयोग (HPRCA)' }, site: 'https://hprca.hp.gov.in',
     url: 'https://hprca.hp.gov.in', include: /recruit|advertis|notification|admit|hall.?ticket|result|download|\.pdf/i, exclude: NOISE },
   { id: 'hp-hds', type: 'html', level: 'state', state: 'Himachal Pradesh', dept: 'civil',
