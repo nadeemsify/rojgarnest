@@ -40,7 +40,7 @@ const T = {
     disclaimer: 'RojgarNest किसी सरकारी विभाग या कंपनी से जुड़ा नहीं है।',
     portalGo: 'आधिकारिक साइट खोलें →', copied: 'लिंक कॉपी हो गया ✓',
     latest: 'ताज़ा अपडेट', gs: 'नौकरी, विभाग, कंपनी या राज्य खोजें...', gsNone: 'कुछ नहीं मिला', gsAll: n => `सभी ${n} परिणाम देखें →`,
-    qNotice: '📄 नोटिफ़िकेशन', qApply: '✅ आवेदन करें', qOfficial: '🔗 आधिकारिक साइट',
+    qNotice: '📄 नोटिफ़िकेशन', qApply: '✅ आवेदन करें', qAdmit: '🎫 एडमिट कार्ड / डाउनलोड', qOfficial: '🔗 आधिकारिक साइट',
   },
   en: {
     alerts: 'Alerts', heroTitle: 'Every <span class="grad">government & private job</span>, in one place',
@@ -78,7 +78,7 @@ const T = {
     disclaimer: 'RojgarNest is not affiliated with any government department or company.',
     portalGo: 'Open official site →', copied: 'Link copied ✓',
     latest: 'Latest Updates', gs: 'Search jobs, departments, companies or states...', gsNone: 'No matches', gsAll: n => `See all ${n} results →`,
-    qNotice: '📄 Notification', qApply: '✅ Apply', qOfficial: '🔗 Official site',
+    qNotice: '📄 Notification', qApply: '✅ Apply', qAdmit: '🎫 Admit card / download', qOfficial: '🔗 Official site',
   },
 };
 const KINDS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice'];
@@ -371,7 +371,9 @@ function quickLinks(it) {
   const a = (href, cls, label) => `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   if (it.level === 'private') return a(it.apply || it.url, 'apply', t('qApply'));
   const notice = a(it.url, '', it.isPdf ? t('qNotice') : t('qOfficial'));
-  return it.kind === 'job' ? notice + a(it.apply, 'apply', t('qApply')) : notice;
+  if (it.kind === 'job') return notice + a(it.apply, 'apply', t('qApply'));
+  if (it.kind === 'admit' && it.apply && it.apply !== it.url) return notice + a(it.apply, 'apply', t('qAdmit'));
+  return notice;
 }
 function portalCard(p) {
   return `<article class="card portal ${p.level}">

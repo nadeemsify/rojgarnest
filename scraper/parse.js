@@ -105,9 +105,23 @@ export function extractLinks(html, cfg) {
     const key = cfg.titleSel ? title : url + title; // ek heading ke kai PDF ho to ek hi item
     if (seen.has(key)) return;
     seen.add(key);
+    // Admit-card/result pages often expose a notification PDF and a separate
+    // hall-ticket/apply link in the same table row. Preserve that second link.
+    let apply = null;
+    const box = $a.closest('tr').length ? $a.closest('tr') : $a.parent();
+    box.find('a').each((__, link) => {
+      if (apply) return;
+      const lu = ($(link).attr('href') || '').trim();
+      const lt = cleanTitle($(link).text());
+      if (!lu || lu === href || /^javascript|^mailto|^#/.test(lu) || /\.pdf(?:\?|$)/i.test(lu)) return;
+      if (/admit|hall ticket|call letter|download|apply|login|candidate|exam city|प्रवेश पत्र/i.test(`${lt} ${lu}`)) {
+        try { apply = new URL(lu, cfg.url).href; } catch {}
+      }
+    });
     items.push({
       title: title.slice(0, 260),
       url,
+      apply,
       isPdf: /\.pdf(\?|$)/i.test(url),
       date: findDate(title) || findDate(decodeURIComponent(href)),
       lastDate: findLastDate(title),
