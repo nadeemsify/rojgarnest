@@ -163,6 +163,15 @@ export const SOURCES = [
   { id: 'npsc', type: 'html', level: 'state', state: 'Nagaland', dept: 'spsc',
     org: { en: 'Nagaland Public Service Commission (NPSC)', hi: 'नागालैंड लोक सेवा आयोग (NPSC)' }, site: 'https://npsc.nagaland.gov.in/advertisement',
     url: 'https://npsc.nagaland.gov.in/advertisement', include: /advertisement|notification|recruit|\.pdf/i, exclude: NOISE },
+  { id: 'cg-erojgar', type: 'html', level: 'private', state: 'Chhattisgarh', dept: 'exchange',
+    org: { en: 'Chhattisgarh e-Rojgar / NCS vacancy integration', hi: 'छत्तीसगढ़ ई-रोज़गार / NCS रिक्ति पोर्टल' }, site: 'https://erojgar.cg.gov.in',
+    url: 'https://erojgar.cg.gov.in/LandingSite/NCSPortalVacancyIntegration.aspx', include: /vacan|job|employ|recruit|\.pdf/i, exclude: NOISE },
+  { id: 'hp-eemis', type: 'html', level: 'private', state: 'Himachal Pradesh', dept: 'exchange',
+    org: { en: 'Himachal Employment Exchange (EEMIS)', hi: 'हिमाचल रोज़गार विनिमय (EEMIS)' }, site: 'https://eemis.hp.gov.in',
+    url: 'https://eemis.hp.gov.in', include: /vacan|job|employ|recruit|job fair/i, exclude: NOISE },
+  { id: 'od-employment', type: 'html', level: 'private', state: 'Odisha', dept: 'exchange',
+    org: { en: 'Odisha Employment Mission', hi: 'ओडिशा रोज़गार मिशन' }, site: 'https://empmission.odisha.gov.in',
+    url: 'https://empmission.odisha.gov.in/Exchange/Entry.jsp', include: /vacan|job|employ|recruit|\.pdf/i, exclude: NOISE },
 
   // ------------------------- RAJYA ROZGAR PORTALS / EMPLOYMENT EXCHANGE -------------------------
   { id: 'jharniyojan', type: 'jharniyojan', level: 'private', state: 'Jharkhand', dept: 'exchange',
