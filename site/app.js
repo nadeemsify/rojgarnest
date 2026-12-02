@@ -234,11 +234,22 @@ function renderCoverage() {
     const a = pool.filter(i => norm(i.district) === norm(d));
     return [d, a.filter(i => i.level !== 'private').length, a.filter(i => i.level === 'private').length, a.length];
   }).filter(r => r[3]).sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0]));
-  const sectors = `<span class="coverage-pill">${pool.length} ${S.lang === 'hi' ? 'कुल नौकरियाँ' : 'total jobs'}</span><span class="coverage-pill govt">${pool.filter(i => i.level !== 'private').length} ${S.lang === 'hi' ? 'सरकारी' : 'govt'}</span><span class="coverage-pill private">${pool.filter(i => i.level === 'private').length} ${S.lang === 'hi' ? 'प्राइवेट' : 'private'}</span>`;
-  const list = (rows, label) => `<div class="coverage-list"><h4>${label}</h4>${rows.slice(0, 8).map(([n, c]) => `<div><span>${esc(n)}</span><b>${c}</b></div>`).join('') || `<small>${S.lang === 'hi' ? 'डेटा उपलब्ध नहीं' : 'No data available'}</small>`}</div>`;
-  el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज का जॉब कवरेज' : 'today’s job coverage'}</h3><p>${S.lang === 'hi' ? 'आधिकारिक state/district portals और free company career feeds से fetched records' : 'Fetched from official state/district portals and free company career feeds'}</p></div><div class="coverage-pills">${sectors}</div></div>`
-    + (districtRows.length ? `<div class="coverage-table"><h4>🏘️ ${S.lang === 'hi' ? 'जिला-वार नौकरियाँ' : 'District-wise jobs'}</h4><div class="coverage-grid"><div><b>District</b></div><div><b>Govt</b></div><div><b>Private</b></div><div><b>Total</b></div>${districtRows.map(r => `<div>${esc(r[0])}</div><div>${r[1]}</div><div>${r[2]}</div><div><b>${r[3]}</b></div>`).join('')}</div></div>` : '')
-    + `<div class="coverage-breakdown">${list(count(pool, 'cat'), S.lang === 'hi' ? 'Field / क्षेत्र' : 'Field')}${list(count(pool, 'source'), S.lang === 'hi' ? 'Department / Company' : 'Department / Company')}</div>`;
+  const govt = pool.filter(i => i.level !== 'private');
+  const deputation = govt.filter(i => /deputation|प्रतिनियुक्त|प्रतिनियोजन/i.test([i.title, i.desc, i.team, i.org?.en, i.org?.hi, ...(i.tags || [])].join(' ')));
+  const stateCards = [
+    ['💼', pool.length, S.lang === 'hi' ? 'कुल current openings' : 'Current openings', 'all'],
+    ['🏛️', govt.length, S.lang === 'hi' ? 'सरकारी openings' : 'Government openings', 'govt'],
+    ['🏢', pool.filter(i => i.level === 'private').length, S.lang === 'hi' ? 'Private openings' : 'Private openings', 'private'],
+    ['📍', districtRows.length, S.lang === 'hi' ? 'जिलों में openings' : 'Districts with openings', 'district']
+  ];
+  const latest = [...pool].sort((a, b) => sortKey(b).localeCompare(sortKey(a))).slice(0, 6);
+  const deptCards = count(pool, 'source').slice(0, 8).map(([name, n]) => `<div class="coverage-mini-card"><span class="coverage-mini-icon">🏢</span><div><b>${esc(name)}</b><small>${n} ${S.lang === 'hi' ? 'openings' : 'openings'}</small></div></div>`).join('');
+  el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज की current openings' : 'today’s current openings'}</h3><p>${S.lang === 'hi' ? 'Official state/district portals और verified company career feeds से fetched records' : 'Fetched from official state/district portals and verified company career feeds'}</p></div></div>
+    <div class="coverage-stat-grid">${stateCards.map(([icon, n, label]) => `<div class="coverage-stat-card"><span>${icon}</span><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
+    <div class="coverage-panel"><h4>🏢 ${S.lang === 'hi' ? 'विभाग / कंपनी के current openings' : 'Current openings by department / company'}</h4><div class="coverage-mini-grid">${deptCards || `<small>${S.lang === 'hi' ? 'डेटा उपलब्ध नहीं' : 'No data available'}</small>`}</div></div>
+    ${districtRows.length ? `<div class="coverage-panel"><h4>🏘️ ${S.lang === 'hi' ? 'जिला-वार current openings' : 'District-wise current openings'}</h4><div class="coverage-mini-grid">${districtRows.map(([d, g, p, n]) => `<div class="coverage-mini-card"><span class="coverage-mini-icon">📍</span><div><b>${esc(d)}</b><small>${n} total · ${g} govt · ${p} private</small></div></div>`).join('')}</div></div>` : ''}
+    ${deputation.length ? `<div class="coverage-panel deputation-panel"><h4>📄 ${S.lang === 'hi' ? 'सरकारी विभागों की deputation vacancies' : 'Government department deputation vacancies'} <span class="n">${deputation.length}</span></h4><div class="grid">${deputation.slice(0, 6).map(card).join('')}</div>${deputation.length > 6 ? `<button class="more" data-deputation="1">${t('seeAll')(deputation.length)}</button>` : ''}</div>` : ''}
+    <div class="coverage-panel"><h4>🆕 ${S.lang === 'hi' ? 'नवीनतम current openings' : 'Latest current openings'}</h4><div class="grid">${latest.map(card).join('')}</div></div>`;
 }
 function renderOrgSelect() {
   let opts = [];
@@ -370,9 +381,9 @@ function card(it) {
 function quickLinks(it) {
   const a = (href, cls, label) => `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   if (it.level === 'private') return a(it.apply || it.url, 'apply', t('qApply'));
-  const notice = a(it.url, '', it.isPdf ? t('qNotice') : t('qOfficial'));
+  const notice = a(it.url, '', it.kind === 'admit' ? t('qNotice') : (it.isPdf ? t('qNotice') : t('qOfficial')));
   if (it.kind === 'job') return notice + a(it.apply, 'apply', t('qApply'));
-  if (it.kind === 'admit' && it.apply && it.apply !== it.url) return notice + a(it.apply, 'apply', t('qAdmit'));
+  if (it.kind === 'admit' && it.apply && it.apply !== it.url && it.apply !== it.site) return notice + a(it.apply, 'apply', t('qAdmit'));
   return notice;
 }
 function portalCard(p) {
@@ -507,7 +518,7 @@ function openItem(id) {
       ${pdfBlock(it)}
       <div class="actions">
         ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
-        <a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${t('apply')}</a>
+        ${it.apply && it.apply !== it.url && (it.kind !== 'admit' || it.apply !== it.site) ? `<a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
         ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
         <button class="btn" data-share="${it.id}">${t('share')}</button>
       </div>
