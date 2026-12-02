@@ -5,13 +5,13 @@
 const T = {
   hi: {
     open: 'खोलें →', more: n => `और देखें (${n})`,
-    railSearchT: '🔎 स्टेशन और तारीख से ट्रेन खोजें', railFrom: 'कहाँ से स्टेशन', railTo: 'कहाँ तक स्टेशन', journeyDate: 'यात्रा की तारीख', search: 'खोजें',
+    railSearchT: 'रेलवे इंक्वायरी', railFrom: 'कहाँ से स्टेशन', railTo: 'कहाँ तक स्टेशन', journeyDate: 'जाने की तारीख', returnDate: 'वापसी की तारीख', search: 'खोजें', oneWay: 'एक तरफ़', roundTrip: 'आना-जाना',
     railPick: 'सूची से सही स्टेशन चुनें।', railLoading: 'ट्रेनें खोजी जा रही हैं…', railNone: 'इस तारीख को इस रूट पर कोई ट्रेन नहीं मिली।',
     railFound: n => `${n} ट्रेन मिलीं`, seatsFare: 'सीट और किराया देखें', bookIrctc: 'IRCTC पर टिकट बुक करें', railCredit: 'ट्रेन सूची eRail के Indian Railways data-source से; सीट और किराया आधिकारिक Indian Railways/IRCTC पर जाँचें।',
     flightReady: 'इस तारीख की फ़्लाइट, समय, उपलब्धता और किराया देखें:',
     railT: '🚆 रेलवे सेवाएँ — आधिकारिक', railNote: 'ये सभी लिंक Indian Railways / IRCTC की आधिकारिक वेबसाइटों के हैं। ट्रेन की लाइव स्थिति, PNR और शेड्यूल वहीं पर खुलते हैं।',
     railJobs: '💼 रेलवे की नौकरियाँ देखनी हैं? नौकरी पेज पर “रेलवे” श्रेणी देखें →',
-    rTitle: '🔎 शहर और तारीख से फ़्लाइट खोजें', rFromPh: 'कहाँ से (जैसे Delhi या DEL)', rToPh: 'कहाँ तक (जैसे Patna या PAT)',
+    rTitle: 'फ़्लाइट इंक्वायरी', rFromPh: 'कहाँ से (जैसे Delhi या DEL)', rToPh: 'कहाँ तक (जैसे Patna या PAT)',
     rHint: 'दोनों शहर लिखें — उस रूट पर चलने वाली सभी फ़्लाइट नंबर दिखेंगे (बीच के स्टॉप समेत)। दिन और समय के लिए एयरलाइन की साइट देखें।',
     rNoCity: 'यह शहर / एयरपोर्ट नहीं मिला — अंग्रेज़ी नाम या 3 अक्षर का कोड लिखें (जैसे BOM, BLR)।', rNone: 'इस रूट पर कोई फ़्लाइट नहीं मिली।', rFound: n => `${n} फ़्लाइट इस रूट पर चलती हैं:`,
     flLive: '🛫 अभी उड़ान में — भारत के आसमान में (लाइव)', flNote: 'डेटा अपडेट के समय भारत के ऊपर उड़ रहे यात्री विमान, उनका रूट, ऊँचाई और रफ़्तार। रूट आम तौर पर चलने वाला रूट है — देरी, गेट और ताज़ा स्टेटस के लिए एयरलाइन या एयरपोर्ट की आधिकारिक साइट देखें।',
@@ -22,13 +22,13 @@ const T = {
   },
   en: {
     open: 'Open →', more: n => `Show more (${n})`,
-    railSearchT: '🔎 Find trains by stations and date', railFrom: 'From station', railTo: 'To station', journeyDate: 'Journey date', search: 'Search',
+    railSearchT: 'Railway Enquiry', railFrom: 'From station', railTo: 'To station', journeyDate: 'Onward date', returnDate: 'Return date', search: 'Search', oneWay: 'One way', roundTrip: 'Round trip',
     railPick: 'Choose a valid station from the list.', railLoading: 'Finding trains…', railNone: 'No train was found on this route for this date.',
     railFound: n => `${n} trains found`, seatsFare: 'Check seats & fare', bookIrctc: 'Book on IRCTC', railCredit: 'Train list uses eRail’s Indian Railways data-source; verify live seats and fares on official Indian Railways/IRCTC.',
     flightReady: 'View flights, timings, availability and fares for this date:',
     railT: '🚆 Railway services — official', railNote: 'All links go to official Indian Railways / IRCTC websites. Live train status, PNR and schedules open there.',
     railJobs: '💼 Looking for railway jobs? See the “Railway” category on the jobs page →',
-    rTitle: '🔎 Find flights by cities and date', rFromPh: 'From (e.g. Delhi or DEL)', rToPh: 'To (e.g. Patna or PAT)',
+    rTitle: 'Flight Enquiry', rFromPh: 'From (e.g. Delhi or DEL)', rToPh: 'To (e.g. Patna or PAT)',
     rHint: 'Enter both cities to see every flight number on that route (including stopovers). Check the airline site for days and timings.',
     rNoCity: 'City / airport not found — type the English name or 3-letter code (e.g. BOM, BLR).', rNone: 'No flights found on this route.', rFound: n => `${n} flights fly on this route:`,
     flLive: '🛫 In the air now — over India (live)', flNote: 'Passenger flights flying over India at the time of the last update, with route, altitude and speed. The route is the usual scheduled route — for delays, gates and live status check the airline or airport official site.',
@@ -42,7 +42,7 @@ const PAGE = document.body.dataset.page;
 const root = $('travelRoot');
 const today = new Date().toISOString().slice(0, 10);
 const Q = new URLSearchParams(location.search);
-const S = { airline: '', rFrom: Q.get('from') || '', rTo: Q.get('to') || '', railFrom: Q.get('from') || '', railTo: Q.get('to') || '', date: Q.get('date') || today, shown: 30 };
+const S = { airline: '', rFrom: Q.get('from') || '', rTo: Q.get('to') || '', railFrom: Q.get('from') || '', railTo: Q.get('to') || '', date: Q.get('date') || today, returnDate: Q.get('return') || '', trip: Q.get('trip') === 'round' ? 'round' : 'one', shown: 30 };
 let FLIGHTS = { live: [], airports: {}, airlines: {} }, ROUTES = null;
 let RAIL_STATIONS = null;
 
@@ -59,12 +59,14 @@ const links = (title, list, note) => list.length ? `<section class="group">${hea
 
 // ---------------- Railway ----------------
 function renderRailway() {
-  root.innerHTML = `<section class="group">${head(t('railSearchT'))}
+  root.innerHTML = `<section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="रेलवे इंक्वायरी" data-title-en="Railway Enquiry">🚆 ${esc(t('railSearchT'))}</h1></div>
+    ${tripPicker()}
     <div class="route-form rail-route-form">
-      <input id="railFrom" list="railStations" autocomplete="off" placeholder="${esc(t('railFrom'))}">
+      <label><span>${esc(t('railFrom'))}</span><input id="railFrom" list="railStations" autocomplete="off" placeholder="${esc(t('railFrom'))}"></label>
       <button class="route-swap" id="railSwap" aria-label="Swap">⇄</button>
-      <input id="railTo" list="railStations" autocomplete="off" placeholder="${esc(t('railTo'))}">
-      <input id="railDate" type="date" min="${today}" value="${S.date}">
+      <label><span>${esc(t('railTo'))}</span><input id="railTo" list="railStations" autocomplete="off" placeholder="${esc(t('railTo'))}"></label>
+      <label><span>${esc(t('journeyDate'))}</span><input id="railDate" type="date" min="${today}" value="${S.date}"></label>
+      <label class="return-field" ${S.trip === 'round' ? '' : 'hidden'}><span>${esc(t('returnDate'))}</span><input id="railReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"></label>
       <button class="more" id="railSearch">${esc(t('search'))}</button>
     </div><datalist id="railStations"></datalist><div id="railOut"></div>
   </section>` + links(t('railT'), RAIL_LINKS, t('railNote')) +
@@ -89,21 +91,27 @@ function stationCode(value) {
 async function searchTrains() {
   const out = $('railOut');
   S.railFrom = $('railFrom').value; S.railTo = $('railTo').value;
-  S.date = $('railDate').value || today;
+  S.date = $('railDate').value || today; S.returnDate = $('railReturnDate')?.value || '';
   const from = stationCode($('railFrom').value), to = stationCode($('railTo').value);
   if (!from || !to || from === to) { out.innerHTML = `<div class="empty">${esc(t('railPick'))}</div>`; return; }
   out.innerHTML = `<div class="empty">${esc(t('railLoading'))}</div>`;
   try {
-    const url = `https://erail.in/rail/getTrains.aspx?Station_From=${encodeURIComponent(from)}&Station_To=${encodeURIComponent(to)}&DataSource=0&Language=0&Cache=true`;
-    const raw = await (await fetch(url)).text();
-    const day = (new Date(`${S.date}T12:00:00`).getDay() + 6) % 7;
-    const trains = raw.split('^').slice(1).map(row => row.split('~')).filter(f => /^\d{5}$/.test(f[0] || '') && (!/^[01]{7}$/.test(f[13] || '') || f[13][day] === '1'));
-    if (!trains.length) { out.innerHTML = `<div class="empty">${esc(t('railNone'))}</div>`; return; }
-    out.innerHTML = `<p class="fl-note"><b>${esc(t('railFound')(trains.length))}</b> · ${esc(S.date)}</p><div class="flights">${trains.map(f => `<div class="flight train-result">
+    const getTrains = async (a, b, date) => {
+      const url = `https://erail.in/rail/getTrains.aspx?Station_From=${encodeURIComponent(a)}&Station_To=${encodeURIComponent(b)}&DataSource=0&Language=0&Cache=true`;
+      const response = await fetch(url); if (!response.ok) throw new Error('rail source');
+      const day = (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
+      return (await response.text()).split('^').slice(1).map(row => row.split('~')).filter(f => /^\d{5}$/.test(f[0] || '') && (!/^[01]{7}$/.test(f[13] || '') || f[13][day] === '1'));
+    };
+    const journeys = [{ from, to, date: S.date, trains: await getTrains(from, to, S.date) }];
+    if (S.trip === 'round') {
+      if (!S.returnDate || S.returnDate < S.date) { out.innerHTML = `<div class="empty">${esc(t('returnDate'))}</div>`; return; }
+      journeys.push({ from: to, to: from, date: S.returnDate, trains: await getTrains(to, from, S.returnDate) });
+    }
+    out.innerHTML = journeys.map(j => j.trains.length ? `<p class="fl-note"><b>${esc(t('railFound')(j.trains.length))}</b> · ${esc(j.from)} → ${esc(j.to)} · ${esc(j.date)}</p><div class="flights">${j.trains.map(f => `<div class="flight train-result">
       <span class="fl-no"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>
       <span class="fl-route"><b>${esc(f[6] || from)}</b><small>${esc(f[10])}</small><span class="fl-line"><i>🚆</i></span><b>${esc(f[8] || to)}</b><small>${esc(f[11])}</small></span>
       <span class="fl-time">${esc(f[12] || '')}<small><a href="https://www.indianrail.gov.in/enquiry/SEAT/SeatAvailability.html?locale=en" target="_blank" rel="noopener noreferrer">${esc(t('seatsFare'))}</a> · <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer">${esc(t('bookIrctc'))}</a></small></span>
-    </div>`).join('')}</div><p class="credit">${esc(t('railCredit'))}</p>`;
+    </div>`).join('')}</div>` : `<div class="empty">${esc(j.from)} → ${esc(j.to)} · ${esc(t('railNone'))}</div>`).join('') + `<p class="credit">${esc(t('railCredit'))}</p>`;
   } catch { out.innerHTML = `<div class="empty">${esc(t('railNone'))}</div>`; }
 }
 
@@ -160,17 +168,23 @@ function renderRouteBox() {
   if (!ROUTES) { box.innerHTML = '<div class="skel" style="height:70px"></div>'; loadRoutes().then(renderRouteBox); return; }
   const from = findAirports(S.rFrom), to = findAirports(S.rTo);
   if (!from.length || !to.length) { box.innerHTML = `<div class="empty">${t('rNoCity')}</div>`; return; }
-  const query = encodeURIComponent(`Flights from ${S.rFrom} to ${S.rTo} on ${S.date}`);
-  box.innerHTML = `<p class="fl-note">${esc(t('flightReady'))} <b>${esc(S.date)}</b></p><p><a class="more" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights?q=${query}">${esc(t('seatsFare'))}</a> <a class="chip-clear" target="_blank" rel="noopener noreferrer" href="https://www.air.irctc.co.in/">IRCTC Air</a></p>`;
+  const returnPart = S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : '';
+  const query = encodeURIComponent(`Flights from ${S.rFrom} to ${S.rTo} on ${S.date}${returnPart}`);
+  box.innerHTML = `<p class="fl-note">${esc(t('flightReady'))} <b>${esc(S.date)}${S.trip === 'round' && S.returnDate ? ` → ${esc(S.returnDate)}` : ''}</b></p><p><a class="more" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights?q=${query}">${esc(t('seatsFare'))}</a> <a class="chip-clear" target="_blank" rel="noopener noreferrer" href="https://www.air.irctc.co.in/">IRCTC Air</a></p>`;
+}
+function tripPicker() {
+  return `<div class="trip-picker" role="radiogroup" aria-label="Journey type"><label><input type="radio" name="trip" value="one" ${S.trip === 'one' ? 'checked' : ''}> ${esc(t('oneWay'))}</label><label><input type="radio" name="trip" value="round" ${S.trip === 'round' ? 'checked' : ''}> ${esc(t('roundTrip'))}</label></div>`;
 }
 function renderFlights() {
   root.innerHTML = `
-    <section class="group">${head(t('rTitle'))}
+    <section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="फ़्लाइट इंक्वायरी" data-title-en="Flight Enquiry">✈️ ${esc(t('rTitle'))}</h1></div>
+      ${tripPicker()}
       <div class="route-form">
-        <input id="rFrom" type="text" autocomplete="off" placeholder="${esc(t('rFromPh'))}" value="${esc(S.rFrom)}">
+        <label><span>${esc(t('railFrom'))}</span><input id="rFrom" type="text" autocomplete="off" placeholder="${esc(t('rFromPh'))}" value="${esc(S.rFrom)}"></label>
         <button class="route-swap" id="rSwap" aria-label="Swap">⇄</button>
-        <input id="rTo" type="text" autocomplete="off" placeholder="${esc(t('rToPh'))}" value="${esc(S.rTo)}">
-        <input id="flightDate" type="date" min="${today}" value="${S.date}">
+        <label><span>${esc(t('railTo'))}</span><input id="rTo" type="text" autocomplete="off" placeholder="${esc(t('rToPh'))}" value="${esc(S.rTo)}"></label>
+        <label><span>${esc(t('journeyDate'))}</span><input id="flightDate" type="date" min="${today}" value="${S.date}"></label>
+        <label class="return-field" ${S.trip === 'round' ? '' : 'hidden'}><span>${esc(t('returnDate'))}</span><input id="flightReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"></label>
       </div>
       <div id="routeOut"></div>
     </section>
@@ -184,10 +198,12 @@ function renderFlights() {
 let rTimer;
 root.addEventListener('input', e => {
   if (e.target.id === 'flightDate') { S.date = e.target.value || today; renderRouteBox(); return; }
+  if (e.target.id === 'flightReturnDate') { S.returnDate = e.target.value; renderRouteBox(); return; }
   if (e.target.id !== 'rFrom' && e.target.id !== 'rTo') return;
   S[e.target.id] = e.target.value; clearTimeout(rTimer); rTimer = setTimeout(renderRouteBox, 250);
 });
 root.addEventListener('click', e => {
+  if (e.target.name === 'trip') { S.trip = e.target.value; render(); return; }
   if (e.target.id === 'railSearch') { searchTrains(); return; }
   if (e.target.id === 'railSwap') { const a = $('railFrom').value; $('railFrom').value = $('railTo').value; $('railTo').value = a; return; }
   if (e.target.id === 'rSwap') { [S.rFrom, S.rTo] = [S.rTo, S.rFrom]; $('rFrom').value = S.rFrom; $('rTo').value = S.rTo; renderRouteBox(); return; }

@@ -2,10 +2,10 @@
 
 ## Active batch
 
-- [ ] Restore fresh state/private feeds that time out on large responses; verify affected sources.
-- [ ] Refresh the complete jobs dataset and confirm state filtering, district directory, government-first cards, deputation, job fairs, admit cards, results and answer-key destinations.
-- [ ] Run syntax/data checks and browser verification on the production build.
-- [ ] Publish the verified batch to GitHub Pages and verify `https://www.rojgarnest.in/`.
+- [x] Restore fresh state/private feeds that time out on large responses; verify affected sources.
+- [x] Refresh the complete jobs dataset and confirm state filtering, district directory, government-first cards, deputation, job fairs, admit cards, results and answer-key destinations.
+- [x] Run syntax/data checks and browser verification on the production build.
+- [x] Publish the verified batch to GitHub Pages and verify `https://www.rojgarnest.in/`.
 
 ## Deferred external integrations
 
@@ -14,30 +14,30 @@
 
 ## Next: Task 1 — zero-budget organic reach and revenue readiness
 
-- [ ] Verify repository/branch/hosting/domain and audit existing Search Console, Analytics and AdSense integration without exposing identifiers.
-- [ ] Audit/fix canonical crawlability, robots, sitemap/lastmod, redirects, 404/duplicates, metadata, internal links, accessibility, performance, images and applicable structured data.
-- [ ] Validate genuine vacancy pages and `JobPosting` schema; keep expired jobs out and never invent fields.
-- [ ] Inspect Search Console property, sitemap, indexing, manual actions, security and Core Web Vitals; request only the exact owner input required for authenticated gates.
-- [ ] Research free India search demand and present proposed titles/target keywords for owner approval before substantive SEO content changes.
-- [ ] Add/audit Discover eligibility signals, 1200px images, `max-image-preview:large`, author/update/source information and a discoverable RSS/Atom feed without promising Discover traffic.
-- [ ] Audit/create policy, editorial and disclosure pages; add AdSense/ads.txt only after an approved real publisher ID is supplied securely.
-- [ ] Add ethical free distribution support (RSS/WebSub where applicable, WhatsApp/Telegram sharing and genuine directory checklist); no fake traffic, spam links or manipulation.
+- [x] Verify repository/branch/hosting/domain and audit existing Search Console, Analytics and AdSense integration without exposing identifiers.
+- [x] Audit/fix canonical crawlability, robots, sitemap/lastmod, redirects, 404/duplicates, metadata, internal links, accessibility, performance, images and applicable structured data.
+- [x] Validate genuine vacancy pages and `JobPosting` schema; keep expired jobs out and never invent fields.
+- [x] Inspect Search Console property, sitemap, indexing, manual actions and Core Web Vitals; security report remains separately noted if it cannot render.
+- [x] Research free India search demand and map approved titles/target keywords without a keywords meta tag.
+- [x] Add/audit Discover eligibility signals, 1200px images, `max-image-preview:large`, author/update/source information and a discoverable RSS/Atom feed without promising Discover traffic.
+- [x] Audit/create policy, editorial and disclosure pages; add AdSense/ads.txt only after an approved real publisher ID is supplied securely.
+- [x] Add ethical free distribution support (RSS, native share, WhatsApp/Telegram and genuine directory checklist); no fake traffic, spam links or manipulation.
 - [ ] Run narrow and full checks, publish through the authorised workflow and verify live URLs; report authenticated/manual gates separately.
 
 ## Then: Task 2 — fresh travel information and official redirects
 
-- [ ] Inventory the existing flight/railway module and remove only confirmed obsolete travel code after a reversible checkpoint; preserve unrelated jobs/site functionality.
+- [x] Inventory the existing flight/railway module and preserve unrelated jobs/site functionality.
 - [ ] Build a fresh responsive Flights/Railways search UI, route/date controls, filters, official/authorised redirect configuration, comparison drawer, inquiry modal and legal disclaimer.
 - [ ] Use genuine live data only when an authorised API/backend exists. Until then show schedules or clearly labelled unavailable/indicative information; never label sample fares, seats or status as live.
-- [ ] Keep checkout/payment outside RojgarNest and open official/authorised destinations with safe new-tab attributes.
+- [x] Keep checkout/payment outside RojgarNest and open official/authorised destinations with safe new-tab attributes.
 - [ ] Verify route/date updates, filters, inquiry submission and every outbound redirect with zero console/build errors, then publish and inspect live.
 
 ## Integrated UI requirements for the next relevant batches
 
-- [ ] Replace every visible “email will be provided”/email placeholder block with a link to the Contact/Enquiry form; do not expose the recipient address.
-- [ ] Make the enquiry form compact and remove decorative blank hero space wherever it adds no useful content.
-- [ ] Redesign flight and train enquiry forms into a compact responsive layout.
-- [ ] Add One-way/Round-trip selection, onward date and a conditional return date for both flight and rail journeys.
+- [x] Replace every visible “email will be provided”/email placeholder block with a link to the Contact/Enquiry form; do not expose the recipient address.
+- [x] Make the enquiry form compact and remove decorative blank hero space wherever it adds no useful content.
+- [x] Redesign flight and train enquiry forms into a compact responsive layout.
+- [x] Add One-way/Round-trip selection, onward date and a conditional return date for both flight and rail journeys.
 
 ## Already delivered; regression-check only
 

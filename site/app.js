@@ -507,6 +507,8 @@ function reveal() {
 // ---------------- Detail modal ----------------
 function openItem(id) {
   const it = DATA.items.find(i => i.id === id); if (!it) return;
+  const shareUrl = `${location.origin}${location.pathname}#job=${encodeURIComponent(id)}`;
+  const shareText = `${it.title} — ${orgName(it)}`;
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
   const where = it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
   const m = $('modal');
@@ -542,6 +544,8 @@ function openItem(id) {
         ${it.apply && it.apply !== it.url && (it.kind !== 'admit' || it.apply !== it.site) ? `<a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
         ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
         <button class="btn" data-share="${it.id}">${t('share')}</button>
+        <a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a>
+        <a class="btn" href="https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener noreferrer" aria-label="Share on Telegram">Telegram</a>
       </div>
       <div class="warn">${t('warn')}</div>
     </div>`;
@@ -612,7 +616,7 @@ function openAlerts() {
     <div class="modal-body panel">
       <p>${t('alertSub')}</p>
       <label class="row"><input type="checkbox" id="aOn" ${a.on ? 'checked' : ''}> <b>${t('alertOn')}</b></label>
-      <div class="select" style="margin:10px 0"><select id="aState"><option value="">${t('allStates')}</option>${Object.keys(STATES).sort().map(k => `<option value="${esc(k)}" ${a.state === k ? 'selected' : ''}>${esc(stName(k))}</option>`).join('')}</select></div>
+      <div class="select" style="margin:10px 0"><select id="aState" aria-label="State or Union Territory"><option value="">${t('allStates')}</option>${Object.keys(STATES).sort().map(k => `<option value="${esc(k)}" ${a.state === k ? 'selected' : ''}>${esc(stName(k))}</option>`).join('')}</select></div>
       ${KINDS.map(k => `<label class="row"><input type="checkbox" class="aKind" value="${k}" ${a.kinds.includes(k) ? 'checked' : ''}> ${esc(t('tabs')[k])}</label>`).join('')}
       <div class="actions" style="margin-top:14px">
         <button class="btn primary" id="aSave">${t('save')}</button>

@@ -15,6 +15,7 @@ if (location.pathname.endsWith('/index.html')) {
 <meta name="description" content="RojgarNest: Government AND private jobs in one place — Sarkari Naukri 2026-27, state & district-wise vacancies, admit cards, results, answer keys, Rozgar Mela, 10th/12th/Graduate jobs. Free, daily updated from official sources. सरकारी व प्राइवेट नौकरी एक जगह।">
 <meta name="keywords" content="sarkari naukri 2026, sarkari naukri 2027, sarkari naukri 2026-27, govt jobs 2026, govt jobs 2027, latest govt jobs 2026-27, sarkari result 2026, sarkari result 2027, private jobs, latest jobs, sarkari result, admit card, answer key, rozgar mela, employment news, 10th pass jobs, 12th pass jobs, graduate jobs, state wise govt jobs, district wise jobs, bank jobs, railway jobs, police bharti, ssc, upsc, सरकारी नौकरी, प्राइवेट नौकरी, रोज़गार समाचार">
 <link rel="canonical" href="https://www.rojgarnest.in/">
+<link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="https://www.rojgarnest.in/feed.xml">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RojgarNest">
@@ -43,7 +44,7 @@ if (location.pathname.endsWith('/index.html')) {
 
 <nav class="nav" id="nav">
   <div class="wrap">
-    <a class="logo" href="#" aria-label="RojgarNest — Sarkari + Private Jobs"><span class="logo-box"><img class="logo-full" src="assets/logo-header.png?v=3" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="assets/logo-icon-t.png?v=3" alt="RojgarNest"></span></a>
+    <a class="logo" href="#" aria-label="RojgarNest — Sarkari + Private Jobs"><span class="logo-box"><img class="logo-full" src="assets/logo-header.webp?v=4" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="assets/logo-icon-t.webp?v=4" width="256" height="256" alt="RojgarNest"></span></a>
     <div class="nav-actions">
       <span class="nav-live"><span class="live"></span><span id="updated"></span></span>
       <button class="icon-btn" id="alertBtn" aria-label="Alerts">🔔 <span class="lang-label" data-t="alerts"></span></button>
@@ -79,12 +80,12 @@ if (location.pathname.endsWith('/index.html')) {
 
 <main class="wrap" id="main">
   <div class="filters">
-    <div class="select"><select id="fState"></select></div>
-    <div class="select" style="display:none"><select id="fDist"></select></div>
+    <div class="select"><select id="fState" aria-label="State or Union Territory"></select></div>
+    <div class="select" style="display:none"><select id="fDist" aria-label="District"></select></div>
     <div class="seg" id="fLevel"><span class="pill"></span>
       <button data-v="">—</button><button data-v="central"></button><button data-v="state"></button><button data-v="private"></button>
     </div>
-    <div class="select"><select id="fOrg"></select></div>
+    <div class="select"><select id="fOrg" aria-label="Department or company"></select></div>
     <button class="chip-clear" id="clear" data-t="clear"></button>
   </div>
   <div id="tagRows"></div>
@@ -97,7 +98,7 @@ if (location.pathname.endsWith('/index.html')) {
 <section class="wrap browse" id="browse"></section>
 <footer id="siteFooter"></footer>
 
-<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Job details"></div></div>
 <div class="toast" id="toast"></div>
 <button class="back-top" id="backTop" aria-label="Top">↑</button>
 
