@@ -163,8 +163,18 @@ await Promise.all(sources.map(async src => {
 
 // ---------------- Safai: expired / band / purani jobs hatao ----------------
 const freshIds = new Set(fresh.map(i => i.id));
-const removed = { expired: 0, closed: 0, old: 0, gone: 0, cap: 0 };
-const carried = prev.items.filter(i => !freshIds.has(i.id) && SRC.has(i.source));
+const removed = { expired: 0, closed: 0, old: 0, gone: 0, refreshed: 0, cap: 0 };
+// Jo source is run mein safalta se non-empty mila, uski current listing hi sach hai:
+// purane missing records ko carry karke stale/duplicate cards mat rakho. Zero-result
+// source ko preserve karte hain, kyunki kabhi-kabhi official page temporary blank hota hai.
+// clearOnEmpty sirf un official listings ke liye hai jahan blank ka matlab sach mein
+// koi current vacancy nahi hai (aur purana/junk card carry nahi hona chahiye).
+const refreshed = new Set(status.filter(s => s.ok && (s.count > 0 || SRC.get(s.id)?.clearOnEmpty)).map(s => s.id));
+const carried = prev.items.filter(i => {
+  if (freshIds.has(i.id) || !SRC.has(i.source)) return false;
+  if (refreshed.has(i.source)) { removed.refreshed++; return false; }
+  return true;
+});
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (it.lastDate && it.lastDate < today) { removed.expired++; return false; }

@@ -10,7 +10,7 @@ const T = {
     search: 'खोजें: SSC, पुलिस, इंजीनियर, बिहार, Amazon...', searchBtn: 'खोजें',
     updated: d => `लाइव डेटा · अपडेट: ${d}`,
     statJobs: 'खुली भर्तियाँ', statUpdates: 'एडमिट/रिजल्ट/की', statSources: 'आधिकारिक स्रोत', statStates: 'राज्य कवर',
-    tabs: { job: 'नई भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', railway: 'रेलवे', travel: 'फ़्लाइट / यात्रा', notice: 'सूचनाएँ', portals: 'आधिकारिक पोर्टल', fair: 'रोज़गार मेला' },
+    tabs: { job: 'नई भर्ती', deputation: 'Deputation Vacancies', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', railway: 'रेलवे', travel: 'फ़्लाइट / यात्रा', notice: 'सूचनाएँ', portals: 'आधिकारिक पोर्टल', fair: 'रोज़गार मेला' },
     pdfHead: '📄 नोटिफ़िकेशन से मुख्य जानकारी', pdfNote: 'यह जानकारी नोटिफ़िकेशन PDF से अपने आप निकाली गई है — आवेदन से पहले PDF से मिलान ज़रूर करें।', pdfScanned: 'यह नोटिफ़िकेशन स्कैन की हुई PDF है — पूरी जानकारी के लिए PDF खोलें।', fStart: 'आवेदन शुरू', fExam: 'परीक्षा तिथि', fFee: 'आवेदन शुल्क', fPay: 'वेतन / पे लेवल', fSel: 'चयन प्रक्रिया', fMode: 'आवेदन का तरीका', modes: { online: '🌐 ऑनलाइन', offline: '✉️ ऑफ़लाइन / डाक से', walkin: '🚶 वॉक-इन इंटरव्यू' },
     allDist: '🏘️ सभी ज़िले', fPosts: 'पद', fSalary: 'वेतन', fQual: 'योग्यता', fExp: 'अनुभव', fAge: 'आयु सीमा', fCompany: 'कंपनी / विभाग', fVenue: 'स्थान (मेला)', fDesc: 'विवरण', fDistrict: 'ज़िला', years: n => n === 0 ? 'फ़्रेशर' : `${n} साल`, posts: n => `${n} पद`, pdfAd: '📄 विज्ञापन / नोटिफ़िकेशन PDF',
     flLive: '🛫 अभी उड़ान में — भारत के आसमान में (लाइव)', flNote: 'डेटा अपडेट के समय भारत के ऊपर उड़ रहे यात्री विमान, उनका रूट, ऊँचाई और रफ़्तार। रूट आम तौर पर चलने वाला रूट है — देरी, गेट और ताज़ा स्टेटस के लिए एयरलाइन या एयरपोर्ट की आधिकारिक साइट देखें।', allAirlines: 'सभी एयरलाइंस', onGround: 'ज़मीन पर', credit: 'फ़्लाइट डेटा: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL लाइसेंस) · रूट डेटा: VRS Standing Data',
@@ -48,7 +48,7 @@ const T = {
     search: 'Search: SSC, police, engineer, Bihar, Amazon...', searchBtn: 'Search',
     updated: d => `Live data · Updated: ${d}`,
     statJobs: 'Open recruitments', statUpdates: 'Admit/Result/Keys', statSources: 'Official sources', statStates: 'States covered',
-    tabs: { job: 'Latest Jobs', admit: 'Admit Card', result: 'Results', answerkey: 'Answer Key', material: 'Study Material', railway: 'Railway', travel: 'Flights & Travel', notice: 'Notices', portals: 'Official Portals', fair: 'Job Fairs' },
+    tabs: { job: 'Latest Jobs', deputation: 'Deputation Vacancies', admit: 'Admit Card', result: 'Results', answerkey: 'Answer Key', material: 'Study Material', railway: 'Railway', travel: 'Flights & Travel', notice: 'Notices', portals: 'Official Portals', fair: 'Job Fairs' },
     pdfHead: '📄 Key details from the notification', pdfNote: 'These details are extracted automatically from the notification PDF — always verify with the PDF before applying.', pdfScanned: 'This notification is a scanned PDF — open the PDF for full details.', fStart: 'Application starts', fExam: 'Exam date', fFee: 'Application fee', fPay: 'Pay / Pay level', fSel: 'Selection process', fMode: 'How to apply', modes: { online: '🌐 Online', offline: '✉️ Offline / by post', walkin: '🚶 Walk-in interview' },
     allDist: '🏘️ All districts', fPosts: 'Posts', fSalary: 'Salary', fQual: 'Qualification', fExp: 'Experience', fAge: 'Age limit', fCompany: 'Company / Department', fVenue: 'Venue (fair)', fDesc: 'Description', fDistrict: 'District', years: n => n === 0 ? 'Fresher' : `${n} yrs`, posts: n => `${n} posts`, pdfAd: '📄 Advertisement / notification PDF',
     flLive: '🛫 In the air now — over India (live)', flNote: 'Passenger flights flying over India at the time of the last update, with route, altitude and speed. The route is the usual scheduled route — for delays, gates and live status check the airline or airport official site.', allAirlines: 'All airlines', onGround: 'On ground', credit: 'Flight data: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL licence) · Route data: VRS Standing Data',
@@ -82,7 +82,7 @@ const T = {
   },
 };
 const KINDS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice'];
-const TABS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice', 'portals'];
+const TABS = ['job', 'deputation', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice', 'portals'];
 const LEVELS = ['state', 'central', 'private'];
 const PAGE = 12;
 
@@ -126,7 +126,9 @@ function inState(it) {
   if (it.level === 'state') return it.state === S.st;
   if (it.states?.length) return it.states.includes(S.st);
   if (it.level === 'central') return it.state === S.st;
-  return it.panIndia || it.state === S.st;
+  // State view mein sirf usi state/location ki private vacancy dikhayein.
+  // Generic India/remote roles "All states" view mein milti rahengi.
+  return it.state === S.st;
 }
 // ---------- Search: text ko ek jaisa banao (b.tech = btech jaisa), shabd alag karo ----------
 const norm = s => String(s || '').toLowerCase().replace(/[.\-\/_,()'"’‘“”|:;+&]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -169,9 +171,10 @@ function matchQ(hay) { return !S.q.trim() || matchHay(' ' + norm(hay) + ' '); }
 const linkMatch = l => matchQ([l.name.en, l.name.hi, l.d.en, l.d.hi].join(' '));
 const hasTag = (it, t) => !t || (it.tags || []).includes(t);
 const isRail = it => it.cat === 'railway' || (it.tags || []).includes('railway');
+const isDeputation = it => it.kind === 'job' && it.level !== 'private' && /deputation|प्रतिनियुक्त|प्रतिनियोजन/i.test([it.title, it.desc, it.team, it.org?.en, it.org?.hi, ...(it.tags || [])].join(' '));
 function filtered(kind = S.tab, ignoreOrg = false, ignore = '') {
   return DATA.items.filter(it =>
-    (kind === 'railway' ? isRail(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || norm(it.district) === norm(S.dist)) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
+    (kind === 'railway' ? isRail(it) : kind === 'deputation' ? isDeputation(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || norm(it.district) === norm(S.dist)) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
     (ignore === 'p' || hasTag(it, S.ptag)) && (ignore === 'q' || hasTag(it, S.qtag)) &&
     (!S.q.trim() || matchHay(itemHay(it))));
 }
@@ -242,14 +245,13 @@ function renderCoverage() {
     ['🏢', pool.filter(i => i.level === 'private').length, S.lang === 'hi' ? 'Private openings' : 'Private openings', 'private'],
     ['📍', districtRows.length, S.lang === 'hi' ? 'जिलों में openings' : 'Districts with openings', 'district']
   ];
-  const latest = [...pool].sort((a, b) => sortKey(b).localeCompare(sortKey(a))).slice(0, 6);
-  const deptCards = count(pool, 'source').slice(0, 8).map(([name, n]) => `<div class="coverage-mini-card"><span class="coverage-mini-icon">🏢</span><div><b>${esc(name)}</b><small>${n} ${S.lang === 'hi' ? 'openings' : 'openings'}</small></div></div>`).join('');
+  const sorted = [...pool].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const openingCards = sorted.slice(0, 12);
   el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज की current openings' : 'today’s current openings'}</h3><p>${S.lang === 'hi' ? 'Official state/district portals और verified company career feeds से fetched records' : 'Fetched from official state/district portals and verified company career feeds'}</p></div></div>
     <div class="coverage-stat-grid">${stateCards.map(([icon, n, label]) => `<div class="coverage-stat-card"><span>${icon}</span><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
-    <div class="coverage-panel"><h4>🏢 ${S.lang === 'hi' ? 'विभाग / कंपनी के current openings' : 'Current openings by department / company'}</h4><div class="coverage-mini-grid">${deptCards || `<small>${S.lang === 'hi' ? 'डेटा उपलब्ध नहीं' : 'No data available'}</small>`}</div></div>
+    <div class="coverage-panel"><h4>🏢 ${S.lang === 'hi' ? 'विभाग / कंपनी के current openings' : 'Current openings by department / company'} <span class="n">${pool.length}</span></h4><div class="grid">${openingCards.map(card).join('')}</div>${pool.length > openingCards.length ? `<button class="more" data-goto="job">${t('seeAll')(pool.length)}</button>` : ''}</div>
     ${districtRows.length ? `<div class="coverage-panel"><h4>🏘️ ${S.lang === 'hi' ? 'जिला-वार current openings' : 'District-wise current openings'}</h4><div class="coverage-mini-grid">${districtRows.map(([d, g, p, n]) => `<div class="coverage-mini-card"><span class="coverage-mini-icon">📍</span><div><b>${esc(d)}</b><small>${n} total · ${g} govt · ${p} private</small></div></div>`).join('')}</div></div>` : ''}
-    ${deputation.length ? `<div class="coverage-panel deputation-panel"><h4>📄 ${S.lang === 'hi' ? 'सरकारी विभागों की deputation vacancies' : 'Government department deputation vacancies'} <span class="n">${deputation.length}</span></h4><div class="grid">${deputation.slice(0, 6).map(card).join('')}</div>${deputation.length > 6 ? `<button class="more" data-deputation="1">${t('seeAll')(deputation.length)}</button>` : ''}</div>` : ''}
-    <div class="coverage-panel"><h4>🆕 ${S.lang === 'hi' ? 'नवीनतम current openings' : 'Latest current openings'}</h4><div class="grid">${latest.map(card).join('')}</div></div>`;
+    ${deputation.length ? `<div class="coverage-panel deputation-panel"><h4>📄 ${S.lang === 'hi' ? 'सरकारी विभागों की deputation vacancies' : 'Government department deputation vacancies'} <span class="n">${deputation.length}</span></h4><div class="grid">${deputation.slice(0, 6).map(card).join('')}</div>${deputation.length > 6 ? `<button class="more" data-goto="deputation">${t('seeAll')(deputation.length)}</button>` : ''}</div>` : ''}`;
 }
 function renderOrgSelect() {
   let opts = [];
@@ -265,7 +267,7 @@ function renderOrgSelect() {
 }
 function renderTabs() {
   const tabs = TABS;
-  const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
+  const icons = { job: '💼', deputation: '📄', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
   $('tabs').innerHTML = tabs.map(k => {
     const n = k === 'portals' ? portalList().length : k === 'material' ? STUDY_LINKS.filter(linkMatch).length + filtered(k).length : filtered(k).length;
     return `<button class="tab ${S.tab === k && !searchMode() ? 'active' : ''}" data-k="${k}">${icons[k]} ${esc(t('tabs')[k])} <span class="count">${n}</span></button>`;
@@ -574,7 +576,7 @@ function newForMe() {
   const raw = localStorage.getItem('jd-seen'); if (!raw) return [];
   const seen = getSeen();
   return DATA.items.filter(it => !seen.has(it.id) && a.kinds.includes(it.kind) &&
-    (!a.state || (it.level === 'state' ? it.state === a.state : it.level === 'central' || it.panIndia || it.state === a.state)));
+    (!a.state || (it.level === 'state' ? it.state === a.state : it.state === a.state)));
 }
 function markSeen() { localStorage.setItem('jd-seen', JSON.stringify(DATA.items.map(i => i.id))); updateBell(); }
 function updateBell() {
@@ -675,6 +677,13 @@ $('sourceLine').addEventListener('click', e => {
   if (e.target.closest('[data-clearq]')) { S.q = ''; $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
 });
 $('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
+$('coverage').addEventListener('click', e => {
+  const go = e.target.closest('[data-goto]');
+  if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (e.target.closest('a')) return;
+  const c = e.target.closest('.card[data-id]'); if (c) openItem(c.dataset.id);
+});
+$('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
 $('overlay').addEventListener('click', async e => {
   if (e.target === $('overlay') || e.target.closest('[data-close]')) return closeModal();
   const sh = e.target.closest('[data-share]'); if (sh) return share(sh.dataset.share);

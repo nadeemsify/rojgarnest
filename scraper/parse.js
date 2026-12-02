@@ -8,7 +8,7 @@ export function classify(text) {
   // Padhai ki samagri: syllabus, purane question papers, exam plan
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
   if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
-  if (/admit card|e-?admit|admission cert|call letter|interview|hall ticket|exam city|city of exam|city intimation|\bpst\b|\bpet\b|physical (screening|standard|efficiency)|document verification|skill test|प्रवेश पत्र|साक्षात्‍?कार/.test(t)) return 'admit';
+  if (/admit card|e-?admit|admission cert|call letter|interview|hall ticket|exam city|city of exam|city intimation|gps location|exam(?:ination)? (?:centre|center|venue)|\bpst\b|\bpet\b|physical (screening|standard|efficiency)|document verification|skill test|प्रवेश पत्र|साक्षात्‍?कार/.test(t)) return 'admit';
   if (/recruit|advertis|\badvt|vacanc|selection of|inviting|apply|application|engagement|walk.?in|notification|corrigendum|bharti|भर्ती|विज्ञापन|रिक्ति|online form|hiring|filling up|fill.?up (the |of )?(\d+ )?posts?|post of|deputation basis|on deputation|expressions? of interest/.test(t)) return 'job';
   return 'notice';
 }
@@ -46,11 +46,16 @@ export function findLastDate(str = '') {
   const m = str.match(/(last date|closing date|till|upto|up to|अंतिम तिथि)[^0-9]{0,40}([^\n]{0,30})/i);
   return m ? findDate(m[2]) : null;
 }
+function findLastTableDate(str = '') {
+  const dates = [...str.matchAll(/\b\d{1,2}[./_-]\d{1,2}[./_-]20\d{2}\b/g)]
+    .map(m => findDate(m[0])).filter(Boolean).sort();
+  return dates.at(-1) || findLastDate(str);
+}
 
 // ---------- Title saaf karna ----------
 const GENERIC = /^(click here|download|view|read more|details?|pdf|here|link|apply( online)?|notification|advertisement|detailed advertisement)\b/i;
 export function cleanTitle(t) {
-  return t.replace(/&amp;(amp;)*/g, '&').replace(/&ndash;/g, '–').replace(/&nbsp;/g, ' ')
+  const clean = t.replace(/&amp;(amp;)*/g, '&').replace(/&ndash;/g, '–').replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/\bread more\b/ig, '')
     .replace(/open_in_new/g, '')
@@ -59,6 +64,15 @@ export function cleanTitle(t) {
     .replace(/\bnew\b\s*$/i, '')
     .replace(/\s+[|:-]\s*$/, '')
     .trim();
+  // Kuch sarkari CMS ek hi heading ko link aur card dono mein jod dete hain,
+  // jisse title bilkul do baar aa jata hai. Sirf exact consecutive repeat hatao.
+  const words = clean.split(' ');
+  for (let n = Math.floor(words.length / 2); n >= 5; n--) {
+    if (words.slice(0, n).join(' ') === words.slice(n, n * 2).join(' ')) {
+      return [...words.slice(0, n), ...words.slice(n * 2)].join(' ');
+    }
+  }
+  return clean;
 }
 
 // ---------- Generic HTML notice extractor ----------
@@ -114,7 +128,9 @@ export function extractLinks(html, cfg) {
       const lu = ($(link).attr('href') || '').trim();
       const lt = cleanTitle($(link).text());
       if (!lu || lu === href || /^javascript|^mailto|^#/.test(lu) || /\.pdf(?:\?|$)/i.test(lu)) return;
-      if (/admit|hall ticket|call letter|download|apply|login|candidate|exam city|प्रवेश पत्र/i.test(`${lt} ${lu}`)) {
+      // Bare "Download" links aksar answer key/result/menu hote hain. Sirf
+      // explicit admit/apply/login action ko secondary CTA banao.
+      if (/admit|hall ticket|call letter|admission cert|apply( online)?|online application|registration|candidate login|exam city|प्रवेश पत्र/i.test(`${lt} ${lu}`)) {
         try { apply = new URL(lu, cfg.url).href; } catch {}
       }
     });
@@ -124,7 +140,7 @@ export function extractLinks(html, cfg) {
       apply,
       isPdf: /\.pdf(\?|$)/i.test(url),
       date: findDate(title) || findDate(decodeURIComponent(href)),
-      lastDate: findLastDate(title),
+      lastDate: cfg.lastDateFromRow ? findLastTableDate(title) : findLastDate(title),
     });
   });
   return items.slice(0, cfg.limit || 40);
