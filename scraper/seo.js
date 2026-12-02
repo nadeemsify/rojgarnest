@@ -45,6 +45,7 @@ const TAGS = {
 };
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const xml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const sortKey = i => i.date || i.firstSeen || '';
 const KIND_LABEL = { job: 'भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', fair: 'रोज़गार मेला', material: 'स्टडी मटेरियल', notice: 'सूचना' };
@@ -92,7 +93,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.png?v=3" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.png?v=3" alt="RojgarNest"></span></a>
+<nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=4" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=4" width="256" height="256" alt="RojgarNest"></span></a>
 <div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
 <header class="page-hero"><div class="wrap"><h1>${esc(h1)}</h1><p>${esc(intro)}</p></div></header>
 <main class="page-body seo-page">
@@ -162,12 +163,14 @@ export function buildSeo(data) {
 
   // sitemap.xml + robots.txt
   const today = new Date().toISOString().slice(0, 10);
-  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
+  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'affiliate-disclosure.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
   const urls = [...staticPages.map(u => [BASE + u, u === '' ? 'hourly' : 'monthly', u === '' ? '1.0' : '0.5']),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length).map(p => [BASE + 'naukri/' + p.file, 'daily', p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8'])];
   fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f, p]) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
+  const feedItems = items.filter(i => ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind)).slice(0, 50);
+  fs.writeFileSync(path.join(SITE, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>RojgarNest — Latest Jobs and Exam Updates</title>\n<link>${BASE}</link>\n<description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>\n<language>hi-IN</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n<atom:link href="${BASE}feed.xml" rel="self" type="application/rss+xml"/>\n${feedItems.map(i => `<item><title>${xml(i.title)}</title><link>${BASE}#job=${xml(i.id)}</link><guid isPermaLink="false">rojgarnest:${xml(i.id)}</guid><pubDate>${new Date((i.date || i.firstSeen || today) + 'T00:00:00Z').toUTCString()}</pubDate><category>${xml(KIND_LABEL[i.kind] || i.kind)}</category><description>${xml(`Official source: ${i.url}`)}</description></item>`).join('\n')}\n</channel></rss>\n`);
   console.log(`🔎 SEO: ${pages.length + 1} pages + sitemap.xml (${urls.length} URLs)`);
 }
 

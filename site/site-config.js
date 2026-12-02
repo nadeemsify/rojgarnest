@@ -5,8 +5,6 @@ const SITE = {
   name: 'RojgarNest',
   tagline: { hi: 'सरकारी + प्राइवेट नौकरी की हर ख़बर', en: 'Sarkari + Private Jobs' },
   startYear: 2026,
-  // Contact page par dikhne wala email. Khaali ho to "jald update hoga" dikhega.
-  contactEmail: '',
 };
 
 // Header ka main menu — teen alag hisse: Naukriyan / Railway / Flights
@@ -113,6 +111,8 @@ const FOOTER_LINKS = [
   { href: 'disclaimer.html', hi: 'अस्वीकरण', en: 'Disclaimer' },
   { href: 'terms.html', hi: 'नियम और शर्तें', en: 'Terms and Conditions' },
   { href: 'privacy.html', hi: 'गोपनीयता नीति', en: 'Privacy Policy' },
+  { href: 'editorial-policy.html', hi: 'संपादकीय नीति', en: 'Editorial Policy' },
+  { href: 'affiliate-disclosure.html', hi: 'Affiliate Disclosure', en: 'Affiliate Disclosure' },
   { href: 'contact.html', hi: 'संपर्क करें', en: 'Contact Us' },
   { href: 'advertise.html', hi: 'विज्ञापन दें', en: 'Advertise with us' },
   { href: 'sitemap.html', hi: 'साइटमैप', en: 'Sitemap' },
@@ -168,7 +168,7 @@ function renderSiteFooter(el) {
       <p class="only-en fraud-line">⚠️ We charge no fees, run no funding campaigns and have no agents or employees. Report anyone demanding money in our name to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
     </div>
     <div class="wrap foot-bar">
-      <div class="foot-left"><div class="copy"><img src="assets/logo-icon-t.png?v=3" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
+      <div class="foot-left"><div class="copy"><img src="assets/logo-icon-t.webp?v=4" width="256" height="256" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
       <nav class="foot-links" aria-label="Footer">${FOOTER_LINKS.map(l => `<a href="${l.href}"><span class="only-hi">${l.hi}</span><span class="only-en">${l.en}</span></a>`).join('')}</nav></div>
       <div class="visits" data-visits hidden></div>
     </div>`;
