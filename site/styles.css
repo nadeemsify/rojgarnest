@@ -322,7 +322,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 /* ---------- Route finder ---------- */
 .route-form { display: grid; grid-template-columns: minmax(180px,1fr) auto minmax(180px,1fr) minmax(150px,.55fr) minmax(150px,.55fr) auto; gap: 10px; align-items: end; margin-bottom: 12px; }
 .route-form label { display:grid; gap:5px; color:var(--muted); font-size:12px; font-weight:700; }
-.route-form input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 15px; font-family: inherit; box-shadow: var(--shadow); transition: border-color .2s, box-shadow .2s; }
+.route-form input,.route-form select { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text); font-size:15px; font-family:inherit; box-shadow:var(--shadow); transition:border-color .2s,box-shadow .2s; }
 .route-form .more { height:46px; }
 .trip-picker { display:flex; gap:6px; margin:0 0 10px; }
 .trip-picker label { display:flex; align-items:center; gap:6px; padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:13px; font-weight:700; cursor:pointer; }
@@ -330,6 +330,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .travel-search { margin-top:12px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface-2); }
 .travel-search .compact-page-title { margin-bottom:10px; }
 .return-field[hidden] { display:none; }
+.travel-compare { margin:10px 0; }.travel-compare summary { cursor:pointer; font-weight:800; color:var(--brand); }.travel-compare div { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }.travel-disclaimer { margin:14px 0 0; padding:10px 12px; border-radius:10px; background:var(--surface); color:var(--muted); font-size:12.5px; line-height:1.55; }
 .route-form input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 15%, transparent); }
 .route-swap { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--brand); font-size: 18px; transition: transform .3s var(--ease); }
 .route-swap:hover { transform: rotate(180deg); border-color: var(--brand); }
