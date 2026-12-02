@@ -209,7 +209,11 @@ export async function hrex(src) {
 // ---- Punjab: Punjab Rozgar portal — private (job_type 1) aur sarkari (job_type 2) jobs ----
 export async function punjabRozgar(src) {
   const api = 'https://punjabrozgar.punjab.gov.in/admin/m_api/v1/index.php/search-job/index';
-  const post = async body => JSON.parse(await (await fetch(api, { method: 'POST', headers: { 'user-agent': (await import('./fetch.js')).UA, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000) })).text()).data || [];
+  const post = async body => {
+    const response = await fetch(api, { method: 'POST', headers: { 'user-agent': (await import('./fetch.js')).UA, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
+    if (!response.ok) throw new Error(`Punjab Rozgar API returned HTTP ${response.status}`);
+    return JSON.parse(await response.text()).data || [];
+  };
   const out = [];
   for (const j of await post({ job_type: '1' })) { // private
     const sal = j.salary_min ? `₹ ${(+j.salary_min).toLocaleString('en-IN')}${j.salary_max ? '–' + (+j.salary_max).toLocaleString('en-IN') : ''}${j.salary_type ? ' / ' + (j.salary_type === 'Monthly' ? 'month' : j.salary_type) : ''}` : null;
