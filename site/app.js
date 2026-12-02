@@ -46,7 +46,7 @@ const T = {
     disclaimer: 'RojgarNest किसी सरकारी विभाग या कंपनी से जुड़ा नहीं है।',
     portalGo: 'आधिकारिक साइट खोलें →', copied: 'लिंक कॉपी हो गया ✓',
     latest: 'ताज़ा अपडेट', gs: 'नौकरी, विभाग, कंपनी या राज्य खोजें...', gsNone: 'कुछ नहीं मिला', gsAll: n => `सभी ${n} परिणाम देखें →`,
-    qNotice: '📄 नोटिफ़िकेशन', qApply: '✅ आवेदन करें', qAdmit: '🎫 एडमिट कार्ड / डाउनलोड', qOfficial: '🔗 आधिकारिक साइट',
+    qNotice: '📄 आधिकारिक सूचना', qApply: '✅ आवेदन करें', qAdmit: '🎫 एडमिट कार्ड खोलें', qResult: '🏆 रिजल्ट खोलें', qAnswer: '🔑 आंसर की खोलें', qOfficial: '🔗 आधिकारिक साइट',
   },
   en: {
     alerts: 'Alerts', heroTitle: 'Every <span class="grad">government & private job</span>, in one place',
@@ -84,7 +84,7 @@ const T = {
     disclaimer: 'RojgarNest is not affiliated with any government department or company.',
     portalGo: 'Open official site →', copied: 'Link copied ✓',
     latest: 'Latest Updates', gs: 'Search jobs, departments, companies or states...', gsNone: 'No matches', gsAll: n => `See all ${n} results →`,
-    qNotice: '📄 Notification', qApply: '✅ Apply', qAdmit: '🎫 Admit card / download', qOfficial: '🔗 Official site',
+    qNotice: '📄 Official notice', qApply: '✅ Apply', qAdmit: '🎫 Open admit card', qResult: '🏆 Open result', qAnswer: '🔑 Open answer key', qOfficial: '🔗 Official site',
   },
 };
 const KINDS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice'];
@@ -98,6 +98,10 @@ const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: localStorage.getIte
 const VIEW_KEY = 'rn-view';
 const VIEW_FIELDS = ['tab', 'st', 'dist', 'level', 'org', 'ptag', 'qtag', 'q', 'searchAll'];
 try { const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || '{}'); VIEW_FIELDS.forEach(k => { if (k in v) S[k] = v[k]; }); } catch (e) {}
+// Shareable state/district views also make state-wise live verification possible.
+const initialView = new URLSearchParams(location.search);
+if (initialView.get('state') && STATES[initialView.get('state')]) S.st = initialView.get('state');
+if (initialView.get('district')) S.dist = initialView.get('district');
 function saveView() { try { sessionStorage.setItem(VIEW_KEY, JSON.stringify(Object.fromEntries(VIEW_FIELDS.map(k => [k, S[k]])))); } catch (e) {} }
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
@@ -127,8 +131,13 @@ const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]
 // wo alag Central tab mein milti hain.
 // Kendra ki job jiski posting kisi ek rajya mein hai (AIIMS Bhopal, BEL Panchkula...) sirf usi rajya mein; bina jagah wali sab jagah.
 // Kai rajyon wali job (Chandigarh, "Mumbai / Bangalore") un sab rajyon mein.
+const DELHI_NCR = /\b(delhi|new delhi|gurugram|gurgaon|noida|greater noida|ghaziabad|faridabad|ncr)\b/i;
 function inState(it) {
   if (!S.st) return true;
+  // Delhi view covers the employment market users understand as Delhi NCR,
+  // while Haryana/UP state-government recruitments remain in their own states.
+  if (S.st === 'Delhi' && (it.level === 'private' || it.level === 'central' || it.kind === 'fair')
+      && DELHI_NCR.test([it.location, it.district, it.title, it.company].join(' '))) return true;
   if (it.level === 'state') return it.state === S.st;
   if (it.states?.length) return it.states.includes(S.st);
   if (it.level === 'central') return it.state === S.st;
@@ -251,7 +260,8 @@ function renderCoverage() {
     ['🏢', pool.filter(i => i.level === 'private').length, S.lang === 'hi' ? 'Private openings' : 'Private openings', 'private'],
     ['📍', districtRows.length, S.lang === 'hi' ? 'जिलों में openings' : 'Districts with openings', 'district']
   ];
-  const sorted = [...pool].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  // State coverage cards: pehle rajya/kendra sarkari jobs, phir private jobs.
+  const sorted = [...pool].sort((a, b) => (a.level === 'private') - (b.level === 'private') || sortKey(b).localeCompare(sortKey(a)));
   const openingCards = sorted.slice(0, 12);
   el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज की current openings' : 'today’s current openings'}</h3><p>${S.lang === 'hi' ? 'Official state/district portals और verified company career feeds से fetched records' : 'Fetched from official state/district portals and verified company career feeds'}</p></div></div>
     <div class="coverage-stat-grid">${stateCards.map(([icon, n, label]) => `<div class="coverage-stat-card"><span>${icon}</span><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
@@ -389,6 +399,9 @@ function card(it) {
 function quickLinks(it) {
   const a = (href, cls, label) => `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   if (it.level === 'private') return a(it.apply || it.url, 'apply', t('qApply'));
+  if (it.kind === 'admit') return a(it.url, 'apply', t('qAdmit'));
+  if (it.kind === 'result') return a(it.url, 'apply', t('qResult'));
+  if (it.kind === 'answerkey') return a(it.url, 'apply', t('qAnswer'));
   const notice = a(it.url, '', it.kind === 'admit' ? t('qNotice') : (it.isPdf ? t('qNotice') : t('qOfficial')));
   if (it.kind === 'job') return notice + a(it.apply, 'apply', t('qApply'));
   if (it.kind === 'admit' && it.apply && it.apply !== it.url && it.apply !== it.site) return notice + a(it.apply, 'apply', t('qAdmit'));
@@ -525,7 +538,7 @@ function openItem(id) {
       ${it.desc ? `<div class="detail-block"><small>📝 ${t('fDesc')}</small><p>${esc(it.desc)}</p></div>` : ''}
       ${pdfBlock(it)}
       <div class="actions">
-        ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
+        ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : it.kind === 'result' ? t('qResult') : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
         ${it.apply && it.apply !== it.url && (it.kind !== 'admit' || it.apply !== it.site) ? `<a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
         ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
         <button class="btn" data-share="${it.id}">${t('share')}</button>

@@ -17,7 +17,7 @@ import { enrichWithPdf } from './pdfinfo.js';
 import { buildSeo } from './seo.js';
 import { scrapeAffairs } from './affairs.js';
 import { scrapeAdmissions } from './admissions.js';
-import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar } from './exchanges.js';
+import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar, hpEmployment, hppscAdvertisements, ndmcVacancies, negdCareers } from './exchanges.js';
 import { scrapeHprca } from './hprca.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
@@ -39,7 +39,40 @@ const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12)
 const PARSERS = {
   hprca: scrapeHprca,
   // Rajya ke rozgar portals (scraper/exchanges.js)
-  jharniyojan, wbbank: wbEmploymentBank, tnfair: tnJobFairs, hrex, punjab: punjabRozgar,
+  jharniyojan, wbbank: wbEmploymentBank, tnfair: tnJobFairs, hrex, punjab: punjabRozgar, hpEmployment, hppscAdvertisements, ndmcVacancies, negdCareers,
+
+  async ncsFairs() {
+    const end = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
+    const api = `https://api.ncs.gov.in/api/v1/job-fairs?startDateFrom=${today}&startDateTo=${end}&page=0&size=100`;
+    const encrypted = (await fetchText(api)).trim();
+    const decipher = crypto.createDecipheriv(
+      'aes-256-cbc',
+      Buffer.from('NcsSecureKey2024NcsSecureKey2024'),
+      Buffer.from('NcsInitVector123'),
+    );
+    const decoded = decipher.update(encrypted, 'base64', 'utf8') + decipher.final('utf8');
+    const payload = JSON.parse(decoded);
+    if (payload.status !== 'SUCCESS' || !Array.isArray(payload.data?.content)) {
+      throw new Error(`NCS job-fair API returned ${payload.status || 'an invalid response'}`);
+    }
+    return payload.data.content.map(fair => ({
+      title: fair.fairName?.trim() || 'NCS Job Fair',
+      kind: 'fair',
+      // NCS detail routes return HTTP 404 when opened directly; the public list is
+      // the stable shareable page where candidates can find and register for fairs.
+      url: 'https://ncs.gov.in/job-fair-list',
+      apply: 'https://ncs.gov.in/job-fair-list',
+      date: fair.startDate?.slice(0, 10) || null,
+      lastDate: fair.endDate?.slice(0, 10) || null,
+      state: fair.state || null,
+      district: fair.district || null,
+      location: [fair.venue, fair.district, fair.state].filter(Boolean).join(', '),
+      venue: fair.venue || null,
+      vacancies: fair.jobCount || null,
+      company: fair.organizationCount ? `${fair.organizationCount} participating organisation${fair.organizationCount === 1 ? '' : 's'}` : null,
+      desc: [fair.description?.trim(), `NCS event ID: ${fair.eventId}`].filter(Boolean).join(' · '),
+    }));
+  },
 
   async html(src) {
     const html = await fetchText(src.url);
@@ -207,6 +240,31 @@ const keep = it => {
   return true;
 };
 let items = [...fresh, ...carried].filter(keep);
+
+// Action tabs mein sirf wahi record rakho jo sach mein us action tak le jaye.
+// Generic navigation/notification pages ko Admit Card / Result / Answer Key
+// bolna misleading hai.
+const actionRecord = it => {
+  const title = String(it.title || '');
+  const url = String(it.url || '');
+  if (it.kind === 'admit') {
+    const named = /admit card|e-?admit|hall ticket|admission cert|call letter/i.test(title);
+    const direct = it.isPdf || /admit|hall.?ticket|download.*document|inptprmtr=ac|candidate.?login/i.test(url);
+    return named && direct;
+  }
+  if (it.kind === 'result') {
+    const named = /\bresult\b|merit list|selection list|selected candidates|marks(?:heet)?|score.?card|final selection|shortlisted/i.test(title);
+    const direct = it.isPdf || /result|merit|marks|score|selection|downloader/i.test(url);
+    return named && direct;
+  }
+  if (it.kind === 'answerkey') {
+    const named = /answer ?key|response sheet|omr/i.test(title);
+    const direct = it.isPdf || /answer.?key|answerkey|response.?sheet|omr|challenge|downloader/i.test(url);
+    return named && direct;
+  }
+  return true;
+};
+items = items.filter(actionRecord);
 
 // 5) Har source se sirf sabse naye N items
 const sortKey = i => i.date || i.firstSeen;

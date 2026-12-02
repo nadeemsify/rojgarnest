@@ -82,6 +82,108 @@ export async function tnJobFairs(src) {
   return out;
 }
 
+// ---- Himachal Pradesh: Labour & Employment Department upcoming vacancies ----
+const HP_DISTRICTS = ['Bilaspur', 'Chamba', 'Hamirpur', 'Kangra', 'Kinnaur', 'Kullu', 'Lahaul and Spiti', 'Mandi', 'Shimla', 'Sirmaur', 'Solan', 'Una'];
+const HP_PLACE_DISTRICT = { sundla: 'Chamba', chowari: 'Chamba', dehra: 'Kangra', baijnath: 'Kangra', nagrota: 'Kangra', suriya: 'Kangra', fatepur: 'Kangra', nurpur: 'Kangra' };
+const hpDistrict = text => HP_DISTRICTS.find(d => new RegExp(`\\b${d.replace(/ and /i, '(?: and | &)')}\\b`, 'i').test(text))
+  || Object.entries(HP_PLACE_DISTRICT).find(([place]) => new RegExp(`\\b${place}\\b`, 'i').test(text))?.[1] || null;
+
+export async function hpEmployment(src) {
+  const url = 'https://eemis.hp.gov.in/';
+  const $ = load(await fetchText(url));
+  const out = [];
+  $('.card.mb-3').each((_, card) => {
+    const $c = $(card);
+    const heading = clean($c.find('h4').first().clone().children().remove().end().text());
+    if (!/^\d+\/\d{4}\s*\[/.test(heading)) return;
+    const ref = clean((heading.match(/^(\d+\/\d{4})/) || [])[1] || '');
+    const title = clean((heading.match(/\[([^\]]+)\]/) || [])[1] || heading);
+    const company = clean((heading.match(/\]\s*\(([^)]+)\)/) || [])[1] || '');
+    const text = clean($c.text());
+    const range = text.match(/(\d{2}\.\d{2}\.\d{4})\s+TO\s+(\d{2}\.\d{2}\.\d{4})/i);
+    const venue = clean(range ? text.slice(text.indexOf(range[0]) + range[0].length).split(/Salary:/i)[0] : '');
+    const vacancies = parseInt((text.match(/Posts:\s*(\d+)/i) || [])[1], 10) || null;
+    const salary = clean((text.match(/Salary:\s*([^A-Za-z]*\d[\d,]*)/i) || [])[1] || '') || null;
+    const date = findDate((text.match(/Published On:\s*([\d.]+)/i) || [])[1] || '');
+    const lastDate = findDate(range?.[2] || '');
+    const district = hpDistrict(`${venue} ${text}`);
+    const qs = $c.find('[data-formqs]').attr('data-formqs') || '';
+    const isFair = /job fair|rojgar mela|रोजगार मेला/i.test(`${title} ${heading}`);
+    out.push({
+      title: `${ref ? ref + ' ' : ''}${title}${company ? ' — ' + company : ''}`, kind: isFair ? 'fair' : 'job',
+      url: `${url}?vacancy=${encodeURIComponent(ref)}`,
+      apply: url, company: company || null, vacancies, salary: salary ? `₹ ${salary}` : null,
+      date, lastDate, district, state: 'Himachal Pradesh', location: venue || district,
+      venue: venue || null, desc: qs ? 'Details are available on the official Himachal Employment Exchange portal.' : null,
+    });
+  });
+  return out;
+}
+
+// ---- Himachal Pradesh Public Service Commission advertisements ----
+export async function hppscAdvertisements(src) {
+  const $ = load(await fetchText(src.url));
+  const out = [];
+  const cutoff = new Date(Date.now() - 95 * 864e5);
+  $('table tbody tr').each((_, row) => {
+    const cells = $(row).find('td');
+    const a = cells.eq(1).find('a[href]').first();
+    const title = clean(a.text());
+    if (!title || !/advertisement/i.test(title)) return;
+    const href = a.attr('href');
+    const date = findDate(cells.eq(2).text());
+    if (!date && !new RegExp(`(?:/|-)${new Date().getFullYear()}\\b`).test(title)) return;
+    if (date && new Date(`${date}T00:00:00Z`) < cutoff) return;
+    out.push({
+      title, kind: 'job', url: new URL(href, src.url).href, isPdf: true,
+      apply: 'https://hppsconline.hp.gov.in/HPPSC/ApplicantRegistration/Home/Login',
+      date, state: 'Himachal Pradesh',
+    });
+  });
+  return out;
+}
+
+// ---- Delhi NCR: NDMC vacancy table (official page uses ASP.NET postbacks) ----
+export async function ndmcVacancies() {
+  const url = 'https://www.ndmc.gov.in/vacancy_new.aspx';
+  const $ = load(await fetchText(url));
+  const out = [];
+  $('table.rwd-table tr').each((_, row) => {
+    const cells = $(row).find('td').map((__, td) => clean($(td).text())).get();
+    if (cells.length < 5) return;
+    const [department, notice, noticeDate, subject] = cells;
+    if (!subject || !/vacanc|recruit|deputation|appointment|engagement|post of/i.test(subject)) return;
+    out.push({
+      title: `${subject}${department ? ` — ${department}` : ''}`,
+      kind: 'job', url, apply: url, company: department || 'New Delhi Municipal Council',
+      date: findDate(noticeDate), state: 'Delhi', location: 'New Delhi',
+      desc: notice ? `Official NDMC notice: ${notice}` : null,
+    });
+  });
+  return out;
+}
+
+// ---- Delhi NCR: NeGD / Digital India current careers ----
+export async function negdCareers() {
+  const url = 'https://negd.gov.in/careers/';
+  const $ = load(await fetchText(url));
+  const out = [];
+  $('a[href*="wp-content/uploads"][href$=".pdf"]').each((_, a) => {
+    const $a = $(a);
+    const box = $a.closest('li, article, .elementor-element, .wp-block-group, div');
+    const raw = clean($a.text()) || clean(box.text());
+    const title = clean(raw.replace(/^\d{1,2}[./-]\d{1,2}[./-]20\d{2}\s*/, ''));
+    if (!title || title.length < 8) return;
+    const href = new URL($a.attr('href'), url).href;
+    const location = /delhi.?ncr/i.test(raw) ? 'Delhi NCR' : /\bnoida\b/i.test(raw) ? 'Noida, Uttar Pradesh' : /\bdelhi\b/i.test(raw) ? 'Delhi' : null;
+    out.push({
+      title, kind: 'job', url: href, isPdf: true, apply: url,
+      lastDate: findDate(raw), location, state: stateIn(location || ''),
+    });
+  });
+  return out;
+}
+
 // ---- Haryana: HREX (Rozgar Vibhag) "Upcoming Vacancies" — official JSON API ----
 // Title jaisa: "Haryana Fisheries Department, Post Name - Clerk 20 Posts, Qualification - 12TH, 10TH"
 const STATE_NAMES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];

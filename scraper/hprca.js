@@ -19,8 +19,11 @@ export async function scrapeHprca() {
   const rows = Array.isArray(json.response) ? json.response : [];
   return rows.filter(x => x.status === 'ACTIVE' && x.isShowInLatestNotification !== false && x.data?.documentId?.mediaId).map(x => {
     const d = x.data.documentId;
-    const url = `${BASE}hprca-cms/api/media/v1/view/${encodeURIComponent(d.mediaId)}`;
+    // Media API requires the short-lived client token used above, so a copied
+    // media URL is inaccessible in a candidate's browser. Link to the public
+    // official notice page instead; the same current notice is visible there.
+    const url = BASE;
     const title = String(x.data.subject || x.name || d.fileName || 'HPRCA notification').replace(/\s+/g, ' ').trim();
-    return { title, url, isPdf: d.extension?.toLowerCase() === 'pdf', kind: classify(title), date: findDate(x.data.date || title) };
+    return { title, url, isPdf: false, kind: classify(title), date: findDate(x.data.date || title) };
   });
 }

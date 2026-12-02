@@ -8,6 +8,9 @@ export function classify(text) {
   // Padhai ki samagri: syllabus, purane question papers, exam plan
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
   if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
+  // Walk-in interview / applications for vacant posts are recruitments, not
+  // admit cards. Keep this before the interview/exam-action classifier.
+  if (/walk.?in.?interview|applications? (?:are )?invited|vacant posts?|recruitment for (?:the )?posts?|filling up of .*posts?/i.test(t)) return 'job';
   if (/admit card|e-?admit|admission cert|call letter|interview|hall ticket|exam city|city of exam|city intimation|gps location|exam(?:ination)? (?:centre|center|venue)|\bpst\b|\bpet\b|physical (screening|standard|efficiency)|document verification|skill test|प्रवेश पत्र|साक्षात्‍?कार/.test(t)) return 'admit';
   if (/recruit|advertis|\badvt|vacanc|selection of|inviting|apply|application|engagement|walk.?in|notification|corrigendum|bharti|भर्ती|विज्ञापन|रिक्ति|online form|hiring|filling up|fill.?up (the |of )?(\d+ )?posts?|post of|deputation basis|on deputation|expressions? of interest/.test(t)) return 'job';
   return 'notice';
