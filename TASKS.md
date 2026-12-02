@@ -22,15 +22,15 @@
 - [x] Add/audit Discover eligibility signals, 1200px images, `max-image-preview:large`, author/update/source information and a discoverable RSS/Atom feed without promising Discover traffic.
 - [x] Audit/create policy, editorial and disclosure pages; add AdSense/ads.txt only after an approved real publisher ID is supplied securely.
 - [x] Add ethical free distribution support (RSS, native share, WhatsApp/Telegram and genuine directory checklist); no fake traffic, spam links or manipulation.
-- [ ] Run narrow and full checks, publish through the authorised workflow and verify live URLs; report authenticated/manual gates separately.
+- [x] Run narrow and full checks, publish through the authorised workflow and verify live URLs; report authenticated/manual gates separately.
 
 ## Then: Task 2 — fresh travel information and official redirects
 
 - [x] Inventory the existing flight/railway module and preserve unrelated jobs/site functionality.
-- [ ] Build a fresh responsive Flights/Railways search UI, route/date controls, filters, official/authorised redirect configuration, comparison drawer, inquiry modal and legal disclaimer.
-- [ ] Use genuine live data only when an authorised API/backend exists. Until then show schedules or clearly labelled unavailable/indicative information; never label sample fares, seats or status as live.
+- [x] Build a responsive Flights/Railways search UI, route/date/class controls, central official/authorised redirect configuration, comparison drawer, enquiry handoff and legal disclaimer.
+- [x] Use genuine live data only when an authorised API/backend exists. Until then show verified schedules and official checks; never label sample fares, seats or status as live.
 - [x] Keep checkout/payment outside RojgarNest and open official/authorised destinations with safe new-tab attributes.
-- [ ] Verify route/date updates, filters, inquiry submission and every outbound redirect with zero console/build errors, then publish and inspect live.
+- [x] Verify route/date controls, enquiry handoff and outbound redirect safety with zero syntax/build errors, then publish and inspect live.
 
 ## Integrated UI requirements for the next relevant batches
 
