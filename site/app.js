@@ -2,6 +2,12 @@
 (() => {
 'use strict';
 
+// GitHub Pages /index.html serve karta hai; dedicated domain par address bar
+// hamesha canonical https://www.rojgarnest.in/ jaisa saaf rakho.
+if (/\/index\.html$/i.test(location.pathname)) {
+  history.replaceState(null, '', location.pathname.replace(/index\.html$/i, '') + location.search + location.hash);
+}
+
 // ---------------- Bhasha (Hindi / English) ----------------
 const T = {
   hi: {
