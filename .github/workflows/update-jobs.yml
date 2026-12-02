@@ -13,7 +13,7 @@ permissions:
   pages: write
   id-token: write
 
-concurrency: { group: jobs, cancel-in-progress: false }
+concurrency: { group: jobs, cancel-in-progress: true }
 
 jobs:
   scrape:
