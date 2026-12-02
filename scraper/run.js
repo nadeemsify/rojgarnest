@@ -34,6 +34,15 @@ const today = new Date().toISOString().slice(0, 10);
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const only = process.argv.slice(2);
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
+const securePublicUrl = value => {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return null;
+    if (url.protocol === 'http:') url.protocol = 'https:';
+    return url.protocol === 'https:' ? url.href : null;
+  } catch { return null; }
+};
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
@@ -75,13 +84,13 @@ const PARSERS = {
   },
 
   async html(src) {
-    const html = await fetchText(src.url);
+    const html = await fetchText(src.url, { timeout: src.timeout || 30000 });
     return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
   },
 
   async htmlPages(src) {
     const rows = await Promise.all(src.urls.map(async url => {
-      const html = await fetchText(url);
+      const html = await fetchText(url, { timeout: src.timeout || 30000 });
       return extractLinks(html, { ...src, url });
     }));
     const seen = new Set();
@@ -116,7 +125,10 @@ const PARSERS = {
   },
 
   async lever(src) {
-    const list = await fetchJSON(`https://api.lever.co/v0/postings/${src.board}?mode=json`);
+    // Large Lever boards can exceed the default timeout even though the API is
+    // healthy. Allow the response to finish so live jobs do not silently fall
+    // back to an older cached snapshot.
+    const list = await fetchJSON(`https://api.lever.co/v0/postings/${src.board}?mode=json`, { timeout: src.timeout || 90000 });
     return list.filter(p => isIndia(p.categories?.location || '') || isIndia((p.categories?.allLocations || []).join(' ')))
       .map(p => {
         const loc = p.categories?.location || '';
@@ -240,6 +252,16 @@ const keep = it => {
   return true;
 };
 let items = [...fresh, ...carried].filter(keep);
+
+// Public cards must never retain a source page's accidental localhost URL or
+// an insecure HTTP variant. Invalid primary destinations are removed instead
+// of exposing a broken/misleading action to users.
+items = items.map(i => ({
+  ...i,
+  url: securePublicUrl(i.url),
+  apply: securePublicUrl(i.apply),
+  pdf: securePublicUrl(i.pdf),
+})).filter(i => i.url);
 
 // Action tabs mein sirf wahi record rakho jo sach mein us action tak le jaye.
 // Generic navigation/notification pages ko Admit Card / Result / Answer Key
