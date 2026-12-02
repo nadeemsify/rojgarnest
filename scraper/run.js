@@ -46,6 +46,20 @@ const PARSERS = {
     return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
   },
 
+  async htmlPages(src) {
+    const rows = await Promise.all(src.urls.map(async url => {
+      const html = await fetchText(url);
+      return extractLinks(html, { ...src, url });
+    }));
+    const seen = new Set();
+    return rows.flat().filter(x => {
+      if (!src.dedupeTitle) return true;
+      const key = x.title.toLowerCase().replace(/^\d+\s+/, '').replace(/\b\d{1,2}[./-]\d{1,2}[./-]20\d{2}\b/g, '').replace(/\([\d.]+\s*[kmg]b\)/g, '').replace(/\breg(?:arding)?\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
+  },
+
   // RSS feed (jaise PIB) — sirf filter se match karne wali khabrein
   async rss(src) {
     const xml = await fetchText(src.url);
@@ -186,7 +200,8 @@ const keep = it => {
   }
   // 3) Sarkari suchna bahut purani
   const d = it.date || it.firstSeen;
-  if (d < daysAgo(RULES.maxAgeDays[it.kind] ?? 60)) { removed.old++; return false; }
+  // Future closing date di ho to publish date purani hone par bhi vacancy current hai.
+  if (!it.lastDate && d < daysAgo(RULES.maxAgeDays[it.kind] ?? 60)) { removed.old++; return false; }
   // 4) Sarkari site se kaafi din pehle hat chuki
   if (missing && it.lastSeen < daysAgo(RULES.govtMissingDays)) { removed.gone++; return false; }
   return true;
