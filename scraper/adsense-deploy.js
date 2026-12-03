@@ -1,0 +1,32 @@
+// AdSense ID repository mein commit nahi hoti. GitHub secret se sirf deploy artifact mein code inject hota hai.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = path.join(ROOT, 'site');
+
+export function injectAdsense(root, code) {
+  const match = code.match(/client=(ca-pub-\d{16})/);
+  if (!match || !/^<script\b[^>]+googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i.test(code.trim())) {
+    throw new Error('ADSENSE_CODE is not a valid Google AdSense script');
+  }
+  const snippet = code.trim();
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+  let changed = 0;
+  for (const file of walk(root).filter(file => file.endsWith('.html'))) {
+    const html = fs.readFileSync(file, 'utf8');
+    if (html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) continue;
+    if (!html.includes('</head>')) throw new Error(`Missing </head>: ${path.relative(root, file)}`);
+    fs.writeFileSync(file, html.replace('</head>', `${snippet}\n</head>`));
+    changed++;
+  }
+  fs.writeFileSync(path.join(root, 'ads.txt'), `google.com, ${match[1]}, DIRECT, f08c47fec0942fa0\n`);
+  return changed;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const code = process.env.ADSENSE_CODE || '';
+  if (!code) throw new Error('ADSENSE_CODE secret is required');
+  console.log(`AdSense code injected into ${injectAdsense(SITE, code)} HTML files`);
+}

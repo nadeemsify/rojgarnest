@@ -12,6 +12,7 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
 const MAX_NEW_PER_RUN = 80;           // har run mein zyada se zyada nayi PDFs
+const PARSER_VERSION = 2;             // badalne par purani cache dobara parse hogi
 
 let pdfjs;
 async function pdfText(buf) {
@@ -56,11 +57,55 @@ function section(t, re, n = 280, ok = () => true) {
   return null;
 }
 
+const amount = String.raw`(?:₹\s*[\d,]+(?:\.\d+)?|(?:rs\.?|inr)\s*[\d,]+(?:\.\d+)?(?:\s*\/-)?|[\d,]+\s*\/-|nil|no\s+fee|exempt(?:ed)?)`;
+const categoryAliases = {
+  'General / UR': String.raw`(?:general|unreserved|\bUR\b)`,
+  OBC: String.raw`(?:\bOBC(?:\s*\(NCL\))?\b|other\s+backward\s+class(?:es)?)`,
+  EWS: String.raw`(?:\bEWS\b|economically\s+weaker\s+section)`,
+  SC: String.raw`(?:\bSC\b|scheduled\s+caste)`,
+  ST: String.raw`(?:\bST\b|scheduled\s+tribe)`,
+  'PwD (Divyang)': String.raw`(?:\bPwB?D\b|persons?\s+with\s+(?:benchmark\s+)?disabilit(?:y|ies)|divyang)`,
+  Female: String.raw`(?:female|women\s+candidates?)`,
+};
+
+function cleanAmount(value) {
+  const s = value.replace(/\s+/g, ' ').trim();
+  if (/^(?:nil|no\s+fee)$/i.test(s) || /^exempt/i.test(s)) return 'Exempt / Nil';
+  return s.replace(/^rs\.?/i, '₹').replace(/\s*\/-$/, '').replace(/\s+/g, ' ');
+}
+
+function extractFees(t) {
+  const result = {};
+  for (const [name, alias] of Object.entries(categoryAliases)) {
+    const after = t.match(new RegExp(`${alias}[^\n;]{0,90}?(${amount})`, 'i'));
+    const before = t.match(new RegExp(`(${amount})[^\n;]{0,90}?${alias}`, 'i'));
+    const match = after || before;
+    if (match) result[name] = cleanAmount(match[1]);
+  }
+  return result;
+}
+
+// Common reservation table: UR OBC EWS SC ST [PwD] [Total] ke baad sankhyaein.
+// Adhoori/ambiguous table ko guess nahi karte.
+function extractCategoryVacancies(t) {
+  const header = /(?:\bUR\b|unreserved)\s+(?:\bOBC\b(?:\s*\(NCL\))?)\s+\bEWS\b\s+\bSC\b\s+\bST\b(?:\s+(?:\bPwB?D\b))?(?:\s+total)?/ig;
+  for (const m of t.matchAll(header)) {
+    const names = ['UR', 'OBC', 'EWS', 'SC', 'ST'];
+    if (/PwB?D/i.test(m[0])) names.push('PwD');
+    const rest = t.slice(m.index + m[0].length, m.index + m[0].length + 180);
+    const values = [...rest.matchAll(/\b(\d{1,5})\b/g)].map(x => +x[1]).slice(0, names.length);
+    if (values.length !== names.length || values.some(n => n > 99999)) continue;
+    return Object.fromEntries(names.map((name, i) => [name, values[i]]));
+  }
+  return {};
+}
+
 export function extractInfo(raw) {
   const t = flat(raw);
   const info = {};
   // Kul pad
-  const posts = t.match(/(?:total|कुल)\s*(?:no\.?\s*of\s*)?(?:number\s*of\s*)?(?:posts?|vacanc\w*|पद|रिक्तियाँ|रिक्तियां)\s*[:\-–=]?\s*(\d{1,5})/i)
+  const posts = t.match(/(?:number\s*of\s*posts?|no\.?\s*of\s*posts?)\s*[:\-–=]?\s*(\d{1,5})/i)
+    || t.match(/(?:total|कुल)\s*(?:no\.?\s*of\s*)?(?:number\s*of\s*)?(?:posts?|vacanc\w*|पद|रिक्तियाँ|रिक्तियां)\s*[:\-–=]?\s*(\d{1,5})/i)
     || t.match(/(\d{1,5})\s*(?:\(\s*[^)]{1,30}\)\s*)?(?:posts|vacancies|पद)\b/i);
   if (posts) { const n = +posts[1]; if (n > 0 && n < 100000) info.posts = n; }
   // Tareekhein
@@ -68,10 +113,10 @@ export function extractInfo(raw) {
   info.startDate = dateAfter(t, /(?:opening|start(?:ing)?|commencement)\s*(?:date)?(?:\s*(?:of|for)\s*(?:online\s*)?(?:application|registration|submission))?|आवेदन\s*प्रारंभ/);
   info.examDate = dateAfter(t, /(?:date\s*of\s*(?:written\s*)?(?:exam|examination|test)|(?:exam|cbt|written test)\s*date|परीक्षा\s*(?:की\s*)?तिथि)/);
   // Umar seema
-  const age = t.match(/(?:age|आयु)[^\n]{0,120}?(\d{2})\s*(?:years?|yrs?|वर्ष)?\s*(?:to|-|–|से)\s*(\d{2})\s*(?:years?|yrs?|वर्ष)/i);
+  const age = t.match(/(?:age\s*(?:-\s*)?limit|age|आयु)[^\n]{0,120}?(\d{2})\s*(?:years?|yrs?|वर्ष)?\s*(?:to|-|–|से)\s*(\d{2})\s*(?:years?|yrs?|वर्ष)/i);
   if (age && +age[1] >= 14 && +age[2] <= 70 && +age[1] < +age[2]) info.age = `${age[1]}–${age[2]}`;
   else {
-    const max = t.match(/(?:maximum|upper|max\.?)\s*age(?:\s*limit)?[^\n\d]{0,60}(\d{2})\s*(?:years?|yrs?)/i) || t.match(/(?:not\s*(?:more|exceed)\w*\s*than|below)\s*(\d{2})\s*years/i);
+    const max = t.match(/(?:maximum|upper|max\.?)\s*age(?:\s*-?\s*limit)?[^\d]{0,260}(\d{2})\s*(?:years?|yrs?)/i) || t.match(/(?:not\s*(?:more|exceed)\w*\s*than|below)\s*(\d{2})\s*years/i);
     if (max && +max[1] >= 18 && +max[1] <= 70) info.age = `≤ ${max[1]}`;
   }
   // Fees
@@ -79,13 +124,19 @@ export function extractInfo(raw) {
   const fee = section(t, /(?:application|examination|exam)\s*fee[s]?(?:\s*\/\s*intimation charges)?|आवेदन\s*शुल्क|परीक्षा\s*शुल्क/i, 200,
     s => /(rs\.?|₹|inr)\s*\d|\d{2,4}\s*\/-|\bnil\b|exempt|no fee|free of cost|निःशुल्क|शून्य|छूट/i.test(s.slice(0, 140)));
   if (fee) info.fee = fee;
+  const fees = extractFees(t);
+  if (Object.keys(fees).length) info.fees = fees;
   // Yogyata: degree/class jaise shabd shuru mein hone chahiye ("eligibility criteria" wale aam vaakya nahi)
   info.qual = section(t, /(?:essential|educational|minimum|academic|required)\s*qualifications?|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता/i, 320,
     s => /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s)\b|mbbs|ph\.?\s?d|10th|12th|matric|class\s*(?:x|xii|10|12)|\biti\b|post.?graduate|उत्तीर्ण|स्नातक|डिग्री|डिप्लोमा/i.test(s.slice(0, 160)));
+  if (!info.qual) info.qual = section(t, /essential/i, 420,
+    s => /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s)\b|mbbs|ph\.?\s?d|10th|12th|matric|\biti\b/i.test(s.slice(0, 220)));
   // Vetan: asli rakam / pay level ho tabhi
-  const pay = t.match(/(?:pay\s*level|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|pay\s*scale|pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments)|emoluments|remuneration|salary|वेतनमान|वेतन|मानदेय)[^\n]{0,140}/i);
+  const pay = t.match(/(?:pay\s*(?:band|level|scale|matrix)|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments)|emoluments|remuneration|salary|वेतनमान|वेतन|मानदेय)[^\n]{0,180}/i);
   const payS = pay ? snip(pay[0], 160) : '';
   if (payS && /\d{4,}|level\s*-?\s*\d{1,2}\b|₹\s*\d|rs\.?\s*\d/i.test(payS.replace(/,/g, ''))) info.pay = payS;
+  const categories = extractCategoryVacancies(t);
+  if (Object.keys(categories).length) info.categories = categories;
   // Chayan prakriya: test/interview jaise shabd hone chahiye
   info.selection = section(t, /(?:mode|method|scheme)\s*of\s*selection|selection\s*(?:process|procedure)|चयन\s*(?:प्रक्रिया|प्रणाली)/i, 220,
     s => /written|test|exam|interview|merit|skill|shortlist|cbt|परीक्षा|साक्षात्कार|मेरिट/i.test(s.slice(0, 120)) && !/^(will be|does not|a\. candidates)/i.test(s));
@@ -102,7 +153,7 @@ export async function enrichWithPdf(items) {
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { /* pehli baar */ }
   const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind) && i.level !== 'private');
-  const todo = want.filter(i => !cache[i.url]).slice(0, MAX_NEW_PER_RUN);
+  const todo = want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION).slice(0, MAX_NEW_PER_RUN);
   let ok = 0, scanned = 0, failed = 0;
   const work = async it => {
     try {
@@ -113,10 +164,10 @@ export async function enrichWithPdf(items) {
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > MAX_BYTES || buf.slice(0, 5).toString() !== '%PDF-') throw new Error('not pdf');
       const { text, pages } = await pdfText(buf);
-      if (text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), scanned: true, pages }; scanned++; return; }
-      cache[it.url] = { at: Date.now(), pages, ...extractInfo(text) }; ok++;
+      if (text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return; }
+      cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ...extractInfo(text) }; ok++;
     } catch (e) {
-      cache[it.url] = { at: Date.now(), error: String(e.message).slice(0, 80) }; failed++;
+      cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, error: String(e.message).slice(0, 80) }; failed++;
     }
   };
   // 4-4 karke (sites par load na pade)
@@ -127,12 +178,13 @@ export async function enrichWithPdf(items) {
   for (const it of want) {
     const c = cache[it.url]; if (!c || c.error) continue;
     if (c.scanned) { it.pdfScanned = true; continue; }
-    const info = { ...c }; delete info.at; delete info.pages;
+    const info = { ...c }; delete info.at; delete info.pages; delete info.parserVersion;
     if (Object.keys(info).length) it.pdfInfo = info;
     if (!it.vacancies && c.posts) it.vacancies = c.posts;
     if (!it.lastDate && c.lastDate && c.lastDate >= new Date().toISOString().slice(0, 10)) it.lastDate = c.lastDate;
     if (!it.qual && c.qual) it.qual = c.qual;
     if (!it.salary && c.pay) it.salary = c.pay;
+    if (!it.fees && c.fees) it.fees = c.fees;
   }
   // Purane URL cache se hatao (file chhoti rahe)
   for (const u of Object.keys(cache)) if (!live.has(u) && Date.now() - cache[u].at > 30 * 864e5) delete cache[u];

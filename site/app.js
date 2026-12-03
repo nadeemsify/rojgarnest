@@ -511,17 +511,24 @@ function reveal() {
 // ---------------- Detail modal ----------------
 function jobDetailTables(it, where) {
   const p = it.pdfInfo || {};
-  const na = S.lang === 'hi' ? 'आधिकारिक नोटिफ़िकेशन के अनुसार / उपलब्ध नहीं' : 'As per official notification / N/A';
+  const na = S.lang === 'hi' ? 'आधिकारिक नोटिफ़िकेशन में उल्लेख नहीं' : 'Not stated in the official notice';
   const val = v => v || na;
   const row = (k, v) => `<tr><th>${esc(k)}</th><td>${esc(val(v))}</td></tr>`;
   const sector = it.level === 'private' ? (S.lang === 'hi' ? 'प्राइवेट / कॉर्पोरेट' : 'Private / Corporate') : it.level === 'state' ? (S.lang === 'hi' ? 'राज्य सरकार' : 'State Government') : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : (S.lang === 'hi' ? 'केंद्र सरकार' : 'Central Government');
   const mode = p.mode && t('modes')[p.mode] ? t('modes')[p.mode] : na;
-  const feeCats = ['General / UR', 'OBC', 'EWS', 'SC', 'ST', 'PwD (Divyang)', 'Female'];
+  const fees = it.fees || p.fees || {};
+  const categories = it.categories || p.categories || {};
+  const feeRows = [p.fee && row(S.lang === 'hi' ? 'आवेदन शुल्क (आधिकारिक विवरण)' : 'Application Fee (official text)', p.fee),
+    ...Object.entries(fees).map(([name, value]) => row(`${name} ${t('fFee')}`, value))].filter(Boolean).join('') ||
+    row(S.lang === 'hi' ? 'आवेदन शुल्क' : 'Application Fee', na);
+  const categoryHeaders = Object.keys(categories);
+  const postHeaders = ['Post Name', 'Total', ...categoryHeaders, 'Age Limit', 'Qualification'];
+  const postValues = [it.title, it.vacancies, ...categoryHeaders.map(name => categories[name]), p.age || [it.minAge, it.maxAge].filter(Boolean).join('–'), it.qual || p.qual];
   const officialSite = it.site || it.apply || it.url;
   const actionRow = (k, href, label) => `<tr><th>${esc(k)}</th><td>${href ? `<a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer nofollow">${esc(label)}</a>` : esc(na)}</td></tr>`;
   return `<h3>${S.lang === 'hi' ? '1. विवरण और सेक्टर' : '1. Overview & Sector Details'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'विभाग / कंपनी' : 'Department / Company Name', orgName(it))}${row(S.lang === 'hi' ? 'सेक्टर / प्रकार' : 'Sector / Type', sector)}${row(S.lang === 'hi' ? 'राज्य / ज़िला' : 'State / District Location', [it.district, where].filter(Boolean).join(', '))}${row(S.lang === 'hi' ? 'कुल पद' : 'Total Vacancies', it.vacancies)}${row(S.lang === 'hi' ? 'आवेदन का तरीका' : 'Application Mode', mode)}</tbody></table></div>
-  <h3>${S.lang === 'hi' ? '2. महत्वपूर्ण तिथियाँ और शुल्क' : '2. Important Dates & Application Fees'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'नोटिफ़िकेशन तिथि' : 'Notification Date', it.date ? fmtDate(it.date) : '')}${row(t('fStart'), p.startDate ? fmtDate(p.startDate) : '')}${row(t('lastDate'), it.lastDate ? fmtDate(it.lastDate) : '')}${row(S.lang === 'hi' ? 'फ़ीस अंतिम तिथि' : 'Fee Last Date', p.feeLastDate ? fmtDate(p.feeLastDate) : '')}${row(t('fExam'), p.examDate ? fmtDate(p.examDate) : '')}${row(S.lang === 'hi' ? 'आवेदन शुल्क (आधिकारिक विवरण)' : 'Application Fee (official text)', p.fee)}${feeCats.map(c => row(`${c} ${t('fFee')}`, it.fees?.[c])).join('')}</tbody></table></div>
-  <h3>${S.lang === 'hi' ? '3. पद, श्रेणी, आयु और योग्यता' : '3. Post, Vacancy, Age & Qualification'}</h3><div class="table-scroll"><table class="adv-table"><thead><tr><th>Post Name</th><th>Total</th><th>UR</th><th>OBC</th><th>EWS</th><th>SC</th><th>ST</th><th>PwD</th><th>Age Limit</th><th>Qualification</th></tr></thead><tbody><tr><td>${esc(it.title)}</td><td>${esc(val(it.vacancies))}</td>${Array(6).fill(`<td>${esc(na)}</td>`).join('')}<td>${esc(val(p.age || [it.minAge, it.maxAge].filter(Boolean).join('–')))}</td><td>${esc(val(it.qual))}</td></tr></tbody></table></div>
+  <h3>${S.lang === 'hi' ? '2. महत्वपूर्ण तिथियाँ और शुल्क' : '2. Important Dates & Application Fees'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'नोटिफ़िकेशन तिथि' : 'Notification Date', it.date ? fmtDate(it.date) : '')}${row(t('fStart'), p.startDate ? fmtDate(p.startDate) : '')}${row(t('lastDate'), it.lastDate ? fmtDate(it.lastDate) : '')}${row(S.lang === 'hi' ? 'फ़ीस अंतिम तिथि' : 'Fee Last Date', p.feeLastDate ? fmtDate(p.feeLastDate) : '')}${row(t('fExam'), p.examDate ? fmtDate(p.examDate) : '')}${feeRows}</tbody></table></div>
+  <h3>${S.lang === 'hi' ? '3. पद, श्रेणी, आयु और योग्यता' : '3. Post, Vacancy, Age & Qualification'}</h3><div class="table-scroll"><table class="adv-table"><thead><tr>${postHeaders.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody><tr>${postValues.map(value => `<td>${esc(val(value))}</td>`).join('')}</tr></tbody></table></div>
   <h3>${S.lang === 'hi' ? '4. आधिकारिक लिंक' : '4. Official Action Links'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${actionRow('Apply Online', it.apply, 'Open official application portal')}${actionRow('Download Offline Application Form', p.mode === 'offline' ? it.pdf : '', 'Download official form')}${actionRow('Download Official Notification', it.url, 'Open official notification')}${actionRow('Official Website', officialSite, 'Visit organisation website')}</tbody></table></div>`;
 }
 
