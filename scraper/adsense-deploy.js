@@ -17,7 +17,10 @@ export function injectAdsense(root, code) {
   for (const file of walk(root).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
     if (html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) continue;
-    if (!html.includes('</head>')) throw new Error(`Missing </head>: ${path.relative(root, file)}`);
+    // Search Console verification files and similar ownership tokens are not
+    // HTML documents. Keep them byte-for-byte intact instead of treating them
+    // as broken pages.
+    if (!html.includes('</head>')) continue;
     fs.writeFileSync(file, html.replace('</head>', `${snippet}\n</head>`));
     changed++;
   }
