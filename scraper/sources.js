@@ -218,6 +218,51 @@ export const SOURCES = [
   { id: 'ncs-fairs', type: 'ncsFairs', level: 'state', dept: 'exchange', clearOnEmpty: true,
     org: { en: 'National Career Service — Current Job Fairs', hi: 'राष्ट्रीय करियर सेवा — वर्तमान रोजगार मेले' }, site: 'https://ncs.gov.in/job-fair-list' },
 
+  // ------------------------- RAILWAY / PSU / EDUCATION -------------------------
+  // Railway Board vacancy circulars include zones, hospitals, PSUs and metro
+  // organisations. RRB CEN apply links remain available through the official
+  // RRB portal directory without duplicating identical notices 21 times.
+  { id: 'railway-board', type: 'html', level: 'central', dept: 'railway', locFromTitle: true,
+    org: { en: 'Ministry of Railways — Railway Board Vacancies', hi: 'रेल मंत्रालय — रेलवे बोर्ड रिक्तियाँ' }, site: 'https://rb.indianrailways.gov.in/show-irPersonnel/list',
+    url: 'https://rb.indianrailways.gov.in/show-irPersonnel/preview/20', include: /vacancy|deputation|recruit|preview|\.pdf/i, exclude: NOISE, lastDateFromRow: true, limit: 100 },
+  ...[
+    ['nr', 'Northern Railway', 'https://nr.indianrailways.gov.in/offerings/vacancies'],
+    ['cr', 'Central Railway', 'https://cr.indianrailways.gov.in/offerings/vacancies'],
+    ['er', 'Eastern Railway', 'https://er.indianrailways.gov.in/offerings/vacancies'],
+    ['wr', 'Western Railway', 'https://wr.indianrailways.gov.in/offerings/vacancies'],
+    ['sr', 'Southern Railway', 'https://sr.indianrailways.gov.in/offerings/vacancies'],
+    ['ncr', 'North Central Railway', 'https://ncr.indianrailways.gov.in/offerings/vacancies'],
+    ['nwr', 'North Western Railway', 'https://nwr.indianrailways.gov.in/offerings/vacancies'],
+    ['ser', 'South Eastern Railway', 'https://ser.indianrailways.gov.in/offerings/vacancies'],
+    ['scr', 'South Central Railway', 'https://scr.indianrailways.gov.in/ministry/our-department/preview/1825'],
+    ['swr', 'South Western Railway', 'https://swr.indianrailways.gov.in/offerings/vacancies'],
+    ['nfr', 'Northeast Frontier Railway', 'https://nfr.indianrailways.gov.in/offerings/vacancies'],
+    ['ecr', 'East Central Railway', 'https://ecr.indianrailways.gov.in/ministry/our-department/preview/445'],
+    ['ecor', 'East Coast Railway', 'https://eastcoastrail.indianrailways.gov.in/offerings/vacancies'],
+    ['wcr', 'West Central Railway', 'https://wcr.indianrailways.gov.in/offerings/vacancies'],
+    ['secr', 'South East Central Railway', 'https://secr.indianrailways.gov.in/offerings/recruitment'],
+    ['metro', 'Metro Railway Kolkata', 'https://mtp.indianrailways.gov.in/offerings/vacancies'],
+  ].map(([id, en, url]) => ({ id: `rail-${id}`, type: 'html', level: 'central', dept: 'railway', locFromTitle: true,
+    org: { en, hi: en }, site: url, url, include: /recruit|vacanc|engagement|hospital|doctor|nurse|paramedical|pharmacist|apprentice|group.?[cd]|\.pdf/i, exclude: NOISE, limit: 50 })),
+  { id: 'becil', type: 'html', level: 'central', dept: 'psu', locFromTitle: true,
+    org: { en: 'Broadcast Engineering Consultants India Limited (BECIL)', hi: 'ब्रॉडकास्ट इंजीनियरिंग कंसल्टेंट्स इंडिया लिमिटेड (BECIL)' }, site: 'https://www.becil.com', apply: 'https://www.becil.com',
+    url: 'https://www.becil.com', include: /(?:sites\/default\/files|uploads\/topics).*\.pdf|advt\.?.*applications are invited|vacanc/i, exclude: /tender|rFP|eoi|holiday|circular/i, limit: 60 },
+  { id: 'icsil', type: 'html', level: 'central', dept: 'psu', state: 'Delhi',
+    org: { en: 'Intelligent Communication Systems India Limited (ICSIL)', hi: 'इंटेलिजेंट कम्युनिकेशन सिस्टम्स इंडिया लिमिटेड (ICSIL)' }, site: 'https://www.icsil.in/requirement-careers', apply: 'https://www.icsil.in/requirement-careers',
+    url: 'https://www.icsil.in/requirement-careers', include: /\/careers\/|\.pdf/i, exclude: /archived|guide|awareness/i, limit: 50 },
+  { id: 'edcil', type: 'html', level: 'central', dept: 'psu', locFromTitle: true,
+    org: { en: 'EdCIL (India) Limited', hi: 'एडसिल (इंडिया) लिमिटेड' }, site: 'https://www.edcilindia.co.in/careers',
+    url: 'https://www.edcilindia.co.in/careers', include: /recruit|vacanc|career|\.pdf/i, exclude: NOISE, limit: 50 },
+  { id: 'kvs', type: 'html', level: 'central', dept: 'education', locFromTitle: true,
+    org: { en: 'Kendriya Vidyalaya Sangathan (KVS)', hi: 'केंद्रीय विद्यालय संगठन (KVS)' }, site: 'https://kvsangathan.nic.in',
+    url: 'https://kvsangathan.nic.in/en/recruitment/', include: /recruit|vacanc|interview|contract|\.pdf/i, exclude: NOISE, limit: 60 },
+  { id: 'nvs', type: 'html', level: 'central', dept: 'education', locFromTitle: true,
+    org: { en: 'Navodaya Vidyalaya Samiti (NVS)', hi: 'नवोदय विद्यालय समिति (NVS)' }, site: 'https://navodaya.gov.in',
+    url: 'https://navodaya.gov.in/nvs/en/Recruitment/Notification-Vacancies/', include: /recruit|vacanc|notification|\.pdf/i, exclude: NOISE, limit: 60 },
+  { id: 'emrs', type: 'html', level: 'central', dept: 'education', locFromTitle: true,
+    org: { en: 'National Education Society for Tribal Students (EMRS)', hi: 'एकलव्य मॉडल आवासीय विद्यालय (EMRS)' }, site: 'https://nests.tribal.gov.in',
+    url: 'https://nests.tribal.gov.in/show_content.php?lang=1&level=1&ls_id=234&lid=161', include: /recruit|vacanc|notification|\.pdf/i, exclude: NOISE, limit: 60 },
+
   // ------------------------- PRIVATE COMPANIES -------------------------
   // `max`: is source se zyada se zyada kitni jobs rakhein
   { id: 'amazon', type: 'amazon', max: 200, level: 'private', dept: 'ecom', org: { en: 'Amazon', hi: 'Amazon' }, site: 'https://www.amazon.jobs' },

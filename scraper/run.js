@@ -253,6 +253,18 @@ const keep = it => {
 };
 let items = [...fresh, ...carried].filter(keep);
 
+// Cross-source semantic deduplication. IDs stay stable for existing links, while
+// equivalent listings from mirrors collapse by title + organisation + last date.
+const semanticSeen = new Set();
+items = items.filter(it => {
+  const src = SRC.get(it.source);
+  const org = src?.org?.en || it.company || it.source;
+  const key = [it.title, org, it.lastDate || ''].map(v => String(v).toLowerCase().replace(/\s+/g, ' ').trim()).join('|');
+  if (semanticSeen.has(key)) return false;
+  semanticSeen.add(key);
+  return true;
+});
+
 // Public cards must never retain a source page's accidental localhost URL or
 // an insecure HTTP variant. Invalid primary destinations are removed instead
 // of exposing a broken/misleading action to users.

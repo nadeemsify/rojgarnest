@@ -505,6 +505,22 @@ function reveal() {
 }
 
 // ---------------- Detail modal ----------------
+function jobDetailTables(it, where) {
+  const p = it.pdfInfo || {};
+  const na = S.lang === 'hi' ? 'आधिकारिक नोटिफ़िकेशन के अनुसार / उपलब्ध नहीं' : 'As per official notification / N/A';
+  const val = v => v || na;
+  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${esc(val(v))}</td></tr>`;
+  const sector = it.level === 'private' ? (S.lang === 'hi' ? 'प्राइवेट / कॉर्पोरेट' : 'Private / Corporate') : it.level === 'state' ? (S.lang === 'hi' ? 'राज्य सरकार' : 'State Government') : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : (S.lang === 'hi' ? 'केंद्र सरकार' : 'Central Government');
+  const mode = p.mode && t('modes')[p.mode] ? t('modes')[p.mode] : na;
+  const feeCats = ['General / UR', 'OBC', 'EWS', 'SC', 'ST', 'PwD (Divyang)', 'Female'];
+  const officialSite = it.site || it.apply || it.url;
+  const actionRow = (k, href, label) => `<tr><th>${esc(k)}</th><td>${href ? `<a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer nofollow">${esc(label)}</a>` : esc(na)}</td></tr>`;
+  return `<h3>${S.lang === 'hi' ? '1. विवरण और सेक्टर' : '1. Overview & Sector Details'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'विभाग / कंपनी' : 'Department / Company Name', orgName(it))}${row(S.lang === 'hi' ? 'सेक्टर / प्रकार' : 'Sector / Type', sector)}${row(S.lang === 'hi' ? 'राज्य / ज़िला' : 'State / District Location', [it.district, where].filter(Boolean).join(', '))}${row(S.lang === 'hi' ? 'कुल पद' : 'Total Vacancies', it.vacancies)}${row(S.lang === 'hi' ? 'आवेदन का तरीका' : 'Application Mode', mode)}</tbody></table></div>
+  <h3>${S.lang === 'hi' ? '2. महत्वपूर्ण तिथियाँ और शुल्क' : '2. Important Dates & Application Fees'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'नोटिफ़िकेशन तिथि' : 'Notification Date', it.date ? fmtDate(it.date) : '')}${row(t('fStart'), p.startDate ? fmtDate(p.startDate) : '')}${row(t('lastDate'), it.lastDate ? fmtDate(it.lastDate) : '')}${row(S.lang === 'hi' ? 'फ़ीस अंतिम तिथि' : 'Fee Last Date', p.feeLastDate ? fmtDate(p.feeLastDate) : '')}${row(t('fExam'), p.examDate ? fmtDate(p.examDate) : '')}${row(S.lang === 'hi' ? 'आवेदन शुल्क (आधिकारिक विवरण)' : 'Application Fee (official text)', p.fee)}${feeCats.map(c => row(`${c} ${t('fFee')}`, it.fees?.[c])).join('')}</tbody></table></div>
+  <h3>${S.lang === 'hi' ? '3. पद, श्रेणी, आयु और योग्यता' : '3. Post, Vacancy, Age & Qualification'}</h3><div class="table-scroll"><table class="adv-table"><thead><tr><th>Post Name</th><th>Total</th><th>UR</th><th>OBC</th><th>EWS</th><th>SC</th><th>ST</th><th>PwD</th><th>Age Limit</th><th>Qualification</th></tr></thead><tbody><tr><td>${esc(it.title)}</td><td>${esc(val(it.vacancies))}</td>${Array(6).fill(`<td>${esc(na)}</td>`).join('')}<td>${esc(val(p.age || [it.minAge, it.maxAge].filter(Boolean).join('–')))}</td><td>${esc(val(it.qual))}</td></tr></tbody></table></div>
+  <h3>${S.lang === 'hi' ? '4. आधिकारिक लिंक' : '4. Official Action Links'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${actionRow('Apply Online', it.apply, 'Open official application portal')}${actionRow('Download Offline Application Form', p.mode === 'offline' ? it.pdf : '', 'Download official form')}${actionRow('Download Official Notification', it.url, 'Open official notification')}${actionRow('Official Website', officialSite, 'Visit organisation website')}</tbody></table></div>`;
+}
+
 function openItem(id) {
   const it = DATA.items.find(i => i.id === id); if (!it) return;
   const shareUrl = `${location.origin}${location.pathname}#job=${encodeURIComponent(id)}`;
@@ -521,24 +537,12 @@ function openItem(id) {
       <div class="meta" style="margin-top:12px"><span class="tag k-${it.kind}">${esc(t('kind')[it.kind])}</span><span class="tag">${esc(t('lv')[it.level])}</span>${isNew(it) ? `<span class="tag last">${t('newB')}</span>` : ''}</div>
     </div>
     <div class="modal-body">
-      <div class="facts">
-        <div class="fact"><small>${t('published')}</small><b>${esc(fmtDate(it.date))}</b></div>
-        <div class="fact"><small>${t('lastDate')}</small><b>${it.lastDate ? esc(fmtDate(it.lastDate)) + (dl !== null ? ` · ${esc(dl >= 0 ? t('daysLeft')(dl) : t('closed'))}` : '') : t('na')}</b></div>
-        <div class="fact"><small>${t('location')}</small><b>📍 ${esc(where)}</b></div>
-        <div class="fact"><small>${t('dept')}</small><b>${esc(it.team || deptName(it.dept))}</b></div>
-        <div class="fact"><small>${t('source')}</small><b>${esc(new URL(it.site || it.url).hostname)}</b></div>
-        <div class="fact"><small>${t('firstSeen')}</small><b>${esc(fmtDate(it.firstSeen))}</b></div>
-        ${it.company ? `<div class="fact"><small>${t('fCompany')}</small><b>${esc(it.company)}</b></div>` : ''}
-        ${it.district ? `<div class="fact"><small>${t('fDistrict')}</small><b>🏘️ ${esc(it.district)}</b></div>` : ''}
-        ${it.vacancies ? `<div class="fact"><small>${t('fPosts')}</small><b>👥 ${esc(it.vacancies)}</b></div>` : ''}
-        ${it.salary ? `<div class="fact"><small>${t('fSalary')}</small><b>💰 ${esc(it.salary)}</b></div>` : ''}
-        ${it.exp != null ? `<div class="fact"><small>${t('fExp')}</small><b>${esc(t('years')(+it.exp))}</b></div>` : ''}
-        ${it.minAge || it.maxAge ? `<div class="fact"><small>${t('fAge')}</small><b>${esc([it.minAge, it.maxAge].filter(Boolean).join(' – '))}</b></div>` : ''}
-      </div>
+      ${it.kind === 'job' ? jobDetailTables(it, where) : ''}
       ${it.qual ? `<div class="detail-block"><small>🎓 ${t('fQual')}</small><p>${esc(it.qual)}</p></div>` : ''}
       ${it.venue ? `<div class="detail-block"><small>📍 ${t('fVenue')}</small><p>${esc(it.venue)}</p></div>` : ''}
       ${it.desc ? `<div class="detail-block"><small>📝 ${t('fDesc')}</small><p>${esc(it.desc)}</p></div>` : ''}
       ${pdfBlock(it)}
+      ${it.kind === 'result' && it.isPdf ? `<div class="pdf-box"><b>📄 ${S.lang === 'hi' ? 'रिजल्ट PDF' : 'Result PDF'}</b><iframe title="${esc(it.title)}" src="${esc(safeUrl(it.url))}" loading="lazy" style="width:100%;height:480px;border:1px solid var(--line);border-radius:10px;margin-top:10px"></iframe><p><a class="btn primary" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" download>${S.lang === 'hi' ? 'रिजल्ट PDF डाउनलोड करें' : 'Download Result PDF'}</a></p></div>` : ''}
       <div class="actions">
         ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : it.kind === 'result' ? t('qResult') : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
         ${it.apply && it.apply !== it.url && (it.kind !== 'admit' || it.apply !== it.site) ? `<a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
