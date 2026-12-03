@@ -47,6 +47,10 @@ jobs:
         run: |
           [[ "$INDEXNOW_KEY" =~ ^[A-Za-z0-9_-]{8,128}$ ]]
           printf '%s' "$INDEXNOW_KEY" > "site/${INDEXNOW_KEY}.txt"
+      - name: Inject approved AdSense code into deploy artifact
+        env:
+          ADSENSE_CODE: ${{ secrets.ADSENSE_CODE }}
+        run: node scraper/adsense-deploy.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

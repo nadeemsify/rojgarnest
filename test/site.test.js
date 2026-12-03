@@ -6,6 +6,8 @@ import http from 'node:http';
 import { postJSON } from '../scraper/fetch.js';
 import { SOURCES } from '../scraper/sources.js';
 import { extractLinks } from '../scraper/parse.js';
+import { extractInfo } from '../scraper/pdfinfo.js';
+import { injectAdsense } from '../scraper/adsense-deploy.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
@@ -121,4 +123,33 @@ test('category and qualification filters render as accessible working cards', ()
   assert.match(app, /tagRows[\s\S]*addEventListener\('click'[\s\S]*dataset\.tk/);
   assert.match(css, /\.filter-card\s*\{/);
   assert.match(css, /\.tone-blue\s*\{/);
+});
+
+test('PDF parser extracts structured deputation and category details without guessing', () => {
+  const info = extractInfo(`VACANCY CIRCULAR DETAILS — DEPUTY DIRECTOR
+Name of Post : Deputy Director
+Number of Post : 01 (One)
+Pay Band : Level 13-A of the Pay Matrix
+Age - Limit : The maximum age - limit shall not exceed 56 years.
+Essential:
+Master's Degree in Computer Applications from a recognised University.
+Application Fee: General / UR Rs. 1000/-; OBC Rs. 1000/-; SC exempted; ST Nil
+UR OBC EWS SC ST Total
+4 3 2 1 1 11`);
+  assert.equal(info.posts, 1);
+  assert.equal(info.age, '≤ 56');
+  assert.match(info.qual, /Master's Degree/);
+  assert.match(info.pay, /Level 13-A/);
+  assert.equal(info.fees.SC, 'Exempt / Nil');
+  assert.deepEqual(info.categories, { UR: 4, OBC: 3, EWS: 2, SC: 1, ST: 1 });
+});
+
+test('AdSense deployment keeps publisher data out of source and injects only the artifact', t => {
+  const dir = fs.mkdtempSync(path.join(root, 'work-adsense-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'index.html'), '<html><head><title>x</title></head><body></body></html>');
+  const code = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" crossorigin="anonymous"></script>';
+  assert.equal(injectAdsense(dir, code), 1);
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /adsbygoogle\.js/);
+  assert.match(fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8'), /^google\.com, ca-pub-\d{16}, DIRECT/);
 });
