@@ -299,11 +299,12 @@ function renderTagRows() {
     pool.forEach(i => (i.tags || []).forEach(tg => { if (defs[tg]) counts[tg] = (counts[tg] || 0) + 1; }));
     const keys = Object.keys(defs).filter(k => counts[k] || S[key] === k);
     if (!keys.length) return '';
+    const tone = i => ['blue', 'violet', 'green', 'orange', 'pink', 'cyan'][i % 6];
     return `<div class="chip-line"><span class="chip-label">${esc(label)}</span>
       <div class="hs"><button class="hs-btn l" aria-label="Scroll left">‹</button>
       <div class="chip-row hs-track" data-hs="${key}">
-      <button class="chip ${S[key] ? '' : 'active'}" data-tk="${key}" data-tv="">${esc(t('all'))}</button>
-      ${keys.map(k => `<button class="chip ${S[key] === k ? 'active' : ''}" data-tk="${key}" data-tv="${k}">${esc(defs[k][S.lang])} <small>${counts[k] || 0}</small></button>`).join('')}</div>
+      <button class="chip filter-card tone-all ${S[key] ? '' : 'active'}" aria-pressed="${!S[key]}" data-tk="${key}" data-tv="">${esc(t('all'))}</button>
+      ${keys.map((k, i) => `<button class="chip filter-card tone-${tone(i)} ${S[key] === k ? 'active' : ''}" aria-pressed="${S[key] === k}" data-tk="${key}" data-tv="${k}"><span>${esc(defs[k][S.lang])}</span><small>${counts[k] || 0}</small></button>`).join('')}</div>
       <button class="hs-btn r" aria-label="Scroll right">›</button></div></div>`;
   };
   // Re-render ke baad pehle jaisi scroll position wapas

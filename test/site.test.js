@@ -112,3 +112,13 @@ test('railway cards reject navigation and keep closing-date column order', () =>
   });
   assert.equal(stale.length, 0);
 });
+
+test('category and qualification filters render as accessible working cards', () => {
+  const app = fs.readFileSync(path.join(site, 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
+  assert.match(app, /filter-card tone-/);
+  assert.match(app, /aria-pressed=/);
+  assert.match(app, /tagRows[\s\S]*addEventListener\('click'[\s\S]*dataset\.tk/);
+  assert.match(css, /\.filter-card\s*\{/);
+  assert.match(css, /\.tone-blue\s*\{/);
+});
