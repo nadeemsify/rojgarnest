@@ -2,7 +2,7 @@
 // Har parser poori jaankari laata hai taaki candidate ko RojgarNest par hi sab dikhe:
 // post, padon ki sankhya, company, yogyata, salary, experience, jila (district), antim tithi.
 import { load } from 'cheerio';
-import { fetchText } from './fetch.js';
+import { fetchText, postJSON } from './fetch.js';
 import { findDate, cleanTitle } from './parse.js';
 
 const clean = s => cleanTitle(String(s || ''));
@@ -122,7 +122,15 @@ export async function hpEmployment(src) {
 
 // ---- Himachal Pradesh Public Service Commission advertisements ----
 export async function hppscAdvertisements(src) {
-  const $ = load(await fetchText(src.url));
+  let html = await fetchText(src.url);
+  let $ = load(html);
+  if (!$('table tbody tr').length) {
+    const partial = (html.match(/BindFileFolderGrid_ContinuousPage\(['"]([^'"]+)/) || [])[1];
+    if (partial) {
+      html = await fetchText(new URL(partial, src.url).href);
+      $ = load(html);
+    }
+  }
   const out = [];
   const cutoff = new Date(Date.now() - 95 * 864e5);
   $('table tbody tr').each((_, row) => {
@@ -209,11 +217,7 @@ export async function hrex(src) {
 // ---- Punjab: Punjab Rozgar portal — private (job_type 1) aur sarkari (job_type 2) jobs ----
 export async function punjabRozgar(src) {
   const api = 'https://punjabrozgar.punjab.gov.in/admin/m_api/v1/index.php/search-job/index';
-  const post = async body => {
-    const response = await fetch(api, { method: 'POST', headers: { 'user-agent': (await import('./fetch.js')).UA, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
-    if (!response.ok) throw new Error(`Punjab Rozgar API returned HTTP ${response.status}`);
-    return JSON.parse(await response.text()).data || [];
-  };
+  const post = async body => (await postJSON(api, body, { timeout: 90000 })).data || [];
   const out = [];
   for (const j of await post({ job_type: '1' })) { // private
     const sal = j.salary_min ? `₹ ${(+j.salary_min).toLocaleString('en-IN')}${j.salary_max ? '–' + (+j.salary_max).toLocaleString('en-IN') : ''}${j.salary_type ? ' / ' + (j.salary_type === 'Monthly' ? 'month' : j.salary_type) : ''}` : null;

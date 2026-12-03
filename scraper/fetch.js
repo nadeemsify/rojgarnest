@@ -27,3 +27,29 @@ export async function fetchText(url, { timeout = 30000 } = {}) {
 export async function fetchJSON(url, opts) {
   return JSON.parse(await fetchText(url, opts));
 }
+
+export async function postJSON(url, body, { timeout = 90000 } = {}) {
+  const payload = JSON.stringify(body);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'user-agent': UA, accept: 'application/json,*/*', 'content-type': 'application/json' },
+      body: payload,
+      signal: AbortSignal.timeout(timeout),
+      redirect: 'follow',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return JSON.parse(await res.text());
+  } catch (err) {
+    try {
+      const { stdout } = await run('curl', [
+        '-s', '-S', '-L', '--fail', '--max-time', String(Math.ceil(timeout / 1000)),
+        '-A', UA, '-H', 'Accept: application/json,*/*', '-H', 'Content-Type: application/json',
+        '--data-binary', payload, url,
+      ], { maxBuffer: 20 * 1024 * 1024 });
+      return JSON.parse(stdout.trim());
+    } catch (err2) {
+      throw new Error(`${err.cause?.code || err.message} / curl: ${String(err2.stderr || err2.message).trim().slice(0, 120)}`);
+    }
+  }
+}
