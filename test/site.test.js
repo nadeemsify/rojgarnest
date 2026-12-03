@@ -148,8 +148,10 @@ test('AdSense deployment keeps publisher data out of source and injects only the
   const dir = fs.mkdtempSync(path.join(root, 'work-adsense-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'index.html'), '<html><head><title>x</title></head><body></body></html>');
+  fs.writeFileSync(path.join(dir, 'google-verification.html'), 'google-site-verification: token');
   const code = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" crossorigin="anonymous"></script>';
   assert.equal(injectAdsense(dir, code), 1);
   assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /adsbygoogle\.js/);
+  assert.equal(fs.readFileSync(path.join(dir, 'google-verification.html'), 'utf8'), 'google-site-verification: token');
   assert.match(fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8'), /^google\.com, ca-pub-\d{16}, DIRECT/);
 });
