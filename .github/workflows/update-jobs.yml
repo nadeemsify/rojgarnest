@@ -3,7 +3,7 @@ name: Update jobs & deploy
 
 on:
   schedule:
-    - cron: '30 1,7,13 * * *'   # 7:00, 13:00, 19:00 IST
+    - cron: '30 */2 * * *'       # every 2 hours (UTC minute 30)
   workflow_dispatch:            # GitHub par "Run workflow" button se haath se bhi chala sakte hain
   push:
     branches: [main]
@@ -18,7 +18,6 @@ concurrency: { group: jobs, cancel-in-progress: true }
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,10 +33,15 @@ jobs:
         run: |
           git config user.name "rojgarnest-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/affairs.json site/data/admissions.json scraper/cache/pdf-info.json site/naukri site/sitemap.xml site/robots.txt site/feed.xml
+          git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/affairs.json site/data/admissions.json scraper/cache/pdf-info.json site/naukri site/jobs site/sitemap.xml site/sitemap-pages.xml site/sitemap-jobs.xml site/robots.txt site/feed.xml site/rss.xml
           git diff --cached --quiet || git commit -m "Update jobs data"
           git pull --rebase -X theirs origin main || true
           git push
+      - name: Notify search engines when configured
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_KEY_LOCATION: ${{ secrets.INDEXNOW_KEY_LOCATION }}
+        run: npm run index
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

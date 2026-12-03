@@ -50,6 +50,27 @@ const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day
 const sortKey = i => i.date || i.firstSeen || '';
 const KIND_LABEL = { job: 'भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', fair: 'रोज़गार मेला', material: 'स्टडी मटेरियल', notice: 'सूचना' };
 
+function isoDate(value) {
+  const s = String(value || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const dmy = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+  return '';
+}
+
+function latestDate(items, fallback = '') {
+  return items.map(i => isoDate(i.lastSeen) || isoDate(i.firstSeen) || isoDate(i.date)).filter(Boolean).sort().at(-1) || fallback;
+}
+
+function sitemapUrl(loc, { lastmod = '', changefreq = '', priority = '' } = {}) {
+  return `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${changefreq ? `<changefreq>${changefreq}</changefreq>` : ''}${priority ? `<priority>${priority}</priority>` : ''}</url>`;
+}
+
+function fileDate(relative, fallback) {
+  const target = path.join(SITE, relative || 'index.html');
+  return fs.existsSync(target) ? fs.statSync(target).mtime.toISOString().slice(0, 10) : fallback;
+}
+
 function itemHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || '';
   const facts = [
@@ -58,11 +79,67 @@ function itemHtml(it, orgs) {
     it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
   ].filter(Boolean);
   return `<li class="seo-item">
-  <h3><a href="../#job=${it.id}">${esc(it.title)}</a></h3>
+  <h3><a href="../jobs/${encodeURIComponent(it.id)}.html">${esc(it.title)}</a></h3>
   <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${esc(fmt(sortKey(it)))}</p>
   ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
   <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Official notification</a>${it.apply && it.apply !== it.url ? ` · <a href="${esc(it.apply)}" rel="nofollow noopener" target="_blank">Apply / official website</a>` : ''}</p>
 </li>`;
+}
+
+function jobPageHtml(it, orgs) {
+  const org = orgs[it.source]?.org?.en || it.company || it.source;
+  const officialSite = orgs[it.source]?.site || it.apply || it.url;
+  const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
+  const posted = isoDate(it.date);
+  const validThrough = isoDate(it.lastDate);
+  const location = [it.district, it.state].filter(Boolean).join(', ');
+  const facts = [
+    it.vacancies ? `${it.vacancies} vacancies` : '',
+    it.qual ? `Qualification: ${it.qual}` : '',
+    it.salary ? `Salary: ${it.salary}` : '',
+    validThrough ? `Last date: ${fmt(validThrough)}` : '',
+    location ? `Location: ${location}` : '',
+  ].filter(Boolean);
+  const description = `${it.title}. ${facts.join('. ')}${facts.length ? '.' : ''} Verify all details and apply only through the linked official source.`;
+  const sector = it.level === 'private' ? 'Corporate / Private' : it.level === 'state' ? 'State Government' : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : 'Central Government';
+  const mode = it.pdfInfo?.mode === 'offline' ? 'Offline / By post' : it.pdfInfo?.mode === 'walkin' ? 'Walk-in interview' : it.pdfInfo?.mode === 'online' ? 'Online' : 'See official notification';
+  const employmentType = /contract|deputation|consultant/i.test(it.title) ? 'CONTRACTOR' : /temporary|fixed.?term/i.test(it.title) ? 'TEMPORARY' : /part.?time/i.test(it.title) ? 'PART_TIME' : /full.?time/i.test(it.title) ? 'FULL_TIME' : '';
+  const na = 'As per official notification / N/A';
+  const row = (name, value) => `<tr><th>${esc(name)}</th><td>${esc(value || na)}</td></tr>`;
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'JobPosting', title: it.title, description,
+        identifier: { '@type': 'PropertyValue', name: 'RojgarNest source record', value: String(it.id) },
+        ...(posted ? { datePosted: posted } : {}),
+        ...(validThrough ? { validThrough: `${validThrough}T23:59:59+05:30` } : {}),
+        hiringOrganization: { '@type': 'Organization', name: org },
+        ...(location ? { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', ...(it.district ? { addressLocality: it.district } : {}), ...(it.state ? { addressRegion: it.state } : {}), addressCountry: 'IN' } } } : {}),
+        url, directApply: false, ...(employmentType ? { employmentType } : {}),
+      },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'RojgarNest', item: BASE },
+        { '@type': 'ListItem', position: 2, name: 'Jobs', item: `${BASE}naukri/latest-govt-jobs.html` },
+        { '@type': 'ListItem', position: 3, name: it.title, item: url },
+      ] },
+    ],
+  };
+  const pageTitle = `${it.title} | ${org} | RojgarNest`;
+  return `<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(pageTitle)}</title><meta name="description" content="${esc(description.slice(0, 300))}">
+<link rel="canonical" href="${url}"><meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link rel="stylesheet" href="../styles.css"><script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></head>
+<body><nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=4" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=4" width="256" height="256" alt="RojgarNest"></span></a><div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
+<main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/latest-govt-jobs.html">Jobs</a></nav><h1>${esc(it.title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}</p>
+<h2>Overview &amp; Sector Details</h2><div class="table-scroll"><table class="adv-table"><tbody>${row('Department / Company Name', org)}${row('Sector / Type', sector)}${row('State / District Location', location)}${row('Total Vacancies', it.vacancies)}${row('Application Mode', mode)}</tbody></table></div>
+<h2>Important Dates &amp; Application Fees</h2><div class="table-scroll"><table class="adv-table"><tbody>${row('Notification Date', posted ? fmt(posted) : '')}${row('Start Date', it.pdfInfo?.startDate ? fmt(it.pdfInfo.startDate) : '')}${row('Last Date to Apply', validThrough ? fmt(validThrough) : '')}${row('Fee Last Date', it.pdfInfo?.feeLastDate ? fmt(it.pdfInfo.feeLastDate) : '')}${row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '')}${row('Application Fee (official text)', it.pdfInfo?.fee || '')}${['General / UR','OBC','EWS','SC','ST','PwD (Divyang)','Female'].map(c => row(`${c} Fee`, it.fees?.[c] || '')).join('')}</tbody></table></div>
+<h2>Post, Vacancy, Age &amp; Qualification</h2><div class="table-scroll"><table class="adv-table"><thead><tr><th>Post Name</th><th>Total Posts</th><th>UR</th><th>OBC</th><th>EWS</th><th>SC</th><th>ST</th><th>PwD</th><th>Age Limit</th><th>Required Qualification</th></tr></thead><tbody><tr><td>${esc(it.title)}</td><td>${esc(it.vacancies || na)}</td>${Array(6).fill(`<td>${esc(na)}</td>`).join('')}<td>${esc(it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || na)}</td><td>${esc(it.qual || na)}</td></tr></tbody></table></div>
+<h2>Official Action Links</h2><div class="table-scroll"><table class="adv-table"><tbody><tr><th>Apply Online</th><td>${it.apply ? `<a href="${esc(it.apply)}" target="_blank" rel="noopener noreferrer nofollow">Open official application portal</a>` : esc(na)}</td></tr><tr><th>Download Offline Application Form</th><td>${it.pdfInfo?.mode === 'offline' && it.pdf ? `<a href="${esc(it.pdf)}" target="_blank" rel="noopener noreferrer nofollow">Download official form</a>` : esc(na)}</td></tr><tr><th>Download Official Notification</th><td><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Open official notification</a></td></tr><tr><th>Official Website</th><td><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Visit organisation website</a></td></tr></tbody></table></div>
+<p class="seo-note">RojgarNest provides free information only. Unknown fields are clearly marked N/A; confirm eligibility, category reservations, fees, dates and application instructions on the official website before applying.</p></article></main>
+<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../editorial-policy.html">Editorial Policy</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }
 
 function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
@@ -71,7 +148,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url, inLanguage: ['hi-IN', 'en-IN'],
     isPartOf: { '@type': 'WebSite', name: 'RojgarNest', url: BASE },
-    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: BASE + '#job=' + it.id })) },
+    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: it.kind === 'job' ? `${BASE}jobs/${encodeURIComponent(it.id)}.html` : BASE + '#job=' + it.id })) },
   };
   return `<!DOCTYPE html>
 <html lang="hi">
@@ -80,7 +157,6 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="${esc(expandKw(keywords))}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${list.length || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest">
@@ -113,8 +189,11 @@ export function buildSeo(data) {
   const items = [...data.items].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
   const orgs = data.orgs || {};
   const dir = path.join(SITE, 'naukri');
+  const jobsDir = path.join(SITE, 'jobs');
   fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(jobsDir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(jobsDir, { recursive: true });
   const pages = [];
 
   // States
@@ -133,9 +212,9 @@ export function buildSeo(data) {
   for (const [k, [file, en, hi]] of Object.entries(KINDS)) {
     pages.push({
       file: `${file}.html`, group: 'kind', label: `${en} (${hi})`,
-      title: `${en} ${YR} — ${hi} | Latest ${en} Updates | RojgarNest`,
+      title: `${en} ${YR} — ${hi} | Official Updates | RojgarNest`,
       h1: `${en} ${YR} — ${hi}`,
-      desc: `सबसे ताज़ा ${hi} ${YR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। Latest ${en} ${YR} with official links.`,
+      desc: `सबसे ताज़ा ${hi} ${YR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। ${en} ${YR} with official links.`,
       keywords: `${en.toLowerCase()} %Y%, latest ${en.toLowerCase()}, ${hi}, sarkari ${en.toLowerCase()}, ${en.toLowerCase()} today, govt ${en.toLowerCase()} %Y%`,
       intro: `${hi} की सभी नई सूचनाएँ एक जगह — आधिकारिक नोटिफ़िकेशन लिंक के साथ।`, items: items.filter(i => i.kind === k),
     });
@@ -161,17 +240,24 @@ export function buildSeo(data) {
     intro: 'अपना राज्य या श्रेणी चुनें।', items: [], orgs,
   }).replace('__MORE__', moreHtml));
 
-  // sitemap.xml + robots.txt
   const today = new Date().toISOString().slice(0, 10);
+  const jobItems = items.filter(i => i.kind === 'job' && i.id && i.title && i.url && (!isoDate(i.lastDate) || isoDate(i.lastDate) >= today));
+  for (const item of jobItems) fs.writeFileSync(path.join(jobsDir, `${item.id}.html`), jobPageHtml(item, orgs));
+
+  // sitemap.xml + robots.txt
   const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'affiliate-disclosure.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
-  const urls = [...staticPages.map(u => [BASE + u, u === '' ? 'hourly' : 'monthly', u === '' ? '1.0' : '0.5']),
+  const pageUrls = [...staticPages.map(u => ({ loc: BASE + u, lastmod: u === '' ? latestDate(items, today) : fileDate(u, today), changefreq: u === '' ? 'hourly' : 'monthly', priority: u === '' ? '1.0' : '0.5' })),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
-    ...pages.filter(p => p.items.length).map(p => [BASE + 'naukri/' + p.file, 'daily', p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8'])];
-  fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f, p]) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
+    ...pages.filter(p => p.items.length).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: latestDate(p.items, today), changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
+  const jobUrls = jobItems.map(i => ({ loc: `${BASE}jobs/${encodeURIComponent(i.id)}.html`, lastmod: isoDate(i.lastSeen) || isoDate(i.firstSeen) || isoDate(i.date) || today, changefreq: 'daily', priority: '0.7' }));
+  fs.writeFileSync(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(SITE, 'sitemap-jobs.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${jobUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${BASE}sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>\n  <sitemap><loc>${BASE}sitemap-jobs.xml</loc><lastmod>${today}</lastmod></sitemap>\n</sitemapindex>\n`);
   fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
   const feedItems = items.filter(i => ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind)).slice(0, 50);
-  fs.writeFileSync(path.join(SITE, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>RojgarNest — Latest Jobs and Exam Updates</title>\n<link>${BASE}</link>\n<description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>\n<language>hi-IN</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n<atom:link href="${BASE}feed.xml" rel="self" type="application/rss+xml"/>\n${feedItems.map(i => `<item><title>${xml(i.title)}</title><link>${BASE}#job=${xml(i.id)}</link><guid isPermaLink="false">rojgarnest:${xml(i.id)}</guid><pubDate>${new Date((i.date || i.firstSeen || today) + 'T00:00:00Z').toUTCString()}</pubDate><category>${xml(KIND_LABEL[i.kind] || i.kind)}</category><description>${xml(`Official source: ${i.url}`)}</description></item>`).join('\n')}\n</channel></rss>\n`);
-  console.log(`🔎 SEO: ${pages.length + 1} pages + sitemap.xml (${urls.length} URLs)`);
+  fs.writeFileSync(path.join(SITE, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>RojgarNest — Latest Jobs and Exam Updates</title>\n<link>${BASE}</link>\n<description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>\n<language>hi-IN</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n<atom:link href="${BASE}feed.xml" rel="self" type="application/rss+xml"/>\n${feedItems.map(i => `<item><title>${xml(i.title)}</title><link>${i.kind === 'job' ? `${BASE}jobs/${xml(i.id)}.html` : `${BASE}#job=${xml(i.id)}`}</link><guid isPermaLink="false">rojgarnest:${xml(i.id)}</guid><pubDate>${new Date((isoDate(i.date) || isoDate(i.firstSeen) || today) + 'T00:00:00Z').toUTCString()}</pubDate><category>${xml(KIND_LABEL[i.kind] || i.kind)}</category><description>${xml(`Official source: ${i.url}`)}</description></item>`).join('\n')}\n</channel></rss>\n`);
+  fs.copyFileSync(path.join(SITE, 'feed.xml'), path.join(SITE, 'rss.xml'));
+  console.log(`🔎 SEO: ${pages.length + 1} collections + ${jobItems.length} job pages + sitemap index (${pageUrls.length + jobUrls.length} URLs)`);
 }
 
 // Seedha chalane par: maujooda jobs.json se pages banao
