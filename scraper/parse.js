@@ -51,7 +51,7 @@ export function findLastDate(str = '') {
 }
 function findLastTableDate(str = '') {
   const dates = [...str.matchAll(/\b\d{1,2}[./_-]\d{1,2}[./_-]20\d{2}\b/g)]
-    .map(m => findDate(m[0])).filter(Boolean).sort();
+    .map(m => findDate(m[0])).filter(Boolean);
   return dates.at(-1) || findLastDate(str);
 }
 
@@ -86,6 +86,7 @@ export function extractLinks(html, cfg) {
   const seen = new Set();
   const items = [];
   root.find('a').each((_, a) => {
+    if (items.length >= (cfg.limit || 40)) return false;
     const $a = $(a);
     const href = ($a.attr('href') || '').trim();
     if (!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto')) return;
@@ -105,15 +106,20 @@ export function extractLinks(html, cfg) {
       text = box.find(cfg.titleSel[1]).first().text();
     } else if (own.length < 20 || GENERIC.test(own)) {
       // "Click here" jaisi link ho to upar ke container (row / card) ka text title banega
-      let el = $a.parent();
-      for (let i = 0; i < 5 && el.length; i++, el = el.parent()) {
-        const t = cleanTitle(el.text());
-        if (t.length > own.length + 25) { text = t.replace(own, '').slice(0, 300); break; }
+      if (cfg.linkTextOnly) {
+        text = own;
+      } else {
+        let el = $a.parent();
+        for (let i = 0; i < 5 && el.length; i++, el = el.parent()) {
+          const t = cleanTitle(el.text());
+          if (t.length > own.length + 25) { text = t.replace(own, '').slice(0, 300); break; }
+        }
       }
     }
     const title = cleanTitle(text);
     if (title.length < 20 || title.length > 400 || (!cfg.rowTitle && !isQuality(title))) return;
     if (cfg.requireYear && !/20\d{2}/.test(title)) return;
+    if (cfg.minYear && ![...title.matchAll(/20\d{2}/g)].some(m => Number(m[0]) >= cfg.minYear)) return;
     const probe = title + ' ' + href;
     if (cfg.include && !cfg.include.test(probe)) return;
     if (cfg.exclude && cfg.exclude.test(probe)) return;
@@ -137,13 +143,18 @@ export function extractLinks(html, cfg) {
         try { apply = new URL(lu, cfg.url).href; } catch {}
       }
     });
+    const lastDate = cfg.lastDateFromRow ? findLastTableDate(title) : findLastDate(title);
+    let date = findDate(title) || findDate(decodeURIComponent(href));
+    // Table rows normally end with the closing date. A malformed earlier column
+    // must not turn into a future publication date after the vacancy has closed.
+    if (date && lastDate && date > lastDate) date = null;
     items.push({
       title: title.slice(0, 260),
       url,
       apply,
       isPdf: /\.pdf(\?|$)/i.test(url),
-      date: findDate(title) || findDate(decodeURIComponent(href)),
-      lastDate: cfg.lastDateFromRow ? findLastTableDate(title) : findLastDate(title),
+      date,
+      lastDate,
     });
   });
   return items.slice(0, cfg.limit || 40);

@@ -5,6 +5,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { postJSON } from '../scraper/fetch.js';
 import { SOURCES } from '../scraper/sources.js';
+import { extractLinks } from '../scraper/parse.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
@@ -70,8 +71,8 @@ test('official source fallbacks point to current canonical endpoints', () => {
   assert.equal(byId.kpsc.url, 'https://kpsc.kar.nic.in/notification.html');
   assert.match(byId.hppsc.url, /ViewContinuousLinkPage/);
   assert.equal(byId['nagaland-desd'].url, 'https://ipr.nagaland.gov.in/advertisements');
-  assert.equal(byId['dor-vacancies'].url, 'https://www.dor.gov.in/vacancies');
-  assert.equal(byId['ed-vacancies'].url, 'https://www.dor.gov.in/vacancies');
+  assert.equal(byId['dor-vacancies'].url, 'https://dor.gov.in/vacancies');
+  assert.equal(byId['ed-vacancies'].url, 'https://dor.gov.in/vacancies');
 });
 
 test('postJSON sends JSON and parses the response', async t => {
@@ -91,4 +92,23 @@ test('postJSON sends JSON and parses the response', async t => {
   const { port } = server.address();
   const result = await postJSON(`http://127.0.0.1:${port}`, { state: 'Punjab' }, { timeout: 5000 });
   assert.deepEqual(result, { received: { state: 'Punjab' } });
+});
+
+test('railway cards reject navigation and keep closing-date column order', () => {
+  const html = `<nav><a href="/ministry/about-us">Railway Hospital Recruitment Navigation</a></nav>
+    <div class="org_main_bx"><h4>Vacancy Notice 45/2026 issued 05.11.2027 closing 04.12.2026</h4>
+    <a href="/offerings/vacancies/preview/45">Preview</a></div>`;
+  const items = extractLinks(html, {
+    url: 'https://rail.example/offerings/vacancies',
+    scope: '.org_main_bx', titleSel: ['.org_main_bx', 'h4'], requireYear: true,
+    include: /vacanc|recruit/i, lastDateFromRow: true,
+  });
+  assert.equal(items.length, 1);
+  assert.equal(items[0].lastDate, '2026-12-04');
+  assert.equal(items[0].date, null);
+  const stale = extractLinks(`<div class="org_main_bx"><h4>Contractual JE engagement 2023 vacancy notice</h4><a href="/preview/1">Preview</a></div>`, {
+    url: 'https://rail.example/offerings/vacancies', scope: '.org_main_bx',
+    titleSel: ['.org_main_bx', 'h4'], requireYear: true, minYear: 2026, include: /vacanc/i,
+  });
+  assert.equal(stale.length, 0);
 });
