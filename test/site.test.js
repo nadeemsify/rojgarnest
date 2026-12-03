@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import http from 'node:http';
+import { postJSON } from '../scraper/fetch.js';
+import { SOURCES } from '../scraper/sources.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
@@ -59,4 +62,33 @@ test('admit-card actions use one direct button and do not duplicate its label', 
   assert.match(app, /const admitDirect = it\.kind === 'admit'/);
   assert.match(app, /admitDirect \? t\('qNotice'\) : t\('qAdmit'\)/);
   assert.match(app, /const direct = it\.apply && it\.apply !== it\.url/);
+});
+
+test('official source fallbacks point to current canonical endpoints', () => {
+  const byId = Object.fromEntries(SOURCES.map(source => [source.id, source]));
+  assert.equal(byId.ppsc.url, 'https://ppsc.gov.in/Advertisement/openadv.aspx');
+  assert.equal(byId.kpsc.url, 'https://kpsc.kar.nic.in/notification.html');
+  assert.match(byId.hppsc.url, /ViewContinuousLinkPage/);
+  assert.equal(byId['nagaland-desd'].url, 'https://ipr.nagaland.gov.in/advertisements');
+  assert.equal(byId['dor-vacancies'].url, 'https://www.dor.gov.in/vacancies');
+  assert.equal(byId['ed-vacancies'].url, 'https://www.dor.gov.in/vacancies');
+});
+
+test('postJSON sends JSON and parses the response', async t => {
+  const server = http.createServer((req, res) => {
+    let raw = '';
+    req.setEncoding('utf8');
+    req.on('data', chunk => { raw += chunk; });
+    req.on('end', () => {
+      assert.equal(req.method, 'POST');
+      assert.equal(req.headers['content-type'], 'application/json');
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ received: JSON.parse(raw) }));
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const { port } = server.address();
+  const result = await postJSON(`http://127.0.0.1:${port}`, { state: 'Punjab' }, { timeout: 5000 });
+  assert.deepEqual(result, { received: { state: 'Punjab' } });
 });
