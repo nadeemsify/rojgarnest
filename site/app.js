@@ -399,7 +399,10 @@ function card(it) {
 function quickLinks(it) {
   const a = (href, cls, label) => `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   if (it.level === 'private') return a(it.apply || it.url, 'apply', t('qApply'));
-  if (it.kind === 'admit') return a(it.url, 'apply', t('qAdmit'));
+  if (it.kind === 'admit') {
+    const direct = it.apply && it.apply !== it.url && it.apply !== it.site ? it.apply : it.url;
+    return a(direct, 'apply', t('qAdmit'));
+  }
   if (it.kind === 'result') return a(it.url, 'apply', t('qResult'));
   if (it.kind === 'answerkey') return a(it.url, 'apply', t('qAnswer'));
   const notice = a(it.url, '', it.kind === 'admit' ? t('qNotice') : (it.isPdf ? t('qNotice') : t('qOfficial')));
@@ -526,6 +529,7 @@ function openItem(id) {
   const shareUrl = `${location.origin}${location.pathname}#job=${encodeURIComponent(id)}`;
   const shareText = `${it.title} — ${orgName(it)}`;
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
+  const admitDirect = it.kind === 'admit' && it.apply && it.apply !== it.url && it.apply !== it.site;
   const where = it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
   const m = $('modal');
   m.style.setProperty('--c', `var(--${it.level})`);
@@ -544,7 +548,7 @@ function openItem(id) {
       ${pdfBlock(it)}
       ${it.kind === 'result' && it.isPdf ? `<div class="pdf-box"><b>📄 ${S.lang === 'hi' ? 'रिजल्ट PDF' : 'Result PDF'}</b><iframe title="${esc(it.title)}" src="${esc(safeUrl(it.url))}" loading="lazy" style="width:100%;height:480px;border:1px solid var(--line);border-radius:10px;margin-top:10px"></iframe><p><a class="btn primary" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" download>${S.lang === 'hi' ? 'रिजल्ट PDF डाउनलोड करें' : 'Download Result PDF'}</a></p></div>` : ''}
       <div class="actions">
-        ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : it.kind === 'result' ? t('qResult') : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
+        ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' || admitDirect ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? (admitDirect ? t('qNotice') : t('qAdmit')) : it.kind === 'result' ? t('qResult') : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
         ${it.apply && it.apply !== it.url && (it.kind !== 'admit' || it.apply !== it.site) ? `<a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
         ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
         <button class="btn" data-share="${it.id}">${t('share')}</button>

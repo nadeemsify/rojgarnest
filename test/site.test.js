@@ -53,3 +53,10 @@ test('no backup artifacts are tracked in production source', () => {
   const production = ['scraper', 'site', '.github'].flatMap(dir => walk(path.join(root, dir)));
   assert.equal(production.filter(f => /(?:\.bak|~|\.backup)$/i.test(f)).length, 0);
 });
+
+test('admit-card actions use one direct button and do not duplicate its label', () => {
+  const app = read('app.js');
+  assert.match(app, /const admitDirect = it\.kind === 'admit'/);
+  assert.match(app, /admitDirect \? t\('qNotice'\) : t\('qAdmit'\)/);
+  assert.match(app, /const direct = it\.apply && it\.apply !== it\.url/);
+});
