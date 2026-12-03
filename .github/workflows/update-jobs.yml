@@ -37,11 +37,16 @@ jobs:
           git diff --cached --quiet || git commit -m "Update jobs data"
           git pull --rebase -X theirs origin main || true
           git push
-      - name: Notify search engines when configured
+      # IndexNow verifies ownership through a public key file. It is generated
+      # from the repository secret only in the Pages artifact, never committed.
+      - name: Prepare IndexNow verification file
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          INDEXNOW_KEY_LOCATION: ${{ secrets.INDEXNOW_KEY_LOCATION }}
-        run: npm run index
+        if: ${{ env.INDEXNOW_KEY != '' }}
+        shell: bash
+        run: |
+          [[ "$INDEXNOW_KEY" =~ ^[A-Za-z0-9_-]{8,128}$ ]]
+          printf '%s' "$INDEXNOW_KEY" > "site/${INDEXNOW_KEY}.txt"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
@@ -53,3 +58,8 @@ jobs:
         run: sleep 30
       - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: Notify IndexNow after deployment
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_KEY_LOCATION: ${{ secrets.INDEXNOW_KEY_LOCATION }}
+        run: npm run index

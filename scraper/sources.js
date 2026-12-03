@@ -15,6 +15,7 @@
 const GOVT = /recruit|vacanc|advertis|advt|notification|notice|engagement|appointment|posts?\b|exam|result|answer|admit|interview|merit|selection|walk.?in|apply|bharti|भर्ती|विज्ञापन|परीक्षा|परिणाम/i;
 // Menu / navigation ke faltu links
 const NOISE = /rules|act,|act \d|rti\b|tender|policy|faq|contact|about us|archive|question bank|mock test|citizen|gallery|annual report|right to information|disclaimer|sitemap|status of (lateral )?recruitment cases|kept on hold/i;
+const CURRENT_YEAR = new Date().getFullYear();
 
 export const SOURCES = [
   // ---------------- Union Territories ----------------
@@ -76,13 +77,13 @@ export const SOURCES = [
     org: { en: 'Union Public Service Commission (UPSC)', hi: 'संघ लोक सेवा आयोग (UPSC)' }, site: 'https://upsc.gov.in',
     url: 'https://cms.upsc.gov.in/advertisements/', include: /uploads\/.*\.pdf|advertisement|apply/i, exclude: NOISE, limit: 40 },
   { id: 'ed-vacancies', type: 'htmlPages', level: 'central', dept: 'police',
-    org: { en: 'Enforcement Directorate (ED)', hi: 'प्रवर्तन निदेशालय (ED)' }, site: 'https://www.dor.gov.in/vacancies',
-    urls: ['https://www.dor.gov.in/vacancies', 'https://www.dor.gov.in/vacancies?page=1'],
-    url: 'https://www.dor.gov.in/vacancies', include: /directorate of enforcement|enforcement directorate|ad\.ed/i,
+    org: { en: 'Enforcement Directorate (ED)', hi: 'प्रवर्तन निदेशालय (ED)' }, site: 'https://dor.gov.in/vacancies',
+    urls: ['https://dor.gov.in/vacancies', 'https://dor.gov.in/vacancies?page=1'],
+    url: 'https://dor.gov.in/vacancies', include: /directorate of enforcement|enforcement directorate|ad\.ed/i,
     exclude: NOISE, lastDateFromRow: true, dedupeTitle: true, limit: 60 },
   { id: 'dor-vacancies', type: 'html', level: 'central', dept: 'civil',
-    org: { en: 'Department of Revenue — Ministry of Finance', hi: 'राजस्व विभाग — वित्त मंत्रालय' }, site: 'https://www.dor.gov.in',
-    url: 'https://www.dor.gov.in/vacancies', include: /\/files\/vacancy_documents\//i, exclude: NOISE, lastDateFromRow: true, limit: 60, timeout: 90000 },
+    org: { en: 'Department of Revenue — Ministry of Finance', hi: 'राजस्व विभाग — वित्त मंत्रालय' }, site: 'https://dor.gov.in',
+    url: 'https://dor.gov.in/vacancies', include: /\/files\/vacancy_documents\//i, exclude: NOISE, lastDateFromRow: true, limit: 60, timeout: 90000 },
   { id: 'mha-vacancies', type: 'html', level: 'central', dept: 'police',
     org: { en: 'Ministry of Home Affairs — Vacancies', hi: 'गृह मंत्रालय — रिक्तियाँ' }, site: 'https://mha.gov.in',
     url: 'https://mha.gov.in/vacancies', include: /vacanc|deputation|recruit|vacancies_documents|\.pdf/i, exclude: NOISE, limit: 60 },
@@ -244,7 +245,10 @@ export const SOURCES = [
     ['secr', 'South East Central Railway', 'https://secr.indianrailways.gov.in/offerings/recruitment'],
     ['metro', 'Metro Railway Kolkata', 'https://mtp.indianrailways.gov.in/offerings/vacancies'],
   ].map(([id, en, url]) => ({ id: `rail-${id}`, type: 'html', level: 'central', dept: 'railway', locFromTitle: true,
-    org: { en, hi: en }, site: url, url, include: /recruit|vacanc|engagement|hospital|doctor|nurse|paramedical|pharmacist|apprentice|group.?[cd]|\.pdf/i, exclude: NOISE, limit: 50 })),
+    org: { en, hi: en }, site: url, url, requireYear: true, minYear: CURRENT_YEAR, clearOnEmpty: true,
+    ...(url.includes('/offerings/') ? { scope: '.org_main_bx', titleSel: ['.org_main_bx', 'h4'] } : {}),
+    ...(id === 'ecr' ? { scope: '#ViEtDeVdIvId', linkTextOnly: true } : {}),
+    include: /recruit|vacanc|engagement|hospital|doctor|nurse|paramedical|pharmacist|apprentice|group.?[cd]|\.pdf/i, exclude: NOISE, limit: 50 })),
   { id: 'becil', type: 'html', level: 'central', dept: 'psu', locFromTitle: true,
     org: { en: 'Broadcast Engineering Consultants India Limited (BECIL)', hi: 'ब्रॉडकास्ट इंजीनियरिंग कंसल्टेंट्स इंडिया लिमिटेड (BECIL)' }, site: 'https://www.becil.com', apply: 'https://www.becil.com',
     url: 'https://www.becil.com', include: /(?:sites\/default\/files|uploads\/topics).*\.pdf|advt\.?.*applications are invited|vacanc/i, exclude: /tender|rFP|eoi|holiday|circular/i, limit: 60 },
