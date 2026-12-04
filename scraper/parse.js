@@ -7,7 +7,7 @@ export function classify(text) {
   if (/answer ?key|key answer|उत्तर कुंजी|response sheet|submit objection|ಕೀ ಉತ್ತರ/.test(t)) return 'answerkey';
   // Padhai ki samagri: syllabus, purane question papers, exam plan
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
-  if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
+  if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|qualified candidates?|candidates? qualified|eligible candidates?|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
   // Walk-in interview / applications for vacant posts are recruitments, not
   // admit cards. Keep this before the interview/exam-action classifier.
   if (/walk.?in.?interview|applications? (?:are )?invited|vacant posts?|recruitment for (?:the )?posts?|filling up of .*posts?/i.test(t)) return 'job';
@@ -34,7 +34,7 @@ function iso(d, m, y) {
 export function findDate(str = '') {
   let m = str.match(/\b(\d{1,2})[./_-](\d{1,2})[./_-](20\d{2})\b/);
   if (m) return iso(m[1], m[2], m[3]);
-  m = str.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  m = str.match(/\b(20\d{2})-(\d{2})-(\d{2})(?=\D|$)/);
   if (m) return iso(m[3], m[2], m[1]);
   m = str.match(/\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,'-]+(20\d{2}|\d{2})\b/i);
   if (m) return iso(m[1], MONTHS[m[2].toLowerCase()], m[3]);

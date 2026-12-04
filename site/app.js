@@ -114,14 +114,15 @@ const stName = s => s ? (S.lang === 'hi' ? (STATES[s] || s) : s) : '';
 const deptName = d => DEPTS[d] ? DEPTS[d][S.lang] : d;
 const orgName = it => (it.org && it.org[S.lang]) || it.source;
 const TODAY = new Date(new Date().toDateString());
-const daysFrom = iso => Math.round((new Date(iso + 'T00:00:00') - TODAY) / 864e5);
-const fmtDate = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : t('na');
+const validDate = iso => /^20\d{2}-\d{2}-\d{2}$/.test(iso || '') && !Number.isNaN(Date.parse(`${iso}T00:00:00`));
+const daysFrom = iso => validDate(iso) ? Math.round((new Date(iso + 'T00:00:00') - TODAY) / 864e5) : null;
+const fmtDate = iso => validDate(iso) ? new Date(iso + 'T00:00:00').toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : t('na');
 const when = it => it.date || it.firstSeen;
 // Sort ke liye: asli tareekh; na ho to pehli baar dikhne ki tareekh (pehle run wale bina-tareekh items neeche)
 const sortKey = it => it.date || (it.firstSeen !== DATA.firstRun ? it.firstSeen : '0000');
 const isNew = it => {
-  if (it.date) return daysFrom(it.date) >= -3;
-  return it.firstSeen !== DATA.firstRun && daysFrom(it.firstSeen) >= -3;
+  if (it.date) return daysFrom(it.date) !== null && daysFrom(it.date) >= -3;
+  return it.firstSeen !== DATA.firstRun && daysFrom(it.firstSeen) !== null && daysFrom(it.firstSeen) >= -3;
 };
 const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('')).slice(0, 3).toUpperCase() || '★';
 
