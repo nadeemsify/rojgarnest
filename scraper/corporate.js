@@ -74,8 +74,8 @@ export function parseOracleJobs(payload, site, publicBase) {
 }
 
 export async function scrapeAdani(src) {
-  const careers = await fetchText(src.site, { timeout: 90000 });
-  const sites = [...new Set([...careers.matchAll(/sites\/(CX_\d+)/g)].map(match => match[1]))];
+  // Oracle Recruiting Cloud: site number config mein diya ho (jaise Aster "CX"), warna careers page se
+  const sites = src.oracleSites || [...new Set([...(await fetchText(src.site, { timeout: 90000 })).matchAll(/sites\/(CX_\d+)/g)].map(match => match[1]))];
   const headers = { Accept: 'application/json', 'ora-irc-vanity-domain': 'Y', 'User-Agent': 'Mozilla/5.0' };
   const pages = await Promise.all(sites.map(async site => {
     const endpoint = `${src.api}/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&limit=100&offset=0&finder=findReqs;siteNumber=${site}&expand=requisitionList`;

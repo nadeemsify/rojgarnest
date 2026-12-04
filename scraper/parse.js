@@ -90,6 +90,7 @@ export function displayTitle(t = '') {
     .replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]20\d{2}\s*\|\s*[\d.]+\s*[kmg]b\s*\|\s*/i, '')
     .replace(/\s*[-–]?\s*\(?\s*pdf\s*size\s*:?\s*\(?\s*[\d.]+\s*[kmg]b\s*\)?\s*\.?\s*$/i, '')
     .replace(/\s*[-–]?\s*\(?\s*pdf\s*size\s*:?\s*\(?\s*[\d.]*\s*[kmg]?b?\s*$/i, '') // 260 par kata hua adhoora suffix
+    .replace(/\s+(?:apply now|apply online|apply here|job details|view details|click here|download|read more)\s*$/i, '')
     .replace(/\s+[|:.-]\s*$/, '')
     .trim();
 }
