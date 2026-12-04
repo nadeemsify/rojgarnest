@@ -30,13 +30,12 @@ const T = {
     allStates: '📍 सभी राज्य', allOrgs: '🏢 सभी विभाग / कंपनियाँ', lvAll: 'सभी', lv: { central: 'केंद्र', state: 'राज्य', private: 'प्राइवेट' },
     clear: 'फ़िल्टर हटाएँ',
     groups: { state: s => s ? `${s} सरकार` : 'राज्य सरकारें', central: 'केंद्र सरकार (सभी राज्यों के लिए)', private: 'प्राइवेट कंपनियाँ' },
-    found: n => `${n} परिणाम`, sources: (ok, all) => `${ok}/${all} स्रोत आज सफलतापूर्वक पढ़े गए`,
+    found: n => `${n} परिणाम`,
     more: n => `और देखें (${n})`, view: 'देखें', newB: 'नया',
     daysLeft: n => n === 0 ? 'आज अंतिम दिन' : `${n} दिन बाकी`, closed: 'आवेदन बंद',
     empty: 'इस फ़िल्टर में कुछ नहीं मिला', emptySub: 'राज्य, श्रेणी या खोज बदलकर देखें।',
     published: 'प्रकाशित', lastDate: 'अंतिम तिथि', location: 'स्थान', dept: 'विभाग', source: 'स्रोत', firstSeen: 'हमें मिला',
     openNotice: '📄 आधिकारिक नोटिफ़िकेशन देखें', openPage: '🔗 आधिकारिक पेज देखें', apply: '✅ आवेदन करें / आधिकारिक वेबसाइट', share: '📤 शेयर करें',
-    warn: '⚠️ यह जानकारी आधिकारिक वेबसाइट से अपने आप ली गई है। आवेदन से पहले वहाँ योग्यता, फ़ीस और अंतिम तिथि ज़रूर जाँचें। नौकरी के बदले पैसे माँगने वालों से बचें।',
     panIndia: 'पूरे भारत में', na: '—',
     alertTitle: '🔔 नई नौकरी अलर्ट', alertSub: 'अपना राज्य और श्रेणी चुनें। साइट खोलने पर आपके लिए आई नई सूचनाएँ यहाँ और ब्राउज़र नोटिफ़िकेशन में दिखेंगी।',
     alertOn: 'अलर्ट चालू करें', browserNotif: 'ब्राउज़र नोटिफ़िकेशन की अनुमति दें', notifOk: 'ब्राउज़र नोटिफ़िकेशन चालू हैं ✓',
@@ -68,13 +67,12 @@ const T = {
     allStates: '📍 All states', allOrgs: '🏢 All departments / companies', lvAll: 'All', lv: { central: 'Central', state: 'State', private: 'Private' },
     clear: 'Clear filters',
     groups: { state: s => s ? `${s} Government` : 'State Governments', central: 'Central Government (open to all states)', private: 'Private Companies' },
-    found: n => `${n} results`, sources: (ok, all) => `${ok}/${all} sources read successfully today`,
+    found: n => `${n} results`,
     more: n => `Show more (${n})`, view: 'View', newB: 'NEW',
     daysLeft: n => n === 0 ? 'Last day today' : `${n} days left`, closed: 'Applications closed',
     empty: 'Nothing found for this filter', emptySub: 'Try changing the state, category or search.',
     published: 'Published', lastDate: 'Last date', location: 'Location', dept: 'Department', source: 'Source', firstSeen: 'Found on',
     openNotice: '📄 View official notification', openPage: '🔗 View official page', apply: '✅ Apply / Official website', share: '📤 Share',
-    warn: '⚠️ This information is collected automatically from the official website. Verify eligibility, fees and last date there before applying. Beware of anyone asking for money for a job.',
     panIndia: 'Across India', na: '—',
     alertTitle: '🔔 New job alerts', alertSub: 'Pick your state and categories. When you open the site, new updates for you appear here and as a browser notification.',
     alertOn: 'Turn on alerts', browserNotif: 'Allow browser notifications', notifOk: 'Browser notifications are on ✓',
@@ -106,6 +104,8 @@ function saveView() { try { sessionStorage.setItem(VIEW_KEY, JSON.stringify(Obje
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 let DATA = { items: [], orgs: {}, sources: [] };
+let searchSuggestions = [];
+let activeSuggestion = -1;
 const $ = id => document.getElementById(id);
 const t = k => T[S.lang][k];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -218,6 +218,65 @@ function applyText() {
   lvBtns.forEach(b => { b.textContent = b.dataset.v ? t('lv')[b.dataset.v] : t('lvAll'); b.classList.toggle('active', b.dataset.v === S.level); });
   requestAnimationFrame(() => { moveSegPill($('lang')); moveSegPill($('fLevel')); });
   if (DATA.updatedAt) $('updated').textContent = t('updated')(new Date(DATA.updatedAt).toLocaleString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+}
+
+function suggestionPool(query) {
+  const needle = norm(query);
+  if (!needle || needle.length < 2) return [];
+  const seen = new Set();
+  const out = [];
+  const add = (value, meta, icon, hay = '') => {
+    const key = norm(value);
+    if (!key || seen.has(key)) return;
+    const text = norm([value, meta, hay].join(' '));
+    const pos = text.indexOf(needle);
+    if (pos < 0) return;
+    seen.add(key);
+    out.push({ value, meta, icon, rank: (key.startsWith(needle) ? 0 : pos < 24 ? 1 : 2) });
+  };
+  DATA.items.forEach(it => add(it.title, [orgName(it), stName(it.state)].filter(Boolean).join(' · '), '💼', itemHay(it)));
+  Object.values(DATA.orgs || {}).forEach(entry => {
+    const name = entry.org?.[S.lang] || entry.org?.en;
+    add(name, S.lang === 'hi' ? 'विभाग / कंपनी' : 'Department / Company', '🏢', [entry.org?.en, entry.org?.hi, entry.state].join(' '));
+  });
+  Object.keys(STATES).forEach(state => add(stName(state), S.lang === 'hi' ? 'राज्य की नौकरियाँ' : 'Jobs in this state', '📍', state));
+  return out.sort((a, b) => a.rank - b.rank || a.value.localeCompare(b.value)).slice(0, 8);
+}
+
+function closeSuggestions() {
+  searchSuggestions = []; activeSuggestion = -1;
+  $('searchSuggestions').hidden = true;
+  $('q').setAttribute('aria-expanded', 'false');
+  $('q').removeAttribute('aria-activedescendant');
+}
+
+function renderSuggestions() {
+  const query = $('q').value.trim();
+  if (query.length < 2) return closeSuggestions();
+  searchSuggestions = suggestionPool(query);
+  activeSuggestion = -1;
+  $('searchSuggestions').innerHTML = searchSuggestions.length
+    ? searchSuggestions.map((item, index) => `<button type="button" class="search-suggestion" id="searchSuggestion${index}" role="option" data-suggestion="${index}"><span class="sg-icon" aria-hidden="true">${item.icon}</span><span><b>${esc(item.value)}</b><small>${esc(item.meta)}</small></span></button>`).join('')
+    : `<div class="search-suggestion empty" role="option" aria-disabled="true">${esc(t('gsNone'))}</div>`;
+  $('searchSuggestions').hidden = false;
+  $('q').setAttribute('aria-expanded', 'true');
+}
+
+function chooseSuggestion(index) {
+  const item = searchSuggestions[index];
+  if (!item) return;
+  $('q').value = item.value; S.q = item.value; S.searchAll = true;
+  closeSuggestions(); resetPaging(); render();
+  $('main').scrollIntoView({ behavior: 'smooth' });
+}
+
+function moveSuggestion(step) {
+  if (!searchSuggestions.length) return;
+  activeSuggestion = (activeSuggestion + step + searchSuggestions.length) % searchSuggestions.length;
+  $('searchSuggestions').querySelectorAll('[data-suggestion]').forEach((el, index) => el.classList.toggle('active', index === activeSuggestion));
+  const active = $(`searchSuggestion${activeSuggestion}`);
+  $('q').setAttribute('aria-activedescendant', active.id);
+  active.scrollIntoView({ block: 'nearest' });
 }
 
 function renderStateSelect() {
@@ -459,8 +518,9 @@ function render() {
   const isPortal = S.tab === 'portals';
   const list = isPortal ? portalList() : filtered().sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
   $('resultLine').textContent = t('found')(list.length);
-  const ok = DATA.sources.filter(s => s.ok).length;
-  $('sourceLine').textContent = isPortal || !DATA.sources.length ? '' : t('sources')(ok, DATA.sources.length);
+  // Source-health telemetry is monitored internally; job seekers only need
+  // the useful result count and cards.
+  $('sourceLine').textContent = '';
 
   if (!list.length) {
     $('results').innerHTML = `<div class="empty"><span class="big">🔎</span><b>${t('empty')}</b><br>${t('emptySub')}</div>`;
@@ -563,7 +623,6 @@ function openItem(id) {
         <a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a>
         <a class="btn" href="https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener noreferrer" aria-label="Share on Telegram">Telegram</a>
       </div>
-      <div class="warn">${t('warn')}</div>
     </div>`;
   $('overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -697,8 +756,19 @@ $('clear').addEventListener('click', () => {
   Object.assign(S, { st: '', level: '', org: '', q: '', ptag: '', qtag: '', searchAll: false, dist: '' }); $('q').value = ''; $('fState').value = ''; resetPaging(); applyText(); render();
 });
 let qTimer;
-$('q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; S.searchAll = true; resetPaging(); render(); }, 180); });
-$('searchForm').addEventListener('submit', e => { e.preventDefault(); S.q = $('q').value; S.searchAll = true; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); });
+$('q').addEventListener('input', e => {
+  renderSuggestions(); clearTimeout(qTimer);
+  qTimer = setTimeout(() => { S.q = e.target.value; S.searchAll = true; resetPaging(); render(); }, 180);
+});
+$('q').addEventListener('focus', renderSuggestions);
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if ($('searchSuggestions').hidden) renderSuggestions(); moveSuggestion(e.key === 'ArrowDown' ? 1 : -1); }
+  else if (e.key === 'Enter' && activeSuggestion >= 0) { e.preventDefault(); chooseSuggestion(activeSuggestion); }
+  else if (e.key === 'Escape') closeSuggestions();
+});
+$('searchSuggestions').addEventListener('pointerdown', e => { const option = e.target.closest('[data-suggestion]'); if (option) { e.preventDefault(); chooseSuggestion(Number(option.dataset.suggestion)); } });
+$('searchForm').addEventListener('focusout', () => setTimeout(() => { if (!$('searchForm').contains(document.activeElement)) closeSuggestions(); }, 0));
+$('searchForm').addEventListener('submit', e => { e.preventDefault(); closeSuggestions(); S.q = $('q').value; S.searchAll = true; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); });
 $('tagRows').addEventListener('click', e => {
   const c = e.target.closest('[data-tk]'); if (!c) return;
   S[c.dataset.tk] = c.dataset.tv; resetPaging(); render();
