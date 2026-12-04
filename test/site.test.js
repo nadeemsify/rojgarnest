@@ -5,7 +5,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { postJSON } from '../scraper/fetch.js';
 import { SOURCES } from '../scraper/sources.js';
-import { extractLinks } from '../scraper/parse.js';
+import { extractLinks, classify, findDate } from '../scraper/parse.js';
 import { extractInfo } from '../scraper/pdfinfo.js';
 import { injectAdsense } from '../scraper/adsense-deploy.js';
 import { parseOpscPage } from '../scraper/opsc.js';
@@ -124,6 +124,23 @@ test('railway cards reject navigation and keep closing-date column order', () =>
     titleSel: ['.org_main_bx', 'h4'], requireYear: true, minYear: 2026, include: /vacanc/i,
   });
   assert.equal(stale.length, 0);
+});
+
+test('public dates stay ISO and non-vacancy actions are not classified as jobs', () => {
+  assert.equal(findDate('Published On: 04.12.2026'), '2026-12-04');
+  assert.equal(findDate('2026-12-04T08:30:00Z'), '2026-12-04');
+  assert.equal(classify('List of candidates qualified for document verification'), 'result');
+  assert.equal(classify('Answer key and objection form for written examination'), 'answerkey');
+  assert.equal(classify('Download e-admit card for the examination'), 'admit');
+});
+
+test('flight search renders route cards and passes trip details to authorised search', () => {
+  const travel = read('travel.js');
+  assert.match(travel, /const results = routeResults\(\) \|\| \[\]/);
+  assert.match(travel, /visible\.map\(routeRow\)/);
+  assert.match(travel, /Flights from \$\{S\.rFrom\} to \$\{S\.rTo\} on \$\{S\.date\}/);
+  assert.match(travel, /for \$\{S\.travellers\}/);
+  assert.match(travel, /flightScheduleNote/);
 });
 
 test('category and qualification filters render as accessible working cards', () => {

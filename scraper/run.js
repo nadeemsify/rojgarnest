@@ -34,6 +34,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site', 'data', 'jobs.json');
 const today = new Date().toISOString().slice(0, 10);
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const daysAhead = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const only = process.argv.slice(2);
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 const securePublicUrl = value => {
@@ -45,6 +46,7 @@ const securePublicUrl = value => {
     return url.protocol === 'https:' ? url.href : null;
   } catch { return null; }
 };
+const listingDate = value => value ? findDate(String(value)) : null;
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
@@ -207,8 +209,8 @@ await Promise.all(sources.map(async src => {
         state: place.state, states: place.states,
         kind: r.kind, title: r.title, url: r.url, isPdf: !!r.isPdf || undefined,
         // Agar notice ka link khud online form / registration portal hai, wahi "Apply" link banega
-        apply: r.apply || (!r.isPdf && /ibpsreg|apply|registration|onlineform|online-application|recruitment\.|hryssc|mponline|ojas|apscrecruitment|pscwbapplication|\/login/i.test(r.url) ? r.url : null) || src.apply || src.site,
-        date: r.date || null, lastDate: r.lastDate || null,
+        apply: r.apply || (!r.isPdf && /ibpsreg|apply|registration|onlineform|online-application|recruitment\.|hryssc|mponline|ojas|apscrecruitment|pscwbapplication|\/login/i.test(r.url) ? r.url : null) || src.apply || null,
+        date: listingDate(r.date), lastDate: listingDate(r.lastDate),
         location: r.location || null, team: r.team || null,
         // Poori jaankari (jahan source deta hai)
         district: r.district || null, company: r.company || null, vacancies: r.vacancies || null, salary: r.salary || null,
@@ -243,6 +245,10 @@ const carried = prev.items.filter(i => {
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (it.lastDate && it.lastDate < today) { removed.expired++; return false; }
+  // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
+  // saalon tak open mat rakho. Genuine current recruitments ka window 2 saal
+  // se chhota hota hai; longer values source parsing errors hain.
+  if (it.lastDate && it.lastDate > daysAhead(730)) { removed.old++; return false; }
   const missing = it.lastSeen !== today;
   // 2) Private job ab company ki site par nahi hai = band ho gayi
   if (it.level === 'private') {
@@ -252,7 +258,7 @@ const keep = it => {
   // 3) Sarkari suchna bahut purani
   const d = it.date || it.firstSeen;
   // Future closing date di ho to publish date purani hone par bhi vacancy current hai.
-  if (!it.lastDate && d < daysAgo(RULES.maxAgeDays[it.kind] ?? 60)) { removed.old++; return false; }
+  if ((!it.lastDate && d < daysAgo(RULES.maxAgeDays[it.kind] ?? 60)) || (it.kind === 'job' && d < daysAgo(730))) { removed.old++; return false; }
   // 4) Sarkari site se kaafi din pehle hat chuki
   if (missing && it.lastSeen < daysAgo(RULES.govtMissingDays)) { removed.gone++; return false; }
   return true;
