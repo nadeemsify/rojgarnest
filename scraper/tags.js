@@ -33,8 +33,10 @@ const QUAL = {
   diploma: T(/diploma|polytechnic|डिप्लोमा/i),
   iti:   T(/\biti\b|आईटीआई/i),
   grad:  T(/graduat|degree|\bb\.?\s?(a|sc|com)\b|\bcgl\b|\bpo\b|probationary|section officer|civil services|combined competitive|\bpcs\b|\bias\b|\bras\b|state service|स्नातक/i),
-  btech: T(/b\.?\s?tech|\bb\.?e\.?\b|engineer|\bje\b|\bae\b|software|developer|\bsde\b|devops|data engineer/i),
-  mtech: T(/m\.?\s?tech|\bm\.?e\.?\b|scientist.?['"‘’]?(sc|sd)|scientific officer|senior engineer|research engineer/i),
+  // "B.E."/"M.E." ko sirf dot ya slash ke saath pehchano — warna angrezi ke "be"/"me"
+  // (jaise "to be held", "must be registered") har notice ko B.Tech bana dete the.
+  btech: T(/b\.?\s?tech|\bB\.\s?E\b\.?|\bBE\s*\/|\/\s*BE\b|engineer|\bje\b|\bae\b|software|developer|\bsde\b|devops|data engineer/i),
+  mtech: T(/m\.?\s?tech|\bM\.\s?E\b\.?|\bME\s*\/|\/\s*ME\b|scientist.?['"‘’]?(sc|sd)|scientific officer|senior engineer|research engineer/i),
   bca:   T(/\bbca\b|\bmca\b|developer|software|programmer|data entry operator \(it\)|\bit\b (support|executive)/i),
   bba:   T(/\bbba\b|business associate|sales (executive|associate)|marketing executive|customer (success|experience) (associate|executive)/i),
   mba:   T(/\bmba\b|pgdm|management trainee|product manager|program manager|business (development|analyst)|\bmanager\b|category manager|brand/i),
@@ -57,5 +59,8 @@ export function tagItem(it) {
   if (it.level === 'private' && !it.qual && !tags.some(t => ['btech', 'mtech', 'phd', 'mbbs', 'ca'].includes(t)) &&
       ['sales', 'operations', 'support', 'admin', 'banking', 'other'].includes(it.cat) && !tags.includes('grad')) tags.push('grad');
   if (tags.includes('btech') && it.cat === 'it' && !tags.includes('bca')) tags.push('bca');
+  // Doctor wali post (MBBS/MD) mein "Degree/Diploma in concerned specialty" medical PG
+  // degree/diploma hai — use Graduate/Diploma/B.Tech filter mein mat dikhao.
+  if (tags.includes('mbbs')) return tags.filter(t => !['grad', 'diploma', 'btech', 'bca'].includes(t));
   return tags;
 }

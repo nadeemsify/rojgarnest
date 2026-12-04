@@ -81,6 +81,24 @@ export function cleanTitle(t) {
   return clean;
 }
 
+// Website par dikhne wala title: file ki meta jaankari hatao, jaise BECIL ka
+// "04-12-2026 | 295.52 KB | Advt No. 570…" ya ESIC ka "…- PDF size:(865.45 KB) .".
+// Tareekh parser pehle hi raw title se nikal chuka hota hai, aur record ID raw
+// title se banti hai, isliye yeh sirf dikhawat badalta hai — links stable rehte hain.
+export function displayTitle(t = '') {
+  return String(t)
+    .replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]20\d{2}\s*\|\s*[\d.]+\s*[kmg]b\s*\|\s*/i, '')
+    .replace(/\s*[-–]?\s*\(?\s*pdf\s*size\s*:?\s*\(?\s*[\d.]+\s*[kmg]b\s*\)?\s*\.?\s*$/i, '')
+    .replace(/\s*[-–]?\s*\(?\s*pdf\s*size\s*:?\s*\(?\s*[\d.]*\s*[kmg]?b?\s*$/i, '') // 260 par kata hua adhoora suffix
+    .replace(/\s+[|:.-]\s*$/, '')
+    .trim();
+}
+
+// Form/format jaisi attachments naukri nahi hain — inhe card mat banao.
+export function isAttachmentOnly(t = '') {
+  return /^(?:application|prescribed|proforma|bio.?data)\s+(?:format|form|proforma)\b/i.test(t) && t.split(/\s+/).length < 6;
+}
+
 // ---------- Generic HTML notice extractor ----------
 // cfg: { url, include?: RegExp (href ya text par), exclude?: RegExp, scope?: css, limit? }
 export function extractLinks(html, cfg) {
@@ -115,6 +133,9 @@ export function extractLinks(html, cfg) {
         let el = $a.parent();
         for (let i = 0; i < 5 && el.length; i++, el = el.parent()) {
           const t = cleanTitle(el.text());
+          // Bahut lamba text matlab hum row/card se nikal kar poore page/menu
+          // container tak pahunch gaye (jaise Railway Board ka header) — title nahi.
+          if (t.length > 600) break;
           if (t.length > own.length + 25) { text = t.replace(own, '').slice(0, 300); break; }
         }
       }

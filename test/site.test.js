@@ -6,7 +6,8 @@ import http from 'node:http';
 import vm from 'node:vm';
 import { postJSON } from '../scraper/fetch.js';
 import { SOURCES } from '../scraper/sources.js';
-import { extractLinks, classify, findDate } from '../scraper/parse.js';
+import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly } from '../scraper/parse.js';
+import { tagItem } from '../scraper/tags.js';
 import { extractInfo } from '../scraper/pdfinfo.js';
 import { injectAdsense } from '../scraper/adsense-deploy.js';
 import { parseOpscPage } from '../scraper/opsc.js';
@@ -281,4 +282,24 @@ test('official corporate career parsers preserve job, location and direct URL', 
   assert.equal(jio[0].title, 'Engineer Tech Operations'); assert.equal(jio[0].state, 'Delhi');
   const adani = parseOracleJobs({ items: [{ requisitionList: [{ Id: '10', Title: 'Project Manager', PostedDate: '2026-12-01', PrimaryLocationCountry: 'IN', PrimaryLocation: 'Ahmedabad, Gujarat, India' }] }] }, 'CX_1', 'https://www.adani.com/opportunity/');
   assert.equal(adani[0].state, 'Gujarat'); assert.match(adani[0].url, /CX_1/);
+});
+
+test('job titles drop file metadata, attachments and English "be" B.Tech false positives', () => {
+  assert.equal(displayTitle('04-12-2026 | 295.52 KB | Advt No. 570: Applications are invited for deployment.'), 'Advt No. 570: Applications are invited for deployment.');
+  assert.equal(displayTitle('Walk In Interview for Senior Resident in ESI Society Hospital, Mulund.- PDF size:(865.45 KB) .'), 'Walk In Interview for Senior Resident in ESI Society Hospital, Mulund.');
+  assert.equal(displayTitle('Eligibility criteria for the post of Specialist-Dental Department- PDF size:(281.90 KB'), 'Eligibility criteria for the post of Specialist-Dental Department');
+  assert.equal(displayTitle('MGR (R&D)'), 'MGR (R&D)');
+  assert.ok(isAttachmentOnly('application format'));
+  assert.ok(!isAttachmentOnly('Application form for the post of Junior Engineer (Civil) 2026'));
+  const doctor = tagItem({ title: 'Walk in interview for Senior Resident to be held on 08.12.2026', cat: 'medical', qual: 'Degree/DNB or Diploma in concerned specialty. Candidate must be registered with Medical Council.' });
+  assert.ok(doctor.includes('mbbs'));
+  for (const t of ['btech', 'diploma', 'grad']) assert.ok(!doctor.includes(t), t);
+  assert.ok(!tagItem({ title: 'Five posts of Upper Division Clerk to be filled on deputation', cat: 'other' }).includes('btech'));
+  assert.ok(tagItem({ title: 'Assistant Engineer, qualification B.E./B.Tech Civil', cat: 'engineering' }).includes('btech'));
+});
+
+test('link extractor does not turn a whole page container into a title', () => {
+  const header = 'Indian Railway Board Lifeline to the Nation '.repeat(20);
+  const html = `<body><div>${header}<p><a href="/show-irPersonnel/list">Vacancy Circulars</a></p></div></body>`;
+  assert.equal(extractLinks(html, { url: 'https://rb.indianrailways.gov.in/', include: /vacancy/i }).length, 0);
 });
