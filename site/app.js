@@ -95,7 +95,7 @@ const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: localStorage.getIte
 // Refresh par wahi tab aur filter wapas aayen (sirf isi browser tab ke session tak); page hamesha upar se khule
 const VIEW_KEY = 'rn-view';
 const VIEW_FIELDS = ['tab', 'st', 'dist', 'level', 'org', 'ptag', 'qtag', 'q', 'searchAll'];
-try { const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || '{}'); VIEW_FIELDS.forEach(k => { if (k in v) S[k] = v[k]; }); } catch (e) {}
+try { const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || '{}'); VIEW_FIELDS.forEach(k => { if (k in v && k !== 'tab') S[k] = v[k]; }); } catch (e) {}
 // Shareable state/district views also make state-wise live verification possible.
 const initialView = new URLSearchParams(location.search);
 if (initialView.get('state') && STATES[initialView.get('state')]) S.st = initialView.get('state');
