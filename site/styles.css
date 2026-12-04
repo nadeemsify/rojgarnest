@@ -755,3 +755,35 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .adm-visa { margin: 4px 0 16px; max-width: 420px; }
 /* Student visa card: disclaimer poora dikhna chahiye, kata hua nahi */
 .svc.svisa .svc-text small { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+/* ================= Partner ribbon ads (home) — flash animation, closable ================= */
+.partner-ribbons { display: grid; gap: 8px; max-width: 1200px; margin: 10px auto 0; padding: 0 16px; }
+.pr-ribbon { position: relative; overflow: hidden; display: flex; align-items: center; border-radius: 14px; color: #fff; box-shadow: 0 10px 28px -14px rgba(0,0,0,.45); animation: prIn .55s var(--ease) both; transition: opacity .35s, transform .35s; }
+.pr-ribbon.eizy { background: linear-gradient(100deg, #1e1b8f, #2563eb 55%, #f59e0b); }
+.pr-ribbon.drive { background: linear-gradient(100deg, #b91c1c, #ea580c 55%, #f59e0b); }
+.pr-ribbon::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-120%); animation: prShine 3.2s ease-in-out infinite; pointer-events: none; }
+.pr-ribbon.drive::before { animation-delay: 1.6s; }
+.pr-link { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 44px 9px 12px; color: inherit; text-decoration: none; }
+.pr-logo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #fff; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,255,255,.35); animation: prPulse 2s ease-in-out infinite; }
+.pr-logo img { width: 44px; height: 44px; object-fit: contain; }
+.pr-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pr-text b { font-size: 16px; line-height: 1.2; }
+.pr-text small { font-size: 12.5px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-cta { flex: none; padding: 8px 16px; border-radius: 999px; background: #fff; color: #111827; font-weight: 800; font-size: 13px; white-space: nowrap; animation: prFlash 1.4s ease-in-out infinite; }
+.pr-ribbon.eizy .pr-cta { color: #1e1b8f; } .pr-ribbon.drive .pr-cta { color: #b91c1c; }
+.pr-tag { position: absolute; z-index: 2; top: 4px; right: 40px; font-size: 9.5px; font-weight: 700; letter-spacing: .4px; opacity: .8; text-transform: uppercase; }
+.pr-close { position: absolute; z-index: 2; top: 50%; right: 8px; transform: translateY(-50%); width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(0,0,0,.25); color: #fff; font-size: 13px; line-height: 1; cursor: pointer; }
+.pr-close:hover { background: rgba(0,0,0,.45); }
+.pr-ribbon.pr-hide { opacity: 0; transform: translateY(-6px) scale(.98); }
+@keyframes prIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes prShine { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(120%); } }
+@keyframes prPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,255,255,.35); } 50% { box-shadow: 0 0 0 7px rgba(255,255,255,.12); } }
+@keyframes prFlash { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
+@media (prefers-reduced-motion: reduce) { .pr-ribbon, .pr-ribbon::before, .pr-logo, .pr-cta { animation: none; } }
+@media (max-width: 640px) {
+  .pr-link { gap: 9px; padding: 8px 38px 8px 9px; }
+  .pr-logo { width: 40px; height: 40px; } .pr-logo img { width: 36px; height: 36px; }
+  .pr-text b { font-size: 13.5px; } .pr-text small { font-size: 11px; }
+  .pr-cta { padding: 6px 10px; font-size: 11.5px; }
+  .pr-tag { right: 36px; top: 1px; font-size: 8.5px; }
+}
