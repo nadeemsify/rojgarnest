@@ -112,7 +112,6 @@ const FOOTER_LINKS = [
   { href: 'terms.html', hi: 'नियम और शर्तें', en: 'Terms and Conditions' },
   { href: 'privacy.html', hi: 'गोपनीयता नीति', en: 'Privacy Policy' },
   { href: 'editorial-policy.html', hi: 'संपादकीय नीति', en: 'Editorial Policy' },
-  { href: 'affiliate-disclosure.html', hi: 'Affiliate Disclosure', en: 'Affiliate Disclosure' },
   { href: 'contact.html', hi: 'संपर्क करें', en: 'Contact Us' },
   { href: 'advertise.html', hi: 'विज्ञापन दें', en: 'Advertise with us' },
   { href: 'sitemap.html', hi: 'साइटमैप', en: 'Sitemap' },
@@ -126,8 +125,8 @@ const FRAUD_NOTICE = {
     <h2 id="fraud">⚠️ महत्वपूर्ण सूचना: धोखाधड़ी से सावधान रहें</h2>
     <p>${SITE.name} एक <b>पूरी तरह निःशुल्क सूचना सेवा</b> है। उपयोगकर्ताओं की सुरक्षा के लिए हम स्पष्ट करते हैं कि:</p>
     <ul>
-      <li>हम किसी भी जानकारी, सेवा, आवेदन, एडमिट कार्ड, रिजल्ट या नौकरी के लिए <b>कोई शुल्क, फ़ीस या भुगतान नहीं लेते</b>।</li>
-      <li>हम किसी भी प्रकार का <b>डोनेशन, चंदा या फ़ंडिंग अभियान (funding campaign) नहीं चलाते</b>।</li>
+      <li>हम किसी भी जानकारी, सेवा, आवेदन, एडमिट कार्ड, रिजल्ट या नौकरी के लिए <b>कोई अनिवार्य शुल्क, फ़ीस या भुगतान नहीं लेते</b>।</li>
+      <li>RojgarNest साइट संचालन के लिए <b>स्वैच्छिक सहयोग या डोनेशन</b> स्वीकार कर सकता है। इससे किसी नौकरी, चयन या सेवा की गारंटी नहीं मिलती। केवल हमारी आधिकारिक वेबसाइट पर प्रकाशित भुगतान विवरण का उपयोग करें।</li>
       <li>${SITE.name} का <b>कोई एजेंट, प्रतिनिधि, कर्मचारी या फ़्रेंचाइज़ी नहीं है</b>। किसी भी व्यक्ति या संस्था को हमारी ओर से संपर्क करने या पैसे लेने के लिए अधिकृत नहीं किया गया है।</li>
       <li>हम फ़ोन, WhatsApp, SMS, सोशल मीडिया या ईमेल के माध्यम से नौकरी का प्रस्ताव, "पक्की नौकरी", "सीट" या "सेटिंग" का कोई वादा नहीं करते।</li>
     </ul>
@@ -141,8 +140,8 @@ const FRAUD_NOTICE = {
     <h2 id="fraud">⚠️ Important Notice: Beware of Fraud</h2>
     <p>${SITE.name} is a <b>completely free information service</b>. For the safety of our users, we clearly state that:</p>
     <ul>
-      <li>We <b>do not charge any fee or accept any payment</b> for any information, service, application, admit card, result or job.</li>
-      <li>We <b>do not run any donation, contribution or funding campaign</b> of any kind.</li>
+      <li>We <b>do not charge or require any payment</b> for information, services, applications, admit cards, results or jobs.</li>
+      <li>RojgarNest may accept <b>voluntary support or donations</b> to operate the site. A donation never guarantees a job, selection or service. Use only payment details published on our official website.</li>
       <li>${SITE.name} has <b>no agents, representatives, employees or franchisees</b>. No person or organisation is authorised to contact you or collect money on our behalf.</li>
       <li>We never offer jobs, "guaranteed selection", "seats" or "settings" through phone calls, WhatsApp, SMS, social media or email.</li>
     </ul>
@@ -164,8 +163,8 @@ function renderSiteFooter(el) {
     <div class="wrap foot-note">
       <p class="only-hi">ℹ️ ${SITE.name} केवल मुफ़्त जानकारी देता है। हम नौकरी की कोई गारंटी नहीं देते और किसी भर्ती या परीक्षा से हमारा कोई संबंध नहीं है। आवेदन से पहले आधिकारिक वेबसाइट पर जानकारी ज़रूर जाँचें।</p>
       <p class="only-en">ℹ️ ${SITE.name} only provides free information. We do not guarantee any job and have no role in any recruitment or exam. Always verify details on the official website before applying.</p>
-      <p class="only-hi fraud-line">⚠️ हम कोई शुल्क नहीं लेते, कोई फ़ंडिंग अभियान नहीं चलाते और हमारा कोई एजेंट या कर्मचारी नहीं है। हमारे नाम पर पैसे माँगने वाले की शिकायत पुलिस, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> या हेल्पलाइन 1930 पर करें और <a href="contact.html">हमें बताएँ</a>। <a href="disclaimer.html#fraud">पूरी सूचना →</a></p>
-      <p class="only-en fraud-line">⚠️ We charge no fees, run no funding campaigns and have no agents or employees. Report anyone demanding money in our name to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
+      <p class="only-hi fraud-line">⚠️ हम भर्ती के लिए कोई शुल्क नहीं लेते और हमारा कोई एजेंट या कर्मचारी नहीं है। स्वैच्छिक सहयोग केवल इसी आधिकारिक वेबसाइट पर प्रकाशित भुगतान विवरण से दें। नौकरी का वादा करके पैसे माँगने वाले की शिकायत पुलिस, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> या हेल्पलाइन 1930 पर करें और <a href="contact.html">हमें बताएँ</a>। <a href="disclaimer.html#fraud">पूरी सूचना →</a></p>
+      <p class="only-en fraud-line">⚠️ We charge no recruitment fees and have no agents or employees. Voluntary support, if offered, must use only payment details published on this official website. Report anyone promising a job for money to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
     </div>
     <div class="wrap foot-bar">
       <div class="foot-left"><div class="copy"><img src="assets/logo-icon-t.webp?v=4" width="256" height="256" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
