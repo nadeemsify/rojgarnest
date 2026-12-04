@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import vm from 'node:vm';
 import { postJSON } from '../scraper/fetch.js';
 import { SOURCES } from '../scraper/sources.js';
 import { extractLinks, classify, findDate } from '../scraper/parse.js';
@@ -10,6 +11,7 @@ import { extractInfo } from '../scraper/pdfinfo.js';
 import { injectAdsense } from '../scraper/adsense-deploy.js';
 import { parseOpscPage } from '../scraper/opsc.js';
 import { parseSuccessFactorsPage, parseJioPage, parseOracleJobs } from '../scraper/corporate.js';
+import { inferDistrict, stateNames, statesIn } from '../scraper/district.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
@@ -86,6 +88,7 @@ test('official source fallbacks point to current canonical endpoints', () => {
   assert.equal(byId['nagaland-desd'].url, 'https://ipr.nagaland.gov.in/advertisements');
   assert.equal(byId['dor-vacancies'].url, 'https://dor.gov.in/vacancies');
   assert.equal(byId['ed-vacancies'].url, 'https://dor.gov.in/vacancies');
+  assert.match(byId['income-tax-vacancies'].url, /incometaxindia\.gov\.in/);
 });
 
 test('postJSON sends JSON and parses the response', async t => {
@@ -132,6 +135,20 @@ test('public dates stay ISO and non-vacancy actions are not classified as jobs',
   assert.equal(classify('List of candidates qualified for document verification'), 'result');
   assert.equal(classify('Answer key and objection form for written examination'), 'answerkey');
   assert.equal(classify('Download e-admit card for the examination'), 'admit');
+  assert.equal(classify('List of candidates who have been qualified for document verification'), 'result');
+  assert.equal(classify('Allocation of Region to the Candidates Selected to the post of Stenographer'), 'result');
+  assert.equal(inferDistrict('Himachal Pradesh', 'Employment Office Pooh'), 'Kinnaur');
+  assert.equal(inferDistrict('Himachal Pradesh', 'Sub Employment Exchange Theog'), 'Shimla');
+  assert.equal(inferDistrict('Karnataka', 'Bengaluru, KA'), 'Bengaluru Urban');
+  assert.equal(stateNames().length, 36);
+  assert.deepEqual(statesIn('The project opened in Shimla, Himachal Pradesh'), ['Himachal Pradesh']);
+});
+
+test('current affairs supports every state and UT without fabricating local news', () => {
+  const study = read('study.js');
+  assert.match(study, /id="affairsState"/);
+  assert.match(study, /\(e\.states \|\| \[\]\)\.includes\(A\.state\)/);
+  assert.match(study, /No current item is available for this filter/);
 });
 
 test('flight search renders route cards and passes trip details to authorised search', () => {
@@ -141,6 +158,36 @@ test('flight search renders route cards and passes trip details to authorised se
   assert.match(travel, /Flights from \$\{S\.rFrom\} to \$\{S\.rTo\} on \$\{S\.date\}/);
   assert.match(travel, /for \$\{S\.travellers\}/);
   assert.match(travel, /flightScheduleNote/);
+});
+
+test('Delhi to Mumbai flight search executes and renders actual route results', async () => {
+  const elements = {
+    travelRoot: { innerHTML: '', addEventListener() {} },
+    routeOut: { innerHTML: '' },
+  };
+  const context = vm.createContext({
+    console, URL, URLSearchParams, setTimeout, clearTimeout,
+    location: { search: '?from=Delhi&to=Mumbai&date=2026-12-10' },
+    document: {
+      body: { dataset: { page: 'flights' } },
+      documentElement: { lang: 'en' },
+      getElementById: id => elements[id] || null,
+    },
+    MutationObserver: class { observe() {} },
+    fetch: async url => ({
+      ok: true,
+      json: async () => JSON.parse(read(String(url).replace(/^\.\//, ''))),
+    }),
+  });
+  context.window = context;
+  for (const script of ['travel-data.js', 'redirect-config.js', 'travel.js']) {
+    vm.runInContext(read(script), context, { filename: script });
+  }
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.match(elements.routeOut.innerHTML, /class="flight route-result"/);
+  assert.match(elements.routeOut.innerHTML, /New Delhi/);
+  assert.match(elements.routeOut.innerHTML, /Mumbai/);
+  assert.match(elements.routeOut.innerHTML, /google\.com\/travel\/flights/);
 });
 
 test('category and qualification filters render as accessible working cards', () => {

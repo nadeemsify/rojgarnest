@@ -3,7 +3,7 @@
 ## Active batch
 
 - [x] Restore fresh state/private feeds that time out on large responses; verify affected sources.
-- [x] Refresh the complete jobs dataset and confirm state filtering, district directory, government-first cards, deputation, job fairs, admit cards, results and answer-key destinations.
+- [ ] Refresh and audit the complete jobs dataset: state filtering and government-first ordering work; district coverage, all-department deputation completeness and every action destination are still being expanded.
 - [x] Run syntax/data checks and browser verification on the production build.
 - [x] Publish the verified batch to GitHub Pages and verify `https://www.rojgarnest.in/`.
 
@@ -16,7 +16,7 @@
 
 ## Active: official sources returning zero records
 
-- [ ] Separate genuinely empty official sources from broken endpoints/parsers.
+- [ ] Separate the 24 currently zero-result official sources from genuinely empty listings and repair any changed endpoints/parsers.
 - [x] Remove internal source-health telemetry and the empty coverage shell from the public UI.
 - [x] Restore confirmed-current notices from broken zero-result sources, starting with OPSC.
 
@@ -42,6 +42,7 @@
 
 - [x] Inventory the existing flight/railway module and preserve unrelated jobs/site functionality.
 - [x] Build a responsive Flights/Railways search UI, route/date/class controls, central official/authorised redirect configuration, comparison drawer, enquiry handoff and legal disclaimer.
+- [x] Render real route-reference flight cards after a route search and label date-specific operation, seats and fares as requiring authorised live verification.
 - [x] Use genuine live data only when an authorised API/backend exists. Until then show verified schedules and official checks; never label sample fares, seats or status as live.
 - [x] Keep checkout/payment outside RojgarNest and open official/authorised destinations with safe new-tab attributes.
 - [x] Verify route/date controls, enquiry handoff and outbound redirect safety with zero syntax/build errors, then publish and inspect live.
@@ -58,9 +59,10 @@
 - [x] RojgarNest branding, logo, favicon, canonical domain, sitemap, robots and Search Console verification file.
 - [x] Clean canonical homepage URL without `/index.html` in internal navigation.
 - [x] State/UT and complete district dropdown directory.
+- [ ] Expand district-level vacancy ingestion: the directory is complete, but official vacancy records do not consistently publish a district.
 - [x] State results separated from generic central jobs and ordered government before private.
-- [x] Full vacancy cards in state coverage, deputation section and current ED vacancies.
+- [ ] Full vacancy cards exist for fetched records; all-department deputation completeness and every current ED vacancy still require ongoing source verification.
 - [x] Direct official destinations for admit cards, results and answer keys where the source publishes them.
 - [x] Contact form with reason, subject, PDF/JPG attachment limit and two-business-day confirmation.
-- [x] State/current-affairs and free official study/syllabus links.
+- [ ] National/world current affairs and free CBSE/CISCE/DIKSHA resources exist; state-wise current-affairs feeds and board-specific syllabus coverage are not complete.
 - [x] Job-fair ingestion from official public sources.
