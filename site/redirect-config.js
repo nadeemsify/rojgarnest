@@ -1,4 +1,4 @@
-/* Central outbound travel destinations. Add affiliate parameters only after written owner approval. */
+/* Central outbound travel destinations. */
 window.TRAVEL_REDIRECTS = Object.freeze({
   flight: [
     { name: 'Google Flights', url: q => `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}` },

@@ -22,11 +22,20 @@ test('sitemap index and sub-sitemaps contain canonical live URLs', () => {
   const pages = read('sitemap-pages.xml');
   const jobs = read('sitemap-jobs.xml');
   assert.match(pages, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.doesNotMatch(pages, /affiliate-disclosure/);
   assert.match(jobs, /<changefreq>daily<\/changefreq>/);
   const jobUrls = [...jobs.matchAll(/<loc>https:\/\/www\.rojgarnest\.in\/jobs\//g)].length;
   const jobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html')).length;
   assert.equal(jobUrls, jobFiles);
   assert.ok(jobUrls > 100);
+});
+
+test('affiliate programme and disclosure are absent from the public site', () => {
+  assert.equal(fs.existsSync(path.join(site, 'affiliate-disclosure.html')), false);
+  for (const file of ['site-config.js', 'sitemap.html', 'editorial-policy.html']) {
+    assert.doesNotMatch(read(file), /affiliate/i, file);
+  }
+  assert.doesNotMatch(read('site-config.js'), /do not run any donation|run no funding campaigns|कोई फ़ंडिंग अभियान नहीं/i);
 });
 
 test('every generated job page has four tables and valid JobPosting schema', () => {
