@@ -25,6 +25,15 @@ for ($i = 0; $i -lt 10; $i++) {
   Start-Sleep -Seconds 30
 }
 
+# Scraper se banne wali files (sirf yahi commit hoti hain; code ko yeh script kabhi nahi chhooti)
+$generated = @('site/data/jobs.json', 'site/data/flights.json', 'site/data/routes.json', 'site/data/flight-history.json',
+  'site/data/affairs.json', 'site/data/admissions.json', 'scraper/cache/pdf-info.json', 'site/jobs', 'site/naukri',
+  'site/sitemap.xml', 'site/sitemap-pages.xml', 'site/sitemap-jobs.xml', 'site/robots.txt', 'site/feed.xml', 'site/rss.xml')
+
+# 0) Pichhle adhoore run ka bacha hua generated data hatao, warna git pull ruk jaata hai
+git checkout -- $generated 2>&1 | ForEach-Object { Write-Log "git: $_" }
+git clean -fdq -- site/jobs site/naukri 2>&1 | ForEach-Object { Write-Log "git: $_" }
+
 # 1) GitHub se taza code/data
 git pull --rebase -X theirs origin main 2>&1 | ForEach-Object { Write-Log "git: $_" }
 
@@ -37,7 +46,7 @@ if (-not (Test-Path (Join-Path $project 'node_modules'))) {
 node scraper/run.js 2>&1 | ForEach-Object { Write-Log "scrape: $_" }
 
 # 4) Naya data GitHub par bhejo — "[local-data]" se GitHub dobara scrape nahi karega, seedha publish karega
-git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/affairs.json site/data/admissions.json scraper/cache/pdf-info.json site/naukri site/sitemap.xml site/robots.txt
+git add -A -- $generated
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
   git commit -m "Update jobs data from PC [local-data]" 2>&1 | Select-Object -First 1 | ForEach-Object { Write-Log "git: $_" }
