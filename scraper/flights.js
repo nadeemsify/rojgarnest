@@ -51,6 +51,73 @@ function parseCsvLine(line) {
   }
   out.push(cur); return out;
 }
+const OUT_HIST = path.join(ROOT, 'site', 'data', 'flight-history.json');
+const NUMBERED = /^[A-Z]{3}\d{1,4}$/;
+const KEEP_DAYS = 45;
+const CRUISE_KMH = 780;      // jet ki aam cruising speed — andaaza lagane ke liye
+const TAXI_MIN = 12;         // gate se takeoff / landing se gate tak lagbhag samay
+
+const rad = d => d * Math.PI / 180;
+const R_KM = 6371;
+function distKm(a, b) {
+  const dLa = rad(b.la - a.la), dLo = rad(b.lo - a.lo);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.la)) * Math.cos(rad(b.la)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R_KM * Math.asin(Math.sqrt(h));
+}
+function bearing(a, b) {
+  const y = Math.sin(rad(b.lo - a.lo)) * Math.cos(rad(b.la));
+  const x = Math.cos(rad(a.la)) * Math.sin(rad(b.la)) - Math.sin(rad(a.la)) * Math.cos(rad(b.la)) * Math.cos(rad(b.lo - a.lo));
+  return Math.atan2(y, x);
+}
+// Jahaz A→B ki seedhi (great-circle) line par hai ya nahi: line se doori aur kitna safar ho chuka
+export function onLeg(p, a, b) {
+  const total = distKm(a, b);
+  const dAP = distKm(a, p) / R_KM;
+  const xt = Math.asin(Math.sin(dAP) * Math.sin(bearing(a, p) - bearing(a, b))) * R_KM;
+  const along = Math.acos(Math.max(-1, Math.min(1, Math.cos(dAP) / Math.cos(xt / R_KM)))) * R_KM;
+  const ok = total > 50 && Math.abs(xt) <= Math.max(70, total * 0.12) && along <= total * 1.05 && distKm(p, b) <= total * 1.05;
+  return { ok, along: Math.min(along, total), total };
+}
+const istMinutes = date => (date.getUTCHours() * 60 + date.getUTCMinutes() + 330) % 1440;
+const median = list => { const s = [...list].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+
+// Har run mein dikhe jahazon se "kaunsi flight sach mein kis route par chal rahi hai" ka record.
+// Route database purana ho sakta hai (jaise IGO6304 ka route badal gaya) — isliye sirf wahi
+// flight "confirmed" maani jaati hai jo udte waqt database wale route ki line par mili.
+export function updateHistory(samples, routes, airports, now = new Date()) {
+  let hist = { flights: {} };
+  try { hist = JSON.parse(fs.readFileSync(OUT_HIST, 'utf8')); } catch { /* pehli baar */ }
+  const today = now.toISOString().slice(0, 10);
+  const weekday = (new Date(now.getTime() + 330 * 60000).getUTCDay() + 6) % 7; // IST, Mon=0
+  const nowMin = istMinutes(now);
+  for (const s of samples) {
+    if (!NUMBERED.test(s.cs) || !s.route || s.alt === 'ground' || !(s.alt > 3000)) continue;
+    const legs = s.route.split('-');
+    const pts = legs.map(c => airports[c]);
+    if (pts.some(p => !p || !Number.isFinite(p.la))) continue;
+    const rec = hist.flights[s.cs] && hist.flights[s.cs].r === s.route ? hist.flights[s.cs] : { r: s.route, n: 0, bad: 0, days: [0, 0, 0, 0, 0, 0, 0], dep: [], arr: [] };
+    let hit = -1, pos = null;
+    for (let k = 0; k < pts.length - 1 && hit < 0; k++) { const m = onLeg({ la: s.lat, lo: s.lon }, pts[k], pts[k + 1]); if (m.ok) { hit = k; pos = m; } }
+    if (hit < 0) { rec.bad++; hist.flights[s.cs] = rec; continue; }
+    rec.n++; rec.last = today; rec.days[weekday]++;
+    const flown = pos.along / CRUISE_KMH * 60, left = (pos.total - pos.along) / CRUISE_KMH * 60;
+    if (hit === 0) rec.dep = [...rec.dep, Math.round((nowMin - flown - TAXI_MIN + 1440) % 1440)].slice(-9);
+    if (hit === pts.length - 2) rec.arr = [...rec.arr, Math.round((nowMin + left + TAXI_MIN) % 1440)].slice(-9);
+    if (pts.length === 2) rec.mins = Math.round(pos.total / CRUISE_KMH * 60 + 2 * TAXI_MIN + 5);
+    hist.flights[s.cs] = rec;
+  }
+  const cutoff = new Date(now.getTime() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
+  for (const [cs, r] of Object.entries(hist.flights)) {
+    if (r.last ? r.last < cutoff : r.bad >= 3 || !routes[cs]) delete hist.flights[cs];
+    else { r.t = median(r.dep); r.a = median(r.arr); }
+  }
+  hist.updatedAt = now.toISOString();
+  fs.writeFileSync(OUT_HIST, JSON.stringify(hist));
+  const confirmed = Object.values(hist.flights).filter(r => r.n > 0).length;
+  console.log(`✈ History: ${confirmed} flights route par confirmed → ${path.relative(ROOT, OUT_HIST)}`);
+  return hist;
+}
+
 const flightNo = cs => { const a = AIRLINES[cs.slice(0, 3)]; return a ? a[1] + ' ' + cs.slice(3).replace(/^0+/, '') : cs; };
 
 export async function scrapeFlights() {
@@ -62,7 +129,7 @@ export async function scrapeFlights() {
       if (codes && codes.split('-').some(isIndia)) routes[cs] = codes;
     }
     const ap = await getGzCsv(AIRPORTS_URL);
-    for (const r of ap.slice(1)) airportsAll[r[0]] = { n: r[1], i: r[3], c: r[4] || r[1] };
+    for (const r of ap.slice(1)) airportsAll[r[0]] = { n: r[1], i: r[3], c: r[4] || r[1], la: +r[6], lo: +r[7] };
     console.log(`✈ Routes: ${Object.keys(routes).length} (Bharat se jude)`);
   } catch (e) {
     console.log('✘ routes', e.message);
@@ -71,6 +138,7 @@ export async function scrapeFlights() {
 
   // ---- 2) Live jahaz ----
   const seen = new Map();
+  const samples = [];
   let ok = 0;
   for (const [lat, lon] of CENTERS) {
     try {
@@ -90,6 +158,7 @@ export async function scrapeFlights() {
           alt: a.alt_baro === 'ground' ? 0 : (a.alt_baro || null), gs: a.gs ? Math.round(a.gs * 1.852) : null,
           reg: a.r || null, type: a.t || null,
         });
+        if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) samples.push({ cs, lat: a.lat, lon: a.lon, alt: a.alt_baro, route });
       }
     } catch (e) { console.log('✘ adsb.lol', lat, lon, e.message); }
     await sleep(4000);
@@ -108,7 +177,11 @@ export async function scrapeFlights() {
       airlines: Object.fromEntries(Object.entries(AIRLINES).map(([k, v]) => [k, v])), live, airports: pick(liveCodes),
     }));
   }
-  if (Object.keys(routes).length) fs.writeFileSync(OUT_ROUTES, JSON.stringify({ updatedAt: new Date().toISOString(), routes, airports: pick(routeCodes) }));
+  // Search sirf asli flight number wale callsign par (IGO2769 = 6E 2769). "AIC1KP" jaise
+  // alphanumeric callsign flight number nahi hote — unhe route search mein mat dikhao.
+  const numbered = Object.fromEntries(Object.entries(routes).filter(([cs]) => NUMBERED.test(cs)));
+  if (Object.keys(routes).length) fs.writeFileSync(OUT_ROUTES, JSON.stringify({ updatedAt: new Date().toISOString(), routes: numbered, airports: pick(routeCodes) }));
+  if (ok) updateHistory(samples, routes, airportsAll);
   console.log(`✈ Live: ${live.length} jahaz (${ok}/${CENTERS.length} areas) → ${path.relative(ROOT, OUT_LIVE)}`);
 }
 

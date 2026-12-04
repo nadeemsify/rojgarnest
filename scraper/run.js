@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { fetchText, fetchJSON } from './fetch.js';
@@ -95,6 +96,23 @@ const PARSERS = {
   async html(src) {
     const html = await fetchText(src.url, { timeout: src.timeout || 30000 });
     return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
+  },
+
+  // Zonal railway sites: /offerings/vacancies par sirf cards hote hain ("News & Recruitment
+  // Info", "Recruitment Results"); asli notice table har card ke /preview/<n> page par hai.
+  async railZone(src) {
+    const html = await fetchText(src.url, { timeout: src.timeout || 45000 });
+    const $ = load(html);
+    const pages = [...new Set($('a[href*="/preview/"]').map((_, a) => {
+      try { return new URL($(a).attr('href'), src.url).href; } catch { return null; }
+    }).get().filter(Boolean))].slice(0, 8);
+    const cfg = { ...src, scope: undefined, titleSel: undefined, lastDateFromRow: true };
+    const lists = pages.length
+      ? await Promise.all(pages.map(async url => extractLinks(await fetchText(url, { timeout: src.timeout || 45000 }), { ...cfg, url })))
+      : [extractLinks(html, cfg)];
+    const seen = new Set();
+    return lists.flat().filter(x => !seen.has(x.url + x.title) && seen.add(x.url + x.title))
+      .slice(0, src.limit || 50).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
   },
 
   async htmlPages(src) {

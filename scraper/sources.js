@@ -249,7 +249,7 @@ export const SOURCES = [
     ['wcr', 'West Central Railway', 'https://wcr.indianrailways.gov.in/offerings/vacancies'],
     ['secr', 'South East Central Railway', 'https://secr.indianrailways.gov.in/offerings/recruitment'],
     ['metro', 'Metro Railway Kolkata', 'https://mtp.indianrailways.gov.in/offerings/vacancies'],
-  ].map(([id, en, url]) => ({ id: `rail-${id}`, type: 'html', level: 'central', dept: 'railway', locFromTitle: true,
+  ].map(([id, en, url]) => ({ id: `rail-${id}`, type: url.includes('/offerings/') ? 'railZone' : 'html', level: 'central', dept: 'railway', locFromTitle: true,
     org: { en, hi: en }, site: url, url, requireYear: true, minYear: CURRENT_YEAR, clearOnEmpty: true,
     ...(url.includes('/offerings/') ? { scope: '.org_main_bx', titleSel: ['.org_main_bx', 'h4'] } : {}),
     ...(id === 'ecr' ? { scope: '#ViEtDeVdIvId', linkTextOnly: true } : {}),

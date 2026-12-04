@@ -8,6 +8,7 @@ import { postJSON } from '../scraper/fetch.js';
 import { SOURCES } from '../scraper/sources.js';
 import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly } from '../scraper/parse.js';
 import { tagItem } from '../scraper/tags.js';
+import { onLeg } from '../scraper/flights.js';
 import { extractInfo } from '../scraper/pdfinfo.js';
 import { injectAdsense } from '../scraper/adsense-deploy.js';
 import { parseOpscPage } from '../scraper/opsc.js';
@@ -154,11 +155,11 @@ test('current affairs supports every state and UT without fabricating local news
 
 test('flight search renders route cards and passes trip details to authorised search', () => {
   const travel = read('travel.js');
-  assert.match(travel, /const results = routeResults\(\) \|\| \[\]/);
-  assert.match(travel, /visible\.map\(routeRow\)/);
-  assert.match(travel, /Flights from \$\{S\.rFrom\} to \$\{S\.rTo\} on \$\{S\.date\}/);
+  assert.match(travel, /routeResults\(a, b\) \|\| \[\]/);
+  assert.match(travel, /pairs\.map\(flightCard\)/);
+  assert.match(travel, /pics\.avs\.io\/80\/80\//);
+  assert.match(travel, /Flights from \$\{apIata\(from\[0\]\)\} to \$\{apIata\(to\[0\]\)\} on \$\{S\.date\}/);
   assert.match(travel, /for \$\{S\.travellers\}/);
-  assert.match(travel, /flightScheduleNote/);
 });
 
 test('Delhi to Mumbai flight search executes and renders actual route results', async () => {
@@ -185,9 +186,9 @@ test('Delhi to Mumbai flight search executes and renders actual route results', 
     vm.runInContext(read(script), context, { filename: script });
   }
   await new Promise(resolve => setTimeout(resolve, 50));
-  assert.match(elements.routeOut.innerHTML, /class="flight route-result"/);
-  assert.match(elements.routeOut.innerHTML, /New Delhi/);
-  assert.match(elements.routeOut.innerHTML, /Mumbai/);
+  assert.match(elements.routeOut.innerHTML, /class="fx-card confirmed"/);
+  assert.match(elements.routeOut.innerHTML, /DEL/);
+  assert.match(elements.routeOut.innerHTML, /BOM|NMI/);
   assert.match(elements.routeOut.innerHTML, /google\.com\/travel\/flights/);
 });
 
@@ -302,4 +303,11 @@ test('link extractor does not turn a whole page container into a title', () => {
   const header = 'Indian Railway Board Lifeline to the Nation '.repeat(20);
   const html = `<body><div>${header}<p><a href="/show-irPersonnel/list">Vacancy Circulars</a></p></div></body>`;
   assert.equal(extractLinks(html, { url: 'https://rb.indianrailways.gov.in/', include: /vacancy/i }).length, 0);
+});
+
+test('flight route check accepts aircraft on the route line and rejects off-route ones', () => {
+  const del = { la: 28.5665, lo: 77.1031 }, pat = { la: 25.5913, lo: 85.088 };
+  const mid = onLeg({ la: 27.2, lo: 81.0 }, del, pat);
+  assert.ok(mid.ok); assert.ok(mid.along > 300 && mid.along < 600);
+  assert.ok(!onLeg({ la: 19.1, lo: 72.9 }, del, pat).ok); // Mumbai ke upar = Delhi–Patna route nahi
 });
