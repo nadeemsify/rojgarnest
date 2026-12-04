@@ -349,6 +349,65 @@ function renderTabs() {
     return `<button class="tab ${S.tab === k && !searchMode() ? 'active' : ''}" data-k="${k}">${icons[k]} ${esc(t('tabs')[k])} <span class="count">${n}</span></button>`;
   }).join('');
 }
+let filterCarouselStops = [];
+function startFilterCarousels() {
+  filterCarouselStops.forEach(stop => stop());
+  filterCarouselStops = [];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.filter-card-grid').forEach(grid => {
+    const cards = [...grid.querySelectorAll('.filter-card')];
+    if (cards.length < 2 || grid.scrollWidth <= grid.clientWidth) return;
+    const loopCard = cards[0].cloneNode(true);
+    loopCard.classList.add('filter-card-clone');
+    loopCard.setAttribute('aria-hidden', 'true');
+    loopCard.tabIndex = -1;
+    grid.append(loopCard);
+    let index = 0, timer = 0, frame = 0, paused = false;
+    const listeners = [];
+    const on = (type, fn) => { grid.addEventListener(type, fn); listeners.push([type, fn]); };
+    const centerAt = card => card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
+    const queue = () => {
+      clearTimeout(timer);
+      if (!paused) timer = setTimeout(step, 3000);
+    };
+    const animate = (card, done) => {
+      const from = grid.scrollLeft, to = centerAt(card), started = performance.now(), duration = 1600;
+      cancelAnimationFrame(frame);
+      const tick = now => {
+        if (paused) return;
+        const p = Math.min(1, (now - started) / duration);
+        const eased = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        grid.scrollLeft = from + (to - from) * eased;
+        if (p < 1) frame = requestAnimationFrame(tick); else done();
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    function step() {
+      if (paused) return;
+      if (index === cards.length - 1) {
+        animate(loopCard, () => {
+          grid.scrollLeft = centerAt(cards[0]);
+          index = 0;
+          queue();
+        });
+      } else {
+        const targetIndex = index + 1;
+        animate(cards[targetIndex], () => { index = targetIndex; queue(); });
+      }
+    }
+    const pause = () => { paused = true; clearTimeout(timer); cancelAnimationFrame(frame); };
+    const resume = () => { if (!paused) return; paused = false; queue(); };
+    on('mouseenter', pause); on('mouseleave', resume);
+    on('focusin', pause); on('focusout', e => { if (!grid.contains(e.relatedTarget)) resume(); });
+    on('pointerdown', pause); on('pointerup', resume); on('pointercancel', resume);
+    grid.scrollLeft = centerAt(cards[0]);
+    queue();
+    filterCarouselStops.push(() => {
+      clearTimeout(timer); cancelAnimationFrame(frame);
+      listeners.forEach(([type, fn]) => grid.removeEventListener(type, fn));
+    });
+  });
+}
 // Category (exam/post/group) aur qualification ke cards — har card par live ginti
 function renderTagRows() {
   const box = $('tagRows');
@@ -381,6 +440,7 @@ function renderTagRows() {
   };
   box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
     (S.qtag ? `<div class="qual-note">ℹ️ ${esc(t('qualNote'))}</div>` : '');
+  requestAnimationFrame(startFilterCarousels);
 }
 
 // ---------------- Horizontal scroll (chips / tabs): mouse wheel, drag, arrows ----------------
