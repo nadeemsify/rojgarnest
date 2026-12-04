@@ -753,3 +753,5 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .eizy-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0 4px; }
 .svc.svisa { background: linear-gradient(135deg, #065f46, #10b981); }
 .adm-visa { margin: 4px 0 16px; max-width: 420px; }
+/* Student visa card: disclaimer poora dikhna chahiye, kata hua nahi */
+.svc.svisa .svc-text small { display: block; -webkit-line-clamp: unset; overflow: visible; }
