@@ -1,0 +1,104 @@
+/* ============================================================
+   RojgarNest — "Soochna Patra" theme
+   Saaf, akhbaar jaisa look: kaagzi background, navy + kesariya,
+   serif headings, patle border, gradient/chamak nahi.
+   styles.css ke baad load hota hai aur uske upar likhta hai.
+   ============================================================ */
+:root {
+  --bg: #f5f3ee; --surface: #ffffff; --surface-2: #faf8f3; --text: #1b2333; --muted: #5f6675; --line: #e2ddd2;
+  --brand: #14305c; --brand-2: #14305c; --accent: #c2621a; --ok: #1f7a4d; --danger: #b42318;
+  --state: #1f7a4d; --central: #14305c; --private: #8a5a12;
+  --shadow: none; --shadow-lg: 0 1px 2px rgba(20,30,50,.06);
+  --r: 6px;
+  --serif: "Tiro Devanagari Hindi", "Source Serif 4", Georgia, serif;
+  --sans: "Mukta", "Source Sans 3", system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #11161f; --surface: #171d28; --surface-2: #1c2330; --text: #e6e8ec; --muted: #9aa2b1; --line: #2a3242;
+  --brand: #8fb0e6; --brand-2: #8fb0e6; --accent: #e08a45;
+}
+body { font-family: var(--sans); background: var(--bg); letter-spacing: 0; }
+:lang(hi) body, body:lang(hi) { font-family: var(--sans); }
+h1, h2, h3, .hero h1, .group-head h2, .tag-section-title, .compact-page-title h1 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
+
+/* --- Chamak, blob aur gradient band --- */
+.blob, .hero .blob { display: none !important; }
+.hero { background: var(--surface) !important; border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+.hero h1 { color: var(--text); font-size: clamp(28px, 4.2vw, 44px); line-height: 1.2; }
+.fade-up, .fade-up.d1, .fade-up.d2, .fade-up.d3, .fade-up.d4 { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+/* --- Header --- */
+.nav { background: var(--surface) !important; border-bottom: 2px solid var(--brand); backdrop-filter: none; }
+.icon-btn, .seg { border-radius: 4px; box-shadow: none; }
+.seg button.active, .seg .pill { background: var(--brand) !important; color: #fff !important; }
+.nav-live { border-radius: 3px; box-shadow: none; }
+
+/* --- Ticker: akhbaar ki patti --- */
+.ticker { background: var(--brand); }
+.ticker-label { background: var(--accent) !important; clip-path: none; padding-right: 16px; font-weight: 700; }
+
+/* --- Search --- */
+.searchbox { border-radius: 4px; border: 1px solid var(--line); box-shadow: none !important; }
+.searchbox:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(20,48,92,.12) !important; transform: none; }
+.searchbox .go { border-radius: 3px; background: var(--brand) !important; }
+
+/* --- Stats: rangeen dabbe nahi, ek patti --- */
+.stat { border-radius: 0; box-shadow: none !important; background: transparent !important; border: 0; border-left: 1px solid var(--line); }
+.stat:first-child { border-left: 0; }
+.stat b, .stat strong { font-family: var(--serif); font-weight: 400; color: var(--brand); }
+
+/* --- Tabs aur chips: seedhe, flat --- */
+.tab { border-radius: 3px; box-shadow: none !important; background: var(--surface); }
+.tab.active { background: var(--brand) !important; color: #fff; box-shadow: none !important; }
+.chip, .fx-chip { border-radius: 3px; }
+.chip.active { background: var(--brand) !important; }
+
+/* --- Job cards: akhbaar ki soochna jaisi --- */
+.card { border-radius: 4px; box-shadow: none !important; border: 1px solid var(--line); animation: none !important; }
+.card::before { width: 3px; }
+.card:hover { transform: none; border-color: var(--brand); }
+.card h3 { font-family: var(--sans); font-weight: 700; }
+.new-badge { background: var(--accent) !important; border-radius: 2px; animation: none !important; font-weight: 700; }
+.tag { border-radius: 2px; }
+.btn, .more { border-radius: 3px; box-shadow: none !important; }
+.btn.primary, .card .apply, .quick a.apply { background: var(--brand) !important; }
+.group-head .bar { border-radius: 0; width: 4px; }
+
+/* --- Travel pages bhi isi tarah --- */
+.mx-form, .fx-card, .page-card, .link-card, .portal, .why-card { border-radius: 4px; box-shadow: none !important; }
+.mx-search { border-radius: 3px; background: var(--brand) !important; box-shadow: none; }
+.fx-sort button.active, .tab.active { background: var(--brand) !important; }
+
+/* --- Footer --- */
+footer, #siteFooter { border-top: 3px solid var(--brand); }
+/* Animation band — isliye cards ko hamesha poora dikhao (pehle fade-in se aate the) */
+.card, .card.in, .fx-card, .link-card, .ca-card, .adm-card, .why-card { opacity: 1 !important; transform: none !important; }
+
+/* --- Akhbaar jaisi bariki --- */
+.filters { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+.select select { border-radius: 3px; background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.select select:focus { border-color: var(--brand); }
+#fCat { font-weight: 600; }
+.group-head { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
+.group-head h2 { font-size: 22px; }
+.group-head .n { font-family: var(--sans); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 2px; padding: 1px 6px; background: transparent; }
+.tag-section-title { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#resultLine { font-size: 13px; color: var(--muted); border-left: 3px solid var(--accent); padding-left: 8px; }
+.card .org span:last-child { font-weight: 600; color: var(--muted); }
+.card .avatar { border-radius: 3px; }
+.card-foot { border-top: 1px dashed var(--line); }
+.hero p, .hero .sub { color: var(--muted); }
+.back-top { border-radius: 4px; background: var(--brand) !important; box-shadow: none; }
+
+/* "All Jobs" (pinned) card chhota — peeche ke category cards na dhake */
+.filter-card-pinned { flex: 0 0 auto; }
+.filter-card-pinned .filter-card { width: auto; min-height: 56px; padding: 8px 12px; gap: 8px; }
+.filter-card-pinned .filter-card-icon { width: 30px; height: 30px; padding: 5px; }
+.filter-card-pinned .filter-card-copy small { display: none; }
+.filter-card-row .filter-card-grid { padding-left: 8px; }
+@media (max-width: 640px) {
+  .filter-card-pinned .filter-card-copy { display: none; }
+  .filter-card-pinned .filter-card { padding: 8px; }
+}
+/* Hero heading: purane jaisa chalta hua rangeen text (neela → teal → hara) */
+.hero h1 .grad { background: linear-gradient(90deg, #1f5fbf, #0f9aa8, #2fa36b, #1f5fbf); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite !important; }
