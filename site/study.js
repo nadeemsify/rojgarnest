@@ -4,7 +4,7 @@
 'use strict';
 const T = {
   hi: {
-    all: 'सभी', india: '📍 भारत', source: 'स्रोत', open: 'खोलें →', updated: d => `अपडेट: ${d}`, none: 'अभी कोई खबर नहीं — कुछ देर बाद देखें।',
+    all: 'सभी', india: '📍 भारत', state: 'राज्य / केंद्र शासित प्रदेश', source: 'स्रोत', open: 'खोलें →', updated: d => `अपडेट: ${d}`, none: 'इस फ़िल्टर के लिए अभी कोई खबर नहीं है।',
     credit: 'स्रोत: <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia — Current events</a> (CC BY-SA 4.0)। ख़बरें अंग्रेज़ी में हैं; हर ख़बर के साथ मूल समाचार का लिंक है।',
     affairsNote: 'हर दिन की मुख्य देश-दुनिया की घटनाएँ — प्रतियोगी परीक्षाओं (SSC, बैंक, UPSC, राज्य PSC) के करेंट अफेयर्स के लिए।',
     mockHead: '📝 प्रैक्टिस टेस्ट चुनें', mockNote: 'हर टेस्ट में 10 सवाल, 10 मिनट। हर जवाब के बाद सही उत्तर और व्याख्या दिखेगी।', start: 'टेस्ट शुरू करें →', best: n => `आपका सबसे अच्छा स्कोर: ${n}/10`, qOf: (i, n) => `सवाल ${i} / ${n}`,
@@ -13,7 +13,7 @@ const T = {
     disclaimer: 'ये अभ्यास प्रश्न केवल तैयारी के लिए हैं — किसी आधिकारिक परीक्षा के प्रश्न नहीं हैं। सही उत्तर +1, गलत उत्तर −0.25।', downloadPdf: 'आज का CA PDF डाउनलोड करें',
   },
   en: {
-    all: 'All', india: '📍 India', source: 'Source', open: 'Open →', updated: d => `Updated: ${d}`, none: 'No news right now — please check back later.',
+    all: 'All', india: '📍 India', state: 'State / Union Territory', source: 'Source', open: 'Open →', updated: d => `Updated: ${d}`, none: 'No current item is available for this filter.',
     credit: 'Source: <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia — Current events</a> (CC BY-SA 4.0). Each item links to the original news report.',
     affairsNote: 'Key national and world events of each day — for current-affairs preparation for SSC, banking, UPSC and state PSC exams.',
     mockHead: '📝 Choose a practice test', mockNote: '10 questions, 10 minutes each. You see the correct answer and explanation after every question.', start: 'Start test →', best: n => `Your best score: ${n}/10`, qOf: (i, n) => `Question ${i} of ${n}`,
@@ -32,21 +32,22 @@ const head = (title, n) => `<div class="group-head"><span class="bar" style="bac
 const fmtDay = iso => new Date(iso + 'T00:00:00').toLocaleDateString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 // ---------------- Current affairs ----------------
-let AFF = null; const A = { cat: '' };
+let AFF = null; const A = { cat: '', state: '' };
 const CAT_ICON = { 'Armed conflicts and attacks': '⚔️', 'Arts and culture': '🎭', 'Business and economy': '💹', 'Disasters and accidents': '🌪️', 'Health and environment': '🌿', 'International relations': '🌐', 'Law and crime': '⚖️', 'Politics and elections': '🗳️', 'Science and technology': '🔬', 'Sports': '🏅' };
 function renderAffairs() {
   if (!AFF) { root.innerHTML = '<div class="grid">' + '<div class="skel"></div>'.repeat(6) + '</div>'; return; }
   const all = AFF.days.flatMap(d => d.events);
   const cats = [...new Set(all.map(e => e.cat).filter(Boolean))];
-  const pass = e => !A.cat || (A.cat === 'india' ? e.india : e.cat === A.cat);
+  const pass = e => (!A.cat || (A.cat === 'india' ? e.india : e.cat === A.cat)) && (!A.state || (e.states || []).includes(A.state));
   const catName = e => (lang() === 'hi' && e.catHi) ? e.catHi : e.cat;
   const chip = (v, label, n) => `<button class="chip ${A.cat === v ? 'active' : ''}" data-cat="${esc(v)}">${label} <small>${n}</small></button>`;
   root.innerHTML = `
     <p class="fl-note">${esc(t('affairsNote'))} <b>${esc(t('updated')(new Date(AFF.updatedAt).toLocaleString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })))}</b></p><button class="btn primary" data-download-ca>⬇ ${esc(t('downloadPdf'))}</button>
-    <div class="chip-wrap">${chip('', t('all'), all.length)}${chip('india', t('india'), all.filter(e => e.india).length)}${cats.map(c => { const s = all.find(e => e.cat === c); return chip(c, `${CAT_ICON[c] || '📰'} ${esc(catName(s))}`, all.filter(e => e.cat === c).length); }).join('')}</div>
+    <div class="select" style="max-width:420px;margin:14px 0"><select id="affairsState" aria-label="${esc(t('state'))}"><option value="">${esc(t('state'))} — ${esc(t('all'))}</option>${(AFF.states || []).map(state => `<option value="${esc(state)}" ${A.state === state ? 'selected' : ''}>${esc(state)} (${all.filter(e => (e.states || []).includes(state)).length})</option>`).join('')}</select></div>
+    <div class="chip-wrap">${chip('', t('all'), all.filter(e => !A.state || (e.states || []).includes(A.state)).length)}${chip('india', t('india'), all.filter(e => e.india && (!A.state || (e.states || []).includes(A.state))).length)}${cats.map(c => { const s = all.find(e => e.cat === c); return chip(c, `${CAT_ICON[c] || '📰'} ${esc(catName(s))}`, all.filter(e => e.cat === c && (!A.state || (e.states || []).includes(A.state))).length); }).join('')}</div>
     ${AFF.days.map(d => { const ev = d.events.filter(pass); return ev.length ? `<section class="group">${head('🗓️ ' + fmtDay(d.date), ev.length)}
       <div class="ca-grid">${ev.map(e => `<article class="ca-card${e.india ? ' in' : ''}">
-        <div class="tags"><span class="tag">${CAT_ICON[e.cat] || '📰'} ${esc(catName(e))}</span>${e.india ? '<span class="tag k-job">📍 India</span>' : ''}</div>
+        <div class="tags"><span class="tag">${CAT_ICON[e.cat] || '📰'} ${esc(catName(e))}</span>${e.india ? '<span class="tag k-job">📍 India</span>' : ''}${(e.states || []).map(state => `<span class="tag">${esc(state)}</span>`).join('')}</div>
         ${e.topic ? `<h3>${esc(e.topic)}</h3>` : ''}<p>${esc(e.text)}</p>
         ${e.src && e.src.length ? `<div class="ca-src">${t('source')}: ${e.src.map(s => `<a href="${esc(safeUrl(s.u))}" target="_blank" rel="noopener noreferrer nofollow">${esc(s.t || 'link')}</a>`).join(' · ')}</div>` : ''}
       </article>`).join('')}</div></section>` : ''; }).join('') || `<div class="empty">${t('none')}</div>`}
@@ -66,6 +67,7 @@ function downloadAffairsPdf() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' })); a.download = `rojgarnest-current-affairs-${AFF.days[0].date}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 root.addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { A.cat = c.dataset.cat; renderAffairs(); } if (e.target.closest('[data-download-ca]')) downloadAffairsPdf(); });
+root.addEventListener('change', e => { if (e.target.id === 'affairsState') { A.state = e.target.value; renderAffairs(); } });
 
 // ---------------- Mock tests ----------------
 const Q = { set: null, i: 0, score: 0, answered: false, endAt: 0, timer: null, order: [], answers: [] };

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from 'cheerio';
+import { stateNames, statesIn } from './district.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site', 'data', 'affairs.json');
@@ -40,7 +41,10 @@ async function dayEvents(d) {
       } else out.push({ cat, topic: '', text: text(li), src: links(li) });
     });
   });
-  return out.filter(e => e.text.length > 25).map(e => ({ ...e, text: e.text.slice(0, 500), india: /\bindia|indian|new delhi|modi|lok sabha|rajya sabha|isro|rbi\b/i.test(e.text + ' ' + e.topic), catHi: CAT_HI[e.cat] || null }));
+  return out.filter(e => e.text.length > 25).map(e => {
+    const states = statesIn(e.text, e.topic);
+    return { ...e, text: e.text.slice(0, 500), states, india: states.length > 0 || /\bindia|indian|new delhi|modi|lok sabha|rajya sabha|isro|rbi\b/i.test(e.text + ' ' + e.topic), catHi: CAT_HI[e.cat] || null };
+  });
 }
 
 export async function scrapeAffairs() {
@@ -53,7 +57,7 @@ export async function scrapeAffairs() {
     } catch (e) { console.log('✘ affairs', d.toISOString().slice(0, 10), e.message); }
   }
   if (!days.length) return console.log('✘ affairs: koi din nahi mila, purana data rakha');
-  fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source: 'Wikipedia — Portal:Current events', license: 'CC BY-SA 4.0', days }));
+  fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source: 'Wikipedia — Portal:Current events', license: 'CC BY-SA 4.0', states: stateNames(), days }));
   console.log(`📰 Current affairs: ${days.length} din, ${days.reduce((a, d) => a + d.events.length, 0)} khabrein (${days.reduce((a, d) => a + d.events.filter(e => e.india).length, 0)} Bharat se judi)`);
 }
 

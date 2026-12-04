@@ -4,10 +4,13 @@ import { load } from 'cheerio';
 // job = nayi bharti / vacancy, admit = admit card, result, answerkey, notice = baaki suchnayein
 export function classify(text) {
   const t = text.toLowerCase();
-  if (/answer ?key|key answer|उत्तर कुंजी|response sheet|submit objection|ಕೀ ಉತ್ತರ/.test(t)) return 'answerkey';
+  if (/answer ?key|key answer|उत्तर कुंजी|response sheet|submit objection|objection form|ಕೀ ಉತ್ತರ/.test(t)) return 'answerkey';
   // Padhai ki samagri: syllabus, purane question papers, exam plan
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
-  if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|shortlisted|qualified candidates?|candidates? qualified|eligible candidates?|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
+  if (/\bresults?\b|merit list|waiting list|select(ion|ed) (list|candidates|panel)|candidates? selected|shortlisted|qualified candidates?|candidates? (?:who (?:have )?been )?qualified|disqualified|candidature cancelled|eligible candidates?|cut.?off|marks of|final selection|scores? of|परिणाम|चयन सूची/.test(t)) return 'result';
+  // Explicit download actions win over generic phrases such as
+  // "recruitment for the post" that may also appear in the same heading.
+  if (/admit card|e-?admit|admission cert|call letter|hall ticket|exam city|city intimation|प्रवेश पत्र/.test(t)) return 'admit';
   // Walk-in interview / applications for vacant posts are recruitments, not
   // admit cards. Keep this before the interview/exam-action classifier.
   if (/walk.?in.?interview|applications? (?:are )?invited|vacant posts?|recruitment for (?:the )?posts?|filling up of .*posts?/i.test(t)) return 'job';

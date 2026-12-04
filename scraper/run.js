@@ -12,6 +12,7 @@ import { stateFromLocation, isIndia } from './geo.js';
 import { categorize } from './category.js';
 import { tagItem } from './tags.js';
 import { placeOf } from './place.js';
+import { inferDistrict } from './district.js';
 import { scrapeFlights } from './flights.js';
 import { enrichWithPdf } from './pdfinfo.js';
 import { buildSeo } from './seo.js';
@@ -112,12 +113,12 @@ const PARSERS = {
 
   // RSS feed (jaise PIB) — sirf filter se match karne wali khabrein
   async rss(src) {
-    const xml = await fetchText(src.url);
+    const xml = await fetchText(src.url, { timeout: src.timeout || 30000, userAgent: src.userAgent });
     const pick = (b, tag) => (b.match(new RegExp('<' + tag + '>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</' + tag + '>')) || [])[1]?.trim() || '';
     return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => m[1])
       .map(b => ({ title: pick(b, 'title').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'"), url: pick(b, 'link'), date: (() => { const d = new Date(pick(b, 'pubDate')); return isNaN(d) ? null : d.toISOString().slice(0, 10); })() }))
       .filter(x => x.title && x.url && (!src.filter || src.filter.test(x.title)))
-      .map(x => ({ ...x, kind: src.kind || 'news' }));
+      .map(x => ({ ...x, kind: src.kind || classify(x.title) }));
   },
 
   async ssc() {
@@ -213,7 +214,7 @@ await Promise.all(sources.map(async src => {
         date: listingDate(r.date), lastDate: listingDate(r.lastDate),
         location: r.location || null, team: r.team || null,
         // Poori jaankari (jahan source deta hai)
-        district: r.district || null, company: r.company || null, vacancies: r.vacancies || null, salary: r.salary || null,
+        district: r.district || inferDistrict(place.state, r.location, r.title), company: r.company || null, vacancies: r.vacancies || null, salary: r.salary || null,
         exp: r.exp ?? null, qual: r.qual || null, maxAge: r.maxAge || null, minAge: r.minAge || null, desc: r.desc || null, venue: r.venue || null, pdf: r.pdf || null,
         // Private job jiski location "India"/remote/kai shehar ho — wo har state mein dikhegi
         panIndia: src.level === 'private' && !r.state && (!r.location || /^\s*india\s*$|remote|virtual|multiple|anywhere|pan.?india/i.test(r.location)) || undefined,
@@ -252,6 +253,7 @@ const keep = it => {
   const missing = it.lastSeen !== today;
   // 2) Private job ab company ki site par nahi hai = band ho gayi
   if (it.level === 'private') {
+    if (it.date && it.date < daysAgo(365)) { removed.old++; return false; }
     if (missing && it.lastSeen < daysAgo(RULES.privateMissingDays)) { removed.closed++; return false; }
     return true;
   }
@@ -299,8 +301,8 @@ const actionRecord = it => {
     return named && direct;
   }
   if (it.kind === 'result') {
-    const named = /\bresult\b|merit list|selection list|selected candidates|marks(?:heet)?|score.?card|final selection|shortlisted/i.test(title);
-    const direct = it.isPdf || /result|merit|marks|score|selection|downloader/i.test(url);
+    const named = /\bresult\b|merit list|selection list|selected candidates|candidates? selected|marks(?:heet)?|score.?card|final selection|shortlisted/i.test(title);
+    const direct = it.isPdf || /result|merit|marks|score|selection|selected|allocation-of-region|downloader/i.test(url);
     return named && direct;
   }
   if (it.kind === 'answerkey') {
