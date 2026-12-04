@@ -24,6 +24,7 @@ const POST = {
   teacher:(h, it) => it.cat === 'teaching',
   engg:   (h, it) => it.cat === 'engineering',
   apprentice: (h, it) => it.cat === 'apprentice',
+  hotel:  (h, it) => it.cat === 'hospitality',
 };
 
 // Yogyata

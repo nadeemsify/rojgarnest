@@ -162,7 +162,7 @@ function qTerms() {
 const SYN = {
   medical: 'doctor hospital medical health nurse डॉक्टर अस्पताल चिकित्सा स्वास्थ्य', railway: 'railway rail train रेलवे रेल',
   defence: 'police army defence force पुलिस सेना फ़ौज', teaching: 'teacher teaching शिक्षक अध्यापक', banking: 'bank banking finance बैंक',
-  it: 'it software tech आईटी सॉफ्टवेयर', engineering: 'engineer engineering इंजीनियर', apprentice: 'apprentice intern internship अप्रेंटिस',
+  it: 'it software tech आईटी सॉफ्टवेयर', engineering: 'engineer engineering इंजीनियर', apprentice: 'apprentice intern internship अप्रेंटिस', hospitality: 'hotel hospitality chef housekeeping होटल',
   admin: 'clerk office admin क्लर्क', legal: 'law legal कानून', research: 'research scientist अनुसंधान', sales: 'sales marketing सेल्स',
   operations: 'operations logistics delivery', support: 'customer support', civil: 'civil services ias pcs सिविल सेवा',
 };
@@ -424,7 +424,7 @@ function renderTagRows() {
   const icons = {
     all: 'all', upsc: 'government', ssc: 'exam', bank: 'bank', railway: 'railway', police: 'shield', teacher: 'teacher',
     hospital: 'hospital', jr: 'doctor', sr: 'doctor', clerk: 'folder', jrclerk: 'folder', grpA: 'group', grpB: 'group',
-    grpC: 'group', grpD: 'group', itsec: 'computer', engg: 'engineering', apprentice: 'tools', q10: 'school', q12: 'school',
+    grpC: 'group', grpD: 'group', itsec: 'computer', engg: 'engineering', apprentice: 'tools', hotel: 'business', q10: 'school', q12: 'school',
     grad: 'graduate', btech: 'engineering', mtech: 'engineering', bca: 'computer', bba: 'business', mba: 'business', accounts: 'accounts',
     ca: 'accounts', icwa: 'accounts', phd: 'research', mbbs: 'doctor', nursing: 'nursing', diploma: 'certificate', iti: 'tools',
   };
@@ -439,7 +439,7 @@ function renderTagRows() {
     const hues = {
       upsc: '#b45309', ssc: '#2563eb', bank: '#059669', railway: '#dc2626', police: '#4d7c0f', teacher: '#d97706',
       hospital: '#e11d48', jr: '#db2777', sr: '#c026d3', clerk: '#7c3aed', jrclerk: '#6d28d9', grpA: '#0369a1',
-      grpB: '#0891b2', grpC: '#0d9488', grpD: '#65a30d', itsec: '#4f46e5', engg: '#ea580c', apprentice: '#ca8a04',
+      grpB: '#0891b2', grpC: '#0d9488', grpD: '#65a30d', itsec: '#4f46e5', engg: '#ea580c', apprentice: '#ca8a04', hotel: '#be123c',
       q10: '#16a34a', q12: '#0284c7', grad: '#7c3aed', btech: '#ea580c', mtech: '#c2410c', bca: '#4f46e5', bba: '#0d9488',
       mba: '#9333ea', accounts: '#047857', ca: '#15803d', icwa: '#0f766e', phd: '#be185d', mbbs: '#e11d48',
       nursing: '#db2777', diploma: '#ca8a04', iti: '#a16207',

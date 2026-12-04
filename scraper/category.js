@@ -1,6 +1,7 @@
 // ---------- Job ki field / category pehchanna ----------
 // Title + team + department ke shabdon se. Pehla match jeetta hai, isliye kram (order) zaroori hai.
 const RULES = [
+  ['hospitality', /hotel|hospitality|housekeeping|front office|food (&|and) beverage|f&b|chef|cook|kitchen|steward|banquet|concierge|guest (service|experience|relations)|room attendant|bartender|restaurant|culinary|resort|होटल/i],
   ['medical',    /doctor|medical|nurs|hospital|health|aiims|esic|pharma|clinic|physician|surgeon|senior resident|junior resident|\bresident\b|paramedic|\banm\b|\bgnm\b|mbbs|dental|radiolog|perfusion|ayush|veterinar|lab(oratory)? tech|physiother|dietician|(medical|clinical) specialist|full time specialist|part time specialist|anaesth|patholog|cardio|neuro|icmr|mlt\b|nhm\b|स्वास्थ्य|चिकित्स|नर्स/i],
   ['apprentice', /apprentice|trainee|\bintern\b|internship|अप्रेंटिस|प्रशिक्षु/i],
   ['railway',    /railway|\brrb\b|\brrc\b|loco pilot|\balp\b|rail\b|रेल/i],
@@ -19,7 +20,7 @@ const RULES = [
 ];
 
 export function categorize(it) {
-  const hay = [it.title, it.team, it.company, it.dept === 'railway' ? 'railway' : '', it.dept === 'health' ? 'health' : '', it.dept === 'defence' || it.dept === 'police' ? 'defence' : ''].join(' ');
+  const hay = [it.title, it.team, it.company, it.dept === 'railway' ? 'railway' : '', it.dept === 'hospitality' ? 'hotel' : '', it.dept === 'health' ? 'health' : '', it.dept === 'defence' || it.dept === 'police' ? 'defence' : ''].join(' ');
   for (const [cat, re] of RULES) if (re.test(hay)) return cat;
   if (it.dept === 'banking' || it.dept === 'insurance' || it.dept === 'pbank') return 'banking';
   if (it.dept === 'it') return 'it';

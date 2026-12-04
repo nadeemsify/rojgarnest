@@ -298,6 +298,10 @@ export const SOURCES = [
   { id: 'aster-hospitals', type: 'adani', max: 200, level: 'private', dept: 'health', clearOnEmpty: true,
     org: { en: 'Aster DM Healthcare (Aster Hospitals)', hi: 'एस्टर हॉस्पिटल्स (Aster DM Healthcare)' }, site: 'https://www.asterdmhealthcare.com/careers',
     publicBase: 'https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/', api: 'https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com', oracleSites: ['CX'] },
+  // ---- Hotel / hospitality (official careers ATS) ----
+  { id: 'marriott', type: 'adani', max: 200, level: 'private', dept: 'hospitality', clearOnEmpty: true,
+    org: { en: 'Marriott International (India hotels)', hi: 'मैरियट इंटरनेशनल (भारत के होटल)' }, site: 'https://careers.marriott.com/',
+    publicBase: 'https://ejwl.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/', api: 'https://ejwl.fa.us2.oraclecloud.com', oracleSites: ['CX'], oracleFilter: ',location=India' },
   { id: 'mahindra', type: 'successFactors', max: 150, level: 'private', dept: 'auto', clearOnEmpty: true,
     org: { en: 'Mahindra Group', hi: 'महिंद्रा समूह' }, site: 'https://jobs.mahindracareers.com',
     url: 'https://jobs.mahindracareers.com/search/?q=&locationsearch=' },
