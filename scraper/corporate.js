@@ -77,11 +77,19 @@ export async function scrapeAdani(src) {
   // Oracle Recruiting Cloud: site number config mein diya ho (jaise Aster "CX"), warna careers page se
   const sites = src.oracleSites || [...new Set([...(await fetchText(src.site, { timeout: 90000 })).matchAll(/sites\/(CX_\d+)/g)].map(match => match[1]))];
   const headers = { Accept: 'application/json', 'ora-irc-vanity-domain': 'Y', 'User-Agent': 'Mozilla/5.0' };
+  // src.oracleFilter (jaise ",location=India") se sirf Bharat ki jobs; API ek baar mein 25 deta hai — page-by-page lao
   const pages = await Promise.all(sites.map(async site => {
-    const endpoint = `${src.api}/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&limit=100&offset=0&finder=findReqs;siteNumber=${site}&expand=requisitionList`;
-    const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(90000) });
-    if (!response.ok) throw new Error(`Adani ${site}: HTTP ${response.status}`);
-    return parseOracleJobs(await response.json(), site, src.publicBase);
+    const out = [];
+    for (let offset = 0; offset < (src.max || 300); offset += 25) {
+      const endpoint = `${src.api}/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=${site}${src.oracleFilter || ''},limit=25,offset=${offset}`;
+      const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(90000) });
+      if (!response.ok) throw new Error(`${src.id} ${site}: HTTP ${response.status}`);
+      const payload = await response.json();
+      const rows = parseOracleJobs(payload, site, src.publicBase);
+      out.push(...rows);
+      if ((payload?.items?.[0]?.requisitionList || []).length < 25) break;
+    }
+    return out;
   }));
   return uniqueByUrl(pages.flat()).slice(0, src.max || 300);
 }

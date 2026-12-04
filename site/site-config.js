@@ -21,13 +21,14 @@ function mainNavHtml() {
 // Home page par bade service cards (Railway / Flights / Study)
 function serviceCardsHtml() {
   const cards = [
-    { href: 'railway.html', cls: 'rail', icon: '🚆', hi: ['रेलवे इंक्वायरी', 'स्टेशन व तारीख से ट्रेनें · समय · आधिकारिक सीट/किराया'], en: ['Railway Enquiry', 'Trains by stations and date · timings · official seats/fares'] },
-    { href: 'flights.html', cls: 'air', icon: '✈️', hi: ['फ़्लाइट इंक्वायरी', 'शहर व तारीख से Google Flights और IRCTC Air खोज'], en: ['Flight Enquiry', 'Dated Google Flights and IRCTC Air search by cities'] },
     { href: 'current-affairs.html', cls: 'news', icon: '📰', hi: ['डेली करेंट अफेयर्स', 'आज की देश-दुनिया की मुख्य ख़बरें · श्रेणी के हिसाब से'], en: ['Daily Current Affairs', 'National & world events of the day · category-wise'] },
     { href: 'mock-test.html', cls: 'mock', icon: '📝', hi: ['फ्री मॉक टेस्ट', 'GK · संविधान · विज्ञान · गणित — उत्तर व व्याख्या के साथ'], en: ['Free Mock Tests', 'GK · Polity · Science · Maths — with answers'] },
     { href: './#tab=material', cls: 'study', icon: '📚', hi: ['स्टडी मटेरियल', 'NCERT · सिलेबस · पिछले प्रश्न पत्र · मुफ़्त कोर्स'], en: ['Study Material', 'NCERT · Syllabus · Previous papers · Free courses'] },
     { href: './#tab=deputation', cls: 'news', icon: '📄', hi: ['Deputation Vacancies', 'केंद्र व राज्य सरकार के विभागों की प्रतिनियुक्ति भर्तियाँ'], en: ['Deputation Vacancies', 'Central and State government department openings'] },
     { href: 'admissions.html', cls: 'adm', icon: '🎓', hi: ['एडमिशन अपडेट', 'स्कूल · कॉलेज · CUET · JEE · NEET · काउंसलिंग'], en: ['Admissions', 'School · College · CUET · JEE · NEET · Counselling'] },
+    // Travel enquiry naukri site ka mukhya hissa nahi — isliye sabse aakhir mein
+    { href: 'railway.html', cls: 'rail', icon: '🚆', hi: ['रेलवे इंक्वायरी', 'स्टेशन व तारीख से ट्रेनें · समय · आधिकारिक सीट/किराया'], en: ['Railway Enquiry', 'Trains by stations and date · timings · official seats/fares'] },
+    { href: 'flights.html', cls: 'air', icon: '✈️', hi: ['फ़्लाइट इंक्वायरी', 'शहर व तारीख से Google Flights और IRCTC Air खोज'], en: ['Flight Enquiry', 'Dated Google Flights and IRCTC Air search by cities'] },
   ];
   return cards.map(c => `<a class="svc ${c.cls}" href="${c.href}">
     <span class="svc-icon">${c.icon}</span>

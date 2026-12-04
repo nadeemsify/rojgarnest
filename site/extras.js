@@ -2,6 +2,7 @@
 //  Health department (scraper ke naye sources ke liye)
 // ===================================================================
 DEPTS.health = { en: 'Hospital / Health', hi: 'अस्पताल / स्वास्थ्य' };
+DEPTS.hospitality = { en: 'Hotel / Hospitality', hi: 'होटल / हॉस्पिटैलिटी' };
 DEPTS.exchange = { en: 'Employment Exchange / Rozgar', hi: 'रोज़गार कार्यालय' };
 
 // Rajyon ke rozgar / employment exchange portals (district-wise registration aur vacancy)
@@ -32,7 +33,7 @@ const TAGS = {
     hospital: { en: 'Hospital / Doctor', hi: 'अस्पताल / डॉक्टर' }, jr: { en: 'Junior Resident', hi: 'जूनियर रेज़िडेंट' }, sr: { en: 'Senior Resident', hi: 'सीनियर रेज़िडेंट' },
     clerk: { en: 'Clerk', hi: 'क्लर्क' }, jrclerk: { en: 'Junior Clerk', hi: 'जूनियर क्लर्क' },
     grpA: { en: 'Group A', hi: 'ग्रुप A' }, grpB: { en: 'Group B', hi: 'ग्रुप B' }, grpC: { en: 'Group C', hi: 'ग्रुप C' }, grpD: { en: 'Group D', hi: 'ग्रुप D' },
-    itsec: { en: 'IT Sector', hi: 'IT सेक्टर' }, engg: { en: 'Engineering', hi: 'इंजीनियरिंग' }, apprentice: { en: 'Apprentice / Intern', hi: 'अप्रेंटिस / इंटर्न' },
+    itsec: { en: 'IT Sector', hi: 'IT सेक्टर' }, engg: { en: 'Engineering', hi: 'इंजीनियरिंग' }, apprentice: { en: 'Apprentice / Intern', hi: 'अप्रेंटिस / इंटर्न' }, hotel: { en: 'Hotel / Hospitality', hi: 'होटल / हॉस्पिटैलिटी' },
   },
   qual: {
     q10: { en: '10th Pass', hi: '10वीं पास' }, q12: { en: '12th Pass', hi: '12वीं पास' }, grad: { en: 'Graduate', hi: 'ग्रेजुएट' },
