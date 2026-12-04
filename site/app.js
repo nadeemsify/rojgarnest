@@ -16,7 +16,7 @@ const T = {
     search: 'खोजें: SSC, पुलिस, इंजीनियर, बिहार, Amazon...', searchBtn: 'खोजें',
     updated: d => `लाइव डेटा · अपडेट: ${d}`,
     statJobs: 'खुली भर्तियाँ', statUpdates: 'एडमिट/रिजल्ट/की', statSources: 'आधिकारिक स्रोत', statStates: 'राज्य कवर',
-    tabs: { job: 'नई भर्ती', deputation: 'Deputation Vacancies', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', railway: 'रेलवे', travel: 'फ़्लाइट / यात्रा', notice: 'सूचनाएँ', portals: 'आधिकारिक पोर्टल', fair: 'रोज़गार मेला' },
+    tabs: { all: 'सभी नौकरियाँ', job: 'नई भर्ती', deputation: 'Deputation Vacancies', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', railway: 'रेलवे', travel: 'फ़्लाइट / यात्रा', notice: 'सूचनाएँ', portals: 'आधिकारिक पोर्टल', fair: 'रोज़गार मेला' },
     pdfHead: '📄 नोटिफ़िकेशन से मुख्य जानकारी', pdfNote: 'यह जानकारी नोटिफ़िकेशन PDF से अपने आप निकाली गई है — आवेदन से पहले PDF से मिलान ज़रूर करें।', pdfScanned: 'यह नोटिफ़िकेशन स्कैन की हुई PDF है — पूरी जानकारी के लिए PDF खोलें।', fStart: 'आवेदन शुरू', fExam: 'परीक्षा तिथि', fFee: 'आवेदन शुल्क', fPay: 'वेतन / पे लेवल', fSel: 'चयन प्रक्रिया', fMode: 'आवेदन का तरीका', modes: { online: '🌐 ऑनलाइन', offline: '✉️ ऑफ़लाइन / डाक से', walkin: '🚶 वॉक-इन इंटरव्यू' },
     allDist: '🏘️ सभी ज़िले', fPosts: 'पद', fSalary: 'वेतन', fQual: 'योग्यता', fExp: 'अनुभव', fAge: 'आयु सीमा', fCompany: 'कंपनी / विभाग', fVenue: 'स्थान (मेला)', fDesc: 'विवरण', fDistrict: 'ज़िला', years: n => n === 0 ? 'फ़्रेशर' : `${n} साल`, posts: n => `${n} पद`, pdfAd: '📄 विज्ञापन / नोटिफ़िकेशन PDF',
     flLive: '🛫 अभी उड़ान में — भारत के आसमान में (लाइव)', flNote: 'डेटा अपडेट के समय भारत के ऊपर उड़ रहे यात्री विमान, उनका रूट, ऊँचाई और रफ़्तार। रूट आम तौर पर चलने वाला रूट है — देरी, गेट और ताज़ा स्टेटस के लिए एयरलाइन या एयरपोर्ट की आधिकारिक साइट देखें।', allAirlines: 'सभी एयरलाइंस', onGround: 'ज़मीन पर', credit: 'फ़्लाइट डेटा: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL लाइसेंस) · रूट डेटा: VRS Standing Data',
@@ -53,7 +53,7 @@ const T = {
     search: 'Search: SSC, police, engineer, Bihar, Amazon...', searchBtn: 'Search',
     updated: d => `Live data · Updated: ${d}`,
     statJobs: 'Open recruitments', statUpdates: 'Admit/Result/Keys', statSources: 'Official sources', statStates: 'States covered',
-    tabs: { job: 'Latest Jobs', deputation: 'Deputation Vacancies', admit: 'Admit Card', result: 'Results', answerkey: 'Answer Key', material: 'Study Material', railway: 'Railway', travel: 'Flights & Travel', notice: 'Notices', portals: 'Official Portals', fair: 'Job Fairs' },
+    tabs: { all: 'All Jobs', job: 'Latest Jobs', deputation: 'Deputation Vacancies', admit: 'Admit Card', result: 'Results', answerkey: 'Answer Key', material: 'Study Material', railway: 'Railway', travel: 'Flights & Travel', notice: 'Notices', portals: 'Official Portals', fair: 'Job Fairs' },
     pdfHead: '📄 Key details from the notification', pdfNote: 'These details are extracted automatically from the notification PDF — always verify with the PDF before applying.', pdfScanned: 'This notification is a scanned PDF — open the PDF for full details.', fStart: 'Application starts', fExam: 'Exam date', fFee: 'Application fee', fPay: 'Pay / Pay level', fSel: 'Selection process', fMode: 'How to apply', modes: { online: '🌐 Online', offline: '✉️ Offline / by post', walkin: '🚶 Walk-in interview' },
     allDist: '🏘️ All districts', fPosts: 'Posts', fSalary: 'Salary', fQual: 'Qualification', fExp: 'Experience', fAge: 'Age limit', fCompany: 'Company / Department', fVenue: 'Venue (fair)', fDesc: 'Description', fDistrict: 'District', years: n => n === 0 ? 'Fresher' : `${n} yrs`, posts: n => `${n} posts`, pdfAd: '📄 Advertisement / notification PDF',
     flLive: '🛫 In the air now — over India (live)', flNote: 'Passenger flights flying over India at the time of the last update, with route, altitude and speed. The route is the usual scheduled route — for delays, gates and live status check the airline or airport official site.', allAirlines: 'All airlines', onGround: 'On ground', credit: 'Flight data: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL licence) · Route data: VRS Standing Data',
@@ -86,9 +86,10 @@ const T = {
   },
 };
 const KINDS = ['job', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice'];
-const TABS = ['job', 'deputation', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice', 'portals'];
+const TABS = ['all', 'job', 'deputation', 'fair', 'admit', 'result', 'answerkey', 'material', 'notice', 'portals'];
 const LEVELS = ['state', 'central', 'private'];
 const PAGE = 12;
+const ALL_KINDS = ['job', 'admit', 'result', 'answerkey', 'notice', 'fair'];
 
 // ---------------- State ----------------
 const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: localStorage.getItem('jd-lang') || 'hi', tab: 'job', st: '', level: '', org: '', q: '', ptag: '', qtag: '', shown: {} };
@@ -190,7 +191,7 @@ const isRail = it => it.cat === 'railway' || (it.tags || []).includes('railway')
 const isDeputation = it => it.kind === 'job' && it.level !== 'private' && /deputation|प्रतिनियुक्त|प्रतिनियोजन/i.test([it.title, it.desc, it.team, it.org?.en, it.org?.hi, ...(it.tags || [])].join(' '));
 function filtered(kind = S.tab, ignoreOrg = false, ignore = '') {
   return DATA.items.filter(it =>
-    (kind === 'railway' ? isRail(it) : kind === 'deputation' ? isDeputation(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || norm(it.district) === norm(S.dist)) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
+    (kind === 'all' ? ALL_KINDS.includes(it.kind) : kind === 'railway' ? isRail(it) : kind === 'deputation' ? isDeputation(it) : it.kind === kind) && inState(it) && (ignore === 'd' || !S.dist || norm(it.district) === norm(S.dist)) && (!S.level || it.level === S.level) && (ignoreOrg || !S.org || it.source === S.org) &&
     (ignore === 'p' || hasTag(it, S.ptag)) && (ignore === 'q' || hasTag(it, S.qtag)) &&
     (!S.q.trim() || matchHay(itemHay(it))));
 }
@@ -343,7 +344,7 @@ function renderOrgSelect() {
 }
 function renderTabs() {
   const tabs = TABS;
-  const icons = { job: '💼', deputation: '📄', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
+  const icons = { all: '🗂️', job: '💼', deputation: '📄', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
   $('tabs').innerHTML = tabs.map(k => {
     const n = k === 'portals' ? portalList().length : k === 'material' ? STUDY_LINKS.filter(linkMatch).length + filtered(k).length : filtered(k).length;
     return `<button class="tab ${S.tab === k && !searchMode() ? 'active' : ''}" data-k="${k}">${icons[k]} ${esc(t('tabs')[k])} <span class="count">${n}</span></button>`;
