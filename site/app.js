@@ -348,13 +348,14 @@ function renderTabs() {
     const n = k === 'portals' ? portalList().length : k === 'material' ? STUDY_LINKS.filter(linkMatch).length + filtered(k).length : filtered(k).length;
     return `<button class="tab ${S.tab === k && !searchMode() ? 'active' : ''}" data-k="${k}">${icons[k]} ${esc(t('tabs')[k])} <span class="count">${n}</span></button>`;
   }).join('');
+  requestAnimationFrame(hsRefresh);
 }
 let filterCarouselStops = [];
 function startFilterCarousels() {
   filterCarouselStops.forEach(stop => stop());
   filterCarouselStops = [];
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelectorAll('.filter-card-grid').forEach(grid => {
+  document.querySelectorAll('.tag-section:not(.qualification-section) .filter-card-grid').forEach(grid => {
     const cards = [...grid.querySelectorAll('.filter-card')];
     if (cards.length < 2 || grid.scrollWidth <= grid.clientWidth) return;
     const loopCard = cards[0].cloneNode(true);
@@ -366,9 +367,15 @@ function startFilterCarousels() {
     const listeners = [];
     const on = (type, fn) => { grid.addEventListener(type, fn); listeners.push([type, fn]); };
     const centerAt = card => card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
+    const markCentered = card => {
+      cards.forEach(item => item.classList.remove('is-centered'));
+      card.classList.remove('is-centered');
+      void card.offsetWidth;
+      card.classList.add('is-centered');
+    };
     const queue = () => {
       clearTimeout(timer);
-      if (!paused) timer = setTimeout(step, 3000);
+      if (!paused) timer = setTimeout(step, 2000);
     };
     const animate = (card, done) => {
       const from = grid.scrollLeft, to = centerAt(card), started = performance.now(), duration = 1600;
@@ -388,11 +395,12 @@ function startFilterCarousels() {
         animate(loopCard, () => {
           grid.scrollLeft = centerAt(cards[0]);
           index = 0;
+          markCentered(cards[0]);
           queue();
         });
       } else {
         const targetIndex = index + 1;
-        animate(cards[targetIndex], () => { index = targetIndex; queue(); });
+        animate(cards[targetIndex], () => { index = targetIndex; markCentered(cards[index]); queue(); });
       }
     }
     const pause = () => { paused = true; clearTimeout(timer); cancelAnimationFrame(frame); };
@@ -401,6 +409,7 @@ function startFilterCarousels() {
     on('focusin', pause); on('focusout', e => { if (!grid.contains(e.relatedTarget)) resume(); });
     on('pointerdown', pause); on('pointerup', resume); on('pointercancel', resume);
     grid.scrollLeft = centerAt(cards[0]);
+    markCentered(cards[0]);
     queue();
     filterCarouselStops.push(() => {
       clearTimeout(timer); cancelAnimationFrame(frame);
@@ -428,14 +437,14 @@ function renderTagRows() {
     const tone = i => ['blue', 'violet', 'green', 'orange', 'pink', 'cyan'][i % 6];
     const card = (k, name, n, css, active) => `<button class="filter-card ${css} ${active ? 'active' : ''}" aria-pressed="${active}" data-tk="${key}" data-tv="${k}">
       <svg class="filter-card-icon" aria-hidden="true" focusable="false"><use href="assets/category-icons.svg#${icons[k] || 'all'}"></use></svg>
-      <span class="filter-card-copy"><b>${esc(name)}</b>${k ? `<small>${n} ${S.lang === 'hi' ? 'अवसर' : n === 1 ? 'opening' : 'openings'}</small>` : `<small>${S.lang === 'hi' ? 'सभी देखें' : 'View all'}</small>`}</span>
+      <span class="filter-card-copy"><b>${esc(name)}</b>${k ? `<small>${which === 'q' ? n : `${n} ${S.lang === 'hi' ? 'अवसर' : n === 1 ? 'opening' : 'openings'}`}</small>` : which === 'q' ? '' : `<small>${S.lang === 'hi' ? 'सभी देखें' : 'View all'}</small>`}</span>
     </button>`;
+    const cards = keys.map((k, i) => card(k, defs[k][S.lang], counts[k] || 0, `tone-${tone(i)}`, S[key] === k)).join('');
+    const controls = which === 'q'
+      ? `<div class="filter-card-grid" data-filter-grid="${key}">${card('', t('all'), 0, 'tone-all', !S[key])}${cards}</div>`
+      : `<div class="filter-card-row"><div class="filter-card-pinned">${card('', S.lang === 'hi' ? 'सभी नौकरियाँ' : 'All Jobs', 0, 'tone-all', !S[key])}</div><div class="filter-card-grid" data-filter-grid="${key}">${cards}</div></div>`;
     return `<section class="tag-section ${which === 'q' ? 'qualification-section' : ''}" aria-label="${esc(label)}">
-      <h2 class="tag-section-title">${esc(label)}</h2>
-      <div class="filter-card-grid" data-filter-grid="${key}">
-        ${card('', t('all'), 0, 'tone-all', !S[key])}
-        ${keys.map((k, i) => card(k, defs[k][S.lang], counts[k] || 0, `tone-${tone(i)}`, S[key] === k)).join('')}
-      </div>
+      <h2 class="tag-section-title">${esc(label)}</h2>${controls}
     </section>`;
   };
   box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
