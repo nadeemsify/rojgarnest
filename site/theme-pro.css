@@ -102,3 +102,12 @@ footer, #siteFooter { border-top: 3px solid var(--brand); }
 }
 /* Hero heading: purane jaisa chalta hua rangeen text (neela → teal → hara) */
 .hero h1 .grad { background: linear-gradient(90deg, #1f5fbf, #0f9aa8, #2fa36b, #1f5fbf); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite !important; }
+
+/* Result groups ka jump bar: sarkari / rajya / PRIVATE seedhe link */
+.jump-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
+.jump { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: 4px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; }
+.jump b { font-size: 12px; color: #fff; background: var(--brand); border-radius: 3px; padding: 1px 7px; }
+.jump-private { border-top-color: var(--accent); }
+.jump-private b { background: var(--accent); }
+.jump:hover { border-color: var(--brand); }
+section.group[id^="grp-"] { scroll-margin-top: 90px; }
