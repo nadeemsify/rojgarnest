@@ -349,10 +349,17 @@ function renderTabs() {
     return `<button class="tab ${S.tab === k && !searchMode() ? 'active' : ''}" data-k="${k}">${icons[k]} ${esc(t('tabs')[k])} <span class="count">${n}</span></button>`;
   }).join('');
 }
-// Category (exam/post/group) aur qualification ke chips — har chip par ginti
+// Category (exam/post/group) aur qualification ke cards — har card par live ginti
 function renderTagRows() {
   const box = $('tagRows');
   if (S.tab === 'portals') { box.innerHTML = ''; return; }
+  const icons = {
+    all: 'all', upsc: 'government', ssc: 'exam', bank: 'bank', railway: 'railway', police: 'shield', teacher: 'teacher',
+    hospital: 'hospital', jr: 'doctor', sr: 'doctor', clerk: 'folder', jrclerk: 'folder', grpA: 'group', grpB: 'group',
+    grpC: 'group', grpD: 'group', itsec: 'computer', engg: 'engineering', apprentice: 'tools', q10: 'school', q12: 'school',
+    grad: 'graduate', btech: 'engineering', mtech: 'engineering', bca: 'computer', bba: 'business', mba: 'business', accounts: 'accounts',
+    ca: 'accounts', icwa: 'accounts', phd: 'research', mbbs: 'doctor', nursing: 'nursing', diploma: 'certificate', iti: 'tools',
+  };
   const row = (key, label, defs, which) => {
     const pool = filtered(S.tab, false, which);
     const counts = {};
@@ -360,20 +367,20 @@ function renderTagRows() {
     const keys = Object.keys(defs).filter(k => counts[k] || S[key] === k);
     if (!keys.length) return '';
     const tone = i => ['blue', 'violet', 'green', 'orange', 'pink', 'cyan'][i % 6];
-    return `<div class="chip-line"><span class="chip-label">${esc(label)}</span>
-      <div class="hs"><button class="hs-btn l" aria-label="Scroll left">‹</button>
-      <div class="chip-row hs-track" data-hs="${key}">
-      <button class="chip filter-card tone-all ${S[key] ? '' : 'active'}" aria-pressed="${!S[key]}" data-tk="${key}" data-tv="">${esc(t('all'))}</button>
-      ${keys.map((k, i) => `<button class="chip filter-card tone-${tone(i)} ${S[key] === k ? 'active' : ''}" aria-pressed="${S[key] === k}" data-tk="${key}" data-tv="${k}"><span>${esc(defs[k][S.lang])}</span><small>${counts[k] || 0}</small></button>`).join('')}</div>
-      <button class="hs-btn r" aria-label="Scroll right">›</button></div></div>`;
+    const card = (k, name, n, css, active) => `<button class="filter-card ${css} ${active ? 'active' : ''}" aria-pressed="${active}" data-tk="${key}" data-tv="${k}">
+      <svg class="filter-card-icon" aria-hidden="true" focusable="false"><use href="assets/category-icons.svg#${icons[k] || 'all'}"></use></svg>
+      <span class="filter-card-copy"><b>${esc(name)}</b>${k ? `<small>${n} ${S.lang === 'hi' ? 'अवसर' : n === 1 ? 'opening' : 'openings'}</small>` : `<small>${S.lang === 'hi' ? 'सभी देखें' : 'View all'}</small>`}</span>
+    </button>`;
+    return `<section class="tag-section ${which === 'q' ? 'qualification-section' : ''}" aria-label="${esc(label)}">
+      <h2 class="tag-section-title">${esc(label)}</h2>
+      <div class="filter-card-grid" data-filter-grid="${key}">
+        ${card('', t('all'), 0, 'tone-all', !S[key])}
+        ${keys.map((k, i) => card(k, defs[k][S.lang], counts[k] || 0, `tone-${tone(i)}`, S[key] === k)).join('')}
+      </div>
+    </section>`;
   };
-  // Re-render ke baad pehle jaisi scroll position wapas
-  const saved = {};
-  box.querySelectorAll('[data-hs]').forEach(el => saved[el.dataset.hs] = el.scrollLeft);
   box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
     (S.qtag ? `<div class="qual-note">ℹ️ ${esc(t('qualNote'))}</div>` : '');
-  box.querySelectorAll('[data-hs]').forEach(el => { if (saved[el.dataset.hs]) el.scrollLeft = saved[el.dataset.hs]; });
-  requestAnimationFrame(hsRefresh);
 }
 
 // ---------------- Horizontal scroll (chips / tabs): mouse wheel, drag, arrows ----------------

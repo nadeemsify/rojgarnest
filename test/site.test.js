@@ -193,9 +193,10 @@ test('Delhi to Mumbai flight search executes and renders actual route results', 
 test('category and qualification filters render as accessible working cards', () => {
   const app = fs.readFileSync(path.join(site, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
-  assert.match(app, /filter-card tone-/);
+  assert.match(app, /filter-card \$\{css\}/);
   assert.match(app, /aria-pressed=/);
   assert.match(app, /tagRows[\s\S]*addEventListener\('click'[\s\S]*dataset\.tk/);
+  assert.match(app, /aria-pressed[\s\S]*filter-card-icon[\s\S]*category-icons\.svg/);
   assert.match(css, /\.filter-card\s*\{/);
   assert.match(css, /\.tone-blue\s*\{/);
 });
