@@ -8,6 +8,8 @@ import { SOURCES } from '../scraper/sources.js';
 import { extractLinks } from '../scraper/parse.js';
 import { extractInfo } from '../scraper/pdfinfo.js';
 import { injectAdsense } from '../scraper/adsense-deploy.js';
+import { parseOpscPage } from '../scraper/opsc.js';
+import { parseSuccessFactorsPage, parseJioPage, parseOracleJobs } from '../scraper/corporate.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
@@ -154,4 +156,46 @@ test('AdSense deployment keeps publisher data out of source and injects only the
   assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /adsbygoogle\.js/);
   assert.equal(fs.readFileSync(path.join(dir, 'google-verification.html'), 'utf8'), 'google-site-verification: token');
   assert.match(fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8'), /^google\.com, ca-pub-\d{16}, DIRECT/);
+});
+
+test('OPSC postback listings produce current official notice records', () => {
+  const html = `<div id="div_all_data"><ul><li>
+    <div class="listing_date"><span class="month">01</span><span class="Date">Dec</span><span class="year">2026</span></div>
+    <div class="listing_content"><span class="content_title">Insurance Medical Officer (Advt. No. 16 of 2026-27) - Advertisement Notice</span></div>
+    <div class="listing_action"><a href="javascript:__doPostBack('ctl00$generic_masterpage1$ctl29','')">View Pdf</a></div>
+  </li></ul></div>`;
+  const rows = parseOpscPage(html, 'https://opsc.gov.in/Public/OPSC/Default.aspx');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].kind, 'job');
+  assert.equal(rows[0].date, '2026-12-01');
+  assert.match(rows[0].title, /Insurance Medical Officer/);
+  assert.equal(rows[0].url, 'https://opsc.gov.in/Public/OPSC/Default.aspx');
+});
+
+test('public job UI hides internal telemetry and repeated warning clutter', () => {
+  const app = fs.readFileSync(path.join(site, 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
+  assert.doesNotMatch(app, /sources read successfully today/i);
+  assert.doesNotMatch(app, /स्रोत आज सफलतापूर्वक पढ़े गए/i);
+  assert.doesNotMatch(app, /This information is collected automatically from the official website/i);
+  assert.match(css, /\.coverage:empty\s*\{\s*display:none;\s*\}/);
+});
+
+test('global search provides accessible live suggestions and keyboard selection', () => {
+  const html = read('index.html');
+  const app = read('app.js');
+  assert.match(html, /role="combobox"[^>]+aria-controls="searchSuggestions"/);
+  assert.match(html, /id="searchSuggestions" role="listbox"/);
+  assert.match(app, /function suggestionPool\(query\)/);
+  assert.match(app, /e\.key === 'ArrowDown'/);
+  assert.match(app, /chooseSuggestion\(activeSuggestion\)/);
+});
+
+test('official corporate career parsers preserve job, location and direct URL', () => {
+  const sf = parseSuccessFactorsPage('<table><tr><td><a class="jobTitle-link" href="/job/Test/1/">Senior Engineer</a></td><td><span class="jobLocation">Pune, MH, IN</span><span class="jobDate">4 Dec 2026</span></td></tr></table>', 'https://careers.example.com/search/');
+  assert.equal(sf.length, 1); assert.equal(sf[0].state, 'Maharashtra'); assert.equal(sf[0].date, '2026-12-04');
+  const jio = parseJioPage('<h2><a href="frmjobdescription.aspx?id=1">Engineer Tech Operations ( 123 )</a></h2><p><span>Delhi</span> | <span>IT &amp; Systems</span> | Posted <span>03 Dec 2026</span></p>', 'https://careers.jio.com/list');
+  assert.equal(jio[0].title, 'Engineer Tech Operations'); assert.equal(jio[0].state, 'Delhi');
+  const adani = parseOracleJobs({ items: [{ requisitionList: [{ Id: '10', Title: 'Project Manager', PostedDate: '2026-12-01', PrimaryLocationCountry: 'IN', PrimaryLocation: 'Ahmedabad, Gujarat, India' }] }] }, 'CX_1', 'https://www.adani.com/opportunity/');
+  assert.equal(adani[0].state, 'Gujarat'); assert.match(adani[0].url, /CX_1/);
 });

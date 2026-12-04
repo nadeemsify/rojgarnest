@@ -62,11 +62,14 @@ if (location.pathname.endsWith('/index.html')) {
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="wrap">
     <h1 class="fade-up d1" data-t-html="heroTitle"></h1>
-    <form class="searchbox fade-up d3" id="searchForm">
-      <span>🔍</span>
-      <input id="q" type="search" autocomplete="off">
-      <button class="go" type="submit" data-t="searchBtn"></button>
-    </form>
+    <div class="search-wrap fade-up d3">
+      <form class="searchbox" id="searchForm">
+        <span aria-hidden="true">🔍</span>
+        <input id="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false">
+        <button class="go" type="submit" data-t="searchBtn"></button>
+      </form>
+      <div class="search-suggestions" id="searchSuggestions" role="listbox" hidden></div>
+    </div>
     <div class="stats fade-up d4" id="stats"></div>
     <div class="svc-row fade-up d4" id="serviceCards"></div>
     <div class="ad-slot" data-ad-slot="home"></div>

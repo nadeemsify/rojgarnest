@@ -7,10 +7,24 @@
 - [x] Run syntax/data checks and browser verification on the production build.
 - [x] Publish the verified batch to GitHub Pages and verify `https://www.rojgarnest.in/`.
 
-## Deferred external integrations
+## Pinned / deferred external gates (owner requested 2026-12-04)
 
 - [ ] Live train availability and fare through authorised IRCTC TIES — deferred by owner on 2026-12-02.
 - [ ] Live bookable flight fares — requires an authorised flight distribution API/backend; static or fabricated fares are prohibited.
+- [ ] AdSense approval — review requested; Google controls the decision and timing.
+- [ ] Union Bank payout method — payment profile is verified, but Google has not exposed the bank-account form at the current balance.
+
+## Active: official sources returning zero records
+
+- [ ] Separate genuinely empty official sources from broken endpoints/parsers.
+- [x] Remove internal source-health telemetry and the empty coverage shell from the public UI.
+- [x] Restore confirmed-current notices from broken zero-result sources, starting with OPSC.
+
+## Active: search and major employer coverage
+
+- [x] Add accessible global search suggestions for jobs, departments/companies and states, including keyboard selection.
+- [x] Add verified daily official-career sync for Tata Motors (Tata Group), Jio/Reliance, Adani Group, Mahindra Group and Bajaj Group; never ingest unofficial/fraudulent career sites.
+- [ ] Continue expanding verified official feeds for other major Indian employers in later data batches without blocking these live sources.
 
 ## Next: Task 1 — zero-budget organic reach and revenue readiness
 
