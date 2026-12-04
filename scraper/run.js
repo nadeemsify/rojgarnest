@@ -313,6 +313,18 @@ items = items.map(i => ({
   pdf: securePublicUrl(i.pdf),
 })).filter(i => i.url);
 
+// Ek hi listing page ka URL kai alag notices share karte hain (NDMC, NCS fair waghera).
+// Aise har card ko apna link dene ke liye URL ke aage title ka chhota hash jodte hain;
+// PDF links ko chhoote nahi.
+const urlCount = new Map();
+for (const i of items) urlCount.set(i.url, (urlCount.get(i.url) || 0) + 1);
+for (const i of items) {
+  if (urlCount.get(i.url) > 1 && !i.isPdf && !/\.pdf(\?|$)/i.test(i.url)) {
+    const h = crypto.createHash('sha1').update(i.title).digest('hex').slice(0, 8);
+    i.url = i.url.split('#')[0] + '#n-' + h;
+  }
+}
+
 // Action tabs mein sirf wahi record rakho jo sach mein us action tak le jaye.
 // Generic navigation/notification pages ko Admit Card / Result / Answer Key
 // bolna misleading hai.
