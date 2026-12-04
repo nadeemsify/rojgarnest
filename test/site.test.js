@@ -158,8 +158,8 @@ test('flight search renders route cards and passes trip details to authorised se
   assert.match(travel, /routeResults\(a, b\) \|\| \[\]/);
   assert.match(travel, /pairs\.map\(flightCard\)/);
   assert.match(travel, /pics\.avs\.io\/80\/80\//);
-  assert.match(travel, /Flights from \$\{apIata\(from\[0\]\)\} to \$\{apIata\(to\[0\]\)\} on \$\{S\.date\}/);
-  assert.match(travel, /for \$\{S\.travellers\}/);
+  assert.match(travel, /window\.EIZY_FLIGHT\(/);
+  assert.match(travel, /S\.travellers/);
 });
 
 test('Delhi to Mumbai flight search executes and renders actual route results', async () => {
@@ -189,7 +189,7 @@ test('Delhi to Mumbai flight search executes and renders actual route results', 
   assert.match(elements.routeOut.innerHTML, /class="fx-card confirmed"/);
   assert.match(elements.routeOut.innerHTML, /DEL/);
   assert.match(elements.routeOut.innerHTML, /BOM|NMI/);
-  assert.match(elements.routeOut.innerHTML, /google\.com\/travel\/flights/);
+  assert.match(elements.routeOut.innerHTML, /eizytrips\.com\/flight\/search\?[^"]*utm_source=rojgarnest[^"]*ref=rojgarnest/);
 });
 
 test('category and qualification filters render as accessible working cards', () => {
