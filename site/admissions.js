@@ -79,6 +79,7 @@
     const portals = PORTALS.filter(match);
     const ok = DATA.sources.filter(s => s.ok).length;
     root.innerHTML = `
+      ${typeof studentVisaCardHtml === 'function' ? `<div class="eizy-services adm-visa">${studentVisaCardHtml()}</div>` : ''}
       <div class="adm-bar">
         ${seg('level', [['', t('all')], ['school', t('school')], ['college', t('college')]])}
         ${seg('sector', [['', t('all')], ['govt', '🏛️ ' + t('govt')], ['private', '🏢 ' + t('private')]])}
