@@ -746,3 +746,8 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .sug-item small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
 .sug-code { align-self: center; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }
 .sug-item.on, .sug-item:hover { background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+/* Travel partner (EizyTrips) service cards */
+.svc.hotel { background: linear-gradient(135deg, #9d174d, #ec4899); }
+.svc.bus { background: linear-gradient(135deg, #b45309, #f59e0b); }
+.svc.visa { background: linear-gradient(135deg, #3730a3, #6366f1); }
+.eizy-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0 4px; }

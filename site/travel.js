@@ -333,6 +333,13 @@ function fillSubs() {
 function tripPicker() {
   return `<div class="trip-picker" role="radiogroup" aria-label="Journey type"><label><input type="radio" name="trip" value="one" ${S.trip === 'one' ? 'checked' : ''}> ${esc(t('oneWay'))}</label><label><input type="radio" name="trip" value="round" ${S.trip === 'round' ? 'checked' : ''}> ${esc(t('roundTrip'))}</label></div>`;
 }
+// Travel partner EizyTrips ki baaki services (site-config.js ke EIZY_SERVICES se, RojgarNest tag ke saath)
+function partnerServices() {
+  if (typeof EIZY_SERVICES === 'undefined') return '';
+  const hi = lang() === 'hi';
+  return `<section class="group">${head(hi ? '🧳 और ट्रैवल सेवाएँ — EizyTrips पर' : '🧳 More travel services — on EizyTrips', EIZY_SERVICES.length)}
+    <div class="eizy-services">${EIZY_SERVICES.map(s => `<a class="svc ${s.cls}" href="${esc(s.href)}" target="_blank" rel="noopener sponsored"><span class="svc-icon">${s.icon}</span><span class="svc-text"><b>${esc(s[lang()][0])}</b><small>${esc(s[lang()][1])}</small></span><span class="svc-go">→</span></a>`).join('')}</div></section>`;
+}
 function renderFlights() {
   root.innerHTML = `
     <section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="फ़्लाइट इंक्वायरी" data-title-en="Flight Enquiry">✈️ ${esc(t('rTitle'))}</h1></div>
@@ -350,6 +357,7 @@ function renderFlights() {
       ${portalLinks('flight', `Flights from ${S.rFrom} to ${S.rTo} on ${S.date}${S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : ''}`)}
       <p><a class="chip-clear" href="${inquiryUrl('Flight', S.rFrom, S.rTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
     </section>
+    ${partnerServices()}
     ${links(t('airlinesT'), AIRLINE_LINKS, t('fareNote'))}
     ${links(t('airportsT'), AIRPORT_LINKS)}
     ${links(t('travelT'), TRAVEL_LINKS)}`;
