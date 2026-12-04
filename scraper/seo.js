@@ -134,7 +134,7 @@ function jobPageHtml(it, orgs) {
   };
   const pageTitle = `${it.title} | ${org} | RojgarNest`;
   return `<!DOCTYPE html>
-<html lang="en-IN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en-IN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(pageTitle)}</title><meta name="description" content="${esc(description.slice(0, 300))}">
 <link rel="canonical" href="${url}"><meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
@@ -160,7 +160,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
   return `<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -173,7 +173,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
 <link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link rel="apple-touch-icon" href="../assets/logo-icon.png?v=3">
 <meta name="theme-color" content="#1f3f94">
 <link rel="stylesheet" href="../styles.css">
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
 <nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=5" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=5" width="256" height="256" alt="RojgarNest"></span></a>
@@ -187,7 +187,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro }) {
   </article>
   <nav class="page-card seo-more" aria-label="More pages"><h2>और देखें / More</h2>__MORE__</nav>
 </main>
-<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <span><a href="../contact.html">Contact</a></span><div class="visits" data-visits hidden></div></div></footer><script src="../counter.js?v=202611301503"></script>
+<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <span><a href="../contact.html">Contact</a></span><div class="visits" data-visits hidden></div></div></footer><script src="../counter.js?v=2026120416"></script>
 </body>
 </html>`;
 }

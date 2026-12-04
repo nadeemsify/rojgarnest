@@ -2,6 +2,16 @@
 // Free counter service: Abacus (https://abacus.jasoncameron.dev). Isme signup nahi chahiye aur ye koi cookie nahi lagata.
 // Ek browser ko din mein sirf ek baar gina jata hai (localStorage mein aaj ki tareekh rakhte hain),
 // isliye page refresh karne se ginti nahi badhti.
+// Clickjacking se bachaav: koi doosri site RojgarNest ko iframe mein chhupa kar na dikhaye.
+// (GitHub Pages par X-Frame-Options header nahi lag sakta, isliye yeh script se.)
+(function () {
+  if (window.top === window.self) return;
+  try { if (window.top.location.hostname === location.hostname) return; } catch (e) { /* doosri site ka frame */ }
+  // Browser bahar nikalna chupchap rok sakta hai — isliye pehle page chhupao, phir koshish karo
+  document.documentElement.style.display = 'none';
+  try { window.top.location.replace(location.href); } catch (e) { /* page chhupa hi rahega */ }
+})();
+
 (function () {
   const API = 'https://abacus.jasoncameron.dev';
   const NS = 'rojgarnest-in';
