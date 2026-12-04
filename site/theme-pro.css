@@ -111,3 +111,6 @@ footer, #siteFooter { border-top: 3px solid var(--brand); }
 .jump-private b { background: var(--accent); }
 .jump:hover { border-color: var(--brand); }
 section.group[id^="grp-"] { scroll-margin-top: 90px; }
+
+/* Home page se: "Browse by state & category" chips aur state coverage cards hata diye */
+#browse, #coverage { display: none !important; }
