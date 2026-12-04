@@ -18,22 +18,6 @@ function mainNavHtml() {
   return `<nav class="main-nav" aria-label="Main">${MAIN_NAV.map(l => `<a href="${l.href}" class="${here === (l.href === './' ? 'index.html' : l.href) ? 'active' : ''}"><span>${l.icon}</span><span class="only-hi">${l.hi}</span><span class="only-en">${l.en}</span></a>`).join('')}</nav>`;
 }
 
-// Travel partner EizyTrips ki services — har link par RojgarNest ka tag
-const EIZY_REF = 'utm_source=rojgarnest&utm_medium=referral&ref=rojgarnest';
-const EIZY_SERVICES = [
-  { href: `https://www.eizytrips.com/hotel?${EIZY_REF}&utm_campaign=rojgarnest_hotels`, cls: 'hotel', icon: '🏨', hi: ['होटल बुकिंग', 'देश-विदेश के होटल · EizyTrips पर'], en: ['Hotel Booking', 'Hotels in India & abroad · on EizyTrips'] },
-  { href: `https://www.eizytrips.com/bus?${EIZY_REF}&utm_campaign=rojgarnest_bus`, cls: 'bus', icon: '🚌', hi: ['बस टिकट', 'शहरों के बीच बस बुकिंग · EizyTrips पर'], en: ['Bus Tickets', 'Intercity bus booking · on EizyTrips'] },
-  { href: `https://www.eizytrips.com/visa?${EIZY_REF}&utm_campaign=rojgarnest_visa`, cls: 'visa', icon: '🛂', hi: ['वीज़ा सेवाएँ', 'टूरिस्ट · बिज़नेस · मेडिकल वीज़ा · EizyTrips पर'], en: ['Visa Services', 'Tourist · Business · Medical visas · on EizyTrips'] },
-  { href: `https://www.eizytrips.com/visa?${EIZY_REF}&utm_campaign=rojgarnest_student_visa`, cls: 'svisa', icon: '🎓', hi: ['स्टूडेंट वीज़ा', 'हम केवल जानकारी देते हैं — वीज़ा में RojgarNest की कोई भूमिका या सहायता नहीं है। वीज़ा के लिए सीधे EizyTrips से संपर्क करें।'], en: ['Student Visa', 'We only provide information — RojgarNest has no role in or help with visas. Contact EizyTrips directly for any visa.'] },
-];
-// Admissions page ke liye sirf student visa card
-function studentVisaCardHtml() {
-  const s = EIZY_SERVICES.find(x => x.cls === 'svisa');
-  return `<a class="svc ${s.cls}" href="${s.href}" target="_blank" rel="noopener sponsored"><span class="svc-icon">${s.icon}</span>
-    <span class="svc-text"><b><span class="only-hi">${s.hi[0]}</span><span class="only-en">${s.en[0]}</span></b>
-    <small><span class="only-hi">${s.hi[1]}</span><span class="only-en">${s.en[1]}</span></small></span><span class="svc-go">→</span></a>`;
-}
-
 // Home page par bade service cards (Railway / Flights / Study)
 function serviceCardsHtml() {
   const cards = [
@@ -45,8 +29,6 @@ function serviceCardsHtml() {
     // Travel enquiry naukri site ka mukhya hissa nahi — isliye sabse aakhir mein
     { href: 'railway.html', cls: 'rail', icon: '🚆', hi: ['रेलवे इंक्वायरी', 'स्टेशन व तारीख से ट्रेनें · समय · आधिकारिक सीट/किराया'], en: ['Railway Enquiry', 'Trains by stations and date · timings · official seats/fares'] },
     { href: 'flights.html', cls: 'air', icon: '✈️', hi: ['फ़्लाइट इंक्वायरी', 'शहर व तारीख से फ़्लाइट · समय · किराया व बुकिंग'], en: ['Flight Enquiry', 'Flights by cities and date · timings · fares & booking'] },
-    // Travel partner EizyTrips ki services (RojgarNest tag ke saath — booking ka credit hamein)
-    ...EIZY_SERVICES.map(s => ({ ...s, ext: true })),
   ];
   return cards.map(c => `<a class="svc ${c.cls}" href="${c.href}"${c.ext ? ' target="_blank" rel="noopener sponsored"' : ''}>
     <span class="svc-icon">${c.icon}</span>
