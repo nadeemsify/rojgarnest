@@ -95,7 +95,10 @@ async function loadRailStations() {
 function stationCode(value) {
   const code = String(value).match(/\(([A-Z0-9]{1,5})\)\s*$/i)?.[1]?.toUpperCase();
   if (code && RAIL_STATIONS.some(s => s[0] === code)) return code;
-  const n = norm(value); return RAIL_STATIONS.find(([, name]) => norm(name) === n)?.[0] || null;
+  const n = norm(value);
+  const exact = RAIL_STATIONS.find(([c, name]) => c === String(value).trim().toUpperCase() || norm(name) === n)?.[0];
+  // "patna" likha ho to sabse sahi station (Patna Jn) — suggestion list ka pehla
+  return exact || suggestions('rail', value)[0]?.code || null;
 }
 async function searchTrains() {
   const out = $('railOut');
@@ -395,7 +398,7 @@ root.addEventListener('keydown', e => {
   } else if (e.key === 'Enter' && items[cur]) { e.preventDefault(); pickSug(e.target.id, items[cur].dataset.sug); }
   else if (e.key === 'Escape') box.hidden = true;
 });
-document.addEventListener('click', e => { if (!e.target.closest('.mx-cell')) document.querySelectorAll('.sug').forEach(b => { b.hidden = true; }); });
+document.addEventListener?.('click', e => { if (!e.target.closest('.mx-cell')) document.querySelectorAll('.sug').forEach(b => { b.hidden = true; }); });
 
 // ---------------- Events ----------------
 let rTimer;

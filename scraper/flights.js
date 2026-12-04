@@ -123,7 +123,12 @@ const flightNo = cs => { const a = AIRLINES[cs.slice(0, 3)]; return a ? a[1] + '
 export async function scrapeFlights() {
   // ---- 1) Routes + airports ----
   let routes = {}, airportsAll = {};
-  try {
+  // Route database din mein 1–2 baar hi badalta hai — 12 ghante se nayi copy ho to dobara download mat karo
+  let cached = null;
+  try { cached = JSON.parse(fs.readFileSync(OUT_ROUTES, 'utf8')); } catch { /* pehli baar */ }
+  const fresh = cached?.updatedAt && Date.now() - Date.parse(cached.updatedAt) < 12 * 3600e3 && Object.values(cached.airports || {}).some(a => Number.isFinite(a.la));
+  if (fresh) { routes = cached.routes; airportsAll = cached.airports; console.log(`✈ Routes: ${Object.keys(routes).length} (cache se)`); }
+  else try {
     const rows = await getGzCsv(ROUTES_URL);
     for (const [cs, , , , codes] of rows.slice(1)) {
       if (codes && codes.split('-').some(isIndia)) routes[cs] = codes;
@@ -180,7 +185,7 @@ export async function scrapeFlights() {
   // Search sirf asli flight number wale callsign par (IGO2769 = 6E 2769). "AIC1KP" jaise
   // alphanumeric callsign flight number nahi hote — unhe route search mein mat dikhao.
   const numbered = Object.fromEntries(Object.entries(routes).filter(([cs]) => NUMBERED.test(cs)));
-  if (Object.keys(routes).length) fs.writeFileSync(OUT_ROUTES, JSON.stringify({ updatedAt: new Date().toISOString(), routes: numbered, airports: pick(routeCodes) }));
+  if (!fresh && Object.keys(routes).length) fs.writeFileSync(OUT_ROUTES, JSON.stringify({ updatedAt: new Date().toISOString(), routes: numbered, airports: pick(routeCodes) }));
   if (ok) updateHistory(samples, routes, airportsAll);
   console.log(`✈ Live: ${live.length} jahaz (${ok}/${CENTERS.length} areas) → ${path.relative(ROOT, OUT_LIVE)}`);
 }

@@ -1,0 +1,34 @@
+# Flight data har 20 minute — har baar Bharat ke upar ud rahe jahaz dekh kar
+# flight-history.json mein "kaunsi flight kis route par, kis samay" jama hota hai.
+# Ek din mein ~70 baar dekhne se lagbhag har rozana flight pakad mein aa jaati hai.
+# Sirf data commit hota hai; site par yeh agle "Update jobs & deploy" run mein publish hota hai.
+name: Flight data sample
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: { group: flight-sample, cancel-in-progress: false }
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scraper/flights.js
+      - name: Flight data commit karein
+        run: |
+          git config user.name "rojgarnest-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/data/flights.json site/data/routes.json site/data/flight-history.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update flight data [local-data]"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0; sleep 10; done
+          exit 1
