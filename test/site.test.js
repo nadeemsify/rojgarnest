@@ -197,8 +197,14 @@ test('category and qualification filters render as accessible working cards', ()
   assert.match(app, /aria-pressed=/);
   assert.match(app, /tagRows[\s\S]*addEventListener\('click'[\s\S]*dataset\.tk/);
   assert.match(app, /aria-pressed[\s\S]*filter-card-icon[\s\S]*category-icons\.svg/);
-  assert.match(app, /startFilterCarousels[\s\S]*setTimeout\(step, 3000\)[\s\S]*duration = 1600/);
+  assert.match(app, /startFilterCarousels[\s\S]*setTimeout\(step, 2000\)[\s\S]*duration = 1600/);
+  assert.match(app, /renderTabs\(\)[\s\S]*requestAnimationFrame\(hsRefresh\)/);
+  assert.match(app, /tag-section:not\(\.qualification-section\)/);
+  assert.match(app, /filter-card-pinned[\s\S]*filter-card-grid/);
+  assert.match(app, /markCentered[\s\S]*is-centered/);
   assert.match(app, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.qualification-section \.filter-card\s*\{[^}]*flex-basis: auto;[^}]*min-height: 38px/);
+  assert.match(css, /@keyframes categoryFlash/);
   assert.match(css, /\.filter-card\s*\{/);
   assert.match(css, /\.tone-blue\s*\{/);
 });
