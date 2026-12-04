@@ -45,8 +45,9 @@ const root = $('travelRoot');
 const today = new Date().toISOString().slice(0, 10);
 const Q = new URLSearchParams(location.search);
 const S = { airline: '', rFrom: Q.get('from') || '', rTo: Q.get('to') || '', railFrom: Q.get('from') || '', railTo: Q.get('to') || '', date: Q.get('date') || today, returnDate: Q.get('return') || '', trip: Q.get('trip') === 'round' ? 'round' : 'one', travellers: '1 Economy', railClass: 'ALL', quota: 'GN', shown: 30 };
-let FLIGHTS = { live: [], airports: {}, airlines: {} }, ROUTES = null;
+let FLIGHTS = { live: [], airports: {}, airlines: {} }, ROUTES = null, HIST = { flights: {} };
 let RAIL_STATIONS = null;
+const RAIL = { journeys: null, f: {} };
 
 function $(id) { return document.getElementById(id); }
 const lang = () => document.documentElement.lang === 'en' ? 'en' : 'hi';
@@ -66,16 +67,16 @@ const disclaimer = () => `<p class="travel-disclaimer">ℹ️ ${esc(t('disclaime
 function renderRailway() {
   root.innerHTML = `<section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="रेलवे इंक्वायरी" data-title-en="Railway Enquiry">🚆 ${esc(t('railSearchT'))}</h1></div>
     ${tripPicker()}
-    <div class="route-form rail-route-form">
-      <label><span>${esc(t('railFrom'))}</span><input id="railFrom" list="railStations" autocomplete="off" placeholder="${esc(t('railFrom'))}"></label>
+    <div class="mx-form rail-form">
+      <label class="mx-cell"><span>${esc(t('railFrom'))}</span><input id="railFrom" list="railStations" autocomplete="off" placeholder="New Delhi"></label>
       <button class="route-swap" id="railSwap" aria-label="Swap">⇄</button>
-      <label><span>${esc(t('railTo'))}</span><input id="railTo" list="railStations" autocomplete="off" placeholder="${esc(t('railTo'))}"></label>
-      <label><span>${esc(t('journeyDate'))}</span><input id="railDate" type="date" min="${today}" value="${S.date}"></label>
-      <label class="return-field" ${S.trip === 'round' ? '' : 'hidden'}><span>${esc(t('returnDate'))}</span><input id="railReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"></label>
-      <label><span>${esc(t('railClass'))}</span><select id="railClass"><option value="ALL">All Classes</option><option>SL</option><option>3A</option><option>2A</option><option>1A</option></select></label>
-      <label><span>${esc(t('quota'))}</span><select id="railQuota"><option value="GN">General</option><option value="TQ">Tatkal</option></select></label>
-      <button class="more" id="railSearch">${esc(t('search'))}</button>
-    </div><datalist id="railStations"></datalist><div id="railOut"></div>
+      <label class="mx-cell"><span>${esc(t('railTo'))}</span><input id="railTo" list="railStations" autocomplete="off" placeholder="Patna Jn"></label>
+      <label class="mx-cell"><span>${esc(t('journeyDate'))}</span><input id="railDate" type="date" min="${today}" value="${S.date}"><small>${esc(weekday(S.date))}</small></label>
+      ${S.trip === 'round' ? `<label class="mx-cell"><span>${esc(t('returnDate'))}</span><input id="railReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"><small>${esc(weekday(S.returnDate))}</small></label>` : ''}
+      <label class="mx-cell"><span>${esc(t('railClass'))}</span><select id="railClass"><option value="ALL">All Classes</option><option>SL</option><option>3A</option><option>2A</option><option>1A</option></select></label>
+      <label class="mx-cell"><span>${esc(t('quota'))}</span><select id="railQuota"><option value="GN">General</option><option value="TQ">Tatkal</option></select></label>
+    </div>
+    <button class="mx-search" id="railSearch">${esc(t('search'))}</button><datalist id="railStations"></datalist><div id="railOut"></div>
     ${portalLinks('rail', '')}<p><a class="chip-clear" href="${inquiryUrl('Rail', S.railFrom, S.railTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
   </section>` + links(t('railT'), RAIL_LINKS, t('railNote')) +
     `<p><a class="chip-clear" href="./#tab=job&ptag=railway">${t('railJobs')}</a></p>`;
@@ -115,12 +116,67 @@ async function searchTrains() {
       if (!S.returnDate || S.returnDate < S.date) { out.innerHTML = `<div class="empty">${esc(t('returnDate'))}</div>`; return; }
       journeys.push({ from: to, to: from, date: S.returnDate, trains: await getTrains(to, from, S.returnDate) });
     }
-    out.innerHTML = journeys.map(j => j.trains.length ? `<p class="fl-note"><b>${esc(t('railFound')(j.trains.length))}</b> · ${esc(j.from)} → ${esc(j.to)} · ${esc(j.date)}</p><div class="flights">${j.trains.map(f => `<div class="flight train-result">
-      <span class="fl-no"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>
-      <span class="fl-route"><b>${esc(f[6] || from)}</b><small>${esc(f[10])}</small><span class="fl-line"><i>🚆</i></span><b>${esc(f[8] || to)}</b><small>${esc(f[11])}</small></span>
-      <span class="fl-time">${esc(f[12] || '')}<small><a href="https://www.indianrail.gov.in/enquiry/SEAT/SeatAvailability.html?locale=en" target="_blank" rel="noopener noreferrer">${esc(t('seatsFare'))}</a> · <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer">${esc(t('bookIrctc'))}</a></small></span>
-    </div>`).join('')}</div>` : `<div class="empty">${esc(j.from)} → ${esc(j.to)} · ${esc(t('railNone'))}</div>`).join('') + `<p class="credit">${esc(t('railCredit'))}</p>`;
+    RAIL.journeys = journeys.map(j => ({ ...j, trains: j.trains.map(parseTrain) }));
+    renderTrains();
   } catch { out.innerHTML = `<div class="empty">${esc(t('railNone'))}</div>`; }
+}
+
+// eRail row → train object. Class bitmap ka kram eRail ke apne ClassList jaisa hai.
+const CLASS_ORDER = ['1A', '2A', '3A', 'CC', 'FC', 'SL', '2S', '3E', 'GN', 'MC', 'EC', 'EC', 'EV', 'VC', 'VS'];
+const CLASS_NAME = { '1A': 'First AC', '2A': '2 Tier AC', '3A': '3 Tier AC', CC: 'AC Chair Car', FC: 'First Class', SL: 'Sleeper', '2S': 'Second Sitting', '3E': '3 Tier Economy', GN: 'General', MC: 'Multi Class', EC: 'Executive Chair Car', EV: 'Vistadome AC', VC: 'Vistadome Chair Car', VS: 'Vistadome Non-AC' };
+const AC_CLASSES = new Set(['1A', '2A', '3A', 'CC', '3E', 'EC', 'EV', 'VC']);
+const TYPES = ['RAJDHANI', 'SHATABDI', 'VANDE', 'DURONTO', 'TEJAS', 'HUMSAFAR', 'GARIB', 'JAN', 'SUPERFAST', 'MAIL', 'EXPRESS', 'PASS', 'MEMU', 'DEMU'];
+const mins = v => { const [h, m] = String(v || '').split('.'); return h ? +h * 60 + +(m || 0) : null; };
+function parseTrain(f) {
+  const bits = f.find((x, i) => i > 13 && /^[01]{12,}$/.test(x)) || '';
+  const classes = [...new Set([...bits].map((b, i) => b === '1' ? CLASS_ORDER[i] : null).filter(Boolean))];
+  const type = (f.find(x => /^[A-Z_]{3,}$/.test(x) && TYPES.some(k => x.includes(k))) || '').replace(/_/g, ' ');
+  const dep = mins(f[10]), run = mins(f[12]);
+  return { no: f[0], name: f[1], fromCode: f[7], fromName: f[6], toCode: f[9], toName: f[8], dep, arr: mins(f[11]), run, days: /^[01]{7}$/.test(f[13] || '') ? f[13] : '', classes, type, plusDays: dep != null && run != null ? Math.floor((dep + run) / 1440) : 0 };
+}
+const slot = m => m == null ? -1 : Math.floor(m / 360); // 0: 12am-6am, 1: 6am-12pm, 2: 12pm-6pm, 3: 6pm-12am
+function renderTrains() {
+  const out = $('railOut'); if (!out || !RAIL.journeys) return;
+  const hi = lang() === 'hi', F = RAIL.f;
+  const hm = m => m == null ? '' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const span = m => m == null ? '' : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+  const dShort = (d, plus = 0) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + plus); return x.toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' }); };
+  const all = RAIL.journeys[0].trains;
+  const count = fn => all.filter(fn).length;
+  const chip = (key, val, label, n) => `<button class="fx-chip ${F[key] === val ? 'active' : ''}" data-rf="${key}" data-rv="${esc(val)}">${esc(label)} <span>${n}</span></button>`;
+  const slots = hi ? ['रात 12–सुबह 6', 'सुबह 6–दोपहर 12', 'दोपहर 12–शाम 6', 'शाम 6–रात 12'] : ['12am–6am', '6am–12pm', '12pm–6pm', '6pm–12am'];
+  const classList = CLASS_ORDER.filter((c, i, a) => a.indexOf(c) === i && all.some(tr => tr.classes.includes(c)));
+  const types = [...new Set(all.map(tr => tr.type).filter(Boolean))];
+  const fromSt = [...new Set(all.map(tr => tr.fromCode))], toSt = [...new Set(all.map(tr => tr.toCode))];
+  const filters = `<div class="rx-filters">
+    <div class="fx-filters">${chip('ac', '', hi ? 'सभी' : 'All', all.length)}${chip('ac', '1', 'AC', count(tr => tr.classes.some(c => AC_CLASSES.has(c))))}${chip('ac', '0', hi ? 'नॉन-AC' : 'Non-AC', count(tr => tr.classes.some(c => !AC_CLASSES.has(c))))}</div>
+    <div class="fx-filters">${chip('cls', '', hi ? 'सभी क्लास' : 'All classes', all.length)}${classList.map(c => chip('cls', c, `${c} · ${CLASS_NAME[c]}`, count(tr => tr.classes.includes(c)))).join('')}</div>
+    <div class="fx-filters"><b class="rx-lbl">${hi ? 'प्रस्थान' : 'Departure'}</b>${chip('dep', '', hi ? 'कभी भी' : 'Any', all.length)}${slots.map((s, i) => chip('dep', String(i), s, count(tr => slot(tr.dep) === i))).join('')}</div>
+    <div class="fx-filters"><b class="rx-lbl">${hi ? 'पहुँच' : 'Arrival'}</b>${chip('arr', '', hi ? 'कभी भी' : 'Any', all.length)}${slots.map((s, i) => chip('arr', String(i), s, count(tr => slot(tr.arr) === i))).join('')}</div>
+    ${types.length > 1 ? `<div class="fx-filters"><b class="rx-lbl">${hi ? 'ट्रेन प्रकार' : 'Train type'}</b>${chip('type', '', hi ? 'सभी' : 'All', all.length)}${types.map(ty => chip('type', ty, ty.toLowerCase(), count(tr => tr.type === ty))).join('')}</div>` : ''}
+    ${fromSt.length > 1 ? `<div class="fx-filters"><b class="rx-lbl">${hi ? 'कहाँ से' : 'From'}</b>${chip('fs', '', hi ? 'सभी' : 'All', all.length)}${fromSt.map(s => chip('fs', s, `${all.find(tr => tr.fromCode === s).fromName} - ${s}`, count(tr => tr.fromCode === s))).join('')}</div>` : ''}
+    ${toSt.length > 1 ? `<div class="fx-filters"><b class="rx-lbl">${hi ? 'कहाँ तक' : 'To'}</b>${chip('ts', '', hi ? 'सभी' : 'All', all.length)}${toSt.map(s => chip('ts', s, `${all.find(tr => tr.toCode === s).toName} - ${s}`, count(tr => tr.toCode === s))).join('')}</div>` : ''}
+    <div class="fx-sort" role="group">${[['dep', hi ? 'प्रस्थान' : 'Departure'], ['arr', hi ? 'पहुँच' : 'Arrival'], ['run', hi ? 'कम समय' : 'Travel time'], ['name', hi ? 'नाम' : 'Train name']].map(([k, l]) => `<button class="${(F.sort || 'dep') === k ? 'active' : ''}" data-rsort="${k}">${l}</button>`).join('')}</div>
+  </div>`;
+  const pass = tr => (!F.ac || (F.ac === '1' ? tr.classes.some(c => AC_CLASSES.has(c)) : tr.classes.some(c => !AC_CLASSES.has(c)))) &&
+    (!F.cls || tr.classes.includes(F.cls)) && (!F.dep || slot(tr.dep) === +F.dep) && (!F.arr || slot(tr.arr) === +F.arr) &&
+    (!F.type || tr.type === F.type) && (!F.fs || tr.fromCode === F.fs) && (!F.ts || tr.toCode === F.ts);
+  const sorter = { dep: (a, b) => a.dep - b.dep, arr: (a, b) => (a.dep + a.run) - (b.dep + b.run), run: (a, b) => a.run - b.run, name: (a, b) => a.name.localeCompare(b.name) }[F.sort || 'dep'];
+  const card = (tr, date) => `<div class="fx-card train">
+    <div class="fx-legs"><div class="fx-leg">
+      <div class="fx-air"><span class="fx-logo rail"><i>🚆</i></span><div><b>${esc(tr.name)}</b><small>#${esc(tr.no)}${tr.type ? ` · ${esc(tr.type.toLowerCase())}` : ''}</small>${tr.days ? `<small class="fx-days">${'MTWTFSS'.split('').map((d, i) => `<i class="${tr.days[i] === '1' ? 'on' : ''}">${d}</i>`).join('')}</small>` : ''}</div></div>
+      <div class="fx-pt"><b>${esc(hm(tr.dep))}</b><small>${esc(dShort(date))} · ${esc(tr.fromName)} (${esc(tr.fromCode)})</small></div>
+      <div class="fx-mid"><small>${esc(span(tr.run))}</small><span class="fx-line"></span><small><a href="https://erail.in/train-enquiry/${encodeURIComponent(tr.no)}" target="_blank" rel="noopener noreferrer">${hi ? 'रूट देखें' : 'View route'}</a></small></div>
+      <div class="fx-pt end"><b>${esc(hm(tr.arr))}</b><small>${esc(dShort(date, tr.plusDays))} · ${esc(tr.toName)} (${esc(tr.toCode)})</small></div>
+    </div>
+    ${tr.classes.length ? `<div class="rx-classes">${tr.classes.map(c => `<a class="rx-class ${AC_CLASSES.has(c) ? 'ac' : ''}" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer"><b>${esc(c)}</b><small>${esc(CLASS_NAME[c] || c)}</small><small class="rx-check">${hi ? 'सीट और किराया देखें' : 'Check seats & fare'}</small></a>`).join('')}</div>` : ''}</div>
+    <div class="fx-cta"><a class="more" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer">${esc(t('bookIrctc'))} ↗</a><small><a href="https://www.indianrail.gov.in/enquiry/SEAT/SeatAvailability.html?locale=en" target="_blank" rel="noopener noreferrer">${esc(t('seatsFare'))}</a></small></div>
+  </div>`;
+  out.innerHTML = filters + RAIL.journeys.map((j, k) => {
+    const list = j.trains.filter(k === 0 ? pass : () => true).sort(sorter);
+    return list.length ? `<p class="fl-note"><b>${esc(t('railFound')(list.length))}</b> · ${esc(j.from)} → ${esc(j.to)} · ${esc(dShort(j.date))}, ${esc(weekday(j.date))}</p><div class="fx-list">${list.map(tr => card(tr, j.date)).join('')}</div>`
+      : `<div class="empty">${esc(j.from)} → ${esc(j.to)} · ${esc(t('railNone'))}</div>`;
+  }).join('') + `<p class="credit">${esc(t('railCredit'))}</p>`;
 }
 
 // ---------------- Flights ----------------
@@ -145,7 +201,13 @@ function flightRow(f) {
   </div>`;
 }
 async function loadRoutes() {
-  if (!ROUTES) { try { ROUTES = await (await fetch('data/routes.json', { cache: 'no-cache' })).json(); } catch { ROUTES = { routes: {}, airports: {} }; } }
+  if (!ROUTES) {
+    const [routes, hist] = await Promise.all([
+      fetch('data/routes.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ routes: {}, airports: {} })),
+      fetch('data/flight-history.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ flights: {} })),
+    ]);
+    ROUTES = routes; HIST = hist;
+  }
   return ROUTES;
 }
 function findAirports(q) {
@@ -160,8 +222,8 @@ function findAirports(q) {
   const nameRe = new RegExp('(^| )' + e + '( |$)'); // airport ka naam: poora shabd ("patna" ≠ "Biju Patnaik")
   return all.filter(([code, a]) => /^V[AEIO]/.test(code) ? (cityRe.test(norm(a.c)) || nameRe.test(norm(a.n))) : norm(a.c) === n).map(([c]) => c);
 }
-function routeResults() {
-  const from = new Set(findAirports(S.rFrom)), to = new Set(findAirports(S.rTo));
+function routeResults(fromQ = S.rFrom, toQ = S.rTo) {
+  const from = new Set(findAirports(fromQ)), to = new Set(findAirports(toQ));
   if (!from.size || !to.size) return null;
   const out = [];
   for (const [cs, r] of Object.entries(ROUTES.routes)) {
@@ -171,12 +233,38 @@ function routeResults() {
   }
   return out.sort((a, b) => Number(b.direct) - Number(a.direct) || a.cs.localeCompare(b.cs));
 }
-function routeRow(result) {
-  const stops = result.legs.slice(1, -1).map(apCity).filter(Boolean);
-  return `<div class="flight route-result">
-    <span class="fl-no"><b>${esc(flightNoOf(result.cs))}</b><small>${esc(airlineOf(result.cs))}</small></span>
-    <span class="fl-route"><b>${esc(apCity(result.legs[0]))}</b><span class="fl-line"><i>✈</i></span><b>${esc(apCity(result.legs.at(-1)))}</b></span>
-    <span class="fl-time">${stops.length ? `${stops.length} stop${stops.length > 1 ? 's' : ''}` : (lang() === 'hi' ? 'सीधी' : 'Direct')}<small>${stops.length ? esc(stops.join(' · ')) : `${esc(apIata(result.legs[0]))} → ${esc(apIata(result.legs.at(-1)))}`}</small></span>
+// ---- Result cards (travel portal jaisa: logo · samay · avadhi · samay · button) ----
+const iataOf = cs => FLIGHTS.airlines?.[cs.slice(0, 3)]?.[1] || '';
+const hhmm = m => m == null ? '' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const dur = m => m ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : '';
+const daysAgo = d => Math.max(0, Math.round((Date.parse(today) - Date.parse(d)) / 864e5));
+const logo = cs => {
+  const code = iataOf(cs);
+  // Airline ka asli logo (IATA code se); na mile to code wala rangeen badge
+  return code ? `<span class="fx-logo"><img src="https://pics.avs.io/80/80/${encodeURIComponent(code)}.png" alt="" width="40" height="40" referrerpolicy="no-referrer" onerror="this.remove()"><i>${esc(code)}</i></span>`
+    : `<span class="fx-logo"><i>✈</i></span>`;
+};
+const fareUrl = (r, date) => `https://www.google.com/travel/flights?q=${encodeURIComponent(`${flightNoOf(r.cs)} ${apIata(r.legs[0])} to ${apIata(r.legs.at(-1))} on ${date}`)}`;
+// Ek flight ki line: logo/airline · jaane ka samay · avadhi + Non-stop · pahunchne ka samay
+function legRow(r, date) {
+  const h = r.hist, stops = r.legs.slice(1, -1).map(apCity).filter(Boolean);
+  const hi = lang() === 'hi';
+  const dShort = d => new Date(`${d}T12:00:00`).toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' });
+  const pt = (code, time, cls) => `<div class="fx-pt ${cls}"><b>${time ? `~${esc(time)}` : esc(apIata(code))}</b><small>${esc(apIata(code))} · ${esc(dShort(date))}</small></div>`;
+  return `<div class="fx-leg">
+    <div class="fx-air">${logo(r.cs)}<div><b>${esc(airlineOf(r.cs))}</b><small>${esc(flightNoOf(r.cs))}</small></div></div>
+    ${pt(r.legs[0], r.direct ? hhmm(h?.t) : '', '')}
+    <div class="fx-mid"><small>${r.direct && h?.mins ? `~${dur(h.mins)}` : '&nbsp;'}</small><span class="fx-line"></span><small class="${stops.length ? '' : 'direct'}">${stops.length ? `${stops.length} stop · ${esc(stops.join(', '))}` : (hi ? 'नॉन-स्टॉप' : 'Non-stop')}</small></div>
+    ${pt(r.legs.at(-1), r.direct ? hhmm(h?.a) : '', 'end')}
+  </div>`;
+}
+function flightCard(pair) {
+  const [out, back] = pair;
+  const hi = lang() === 'hi';
+  const q = `${flightNoOf(out.cs)} ${apIata(out.legs[0])} to ${apIata(out.legs.at(-1))} on ${S.date}${back ? ` returning ${S.returnDate} ${flightNoOf(back.cs)}` : ''}`;
+  return `<div class="fx-card confirmed">
+    <div class="fx-legs">${legRow(out, S.date)}${back ? legRow(back, S.returnDate) : ''}</div>
+    <div class="fx-cta"><a class="more" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights?q=${encodeURIComponent(q)}">${hi ? 'किराया देखें' : 'View prices'} ↗</a></div>
   </div>`;
 }
 function renderRouteBox() {
@@ -185,16 +273,52 @@ function renderRouteBox() {
   if (!ROUTES) { box.innerHTML = '<div class="skel" style="height:70px"></div>'; loadRoutes().then(renderRouteBox); return; }
   const from = findAirports(S.rFrom), to = findAirports(S.rTo);
   if (!from.length || !to.length) { box.innerHTML = `<div class="empty">${t('rNoCity')}</div>`; return; }
-  const results = routeResults() || [];
-  if (!results.length) { box.innerHTML = `<div class="empty">${esc(t('rNone'))}</div>`; return; }
-  const returnPart = S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : '';
-  const query = encodeURIComponent(`Flights from ${S.rFrom} to ${S.rTo} on ${S.date}${returnPart} for ${S.travellers}`);
-  const visible = results.slice(0, 150);
-  box.innerHTML = `<p class="fl-note"><b>${esc(t('rFound')(results.length))}</b> · ${esc(S.date)}${S.trip === 'round' && S.returnDate ? ` → ${esc(S.returnDate)}` : ''}</p>
-    <p class="fl-note">${esc(t('flightScheduleNote'))}</p>
-    <div class="flights">${visible.map(routeRow).join('')}</div>
-    ${results.length > visible.length ? `<p class="fl-note">${esc(t('more')(results.length - visible.length))}</p>` : ''}
-    <p><a class="more" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights?q=${query}">${esc(t('seatsFare'))}</a> <a class="chip-clear" target="_blank" rel="noopener noreferrer" href="https://www.air.irctc.co.in/">IRCTC Air</a></p>`;
+  const hi = lang() === 'hi';
+  // Sirf wahi flight jo is route par abhi chal rahi hai (purane/band records nahi)
+  const live = (a, b) => (routeResults(a, b) || []).map(r => {
+    const h = HIST.flights?.[r.cs];
+    return { ...r, hist: h && h.n > 0 && h.r === ROUTES.routes[r.cs] && daysAgo(h.last) <= 21 ? h : null };
+  }).filter(r => r.hist);
+  const round = S.trip === 'round' && S.returnDate;
+  const back = round ? live(S.rTo, S.rFrom) : [];
+  const all = live(S.rFrom, S.rTo).filter(r => !round || back.length);
+  const searchAll = `<p><a class="more" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${apIata(from[0])} to ${apIata(to[0])} on ${S.date}${S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : ''} for ${S.travellers}`)}">${esc(t('seatsFare'))}</a> <a class="chip-clear" target="_blank" rel="noopener noreferrer" href="https://www.air.irctc.co.in/">IRCTC Air</a></p>`;
+  if (!all.length) { box.innerHTML = `<div class="empty">${esc(t('rNone'))}</div>${searchAll}`; return; }
+  const airlines = [...new Set(all.map(r => r.cs.slice(0, 3)))];
+  const list = all.filter(r => (!S.airline || r.cs.slice(0, 3) === S.airline) && (!S.direct || r.direct) && (!S.dslot || slot(r.hist?.t) === +S.dslot));
+  const slots = hi ? ['रात 12–सुबह 6', 'सुबह 6–दोपहर 12', 'दोपहर 12–शाम 6', 'शाम 6–रात 12'] : ['Before 6am', '6am–12pm', '12pm–6pm', 'After 6pm'];
+  const slotChips = `<div class="fx-filters"><b class="rx-lbl">${hi ? 'प्रस्थान' : 'Departure'}</b><button class="fx-chip ${!S.dslot ? 'active' : ''}" data-dslot="">${hi ? 'कभी भी' : 'Any'} <span>${all.length}</span></button>${slots.map((s, i) => `<button class="fx-chip ${S.dslot === String(i) ? 'active' : ''}" data-dslot="${i}">${s} <span>${all.filter(r => slot(r.hist?.t) === i).length}</span></button>`).join('')}</div>`;
+  const byTime = (a, b) => (a.hist?.t ?? 9999) - (b.hist?.t ?? 9999) || Number(b.direct) - Number(a.direct);
+  const byDur = (a, b) => (a.hist?.mins ?? 9999) - (b.hist?.mins ?? 9999) || byTime(a, b);
+  const confirmed = list.sort(S.sort === 'dur' ? byDur : byTime);
+  // Round trip: wapsi mein pehle usi airline ki flight, na ho to koi bhi
+  const backSorted = [...back].sort(byTime);
+  const pairs = confirmed.map(o => [o, round ? (backSorted.find(b => b.cs.slice(0, 3) === o.cs.slice(0, 3)) || backSorted[0]) : null]);
+  const nonstop = all.filter(r => r.direct).length;
+  const chips = `<div class="fx-filters"><button class="fx-chip ${!S.direct ? 'active' : ''}" data-direct="">${hi ? 'कोई भी' : 'Any stops'} <span>${all.length}</span></button><button class="fx-chip ${S.direct ? 'active' : ''}" data-direct="1">${hi ? 'नॉन-स्टॉप' : 'Non-stop'} <span>${nonstop}</span></button></div>
+  <div class="fx-filters"><button class="fx-chip ${!S.airline ? 'active' : ''}" data-al="">${esc(t('allAirlines'))} <span>${all.length}</span></button>${airlines.map(al => {
+    const one = all.find(r => r.cs.startsWith(al));
+    return `<button class="fx-chip ${S.airline === al ? 'active' : ''}" data-al="${esc(al)}">${logo(one.cs)}${esc(airlineOf(one.cs))} <span>${all.filter(r => r.cs.startsWith(al)).length}</span></button>`;
+  }).join('')}</div>
+  <div class="fx-sort" role="group"><button class="${S.sort !== 'dur' ? 'active' : ''}" data-sort="time">${hi ? 'जल्दी उड़ान' : 'Departure'}</button><button class="${S.sort === 'dur' ? 'active' : ''}" data-sort="dur">${hi ? 'कम समय' : 'Fastest'}</button></div>`;
+  const head = `<p class="fl-note"><b>${apIata(from[0])} → ${apIata(to[0])}</b> · ${esc(S.date)}${S.trip === 'round' && S.returnDate ? ` → ${esc(S.returnDate)}` : ''} · ${hi ? `${confirmed.length} फ़्लाइट इस रूट पर चल रही हैं` : `${confirmed.length} flights operating on this route`}</p>`;
+  const note = `<p class="fl-note">${hi ? '~ लगा समय अनुमानित है। पक्का समय, सीट और किराया “किराया देखें” पर जाँचें।' : '~ times are approximate. Confirm exact time, seats and fare via “Check fare”.'}</p>`;
+  box.innerHTML = head + chips + slotChips + note + `<div class="fx-list">${pairs.map(flightCard).join('')}</div>` + searchAll;
+  fillSubs();
+}
+function weekday(d) {
+  if (!d) return '';
+  return new Date(`${d}T12:00:00`).toLocaleDateString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long' });
+}
+// From/To ke neeche "DEL, Indira Gandhi International Airport" jaisa
+function fillSubs() {
+  if (!ROUTES) return;
+  for (const [id, q] of [['rFromSub', S.rFrom], ['rToSub', S.rTo]]) {
+    const el = $(id); if (!el) continue;
+    const code = findAirports(q)[0];
+    el.textContent = code ? `${apIata(code)}, ${apInfo(code)?.n || apCity(code)}` : ' ';
+  }
+  if ($('flightDateSub')) $('flightDateSub').textContent = weekday(S.date);
 }
 function tripPicker() {
   return `<div class="trip-picker" role="radiogroup" aria-label="Journey type"><label><input type="radio" name="trip" value="one" ${S.trip === 'one' ? 'checked' : ''}> ${esc(t('oneWay'))}</label><label><input type="radio" name="trip" value="round" ${S.trip === 'round' ? 'checked' : ''}> ${esc(t('roundTrip'))}</label></div>`;
@@ -203,15 +327,15 @@ function renderFlights() {
   root.innerHTML = `
     <section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="फ़्लाइट इंक्वायरी" data-title-en="Flight Enquiry">✈️ ${esc(t('rTitle'))}</h1></div>
       ${tripPicker()}
-      <div class="route-form">
-        <label><span>${esc(t('railFrom'))}</span><input id="rFrom" type="text" autocomplete="off" placeholder="${esc(t('rFromPh'))}" value="${esc(S.rFrom)}"></label>
+      <div class="mx-form">
+        <label class="mx-cell"><span>${esc(t('railFrom'))}</span><input id="rFrom" type="text" autocomplete="off" placeholder="Delhi" value="${esc(S.rFrom)}"><small id="rFromSub">&nbsp;</small></label>
         <button class="route-swap" id="rSwap" aria-label="Swap">⇄</button>
-        <label><span>${esc(t('railTo'))}</span><input id="rTo" type="text" autocomplete="off" placeholder="${esc(t('rToPh'))}" value="${esc(S.rTo)}"></label>
-        <label><span>${esc(t('journeyDate'))}</span><input id="flightDate" type="date" min="${today}" value="${S.date}"></label>
-        <label class="return-field" ${S.trip === 'round' ? '' : 'hidden'}><span>${esc(t('returnDate'))}</span><input id="flightReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"></label>
-        <label><span>${esc(t('travellers'))}</span><select id="flightTravellers"><option>1 Economy</option><option>2 Economy</option><option>1 Premium Economy</option><option>1 Business</option></select></label>
-        <button class="more" id="flightSearch">${esc(t('search'))}</button>
+        <label class="mx-cell"><span>${esc(t('railTo'))}</span><input id="rTo" type="text" autocomplete="off" placeholder="Mumbai" value="${esc(S.rTo)}"><small id="rToSub">&nbsp;</small></label>
+        <label class="mx-cell"><span>${esc(t('journeyDate'))}</span><input id="flightDate" type="date" min="${today}" value="${S.date}"><small id="flightDateSub">${esc(weekday(S.date))}</small></label>
+        <label class="mx-cell"><span>${esc(t('returnDate'))}</span>${S.trip === 'round' ? `<input id="flightReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"><small>${esc(weekday(S.returnDate))}</small>` : `<small class="mx-tap" data-round="1">${lang() === 'hi' ? 'वापसी की तारीख जोड़ें' : 'Tap to add a return date'}</small>`}</label>
+        <label class="mx-cell"><span>${esc(t('travellers'))}</span><select id="flightTravellers">${['1 Economy', '2 Economy', '1 Premium Economy', '1 Business'].map(v => `<option ${S.travellers === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       </div>
+      <button class="mx-search" id="flightSearch">${esc(t('search'))}</button>
       <div id="routeOut"></div>
       ${portalLinks('flight', `Flights from ${S.rFrom} to ${S.rTo} on ${S.date}${S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : ''}`)}
       <p><a class="chip-clear" href="${inquiryUrl('Flight', S.rFrom, S.rTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
@@ -237,7 +361,13 @@ root.addEventListener('click', e => {
   if (e.target.id === 'railSwap') { const a = $('railFrom').value; $('railFrom').value = $('railTo').value; $('railTo').value = a; return; }
   if (e.target.id === 'rSwap') { [S.rFrom, S.rTo] = [S.rTo, S.rFrom]; $('rFrom').value = S.rFrom; $('rTo').value = S.rTo; renderRouteBox(); return; }
   if (e.target.id === 'flightSearch') { S.rFrom = $('rFrom').value; S.rTo = $('rTo').value; renderRouteBox(); return; }
-  const al = e.target.closest('[data-al]'); if (al) { S.airline = al.dataset.al; S.shown = 30; render(); return; }
+  const al = e.target.closest('[data-al]'); if (al) { S.airline = al.dataset.al; S.shown = 30; renderRouteBox(); return; }
+  const so = e.target.closest('[data-sort]'); if (so) { S.sort = so.dataset.sort; renderRouteBox(); return; }
+  const ds = e.target.closest('[data-dslot]'); if (ds) { S.dslot = ds.dataset.dslot; renderRouteBox(); return; }
+  const rf = e.target.closest('[data-rf]'); if (rf) { RAIL.f[rf.dataset.rf] = rf.dataset.rv; renderTrains(); return; }
+  const rs = e.target.closest('[data-rsort]'); if (rs) { RAIL.f.sort = rs.dataset.rsort; renderTrains(); return; }
+  if (e.target.closest('[data-round]')) { S.trip = 'round'; render(); return; }
+  const di = e.target.closest('[data-direct]'); if (di) { S.direct = !!di.dataset.direct; renderRouteBox(); return; }
   if (e.target.closest('[data-more]')) { S.shown += 30; render(); }
 });
 const render = () => PAGE === 'railway' ? renderRailway() : renderFlights();
