@@ -112,7 +112,6 @@ const FOOTER_LINKS = [
   { href: 'disclaimer.html', hi: 'अस्वीकरण', en: 'Disclaimer' },
   { href: 'terms.html', hi: 'नियम और शर्तें', en: 'Terms and Conditions' },
   { href: 'privacy.html', hi: 'गोपनीयता नीति', en: 'Privacy Policy' },
-  { href: 'editorial-policy.html', hi: 'संपादकीय नीति', en: 'Editorial Policy' },
   { href: 'contact.html', hi: 'संपर्क करें', en: 'Contact Us' },
   { href: 'advertise.html', hi: 'विज्ञापन दें', en: 'Advertise with us' },
   { href: 'sitemap.html', hi: 'साइटमैप', en: 'Sitemap' },
