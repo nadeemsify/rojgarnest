@@ -441,7 +441,7 @@ function renderTagRows() {
     </button>`;
     const cards = keys.map((k, i) => card(k, defs[k][S.lang], counts[k] || 0, `tone-${tone(i)}`, S[key] === k)).join('');
     const controls = which === 'q'
-      ? `<div class="filter-card-grid" data-filter-grid="${key}">${card('', t('all'), 0, 'tone-all', !S[key])}${cards}</div>`
+      ? `<div class="hs qualification-hs"><button class="hs-btn l" aria-label="${S.lang === 'hi' ? 'योग्यता बाएँ स्क्रॉल करें' : 'Scroll qualifications left'}">‹</button><div class="filter-card-grid hs-track" data-filter-grid="${key}">${card('', t('all'), 0, 'tone-all', !S[key])}${cards}</div><button class="hs-btn r" aria-label="${S.lang === 'hi' ? 'योग्यता दाएँ स्क्रॉल करें' : 'Scroll qualifications right'}">›</button></div>`
       : `<div class="filter-card-row"><div class="filter-card-pinned">${card('', S.lang === 'hi' ? 'सभी नौकरियाँ' : 'All Jobs', 0, 'tone-all', !S[key])}</div><div class="filter-card-grid" data-filter-grid="${key}">${cards}</div></div>`;
     return `<section class="tag-section ${which === 'q' ? 'qualification-section' : ''}" aria-label="${esc(label)}">
       <h2 class="tag-section-title">${esc(label)}</h2>${controls}
@@ -449,7 +449,7 @@ function renderTagRows() {
   };
   box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
     (S.qtag ? `<div class="qual-note">ℹ️ ${esc(t('qualNote'))}</div>` : '');
-  requestAnimationFrame(startFilterCarousels);
+  requestAnimationFrame(() => { startFilterCarousels(); hsRefresh(); });
 }
 
 // ---------------- Horizontal scroll (chips / tabs): mouse wheel, drag, arrows ----------------

@@ -201,6 +201,7 @@ test('category and qualification filters render as accessible working cards', ()
   assert.match(app, /renderTabs\(\)[\s\S]*requestAnimationFrame\(hsRefresh\)/);
   assert.match(app, /tag-section:not\(\.qualification-section\)/);
   assert.match(app, /filter-card-pinned[\s\S]*filter-card-grid/);
+  assert.match(app, /qualification-hs[\s\S]*hs-btn l[\s\S]*hs-track[\s\S]*hs-btn r/);
   assert.match(app, /markCentered[\s\S]*is-centered/);
   assert.match(app, /prefers-reduced-motion: reduce/);
   assert.match(css, /\.qualification-section \.filter-card\s*\{[^}]*flex-basis: auto;[^}]*min-height: 38px/);
