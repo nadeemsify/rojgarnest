@@ -48,7 +48,7 @@ const T = {
     qNotice: '📄 आधिकारिक सूचना', qApply: '✅ आवेदन करें', qAdmit: '🎫 एडमिट कार्ड खोलें', qResult: '🏆 रिजल्ट खोलें', qAnswer: '🔑 आंसर की खोलें', qOfficial: '🔗 आधिकारिक साइट',
   },
   en: {
-    alerts: 'Alerts', heroTitle: 'Every <span class="grad">government & private job</span>, in one place',
+    alerts: 'Alerts', heroTitle: 'Every <span class="grad">Government & Private Job</span>, in one place',
     heroSub: 'New recruitments, admit cards, results and answer keys from the Central Government, your state and top companies — straight from official websites.',
     search: 'Search: SSC, police, engineer, Bihar, Amazon...', searchBtn: 'Search',
     updated: d => `Live data · Updated: ${d}`,
@@ -417,6 +417,18 @@ function startFilterCarousels() {
     });
   });
 }
+// Category (exam / post / group) ab dropdown mein — har option ke aage ginti
+function renderCatSelect(filtered) {
+  const sel = $('fCat'); if (!sel) return;
+  const pool = filtered(S.tab, false, 'p');
+  const counts = {};
+  pool.forEach(i => (i.tags || []).forEach(tg => { if (TAGS.post[tg]) counts[tg] = (counts[tg] || 0) + 1; }));
+  const keys = Object.keys(TAGS.post).filter(k => counts[k] || S.ptag === k);
+  sel.innerHTML = `<option value="">${S.lang === 'hi' ? '🗂️ सभी श्रेणियाँ' : '🗂️ All categories'}</option>` +
+    keys.map(k => `<option value="${k}">${esc(TAGS.post[k][S.lang])} (${counts[k] || 0})</option>`).join('');
+  sel.value = S.ptag || '';
+  sel.parentElement.style.display = S.tab === 'portals' || S.tab === 'material' ? 'none' : '';
+}
 // Category (exam/post/group) aur qualification ke cards — har card par live ginti
 function renderTagRows() {
   const box = $('tagRows');
@@ -456,6 +468,7 @@ function renderTagRows() {
       <h2 class="tag-section-title">${esc(label)}</h2>${controls}
     </section>`;
   };
+  renderCatSelect(filtered);
   box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
     (S.qtag ? `<div class="qual-note">ℹ️ ${esc(t('qualNote'))}</div>` : '');
   requestAnimationFrame(() => { startFilterCarousels(); hsRefresh(); });
@@ -838,6 +851,7 @@ $('fLevel').addEventListener('click', e => {
   S.level = b.dataset.v; resetPaging();
   $('fLevel').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); moveSegPill($('fLevel')); render();
 });
+$('fCat')?.addEventListener('change', e => { S.ptag = e.target.value; resetPaging(); render(); });
 $('clear').addEventListener('click', () => {
   Object.assign(S, { st: '', level: '', org: '', q: '', ptag: '', qtag: '', searchAll: false, dist: '' }); $('q').value = ''; $('fState').value = ''; resetPaging(); applyText(); render();
 });
