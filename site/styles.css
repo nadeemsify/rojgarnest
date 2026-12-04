@@ -751,3 +751,5 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .svc.bus { background: linear-gradient(135deg, #b45309, #f59e0b); }
 .svc.visa { background: linear-gradient(135deg, #3730a3, #6366f1); }
 .eizy-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0 4px; }
+.svc.svisa { background: linear-gradient(135deg, #065f46, #10b981); }
+.adm-visa { margin: 4px 0 16px; max-width: 420px; }

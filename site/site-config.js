@@ -23,8 +23,16 @@ const EIZY_REF = 'utm_source=rojgarnest&utm_medium=referral&ref=rojgarnest';
 const EIZY_SERVICES = [
   { href: `https://www.eizytrips.com/hotel?${EIZY_REF}&utm_campaign=rojgarnest_hotels`, cls: 'hotel', icon: '🏨', hi: ['होटल बुकिंग', 'देश-विदेश के होटल · EizyTrips पर'], en: ['Hotel Booking', 'Hotels in India & abroad · on EizyTrips'] },
   { href: `https://www.eizytrips.com/bus?${EIZY_REF}&utm_campaign=rojgarnest_bus`, cls: 'bus', icon: '🚌', hi: ['बस टिकट', 'शहरों के बीच बस बुकिंग · EizyTrips पर'], en: ['Bus Tickets', 'Intercity bus booking · on EizyTrips'] },
-  { href: `https://www.eizytrips.com/visa?${EIZY_REF}&utm_campaign=rojgarnest_visa`, cls: 'visa', icon: '🛂', hi: ['वीज़ा सेवाएँ', 'टूरिस्ट · बिज़नेस · स्टूडेंट वीज़ा · EizyTrips पर'], en: ['Visa Services', 'Tourist · Business · Student visas · on EizyTrips'] },
+  { href: `https://www.eizytrips.com/visa?${EIZY_REF}&utm_campaign=rojgarnest_visa`, cls: 'visa', icon: '🛂', hi: ['वीज़ा सेवाएँ', 'टूरिस्ट · बिज़नेस · मेडिकल वीज़ा · EizyTrips पर'], en: ['Visa Services', 'Tourist · Business · Medical visas · on EizyTrips'] },
+  { href: `https://www.eizytrips.com/visa?${EIZY_REF}&utm_campaign=rojgarnest_student_visa`, cls: 'svisa', icon: '🎓', hi: ['स्टूडेंट वीज़ा', 'विदेश में पढ़ाई के लिए वीज़ा · EizyTrips पर'], en: ['Student Visa', 'Visa for studying abroad · on EizyTrips'] },
 ];
+// Admissions page ke liye sirf student visa card
+function studentVisaCardHtml() {
+  const s = EIZY_SERVICES.find(x => x.cls === 'svisa');
+  return `<a class="svc ${s.cls}" href="${s.href}" target="_blank" rel="noopener sponsored"><span class="svc-icon">${s.icon}</span>
+    <span class="svc-text"><b><span class="only-hi">${s.hi[0]}</span><span class="only-en">${s.en[0]}</span></b>
+    <small><span class="only-hi">${s.hi[1]}</span><span class="only-en">${s.en[1]}</span></small></span><span class="svc-go">→</span></a>`;
+}
 
 // Home page par bade service cards (Railway / Flights / Study)
 function serviceCardsHtml() {
