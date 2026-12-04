@@ -186,7 +186,7 @@ function renderSiteFooter(el) {
       <p class="only-en fraud-line">⚠️ We charge no recruitment fees and have no agents or employees. Voluntary support, if offered, must use only payment details published on this official website. Report anyone promising a job for money to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
     </div>
     <div class="wrap foot-bar">
-      <div class="foot-left"><div class="copy"><img src="assets/logo-icon-t.webp?v=5" width="256" height="256" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
+      <div class="foot-left"><div class="copy"><img src="assets/logo-icon-t.webp?v=7" width="256" height="256" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>
       <nav class="foot-links" aria-label="Footer">${FOOTER_LINKS.map(l => `<a href="${l.href}"><span class="only-hi">${l.hi}</span><span class="only-en">${l.en}</span></a>`).join('')}</nav></div>
       <div class="visits" data-visits hidden></div>
     </div>`;
