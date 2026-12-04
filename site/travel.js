@@ -250,12 +250,7 @@ const logo = cs => {
   return code ? `<span class="fx-logo"><img src="https://pics.avs.io/80/80/${encodeURIComponent(code)}.png" alt="" width="40" height="40" referrerpolicy="no-referrer" onerror="this.remove()"><i>${esc(code)}</i></span>`
     : `<span class="fx-logo"><i>✈</i></span>`;
 };
-// Booking: hamare travel partner EizyTrips par (RojgarNest tag ke saath — redirect-config.js)
-const eizyPlace = c => `${apCity(c)} (${apIata(c)})${/^V[AEIO]/.test(c) ? ', India' : ''}`;
-function bookUrl(fromC, toC) {
-  const [n, ...cab] = String(S.travellers || '1 Economy').split(' ');
-  return window.EIZY_FLIGHT({ from: eizyPlace(fromC), to: eizyPlace(toC), date: S.date, returnDate: S.trip === 'round' ? S.returnDate : '', adults: +n || 1, cabin: cab.join('') || 'Economy' });
-}
+const fareUrl = q => `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
 // Ek flight ki line: logo/airline · jaane ka samay · avadhi + Non-stop · pahunchne ka samay
 function legRow(r, date) {
   const h = r.hist, stops = r.legs.slice(1, -1).map(apCity).filter(Boolean);
@@ -274,7 +269,7 @@ function flightCard(pair) {
   const hi = lang() === 'hi';
   return `<div class="fx-card confirmed">
     <div class="fx-legs">${legRow(out, S.date)}${back ? legRow(back, S.returnDate) : ''}</div>
-    <div class="fx-cta"><a class="more" target="_blank" rel="noopener sponsored" href="${esc(bookUrl(out.legs[0], out.legs.at(-1)))}">${hi ? 'किराया देखें व बुक करें' : 'View fares & book'} ↗</a></div>
+    <div class="fx-cta"><a class="more" target="_blank" rel="noopener noreferrer" href="${esc(fareUrl(`${flightNoOf(out.cs)} ${apIata(out.legs[0])} to ${apIata(out.legs.at(-1))} on ${S.date}${back ? ` returning ${S.returnDate} ${flightNoOf(back.cs)}` : ''}`))}">${hi ? 'किराया देखें' : 'View prices'} ↗</a></div>
   </div>`;
 }
 function renderRouteBox() {
@@ -292,7 +287,7 @@ function renderRouteBox() {
   const round = S.trip === 'round' && S.returnDate;
   const back = round ? live(S.rTo, S.rFrom) : [];
   const all = live(S.rFrom, S.rTo).filter(r => !round || back.length);
-  const searchAll = `<p><a class="more" target="_blank" rel="noopener sponsored" href="${esc(bookUrl(from[0], to[0]))}">${hi ? 'सभी फ़्लाइट के किराये देखें व बुक करें' : 'See all fares & book'} ↗</a></p><p class="fl-note">${hi ? 'फ़्लाइट बुकिंग हमारे ट्रैवल पार्टनर EizyTrips पर होती है; इससे RojgarNest को कमीशन मिल सकता है।' : 'Flight bookings happen on our travel partner EizyTrips; RojgarNest may earn a commission.'}</p>`;
+  const searchAll = `<p><a class="more" target="_blank" rel="noopener noreferrer" href="${esc(fareUrl(`Flights from ${apIata(from[0])} to ${apIata(to[0])} on ${S.date}${S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : ''} for ${S.travellers}`))}">${esc(t('seatsFare'))}</a> <a class="chip-clear" target="_blank" rel="noopener noreferrer" href="https://www.air.irctc.co.in/">IRCTC Air</a></p>`;
   if (!all.length) { box.innerHTML = `<div class="empty">${esc(t('rNone'))}</div>${searchAll}`; return; }
   const airlines = [...new Set(all.map(r => r.cs.slice(0, 3)))];
   const list = all.filter(r => (!S.airline || r.cs.slice(0, 3) === S.airline) && (!S.direct || r.direct) && (!S.dslot || slot(r.hist?.t) === +S.dslot));
@@ -333,13 +328,6 @@ function fillSubs() {
 function tripPicker() {
   return `<div class="trip-picker" role="radiogroup" aria-label="Journey type"><label><input type="radio" name="trip" value="one" ${S.trip === 'one' ? 'checked' : ''}> ${esc(t('oneWay'))}</label><label><input type="radio" name="trip" value="round" ${S.trip === 'round' ? 'checked' : ''}> ${esc(t('roundTrip'))}</label></div>`;
 }
-// Travel partner EizyTrips ki baaki services (site-config.js ke EIZY_SERVICES se, RojgarNest tag ke saath)
-function partnerServices() {
-  if (typeof EIZY_SERVICES === 'undefined') return '';
-  const hi = lang() === 'hi';
-  return `<section class="group">${head(hi ? '🧳 और ट्रैवल सेवाएँ — EizyTrips पर' : '🧳 More travel services — on EizyTrips', EIZY_SERVICES.length)}
-    <div class="eizy-services">${EIZY_SERVICES.map(s => `<a class="svc ${s.cls}" href="${esc(s.href)}" target="_blank" rel="noopener sponsored"><span class="svc-icon">${s.icon}</span><span class="svc-text"><b>${esc(s[lang()][0])}</b><small>${esc(s[lang()][1])}</small></span><span class="svc-go">→</span></a>`).join('')}</div></section>`;
-}
 function renderFlights() {
   root.innerHTML = `
     <section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="फ़्लाइट इंक्वायरी" data-title-en="Flight Enquiry">✈️ ${esc(t('rTitle'))}</h1></div>
@@ -357,7 +345,6 @@ function renderFlights() {
       ${portalLinks('flight', `Flights from ${S.rFrom} to ${S.rTo} on ${S.date}${S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : ''}`)}
       <p><a class="chip-clear" href="${inquiryUrl('Flight', S.rFrom, S.rTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
     </section>
-    ${partnerServices()}
     ${links(t('airlinesT'), AIRLINE_LINKS, t('fareNote'))}
     ${links(t('airportsT'), AIRPORT_LINKS)}
     ${links(t('travelT'), TRAVEL_LINKS)}`;
