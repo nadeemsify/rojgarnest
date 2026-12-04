@@ -61,7 +61,7 @@ export const SOURCES = [
     org: { en: 'AIIMS Bhubaneswar', hi: 'एम्स भुवनेश्वर' }, site: 'https://aiimsbhubaneswar.nic.in',
     url: 'https://aiimsbhubaneswar.nic.in', include: /wp-content\/uploads.*\.pdf/i, exclude: NOISE },
   { id: 'esic', type: 'html', level: 'central', dept: 'health', locFromTitle: true,
-    org: { en: 'ESIC (Hospitals)', hi: 'कर्मचारी राज्य बीमा निगम (ESIC)' }, site: 'https://www.esic.gov.in/recruitments',
+    org: { en: 'Employees’ State Insurance Corporation (ESIC)', hi: 'कर्मचारी राज्य बीमा निगम (ESIC)' }, site: 'https://www.esic.gov.in/recruitments',
     url: 'https://www.esic.gov.in/recruitments', include: /recruitmentfile/i },
 
   // ------------------------- STUDY MATERIAL -------------------------
@@ -231,7 +231,7 @@ export const SOURCES = [
   // RRB portal directory without duplicating identical notices 21 times.
   { id: 'railway-board', type: 'html', level: 'central', dept: 'railway', locFromTitle: true,
     org: { en: 'Ministry of Railways — Railway Board Vacancies', hi: 'रेल मंत्रालय — रेलवे बोर्ड रिक्तियाँ' }, site: 'https://rb.indianrailways.gov.in/show-irPersonnel/list',
-    url: 'https://rb.indianrailways.gov.in/show-irPersonnel/preview/20', include: /vacancy|deputation|recruit|preview|\.pdf/i, exclude: NOISE, lastDateFromRow: true, limit: 100 },
+    url: 'https://rb.indianrailways.gov.in/show-irPersonnel/preview/20', include: /\.pdf(?:[?\s]|$)/i /* sirf circular PDFs, header/menu links nahi */, exclude: NOISE, lastDateFromRow: true, limit: 100 },
   ...[
     ['nr', 'Northern Railway', 'https://nr.indianrailways.gov.in/offerings/vacancies'],
     ['cr', 'Central Railway', 'https://cr.indianrailways.gov.in/offerings/vacancies'],

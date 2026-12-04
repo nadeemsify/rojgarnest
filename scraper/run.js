@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { fetchText, fetchJSON } from './fetch.js';
-import { extractLinks, classify, findDate } from './parse.js';
+import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
 import { categorize } from './category.js';
 import { tagItem } from './tags.js';
@@ -267,8 +267,14 @@ const keep = it => {
 };
 let items = [...fresh, ...carried].filter(keep);
 
+// Dikhne wala title saaf karo (ID raw title se bani rehti hai, isliye links nahi tootte)
+// aur "application format" jaisi attachments hatao.
+items = items.map(it => ({ ...it, title: displayTitle(it.title) || it.title }))
+  .filter(it => !isAttachmentOnly(it.title));
+
 // Cross-source semantic deduplication. IDs stay stable for existing links, while
 // equivalent listings from mirrors collapse by title + organisation + last date.
+// Saaf title ke baad BECIL jaise "date | size | title" aur "title" wale do card ek ho jaate hain.
 const semanticSeen = new Set();
 items = items.filter(it => {
   const src = SRC.get(it.source);
