@@ -464,8 +464,8 @@ function renderTagRows() {
 // ---------------- Horizontal scroll (chips / tabs): mouse wheel, drag, arrows ----------------
 function hsUpdate(hs) {
   const tr = hs.querySelector('.hs-track'); if (!tr) return;
-  hs.classList.toggle('can-l', tr.scrollLeft > 2);
-  hs.classList.toggle('can-r', tr.scrollLeft + tr.clientWidth < tr.scrollWidth - 2);
+  hs.classList.toggle('can-l', tr.scrollLeft > 8);
+  hs.classList.toggle('can-r', tr.scrollLeft + tr.clientWidth < tr.scrollWidth - 8);
 }
 function hsRefresh() { document.querySelectorAll('.hs').forEach(hsUpdate); }
 // Mouse wheel upar/neeche ghumane par row left/right chalti hai

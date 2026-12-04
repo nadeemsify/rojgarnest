@@ -26,7 +26,7 @@ button { font-family: inherit; cursor: pointer; }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 78px; gap: 12px; }
 .logo { display: flex; align-items: center; text-decoration: none; flex: none; }
 .logo-box { display: inline-flex; align-items: center; padding: 0; background: transparent; transition: transform .3s var(--ease), box-shadow .3s; }
-[data-theme="dark"] .logo-box img { filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.25)); }
+/* Logo transparent hai — dark mode mein alag dark version (safed text) */
 .logo:hover .logo-box { transform: translateY(-1px) scale(1.02); }
 .logo-full { height: 50px; width: auto; display: block; }
 .logo-mini { display: none; height: 38px; width: 38px; }
@@ -550,7 +550,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .adv-ok, .adv-no { padding-left: 22px; }
 .adv-ban{margin:18px 0;padding:14px 16px;border-radius:14px;background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.55);color:inherit;line-height:1.6}
 .adv-ban b{color:#dc2626}
-[data-theme="dark"] .logo-full { content: url(assets/logo-header-dark.webp?v=7); }
+[data-theme="dark"] .logo-full { content: url(assets/logo-header-dark.webp?v=8); }
 /* ---------- Visitor counter (digital) ---------- */
 .visits { display: block; margin-top: 14px; }
 .vc { --vc-glow: #45f3e0; --vc-glow2: #7aa2ff; position: relative; display: inline-block; padding: 14px 16px 16px; border-radius: 20px; color: #dfe8ff;
@@ -796,3 +796,25 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .svc-hs .hs-btn.l { left: -6px; } .svc-hs .hs-btn.r { right: -6px; }
 .svc-hs:not(.can-l) .hs-btn.l, .svc-hs:not(.can-r) .hs-btn.r { opacity: 0; pointer-events: none; }
 @media (max-width: 640px) { .svc-hs .svc { flex-basis: 165px; } .svc-hs .hs-btn { width: 30px; height: 30px; font-size: 18px; } }
+/* Mobile header: icon ki jagah poora logo (naam ke saath); live-status pill chhupao taaki jagah bane */
+@media (max-width: 520px) {
+  .logo-full { display: block; height: 34px; }
+  .logo-mini { display: none; }
+  .nav-live { display: none; }
+}
+@media (max-width: 360px) { .logo-full { height: 28px; } }
+/* Mobile search form (flight + rail): From/To poori chaudai, swap button kinare par, baaki do column */
+@media (max-width: 640px) {
+  .mx-form, .mx-form.rail-form { position: relative; grid-template-columns: 1fr 1fr; }
+  .mx-form > label.mx-cell:nth-of-type(1), .mx-form > label.mx-cell:nth-of-type(2) { grid-column: 1 / -1; border-right: 0; }
+  .mx-form > label.mx-cell:nth-of-type(1) { padding-right: 56px; }
+  .mx-form .route-swap { position: absolute; right: 14px; top: 62px; margin: 0; z-index: 3; }
+  .mx-form:not(.rail-form) > label.mx-cell:last-of-type { grid-column: 1 / -1; }
+  .mx-cell { padding: 10px 14px; }
+  .mx-cell input, .mx-cell select { font-size: 21px; }
+  .mx-cell input[type=date], .mx-cell select { font-size: 16px; }
+  .mx-cell:nth-of-type(even) { border-right: 0; }
+}
+/* Filter chip rows: scroll hota hai, lekin grey scrollbar ki lakeer nahi */
+.fx-filters, .rx-classes { scrollbar-width: none; }
+.fx-filters::-webkit-scrollbar, .rx-classes::-webkit-scrollbar { display: none; }
