@@ -435,7 +435,16 @@ function renderTagRows() {
     const keys = Object.keys(defs).filter(k => counts[k] || S[key] === k);
     if (!keys.length) return '';
     const tone = i => ['blue', 'violet', 'green', 'orange', 'pink', 'cyan'][i % 6];
-    const card = (k, name, n, css, active) => `<button class="filter-card ${css} ${active ? 'active' : ''}" aria-pressed="${active}" data-tk="${key}" data-tv="${k}">
+    // Har category ka apna pakka rang — carousel mein position badle to bhi rang wahi rahe
+    const hues = {
+      upsc: '#b45309', ssc: '#2563eb', bank: '#059669', railway: '#dc2626', police: '#4d7c0f', teacher: '#d97706',
+      hospital: '#e11d48', jr: '#db2777', sr: '#c026d3', clerk: '#7c3aed', jrclerk: '#6d28d9', grpA: '#0369a1',
+      grpB: '#0891b2', grpC: '#0d9488', grpD: '#65a30d', itsec: '#4f46e5', engg: '#ea580c', apprentice: '#ca8a04',
+      q10: '#16a34a', q12: '#0284c7', grad: '#7c3aed', btech: '#ea580c', mtech: '#c2410c', bca: '#4f46e5', bba: '#0d9488',
+      mba: '#9333ea', accounts: '#047857', ca: '#15803d', icwa: '#0f766e', phd: '#be185d', mbbs: '#e11d48',
+      nursing: '#db2777', diploma: '#ca8a04', iti: '#a16207',
+    };
+    const card = (k, name, n, css, active) => `<button class="filter-card ${css} ${active ? 'active' : ''}"${hues[k] ? ` style="--chip-color:${hues[k]}"` : ''} aria-pressed="${active}" data-tk="${key}" data-tv="${k}">
       <svg class="filter-card-icon" aria-hidden="true" focusable="false"><use href="assets/category-icons.svg#${icons[k] || 'all'}"></use></svg>
       <span class="filter-card-copy"><b>${esc(name)}</b>${k ? `<small>${which === 'q' ? n : `${n} ${S.lang === 'hi' ? 'अवसर' : n === 1 ? 'opening' : 'openings'}`}</small>` : which === 'q' ? '' : `<small>${S.lang === 'hi' ? 'सभी देखें' : 'View all'}</small>`}</span>
     </button>`;

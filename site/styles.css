@@ -261,6 +261,16 @@ button { font-family: inherit; cursor: pointer; }
 .qualification-section .filter-card.active small { color: var(--chip-color); background: #fff; }
 .qualification-hs { width: 100%; }
 .qualification-hs .hs-btn { width: 28px; height: 28px; font-size: 18px; color: var(--brand); background: var(--surface); }
+/* Rangeen category cards: halka rangeen gradient, rangeen kinara aur solid rang wala icon */
+.filter-card { border-color: color-mix(in srgb, var(--chip-color) 40%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--chip-color) 18%, var(--surface)), color-mix(in srgb, var(--chip-color) 5%, var(--surface)) 70%); box-shadow: inset 4px 0 0 var(--chip-color), 0 4px 14px color-mix(in srgb, var(--chip-color) 14%, transparent); }
+.filter-card .filter-card-icon { color: #fff; background: linear-gradient(135deg, var(--chip-color), color-mix(in srgb, var(--chip-color) 72%, #111827)); box-shadow: 0 4px 10px color-mix(in srgb, var(--chip-color) 30%, transparent); }
+.filter-card:not(.active) .filter-card-copy small { color: color-mix(in srgb, var(--chip-color) 70%, var(--text)); font-weight: 600; }
+.filter-card:hover { box-shadow: inset 4px 0 0 var(--chip-color), 0 10px 22px color-mix(in srgb, var(--chip-color) 24%, transparent); }
+.filter-card.active .filter-card-icon { color: var(--chip-color); background: #fff; box-shadow: none; }
+.qualification-section .filter-card { box-shadow: inset 3px 0 0 var(--chip-color); }
+.qualification-section .filter-card:not(.active) .filter-card-copy small { color: #fff; background: var(--chip-color); }
+[data-theme="dark"] .filter-card { background: linear-gradient(135deg, color-mix(in srgb, var(--chip-color) 30%, var(--surface)), color-mix(in srgb, var(--chip-color) 10%, var(--surface)) 70%); }
+[data-theme="dark"] .filter-card:not(.active) .filter-card-copy small { color: color-mix(in srgb, var(--chip-color) 45%, #fff); }
 .tone-all { --chip-color: #087ea4; }.tone-blue { --chip-color: #2563eb; }.tone-violet { --chip-color: #7c3aed; }.tone-green { --chip-color: #059669; }.tone-orange { --chip-color: #ea580c; }.tone-pink { --chip-color: #db2777; }.tone-cyan { --chip-color: #0891b2; }
 .qual-note { font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
 @media (max-width: 720px) { .filter-card-grid { gap: 8px; padding-inline: calc(50% - min(36vw, 115px)); mask-image: none; } .filter-card { flex-basis: min(72vw, 230px); min-height: 64px; padding: 9px; } }
