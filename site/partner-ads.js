@@ -1,9 +1,16 @@
-// Partner ribbon ad (home page): Drive India.
+// Partner ribbon ads (home page): EizyTrips aur Drive India.
 // Har ribbon user band kar sakta hai — band karne par us session mein dobara nahi dikhti.
 // Har link par RojgarNest ka tag (utm_source / ref), taaki partner ko pata chale traffic hamare through aaya.
 (function () {
   const TAG = 'utm_source=rojgarnest&utm_medium=referral&ref=rojgarnest';
   const ADS = [
+    {
+      id: 'eizytrips', cls: 'eizy',
+      logo: 'https://www.eizytrips.com/uploads/logo/1789989780_1789989782_c22c6d70b16c773ffd71.png',
+      url: `https://www.eizytrips.com/?${TAG}&utm_campaign=rojgarnest_ribbon`,
+      hi: ['सस्ती फ़्लाइट, होटल, बस और वीज़ा', 'एक ही जगह — EizyTrips पर अभी बुक करें', 'अभी बुक करें'],
+      en: ['Cheap flights, hotels, buses & visas', 'All in one place — book now on EizyTrips', 'Book now'],
+    },
     {
       id: 'drive-india', cls: 'drive',
       logo: 'https://drive-india.com/icons/drive-india-logo.png',
