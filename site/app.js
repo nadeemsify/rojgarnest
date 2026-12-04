@@ -627,12 +627,15 @@ function render() {
   }
   // Teen alag group: rajya sarkar / kendra sarkar / private
   const order = S.st ? ['state', 'central', 'private'] : ['central', 'state', 'private'];
-  $('results').innerHTML = order.map(lv => {
+  // Upar ek jump bar: sarkari, rajya aur PRIVATE jobs seedhe khul jaayein (private neeche chhup na jaye)
+  const jumpCount = lv => list.filter(i => i.level === lv).length;
+  const jump = order.filter(lv => jumpCount(lv)).map(lv => `<a class="jump jump-${lv}" href="#grp-${lv}">${esc(t('groups')[lv] && lv !== 'state' ? t('groups')[lv] : (lv === 'state' ? t('groups').state(stName(S.st)) : ''))} <b>${jumpCount(lv)}</b></a>`).join('');
+  $('results').innerHTML = (jump ? `<nav class="jump-bar" aria-label="Groups">${jump}</nav>` : '') + order.map(lv => {
     const items = list.filter(i => i.level === lv);
     if (!items.length) return '';
     const shown = S.shown[lv] || PAGE;
     const title = lv === 'state' ? t('groups').state(stName(S.st)) : t('groups')[lv];
-    return `<section class="group g-${lv}">
+    return `<section class="group g-${lv}" id="grp-${lv}">
       <div class="group-head"><span class="bar"></span><h2>${esc(title)}</h2><span class="n">${items.length}</span></div>
       <div class="grid">${items.slice(0, shown).map(isPortal ? portalCard : card).join('')}</div>
       ${items.length > shown ? `<button class="more" data-more="${lv}">${t('more')(items.length - shown)}</button>` : ''}
