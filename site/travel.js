@@ -68,15 +68,15 @@ function renderRailway() {
   root.innerHTML = `<section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="रेलवे इंक्वायरी" data-title-en="Railway Enquiry">🚆 ${esc(t('railSearchT'))}</h1></div>
     ${tripPicker()}
     <div class="mx-form rail-form">
-      <label class="mx-cell"><span>${esc(t('railFrom'))}</span><input id="railFrom" list="railStations" autocomplete="off" placeholder="New Delhi"></label>
+      <label class="mx-cell"><span>${esc(t('railFrom'))}</span><input id="railFrom" autocomplete="off" placeholder="New Delhi"></label>
       <button class="route-swap" id="railSwap" aria-label="Swap">⇄</button>
-      <label class="mx-cell"><span>${esc(t('railTo'))}</span><input id="railTo" list="railStations" autocomplete="off" placeholder="Patna Jn"></label>
+      <label class="mx-cell"><span>${esc(t('railTo'))}</span><input id="railTo" autocomplete="off" placeholder="Patna Jn"></label>
       <label class="mx-cell"><span>${esc(t('journeyDate'))}</span><input id="railDate" type="date" min="${today}" value="${S.date}"><small>${esc(weekday(S.date))}</small></label>
       ${S.trip === 'round' ? `<label class="mx-cell"><span>${esc(t('returnDate'))}</span><input id="railReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"><small>${esc(weekday(S.returnDate))}</small></label>` : ''}
       <label class="mx-cell"><span>${esc(t('railClass'))}</span><select id="railClass"><option value="ALL">All Classes</option><option>SL</option><option>3A</option><option>2A</option><option>1A</option></select></label>
       <label class="mx-cell"><span>${esc(t('quota'))}</span><select id="railQuota"><option value="GN">General</option><option value="TQ">Tatkal</option></select></label>
     </div>
-    <button class="mx-search" id="railSearch">${esc(t('search'))}</button><datalist id="railStations"></datalist><div id="railOut"></div>
+    <button class="mx-search" id="railSearch">${esc(t('search'))}</button><div id="railOut"></div>
     ${portalLinks('rail', '')}<p><a class="chip-clear" href="${inquiryUrl('Rail', S.railFrom, S.railTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
   </section>` + links(t('railT'), RAIL_LINKS, t('railNote')) +
     `<p><a class="chip-clear" href="./#tab=job&ptag=railway">${t('railJobs')}</a></p>`;
@@ -211,6 +211,9 @@ async function loadRoutes() {
   return ROUTES;
 }
 function findAirports(q) {
+  // Suggestion se chuna "Delhi (DEL)" — bracket wala IATA code hi airport hai
+  const picked = String(q || '').match(/\(([A-Z]{3})\)/)?.[1];
+  if (picked && ROUTES) { const hit = Object.entries(ROUTES.airports).filter(([, a]) => a.i === picked).map(([c]) => c); if (hit.length) return hit; }
   let n = norm(q); if (!n) return [];
   n = CITY_ALIAS[n] || n;
   const all = Object.entries(ROUTES.airports);
@@ -346,9 +349,58 @@ function renderFlights() {
   renderRouteBox();
 }
 
+// ---------------- Typing suggestions (station / airport naam + code) ----------------
+const SUG_IDS = { railFrom: 'rail', railTo: 'rail', rFrom: 'air', rTo: 'air' };
+function suggestions(kind, q) {
+  const n = norm(q); if (!n) return [];
+  const starts = s => norm(s).split(' ').some(w => w.startsWith(n)) || norm(s).startsWith(n);
+  if (kind === 'rail') {
+    if (!RAIL_STATIONS) return [];
+    const up = q.trim().toUpperCase();
+    return RAIL_STATIONS.map(([code, name]) => ({ code, name, score: code === up ? 0 : code.startsWith(up) ? 1 : norm(name).startsWith(n) ? 2 : starts(name) ? 3 : 9 }))
+      .filter(s => s.score < 9).sort((a, b) => a.score - b.score || a.name.length - b.name.length).slice(0, 8)
+      .map(s => ({ value: `${s.name} (${s.code})`, main: s.name, code: s.code, sub: '' }));
+  }
+  if (!ROUTES) return [];
+  const m = CITY_ALIAS[n] || n, up = q.trim().toUpperCase();
+  return Object.values(ROUTES.airports).filter(a => a.i && /^[A-Z]{3}$/.test(a.i))
+    .map(a => ({ a, score: a.i === up ? 0 : norm(a.c).startsWith(m) ? 1 : starts(a.c) ? 2 : starts(a.n) ? 3 : 9 }))
+    .filter(s => s.score < 9).sort((x, y) => x.score - y.score || (/^V[AEIO]/.test(y.a.code || '') ? 1 : 0))
+    .slice(0, 8).map(({ a }) => ({ value: `${a.c} (${a.i})`, main: a.c, code: a.i, sub: a.n }));
+}
+function showSug(input) {
+  const kind = SUG_IDS[input.id]; if (!kind) return;
+  const cell = input.closest('.mx-cell'); if (!cell) return;
+  let box = cell.querySelector('.sug');
+  if (!box) { box = document.createElement('div'); box.className = 'sug'; box.setAttribute('role', 'listbox'); cell.appendChild(box); }
+  const list = suggestions(kind, input.value);
+  if (kind === 'air' && !ROUTES) loadRoutes().then(() => showSug(input));
+  if (kind === 'rail' && !RAIL_STATIONS) loadRailStations().then(() => showSug(input));
+  box.innerHTML = list.map((s, i) => `<button type="button" class="sug-item ${i === 0 ? 'on' : ''}" data-sug="${esc(s.value)}" data-for="${input.id}"><b>${esc(s.main)}</b><span class="sug-code">${esc(s.code)}</span>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</button>`).join('');
+  box.hidden = !list.length;
+}
+function pickSug(id, value) {
+  const input = $(id); if (!input) return;
+  input.value = value;
+  input.closest('.mx-cell')?.querySelector('.sug')?.setAttribute('hidden', '');
+  if (id === 'rFrom' || id === 'rTo') { S[id] = value; renderRouteBox(); }
+}
+root.addEventListener('keydown', e => {
+  if (!SUG_IDS[e.target.id]) return;
+  const box = e.target.closest('.mx-cell')?.querySelector('.sug'); if (!box || box.hidden) return;
+  const items = [...box.querySelectorAll('.sug-item')]; const cur = items.findIndex(x => x.classList.contains('on'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); const next = (cur + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((x, i) => x.classList.toggle('on', i === next));
+  } else if (e.key === 'Enter' && items[cur]) { e.preventDefault(); pickSug(e.target.id, items[cur].dataset.sug); }
+  else if (e.key === 'Escape') box.hidden = true;
+});
+document.addEventListener('click', e => { if (!e.target.closest('.mx-cell')) document.querySelectorAll('.sug').forEach(b => { b.hidden = true; }); });
+
 // ---------------- Events ----------------
 let rTimer;
 root.addEventListener('input', e => {
+  if (SUG_IDS[e.target.id]) showSug(e.target);
   if (e.target.id === 'flightDate') { S.date = e.target.value || today; renderRouteBox(); return; }
   if (e.target.id === 'flightReturnDate') { S.returnDate = e.target.value; renderRouteBox(); return; }
   if (e.target.id === 'flightTravellers') { S.travellers = e.target.value; renderRouteBox(); return; }
@@ -356,6 +408,7 @@ root.addEventListener('input', e => {
   S[e.target.id] = e.target.value; clearTimeout(rTimer); rTimer = setTimeout(renderRouteBox, 250);
 });
 root.addEventListener('click', e => {
+  const sg = e.target.closest('[data-sug]'); if (sg) { e.preventDefault(); pickSug(sg.dataset.for, sg.dataset.sug); return; }
   if (e.target.name === 'trip') { S.trip = e.target.value; render(); return; }
   if (e.target.id === 'railSearch') { searchTrains(); return; }
   if (e.target.id === 'railSwap') { const a = $('railFrom').value; $('railFrom').value = $('railTo').value; $('railTo').value = a; return; }
