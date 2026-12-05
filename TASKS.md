@@ -19,6 +19,9 @@
 - [ ] Separate the 24 currently zero-result official sources from genuinely empty listings and repair any changed endpoints/parsers.
 - [x] Remove internal source-health telemetry and the empty coverage shell from the public UI.
 - [x] Restore confirmed-current notices from broken zero-result sources, starting with OPSC.
+- [x] Add official IDBI, PNB and IndusInd feeds; repair BHEL, HAL, Sun Pharma and Wipro feeds.
+- [x] Add official BEML, Mazagon Dock, Cochin Shipyard and Munitions India sources.
+- [x] Add exam-wise UPSC, SSC, RRB, banking, UGC NET, CTET and KVS tags without new home-page cards.
 
 ## Active: search and major employer coverage
 

@@ -407,6 +407,14 @@ test('job titles drop file metadata, attachments and English "be" B.Tech false p
   assert.ok(tagItem({ title: 'Assistant Engineer, qualification B.E./B.Tech Civil', cat: 'engineering' }).includes('btech'));
 });
 
+test('exam-wise tags cover requested UPSC, SSC, Railway and banking categories', () => {
+  assert.ok(tagItem({ title: 'UPSC Combined Defence Services Examination CDS 2026', cat: 'civil' }).includes('upscCds'));
+  assert.ok(tagItem({ title: 'SSC Combined Graduate Level CGL Examination 2026', cat: 'civil' }).includes('sscCgl'));
+  assert.ok(tagItem({ title: 'RRB NTPC Graduate Level Recruitment 2026', cat: 'railway' }).includes('rrbNtpc'));
+  assert.ok(tagItem({ title: 'IBPS Probationary Officer PO Recruitment 2026', cat: 'banking' }).includes('ibpsPo'));
+  assert.ok(tagItem({ title: 'KVS Post Graduate Teacher PGT Recruitment 2026', cat: 'teaching' }).includes('kvsPgt'));
+});
+
 test('link extractor does not turn a whole page container into a title', () => {
   const header = 'Indian Railway Board Lifeline to the Nation '.repeat(20);
   const html = `<body><div>${header}<p><a href="/show-irPersonnel/list">Vacancy Circulars</a></p></div></body>`;

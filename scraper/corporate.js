@@ -1,5 +1,5 @@
 import { load } from 'cheerio';
-import { fetchText } from './fetch.js';
+import { fetchText, postJSON } from './fetch.js';
 import { findDate } from './parse.js';
 import { stateFromLocation } from './geo.js';
 
@@ -34,6 +34,32 @@ export async function scrapeSuccessFactors(src) {
     if (!page.length || uniqueByUrl(items).length === before) break;
   }
   return uniqueByUrl(items).slice(0, src.max || 150);
+}
+
+export async function scrapeSuccessFactorsApi(src) {
+  const items = [];
+  const max = src.max || 150;
+  for (let pageNumber = 0; items.length < max; pageNumber += 1) {
+    const payload = await postJSON(src.api, {
+      keywords: '', locale: src.locale || 'en_US', location: src.location || 'India', pageNumber, sortBy: 'recent',
+    });
+    const rows = payload?.jobSearchResult || [];
+    for (const row of rows) {
+      const job = row?.response || {};
+      const title = job.unifiedStandardTitle || job.urlTitle;
+      if (!title || !job.id) continue;
+      const location = (job.jobLocationShort || job.sfstd_jobLocation_obj || []).map(value => String(value).replace(/<[^>]+>/g, '').trim()).filter(Boolean).join('; ');
+      const slug = encodeURIComponent(job.unifiedUrlTitle || job.urlTitle || title);
+      const url = new URL(`/job/${slug}/${job.id}-${src.locale || 'en_US'}`, src.site).href;
+      items.push({
+        title, url, apply: url, kind: 'job', location,
+        state: stateFromLocation(location), date: findDate(job.unifiedStandardStart),
+        lastDate: findDate(job.unifiedStandardEnd), team: job.custRMKMappingPicklist || '',
+      });
+    }
+    if (!rows.length || items.length >= Number(payload?.totalJobs || 0)) break;
+  }
+  return uniqueByUrl(items).slice(0, max);
 }
 
 export function parseJioPage(html, url) {

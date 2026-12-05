@@ -3,11 +3,42 @@
 // (jaise "Junior Resident" → MBBS) — website par likha hai ki asli yogyata notification mein dekhein.
 
 const T = (re) => (hay) => re.test(hay);
+const U = (re) => (hay, it) => (it.source === 'upsc' || it.source === 'upsc-notices' || /\bupsc\b|union public service/i.test(hay)) && re.test(hay);
 
 // Exam / post / group / sector
 const POST = {
   upsc:   T(/\bupsc\b|union public service|civil services exam|संघ लोक सेवा/i),
+  upscCse: U(/civil services(?: examination| exam)?|\bcse\b|\bias\b|indian administrative service/i),
+  upscCds: U(/combined defence services|\bcds(?:\s+[ivx]+)?\b/i),
+  upscNda: U(/national defence academy|naval academy|\bnda\s*(?:&|and|\/)?\s*na\b|\bnda\b/i),
+  upscCapf: U(/central armed police forces?|\bcapf\b/i),
+  upscEpfo: U(/employees.? provident fund|\bepfo\b|enforcement officer.*accounts officer/i),
+  upscEngg: U(/engineering services(?: examination)?|\be(?:se|ngg)\b/i),
+  upscIesIss: U(/indian economic service|indian statistical service|\bies\s*\/\s*iss\b|\biss\b/i),
+  upscCms: U(/combined medical services|\bcms\b/i),
+  upscGeo: U(/geo.?scientist|geologist examination/i),
+  upscForest: U(/indian forest service|\bifos\b/i),
+  upscMedical: U(/\bmedical officer\b/i),
+  upscPharmacist: U(/\bpharmacist\b/i),
+  upscAsstProf: U(/assistant professor/i),
   ssc:    T(/\bssc\b|staff selection commission|\bcgl\b|\bchsl\b|\bmts\b|gd constable|कर्मचारी चयन आयोग/i),
+  sscCgl: T(/\bcgl\b|combined graduate level/i),
+  sscChsl:T(/\bchsl\b|combined higher secondary/i),
+  sscMts: T(/\bmts\b|multi.?tasking/i),
+  sscCpo: T(/\bcpo\b|sub.?inspector.*delhi police|sub.?inspector.*capf/i),
+  sscGd:  T(/\bgd\s*constable|constable\s*\(gd\)/i),
+  rrbNtpc:T(/\brrb\b.*\bntpc\b|railway recruitment board.*non.?technical popular/i),
+  rrbGroupD:T(/\brrb\b.*group[\s-]*d|railway.*level[\s-]*1/i),
+  rrbAlp:T(/\brrb\b.*\balp\b|assistant loco pilot/i),
+  ibpsPo:T(/\bibps\b.*(?:probationary officer|\bpo\b)/i),
+  ibpsClerk:T(/\bibps\b.*(?:clerk|clerical|customer service associate)/i),
+  sbiPo:T(/\bsbi\b.*(?:probationary officer|\bpo\b)/i),
+  sbiClerk:T(/\bsbi\b.*(?:clerk|clerical|junior associate)/i),
+  ugcNet:T(/\bugc[\s-]*net\b|national eligibility test/i),
+  ctet:T(/\bctet\b|central teacher eligibility test/i),
+  kvsPrt:T(/\bkvs\b.*\bprt\b|primary teacher.*kvs/i),
+  kvsTgt:T(/\bkvs\b.*\btgt\b|trained graduate teacher.*kvs/i),
+  kvsPgt:T(/\bkvs\b.*\bpgt\b|post.?graduate teacher.*kvs/i),
   clerk:  T(/clerk|clerical|\bldc\b|\budc\b|lower division|upper division|junior assistant|office assistant|लिपिक/i),
   jrclerk:T(/junior clerk|\bldc\b|lower division clerk|junior assistant/i),
   grpA:   T(/group[\s\-–]*['"‘’]?a['"‘’]?(\b|$)|gazetted|class[\s-]*(1|i)\b/i),

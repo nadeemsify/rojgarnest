@@ -1,10 +1,18 @@
 # RojgarNest — Handoff (Codex ke liye)
 
 Repo: `C:\Users\LENOVO\Documents\RojgarNest` · branch `main` · origin `nadeemsify/rojgarnest`
-Last pushed commit: `5b307390` (working tree clean). Live site: https://www.rojgarnest.in/
+Live site: https://www.rojgarnest.in/ · current revision: run `git log -1 --oneline`.
+
+## 2026-12-05 execution update
+- Bank feeds completed: IDBI, PNB and IndusInd now read their official career systems.
+- Zero-result repairs completed: BHEL and HAL; FCI now returns a current official record. IIT Madras was checked and currently exposes completed/old recruitment material rather than an active vacancy.
+- Defence/PSU expansion completed for this batch: BEML, Mazagon Dock, Cochin Shipyard and Munitions India official sources added; BEL remains blocked by its invalid public TLS certificate.
+- Private official feeds repaired: Sun Pharma (SuccessFactors) and Wipro (SuccessFactors JSON service). Axis Bank and Medanta still expose no machine-readable current listing from their public landing pages.
+- Exam-wise tags added without extra home cards: UPSC CSE/CDS/NDA/CAPF/EPFO/ESE/IES-ISS/CMS/Geo-Scientist/IFS, SSC CGL/CHSL/MTS/CPO/GD, RRB NTPC/Group D/ALP, IBPS/SBI PO-Clerk, UGC NET, CTET and KVS PRT/TGT/PGT.
+- Verified dataset after the batch: 2,728 records, including 2,357 jobs; 32 automated tests pass.
 
 ## Project basics
-- Static site (`site/`) + Node scraper (`scraper/`). Tests: `npm test` (31 pass).
+- Static site (`site/`) + Node scraper (`scraper/`). Tests: `npm test` (32 pass).
 - Scraper run: `node scraper/run.js [sourceId ...]` (no args = all sources). Output: `site/data/jobs.json` + SEO pages.
 - Publish: `git push origin main`. Commit message with `[local-data]` => GitHub skips its own scrape and publishes the committed data. Use it for every data/code push.
 - Deploy takes ~4–5 min. Don't push again while a deploy is running (the newer run cancels the older one).
@@ -60,10 +68,10 @@ Plan: parse exam name from title (SSC CGL/CHSL/MTS/CPO/GD, RRB NTPC/Group D/ALP,
 - Bank URLs failing: centralbankofindia, ucobank, bankofmaharashtra (timeout), psbindia (404), unionbank (timeout), bankofindia (403), kotak (404), yesbank (timeout), idfcfirstbank (301 — follow to new URL).
 
 ## Next steps (in order)
-1. Bank batch: parse idbi, pnb, indusind listing pages; add as sources.
-2. Fix 0-item sources listed above (inspect each page's notice links, adjust `include`).
-3. Defence/PSU batch: BEL/HAL/BEML/Mazagon/Cochin Shipyard/Ordnance (find working URLs first).
+1. [x] Bank batch: IDBI, PNB and IndusInd official listings.
+2. [ ] Fix remaining genuine 0-item sources; BHEL/HAL/FCI repaired, the unresolved list is recorded above.
+3. [x] Defence/PSU batch: HAL/BEML/Mazagon/Cochin Shipyard/Munitions India; BEL is externally blocked by invalid TLS.
 4. Universities/IITs/IIMs still missing: IIT Bombay, Kharagpur, Mandi, Patna, Palakkad, Bhilai, Dharwad, Dhanbad, BHU-IIT; IIM Bangalore, Shillong, Raipur, Udaipur, Rohtak, Amritsar (most blocked/404).
-5. Private batch: only URLs that return 200 (see status above); skip 403/000/404.
-6. Exam-wise sub-category tags (SSC CGL/CHSL/MTS, RRB NTPC/Group D, IBPS PO, UPSC CSE/CDS/NDA/CAPF, UGC NET, CTET) — map to existing `tags` without new UI cards.
+5. [ ] Private batch: Sun Pharma and Wipro repaired; continue only with official endpoints that return verifiable vacancies.
+6. [x] Exam-wise sub-category tags mapped to existing `tags` without new UI cards.
 7. After each batch: `node scraper/run.js <ids>`, `npm test`, commit with `[local-data]`, `git push`. If pull conflicts on generated files: reset to origin/main and reapply only `scraper/sources.js`.
