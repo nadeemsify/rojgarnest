@@ -55,6 +55,30 @@ test('DaniyalTech video advertisement is local, dismissible, refreshable, and ho
   }
 });
 
+test('canonical homepage refreshes through a root-scope worker without changing its visible URL', () => {
+  const home = read('index.html');
+  const worker = read('sw.js');
+  assert.match(home, /<link rel="canonical" href="https:\/\/www\.rojgarnest\.in\/">/);
+  assert.match(home, /serviceWorker\.register\('\/sw\.js', \{ scope: '\/'/);
+  assert.match(home, /updateViaCache: 'none'/);
+  assert.match(worker, /request\.mode !== 'navigate'/);
+  assert.match(worker, /url\.searchParams\.set\(NAVIGATION_CACHE_BUSTER/);
+  assert.match(worker, /cache: 'no-store'/);
+  assert.doesNotMatch(home, /[?&]__rn_fresh=/);
+});
+
+test('dynamic public data and deployment verification bypass stale caches', () => {
+  for (const file of ['app.js', 'study.js', 'admissions.js', 'travel.js']) {
+    const source = read(file);
+    assert.doesNotMatch(source, /data\/(?:jobs|affairs|admissions|routes|flight-history|flights)\.json', \{ cache: 'no-cache' \}/, file);
+  }
+  assert.match(read('app.js'), /jobs\.json\?fresh=\$\{Date\.now\(\)\}.*cache: 'no-store'/s);
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'update-jobs.yml'), 'utf8');
+  assert.match(workflow, /site\/deploy-version\.txt/);
+  assert.match(workflow, /Verify revision on canonical live domain/);
+  assert.match(workflow, /www\.rojgarnest\.in\/deploy-version\.txt/);
+});
+
 test('every generated job page has four tables and valid JobPosting schema', () => {
   const files = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html'));
   for (const file of files) {
@@ -192,7 +216,7 @@ test('Delhi to Mumbai flight search executes and renders actual route results', 
     MutationObserver: class { observe() {} },
     fetch: async url => ({
       ok: true,
-      json: async () => JSON.parse(read(String(url).replace(/^\.\//, ''))),
+      json: async () => JSON.parse(read(String(url).replace(/[?#].*$/, '').replace(/^\.\//, ''))),
     }),
   });
   context.window = context;

@@ -51,6 +51,9 @@ jobs:
         env:
           ADSENSE_CODE: ${{ secrets.ADSENSE_CODE }}
         run: node scraper/adsense-deploy.js
+      - name: Stamp deployment revision
+        shell: bash
+        run: printf '%s' "$GITHUB_SHA" > site/deploy-version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
@@ -62,6 +65,19 @@ jobs:
         run: sleep 30
       - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: Verify revision on canonical live domain
+        shell: bash
+        run: |
+          for attempt in {1..24}; do
+            live_revision="$(curl --fail --silent --show-error --location --max-time 15 "https://www.rojgarnest.in/deploy-version.txt?revision=${GITHUB_SHA}&attempt=${attempt}" || true)"
+            if [[ "$live_revision" == "$GITHUB_SHA" ]]; then
+              echo "Verified live revision: $live_revision"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Canonical domain did not serve revision $GITHUB_SHA within 120 seconds" >&2
+          exit 1
       - name: Notify IndexNow after deployment
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

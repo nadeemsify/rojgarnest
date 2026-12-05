@@ -206,8 +206,8 @@ function flightRow(f) {
 async function loadRoutes() {
   if (!ROUTES) {
     const [routes, hist] = await Promise.all([
-      fetch('data/routes.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ routes: {}, airports: {} })),
-      fetch('data/flight-history.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ flights: {} })),
+      fetch(`data/routes.json?fresh=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ routes: {}, airports: {} })),
+      fetch(`data/flight-history.json?fresh=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ flights: {} })),
     ]);
     ROUTES = routes; HIST = hist;
   }
@@ -432,7 +432,7 @@ new MutationObserver(render).observe(document.documentElement, { attributes: tru
 (async () => {
   render();
   if (PAGE === 'flights') {
-    try { FLIGHTS = await (await fetch('data/flights.json', { cache: 'no-cache' })).json(); } catch { /* data na ho to bhi page chale */ }
+    try { FLIGHTS = await (await fetch(`data/flights.json?fresh=${Date.now()}`, { cache: 'no-store' })).json(); } catch { /* data na ho to bhi page chale */ }
     render();
   }
 })();

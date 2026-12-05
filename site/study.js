@@ -148,5 +148,5 @@ const render = () => {
 };
 new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 render();
-if (PAGE === 'affairs') fetch('data/affairs.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { AFF = j; renderAffairs(); }).catch(() => { AFF = { days: [], updatedAt: new Date().toISOString() }; renderAffairs(); });
+if (PAGE === 'affairs') fetch(`data/affairs.json?fresh=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).then(j => { AFF = j; renderAffairs(); }).catch(() => { AFF = { days: [], updatedAt: new Date().toISOString() }; renderAffairs(); });
 })();
