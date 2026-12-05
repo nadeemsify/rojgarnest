@@ -554,6 +554,9 @@ export const SOURCES = [
     org: { en: 'Adani Group', hi: 'अदाणी समूह' }, site: 'https://www.adani.com/careers', publicBase: 'https://www.adani.com/opportunity/',
     api: 'https://eibd.fa.em2.oraclecloud.com' },
   // ---- Private hospitals (official careers ATS) ----
+  { id: 'kotak-bank', type: 'adani', max: 200, level: 'private', dept: 'bank', clearOnEmpty: true,
+    org: { en: 'Kotak Mahindra Bank', hi: 'कोटक महिंद्रा बैंक' }, site: 'https://www.kotak.bank.in/en/about-us/careers.html',
+    publicBase: 'https://hcbt.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/', api: 'https://hcbt.fa.em2.oraclecloud.com', oracleSites: ['CX'] },
   { id: 'aster-hospitals', type: 'adani', max: 200, level: 'private', dept: 'health', clearOnEmpty: true,
     org: { en: 'Aster DM Healthcare (Aster Hospitals)', hi: 'एस्टर हॉस्पिटल्स (Aster DM Healthcare)' }, site: 'https://www.asterdmhealthcare.com/careers',
     publicBase: 'https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/', api: 'https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com', oracleSites: ['CX'] },
