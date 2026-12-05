@@ -51,7 +51,7 @@ button { font-family: inherit; cursor: pointer; }
 .ticker-move a { display: inline-flex; align-items: center; gap: 8px; padding: 0 26px; color: #dfe5ff; text-decoration: none; font-size: 16px; border-right: 1px solid rgba(255,255,255,.15); cursor: pointer; }
 .ticker-move a:hover { color: #fff; text-decoration: underline; }
 .ticker-move .tk { font-size: 12.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,.14); color: #fff; }
-.ticker-move .tk.job { background: #3b5bfd; } .ticker-move .tk.admit { background: #0891b2; } .ticker-move .tk.result { background: #10a36b; } .ticker-move .tk.answerkey { background: #c026d3; } .ticker-move .tk.fair { background: #e07b00; } .ticker-move .tk.material { background: #6d28d9; }
+.ticker-move .tk.job { background: #3b5bfd; } .ticker-move .tk.admit { background: #087b96; } .ticker-move .tk.result { background: #087a4e; } .ticker-move .tk.answerkey { background: #9a1dac; } .ticker-move .tk.fair { background: #9b4700; } .ticker-move .tk.material { background: #5b21b6; }
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 
 /* ---------- Card quick links ---------- */
@@ -74,6 +74,9 @@ button { font-family: inherit; cursor: pointer; }
 .hero h1 { font-size: clamp(30px, 5vw, 54px); line-height: 1.1; letter-spacing: -1.5px; margin: 10px auto 16px; max-width: 900px; }
 .hero h1 .grad { background: linear-gradient(90deg, var(--brand), var(--brand-2), var(--accent)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
 .hero p.sub { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0 auto 26px; }
+.site-share { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin:10px auto 2px; color:var(--muted); font-size:13px; }
+.site-share a { border:1px solid var(--border); border-radius:999px; padding:5px 11px; color:var(--brand); background:var(--card); font-weight:700; text-decoration:none; }
+.site-share a:hover, .site-share a:focus-visible { border-color:var(--brand); box-shadow:0 3px 10px rgba(31,63,148,.12); }
 .search-wrap { position: relative; max-width: 720px; margin: 0 auto; z-index: 20; }
 .searchbox { margin: 0; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); transition: box-shadow .3s, transform .3s var(--ease); }
 .searchbox:focus-within { transform: translateY(-2px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent), var(--shadow-lg); }
@@ -764,7 +767,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .pr-ribbon::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-120%); animation: prShine 3.2s ease-in-out infinite; pointer-events: none; }
 .pr-ribbon.drive::before { animation-delay: 1.6s; }
 .pr-link { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 44px 9px 12px; color: inherit; text-decoration: none; }
-.pr-logo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #fff; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,255,255,.35); animation: prPulse 2s ease-in-out infinite; }
+.pr-logo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #fff; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,255,255,.35); animation: prPulse 2s ease-in-out infinite; font-size: 25px; }
 .pr-logo img { width: 44px; height: 44px; object-fit: contain; }
 .pr-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .pr-text b { font-size: 16px; line-height: 1.2; }
@@ -789,7 +792,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 }
 
 /* Dismissible video advertisement: home page only (partner-ads.js is loaded only there). */
-.video-ad { position: fixed; z-index: 90; right: 18px; bottom: 18px; width: min(390px, calc(100vw - 28px)); overflow: hidden; border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line)); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 50px rgba(8,12,26,.3); animation: videoAdIn .35s var(--ease) both; transition: opacity .3s, transform .3s; }
+.video-ad { position: fixed; z-index: 90; right: 16px; bottom: 16px; width: min(300px, calc(100vw - 24px)); overflow: hidden; border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line)); border-radius: 14px; background: var(--surface); box-shadow: 0 14px 36px rgba(8,12,26,.28); animation: videoAdIn .35s var(--ease) both; transition: opacity .3s, transform .3s; }
 .video-ad-head { display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 5px 7px 5px 12px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .65px; text-transform: uppercase; }
 .video-ad-close { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); font: inherit; cursor: pointer; }
 .video-ad-close:hover, .video-ad-close:focus-visible { background: color-mix(in srgb, #ef4444 18%, transparent); color: #dc2626; outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
@@ -802,8 +805,11 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .video-ad-hide { opacity: 0; transform: translateY(12px) scale(.97); }
 @keyframes videoAdIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (max-width: 520px) {
-  .video-ad { right: 12px; bottom: 12px; width: calc(100vw - 24px); border-radius: 14px; }
-  .video-ad-link { padding-block: 8px 9px; }
+  .video-ad { right: 10px; bottom: 10px; width: min(280px, calc(100vw - 20px)); border-radius: 12px; }
+  .video-ad-head { min-height: 30px; padding-block: 3px; }
+  .video-ad-link { padding: 7px 9px 8px; }
+  .video-ad-link small { display: none; }
+  .video-ad-link strong { padding: 6px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .video-ad { animation: none; transition: none; } }
 
