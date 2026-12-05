@@ -22,7 +22,7 @@ import { scrapeAdmissions } from './admissions.js';
 import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar, hpEmployment, hppscAdvertisements, ndmcVacancies, negdCareers } from './exchanges.js';
 import { scrapeHprca } from './hprca.js';
 import { scrapeOpsc } from './opsc.js';
-import { scrapeSuccessFactors, scrapeJio, scrapeAdani } from './corporate.js';
+import { scrapeSuccessFactors, scrapeJio, scrapeAdani, scrapeNtpc } from './corporate.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
 const RULES = {
@@ -57,6 +57,7 @@ const PARSERS = {
   successFactors: scrapeSuccessFactors,
   jio: scrapeJio,
   adani: scrapeAdani,
+  ntpc: scrapeNtpc,
   // Rajya ke rozgar portals (scraper/exchanges.js)
   jharniyojan, wbbank: wbEmploymentBank, tnfair: tnJobFairs, hrex, punjab: punjabRozgar, hpEmployment, hppscAdvertisements, ndmcVacancies, negdCareers,
 

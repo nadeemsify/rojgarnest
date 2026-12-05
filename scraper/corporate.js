@@ -93,3 +93,24 @@ export async function scrapeAdani(src) {
   }));
   return uniqueByUrl(pages.flat()).slice(0, src.max || 300);
 }
+
+// NTPC careers portal: har advertisement ka text div.job-post-info mein hai, aur PDF links
+// usi ke parent (d-flex) block mein. Sirf vyavastha wale (2026) notices lo.
+export async function scrapeNtpc(src) {
+  const { findDate } = await import('./parse.js');
+  const $ = load(await fetchText(src.url, { timeout: 90000 }));
+  const items = [];
+  $('div.job-post-info').each((_, el) => {
+    const title = $(el).text().replace(/\s+/g, ' ').trim().slice(0, 260);
+    const link = $(el).parent().find('a[href*="pdf_viewer"]').first().attr('href');
+    if (!title || !link) return;
+    let url;
+    try { url = new URL(link, src.url).href; } catch { return; }
+    const dates = [...title.matchAll(/\b\d{2}\.\d{2}\.\d{4}\b/g)].map(m => m[0]);
+    items.push({
+      title, url, apply: src.apply, kind: 'job', isPdf: false,
+      date: null, lastDate: dates.length ? findDate(dates.at(-1)) : null,
+    });
+  });
+  return uniqueByUrl(items).slice(0, src.max || 60);
+}
