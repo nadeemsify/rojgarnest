@@ -41,6 +41,7 @@ test('field categories reject common cross-sector false matches', () => {
   assert.notEqual(categorize({ title: 'Sub-Inspector of Fisheries', dept: 'civil' }), 'defence');
   assert.equal(categorize({ title: 'Post-Doctoral Fellowship', dept: 'education' }), 'research');
   assert.equal(categorize({ title: 'Project Research Scientist (Non-Medical)', dept: 'education' }), 'research');
+  assert.equal(categorize({ title: 'Project Research Scientist-I (Non-Medical)', dept: 'health' }), 'research');
   assert.equal(categorize({ title: 'Principal Solution Architect', dept: 'it' }), 'it');
   assert.equal(categorize({ title: 'Finance Treasury Front Office', dept: 'auto' }), 'finance');
 });
