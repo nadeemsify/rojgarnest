@@ -70,6 +70,27 @@ test('state pages map full-name and abbreviation job searches to one canonical U
   }
 });
 
+test('repaired university feeds retain current official vacancy records', () => {
+  const data = JSON.parse(read(path.join('data', 'jobs.json')));
+  const repaired = ['bhu', 'iit-madras', 'iit-roorkee', 'iit-jodhpur', 'iit-ropar', 'iit-goa', 'iim-lucknow'];
+  const today = new Date().toISOString().slice(0, 10);
+  for (const id of repaired) {
+    const records = data.items.filter(item => item.source === id);
+    assert.ok(records.length > 0, `${id} has no retained record`);
+    assert.ok(records.every(item => !item.lastDate || item.lastDate >= today), `${id} retained an expired record`);
+    assert.ok(records.every(item => /^https:\/\//.test(item.url)), `${id} has a non-HTTPS destination`);
+  }
+});
+
+test('state affairs and district coverage are wired without guessed placeholders', () => {
+  const affairs = read('study.js');
+  assert.match(affairs, /id="affairsState"/);
+  const data = JSON.parse(read(path.join('data', 'jobs.json')));
+  const jobs = data.items.filter(item => item.kind === 'job');
+  assert.ok(jobs.filter(item => item.district).length >= 1400);
+  assert.equal(jobs.some(item => /not stated|unknown district/i.test(item.district || '')), false);
+});
+
 test('affiliate programme and disclosure are absent from the public site', () => {
   assert.equal(fs.existsSync(path.join(site, 'affiliate-disclosure.html')), false);
   for (const file of ['site-config.js', 'sitemap.html', 'editorial-policy.html']) {
