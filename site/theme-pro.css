@@ -135,3 +135,15 @@ section.group[id^="grp-"] { scroll-margin-top: 90px; }
 
 /* DaniyalTech ad par saaf "Advertisement / विज्ञापन" label */
 .dt-ad .video-ad-head span { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #fff; background: #f59e0b; color: #0f2a4a; padding: 3px 8px; border-radius: 4px; }
+
+/* DaniyalTech ad: pakka layout (fixed size, saaf colors, logo andar rahe) */
+.video-ad.dt-ad { width: 300px; max-width: calc(100vw - 24px); background: #0a1d36; border: 1px solid #1e3a5f; }
+.dt-ad .dt-ad-body { height: 168px; aspect-ratio: auto; width: 100%; background: #0a1d36 radial-gradient(circle at 85% 10%, #1e4a8a, transparent 55%); padding: 10px 12px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.dt-ad .dt-logo { width: 150px; max-width: 70%; height: auto; display: block; margin: 0 auto; }
+.dt-ad .dt-chips { gap: 5px; padding: 0; }
+.dt-ad .dt-chip { font-size: 10px; padding: 3px 7px; white-space: nowrap; }
+.dt-ad .video-ad-link { padding: 9px 12px; gap: 10px; }
+.dt-ad .video-ad-link span { min-width: 0; }
+.dt-ad .video-ad-link b { font-size: 13px; color: #fff; }
+.dt-ad .video-ad-link strong { white-space: nowrap; flex: none; font-size: 11px; padding: 7px 11px; }
+@media (max-width: 640px) { .video-ad.dt-ad { width: min(280px, calc(100vw - 20px)); } .dt-ad .dt-ad-body { height: 150px; } }
