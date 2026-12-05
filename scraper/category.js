@@ -20,6 +20,8 @@ const RULES = [
 ];
 
 export function categorize(it) {
+  const rawTitle = String(it.title || '');
+  if (/\b(?:non[- ]?medical|post[- ]?doctoral)\b/i.test(rawTitle) && /\b(?:project\s+research\s+scientist|research|fellow)\b/i.test(rawTitle)) return 'research';
   const hay = [it.title, it.team, it.company, it.dept === 'railway' ? 'railway' : '', it.dept === 'hospitality' ? 'hotel' : '', it.dept === 'health' ? 'health' : '', it.dept === 'defence' || it.dept === 'police' ? 'defence' : ''].join(' ')
     .replace(/non[- ]medical/gi, '').replace(/post[- ]doctoral/gi, 'research fellow').replace(/cyber defen[cs]e/gi, 'cyber security');
   if (['banking', 'bank', 'insurance', 'pbank'].includes(it.dept)) return 'banking';
