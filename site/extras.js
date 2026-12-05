@@ -42,7 +42,7 @@ const TAGS = {
     sbiPo: { en: 'SBI PO', hi: 'SBI PO' }, sbiClerk: { en: 'SBI Clerk', hi: 'SBI क्लर्क' },
     ugcNet: { en: 'UGC NET', hi: 'UGC NET' }, ctet: { en: 'CTET', hi: 'CTET' },
     kvsPrt: { en: 'KVS PRT', hi: 'KVS PRT' }, kvsTgt: { en: 'KVS TGT', hi: 'KVS TGT' }, kvsPgt: { en: 'KVS PGT', hi: 'KVS PGT' },
-    bank: { en: 'Bank', hi: 'बैंक' }, railway: { en: 'Railway', hi: 'रेलवे' },
+    bank: { en: 'Bank', hi: 'बैंक' }, finance: { en: 'Finance / Accounts', hi: 'फाइनेंस / अकाउंट्स' }, railway: { en: 'Railway', hi: 'रेलवे' },
     police: { en: 'Police / Defence', hi: 'पुलिस / सेना' }, teacher: { en: 'Teacher', hi: 'शिक्षक' },
     hospital: { en: 'Hospital / Doctor', hi: 'अस्पताल / डॉक्टर' }, jr: { en: 'Junior Resident', hi: 'जूनियर रेज़िडेंट' }, sr: { en: 'Senior Resident', hi: 'सीनियर रेज़िडेंट' },
     clerk: { en: 'Clerk', hi: 'क्लर्क' }, jrclerk: { en: 'Junior Clerk', hi: 'जूनियर क्लर्क' },
