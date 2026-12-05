@@ -935,7 +935,7 @@ async function init() {
   $('serviceCards').innerHTML = serviceCardsHtml(); $('why').remove(); $('browse').innerHTML = browseHtml(); renderAds(); requestAnimationFrame(hsRefresh);
   $('results').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
   try {
-    const res = await fetch('data/jobs.json', { cache: 'no-cache' });
+    const res = await fetch(`data/jobs.json?fresh=${Date.now()}`, { cache: 'no-store' });
     DATA = await res.json();
     // Har item mein vibhag/company ka naam aur site jodo (file chhoti rakhne ke liye ye alag rakhe gaye hain)
     DATA.items.forEach(i => { const o = DATA.orgs[i.source] || {}; i.org = o.org; i.site = o.site; });

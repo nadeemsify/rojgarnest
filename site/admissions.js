@@ -111,5 +111,5 @@
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   render();
-  fetch('data/admissions.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { DATA = j; render(); }).catch(() => render());
+  fetch(`data/admissions.json?fresh=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).then(j => { DATA = j; render(); }).catch(() => render());
 })();
