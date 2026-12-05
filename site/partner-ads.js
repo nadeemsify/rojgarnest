@@ -1,4 +1,4 @@
-// Home-page partner ads: ribbon ads plus a dismissible DaniyalTech video ad.
+// Home-page partner ads: ribbon ads plus a dismissible DaniyalTech animated ad.
 // Har ad user band kar sakta hai — band karne par us session mein dobara nahi dikhti.
 // Har link par RojgarNest ka tag (utm_source / ref), taaki partner ko pata chale traffic hamare through aaya.
 (function () {
@@ -21,7 +21,6 @@
   ];
   const VIDEO_AD = {
     id: 'daniyaltech-video',
-    src: 'assets/ads/DaniyalTech-RojgarNest-Preview.mp4',
     url: 'https://daniyaltech.com/',
   };
   // Ads ek hafte tak chalenge (5 Dec 2026 se 12 Dec 2026 raat 11:59 IST tak), phir apne aap band.
@@ -62,7 +61,7 @@
   function renderVideoAd() {
     if (!adsLive() || document.querySelector('[data-video-ad]')) return;
     const card = document.createElement('aside');
-    card.className = 'video-ad';
+    card.className = 'video-ad dt-ad';
     card.dataset.videoAd = VIDEO_AD.id;
     card.setAttribute('aria-label', 'Advertisement: DaniyalTech Home Solutions');
     card.innerHTML = `
@@ -70,18 +69,24 @@
         <span>${both('विज्ञापन', 'Advertisement')}</span>
         <button class="video-ad-close" type="button" aria-label="Close advertisement">✕</button>
       </div>
-      <video class="video-ad-media" controls autoplay muted loop playsinline preload="metadata" aria-label="DaniyalTech Home Solutions advertisement">
-        <source src="${esc(VIDEO_AD.src)}" type="video/mp4">
-      </video>
+      <div class="dt-ad-body" role="img" aria-label="DaniyalTech Home Solutions">
+        <span class="dt-ring"></span>
+        <img class="dt-logo" src="assets/ads/daniyaltech-logo.webp" width="520" height="174" alt="DaniyalTech Home Solutions">
+        <div class="dt-chips">
+          <span class="dt-chip">❄️ AC सर्विस</span>
+          <span class="dt-chip">⚡ Electrician</span>
+          <span class="dt-chip">🔥 Geyser रिपेयर</span>
+          <span class="dt-chip">🧺 Washing Machine</span>
+          <span class="dt-chip">💧 RO Purifier</span>
+          <span class="dt-chip">🧹 Home Cleaning</span>
+        </div>
+      </div>
       <a class="video-ad-link" href="${esc(VIDEO_AD.url)}" target="_blank" rel="noopener sponsored">
-        <span><b>DaniyalTech Home Solutions</b><small>${both('सेवा देखें', 'View services')}</small></span>
-        <strong>${both('वेबसाइट खोलें', 'Visit website')} →</strong>
+        <span><b>DaniyalTech Home Solutions</b><small>${both('दिल्ली में भरोसेमंद, समय पर', 'Trusted, on-time in Delhi')}</small></span>
+        <strong>${both('अभी बुक करें', 'Book now')} →</strong>
       </a>`;
     document.body.appendChild(card);
-    const video = card.querySelector('video');
-    video.play().catch(() => { /* browser may require the user to press play */ });
     const dismiss = () => {
-      video.pause();
       card.classList.add('video-ad-hide');
       setTimeout(() => card.remove(), 300);
     };

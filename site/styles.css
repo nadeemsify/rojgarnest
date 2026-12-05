@@ -852,3 +852,21 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .svc-all .svc-text b { font-size: 14px; }
 @media (max-width: 1100px) { .svc-row.svc-all { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .svc-row.svc-all { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+
+/* Video ki jagah animated ad visual (DaniyalTech) */
+.ad-anim { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(120deg, #031b16, #0b4f43, #064e3b, #031b16); background-size: 300% 300%; animation: adGrad 8s ease infinite; color: #fff; }
+.ad-anim-orb { position: absolute; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(16,185,129,.55), transparent 70%); top: -40px; right: -30px; animation: adFloat 6s ease-in-out infinite; }
+.ad-anim-mark { position: relative; z-index: 1; width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; font-weight: 800; font-size: 22px; letter-spacing: 1px; background: #fff; color: #0b4f43; box-shadow: 0 8px 22px rgba(0,0,0,.25); animation: adPop .9s cubic-bezier(.2,.8,.2,1) both, adSpin 14s linear 1s infinite; }
+.ad-anim-line { position: absolute; z-index: 1; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 15px; letter-spacing: .3px; opacity: 0; animation: adIn .7s ease forwards; }
+.ad-anim-line.l1 { top: 18%; animation-delay: .4s; color: #d1fae5; font-size: 12px; }
+.ad-anim-line.l2 { bottom: 26%; animation-delay: .9s; }
+.ad-anim-bars { position: absolute; z-index: 1; bottom: 10%; display: flex; gap: 5px; align-items: flex-end; height: 18px; }
+.ad-anim-bars i { width: 5px; background: #6ee7b7; border-radius: 2px; animation: adBar 1.1s ease-in-out infinite; }
+.ad-anim-bars i:nth-child(2) { animation-delay: .15s; } .ad-anim-bars i:nth-child(3) { animation-delay: .3s; } .ad-anim-bars i:nth-child(4) { animation-delay: .45s; }
+@keyframes adGrad { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes adFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-18px,14px); } }
+@keyframes adPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes adSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes adIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes adBar { 0%,100% { height: 4px; } 50% { height: 18px; } }
+@media (prefers-reduced-motion: reduce) { .ad-anim, .ad-anim *, .ad-anim-line { animation: none !important; opacity: 1; } }
