@@ -114,3 +114,21 @@ section.group[id^="grp-"] { scroll-margin-top: 90px; }
 
 /* Home page se: "Browse by state & category" chips aur state coverage cards hata diye */
 #browse, #coverage { display: none !important; }
+
+/* DaniyalTech animated ad (video ki jagah) */
+.dt-ad { background: #0a1d36; color: #fff; }
+.dt-ad .video-ad-head { background: #0f2a4a; color: #bfdbfe; }
+.dt-ad .video-ad-close { color: #fff; }
+.dt-ad .video-ad-link { background: #0f2a4a; color: #fff; border-top: 1px solid #1e3a5f; }
+.dt-ad .video-ad-link small { color: #bfdbfe; }
+.dt-ad .video-ad-link strong { background: #f59e0b; color: #0f2a4a; }
+.dt-ad-body { position: relative; display: grid; place-items: center; align-content: center; gap: 12px; aspect-ratio: 16 / 10; overflow: hidden; background: radial-gradient(circle at 85% 10%, #1e4a8a, transparent 55%), linear-gradient(160deg, #0f2a4a, #0a1d36); }
+.dt-ring { position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 2px dashed rgba(96,165,250,.35); animation: dtSpin 18s linear infinite; }
+.dt-logo { position: relative; z-index: 1; width: 58%; height: auto; animation: dtIn .9s cubic-bezier(.2,.9,.3,1.2) .2s both; }
+.dt-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 12px; }
+.dt-chip { font-size: 11px; font-weight: 700; color: #0f2a4a; background: #e8f1ff; border: 1px solid #7fb0ea; border-radius: 999px; padding: 4px 9px; opacity: 0; transform: translateY(8px); animation: dtChip .5s ease forwards; }
+.dt-chip:nth-child(1) { animation-delay: .9s } .dt-chip:nth-child(2) { animation-delay: 1.05s } .dt-chip:nth-child(3) { animation-delay: 1.2s } .dt-chip:nth-child(4) { animation-delay: 1.35s } .dt-chip:nth-child(5) { animation-delay: 1.5s } .dt-chip:nth-child(6) { animation-delay: 1.65s }
+@keyframes dtSpin { to { transform: rotate(360deg); } }
+@keyframes dtIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes dtChip { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dt-ring, .dt-logo, .dt-chip { animation: none !important; opacity: 1; transform: none; } }
