@@ -8,7 +8,6 @@ const RULES = [
   ['defence',    /police|constable|sub.?inspector|\bsi\b|army|navy|air ?force|agniveer|\bbsf\b|crpf|cisf|itbp|\bssb\b|capf|assam rifles|defen[cs]e|commandant|home guard|jail|warder|fire(man)?\b|पुलिस|सिपाही|सेना/i],
   ['teaching',   /teacher|lecturer|professor|faculty|\btgt\b|\bpgt\b|\bprt\b|principal|librarian|school|education|tutor|trainer|शिक्षक|प्राध्यापक|व्याख्याता/i],
   ['legal',      /\blaw\b|legal|judge|judicial|prosecut|advocate|counsel|civil judge|विधि|अभियोजन/i],
-  ['banking',    /bank|\bpo\b|probationary|finance|financial|account|audit|insurance|\bca\b|tax|treasury|credit|loan|actuar|lic\b|ibps|rbi|nabard|लेखा/i],
   ['it',         /software|developer|\bsde\b|engineer.*(software|data|cloud|ml|ai|backend|frontend|full.?stack|devops|qa|test)|data (scien|engin|analy)|devops|cloud|programmer|\bit\b|information technology|cyber|machine learning|\bml\b|\bai\b|android|ios|frontend|backend|full.?stack|qa\b|testing|product manager|ux|ui designer/i],
   ['engineering',/engineer|\bje\b|\bae\b|technical|technician|electrical|mechanical|civil|electronics|maintenance|draughts|overseer|surveyor|architect|manufactur|production|quality|plant|अभियंता/i],
   ['research',   /research|scientist|scientific|project (associate|assistant|scientist|fellow)|\bjrf\b|\bsrf\b|fellow|lab assistant|isro|drdo|वैज्ञानिक|अनुसंधान/i],
@@ -21,8 +20,9 @@ const RULES = [
 
 export function categorize(it) {
   const hay = [it.title, it.team, it.company, it.dept === 'railway' ? 'railway' : '', it.dept === 'hospitality' ? 'hotel' : '', it.dept === 'health' ? 'health' : '', it.dept === 'defence' || it.dept === 'police' ? 'defence' : ''].join(' ');
+  if (['banking', 'bank', 'insurance', 'pbank'].includes(it.dept)) return 'banking';
   for (const [cat, re] of RULES) if (re.test(hay)) return cat;
-  if (it.dept === 'banking' || it.dept === 'insurance' || it.dept === 'pbank') return 'banking';
+  if (['banking', 'bank', 'insurance', 'pbank'].includes(it.dept)) return 'banking';
   if (it.dept === 'it') return 'it';
   if (it.dept === 'spsc' || it.dept === 'civil') return 'civil';
   return 'other';
