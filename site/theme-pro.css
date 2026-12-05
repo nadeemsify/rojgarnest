@@ -108,7 +108,7 @@ footer, #siteFooter { border-top: 3px solid var(--brand); }
 .jump { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: 4px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; }
 .jump b { font-size: 12px; color: #fff; background: var(--brand); border-radius: 3px; padding: 1px 7px; }
 .jump-private { border-top-color: var(--accent); }
-.jump-private b { background: var(--accent); }
+.jump-private b { background: #93400c; }
 .jump:hover { border-color: var(--brand); }
 section.group[id^="grp-"] { scroll-margin-top: 90px; }
 

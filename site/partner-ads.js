@@ -6,14 +6,14 @@
   const ADS = [
     {
       id: 'eizytrips', cls: 'eizy',
-      logo: 'https://www.eizytrips.com/uploads/logo/1789989780_1789989782_c22c6d70b16c773ffd71.png',
+      icon: '✈️',
       url: `https://www.eizytrips.com/?${TAG}&utm_campaign=rojgarnest_ribbon`,
       hi: ['सस्ती फ़्लाइट, होटल, बस और वीज़ा', 'एक ही जगह — EizyTrips पर अभी बुक करें', 'अभी बुक करें'],
       en: ['Cheap flights, hotels, buses & visas', 'All in one place — book now on EizyTrips', 'Book now'],
     },
     {
       id: 'drive-india', cls: 'drive',
-      logo: 'https://drive-india.com/icons/drive-india-logo.png',
+      icon: '🛺',
       url: `https://drive-india.com/?${TAG}&utm_campaign=rojgarnest_ribbon`,
       hi: ['बाइक, ऑटो और कार राइड', 'किराना, दुकानें और लोकल सेवाएँ भी — Drive India पर', 'राइड बुक करें'],
       en: ['Bike, auto & car rides', 'Plus groceries, shops and local services — on Drive India', 'Book a ride'],
@@ -39,7 +39,7 @@
     box.innerHTML = list.map(a => `
       <div class="pr-ribbon ${a.cls}" data-ad="${a.id}">
         <a class="pr-link" href="${esc(a.url)}" target="_blank" rel="noopener sponsored">
-          <span class="pr-logo"><img src="${esc(a.logo)}" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer"></span>
+          <span class="pr-logo" aria-hidden="true">${esc(a.icon)}</span>
           <span class="pr-text"><b>${both(a.hi[0], a.en[0])}</b><small>${both(a.hi[1], a.en[1])}</small></span>
           <span class="pr-cta">${both(a.hi[2], a.en[2])} →</span>
         </a>

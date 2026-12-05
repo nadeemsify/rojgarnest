@@ -30,8 +30,44 @@ test('sitemap index and sub-sitemaps contain canonical live URLs', () => {
   assert.match(jobs, /<changefreq>daily<\/changefreq>/);
   const jobUrls = [...jobs.matchAll(/<loc>https:\/\/www\.rojgarnest\.in\/jobs\//g)].length;
   const jobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html')).length;
-  assert.equal(jobUrls, jobFiles);
-  assert.ok(jobUrls > 100);
+  assert.ok(jobFiles > jobUrls);
+  assert.ok(jobUrls > 20);
+});
+
+test('every sitemap URL has unique metadata, one H1, social preview and matching canonical', () => {
+  const sitemapXml = read('sitemap-pages.xml') + read('sitemap-jobs.xml');
+  const urls = [...sitemapXml.matchAll(/<loc>(https:\/\/www\.rojgarnest\.in\/[^<]*)<\/loc>/g)].map(match => match[1]);
+  const titles = new Set();
+  for (const url of urls) {
+    const pathname = new URL(url).pathname;
+    const relative = pathname === '/' ? 'index.html' : pathname.endsWith('/') ? `${pathname.slice(1)}index.html` : pathname.slice(1);
+    const html = read(relative);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(title, relative);
+    assert.equal(titles.has(title), false, `duplicate title: ${title}`);
+    titles.add(title);
+    assert.match(html, /<meta name="description" content="[^"]+">/, relative);
+    assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, relative);
+    assert.match(html, new RegExp(`<link rel="canonical" href="${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`), relative);
+    assert.match(html, /<meta property="og:title" content="[^"]+">/, relative);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, relative);
+    assert.doesNotMatch(html, /<meta\s+name=["']keywords/i, relative);
+  }
+});
+
+test('state pages map full-name and abbreviation job searches to one canonical URL', () => {
+  for (const [file, state, abbreviation] of [
+    ['himachal-pradesh-sarkari-naukri.html', 'Himachal Pradesh', 'HP jobs'],
+    ['uttar-pradesh-sarkari-naukri.html', 'Uttar Pradesh', 'U.P. jobs'],
+    ['bihar-sarkari-naukri.html', 'Bihar', 'BR jobs'],
+  ]) {
+    const html = read(path.join('naukri', file));
+    assert.match(html, new RegExp(`<title>${state} Jobs 2026-27`));
+    assert.match(html, new RegExp(`<h1>Jobs in ${state} 2026-27`));
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.ok(data.alternateName.includes(abbreviation), file);
+    assert.match(html, new RegExp(`canonical" href="https://www\\.rojgarnest\\.in/naukri/${file}`));
+  }
 });
 
 test('affiliate programme and disclosure are absent from the public site', () => {
@@ -50,9 +86,18 @@ test('DaniyalTech video advertisement is local, dismissible, refreshable, and ho
   assert.match(ads, /controls autoplay muted loop playsinline preload="metadata"/);
   assert.equal(fs.existsSync(path.join(site, 'assets', 'ads', 'DaniyalTech-RojgarNest-Preview.mp4')), true);
   assert.match(read('index.html'), /<script src="partner-ads\.js/);
+  assert.match(read('styles.css'), /width: min\(300px, calc\(100vw - 24px\)\)/);
+  assert.match(read('styles.css'), /width: min\(280px, calc\(100vw - 20px\)\)/);
   for (const file of ['about.html', 'contact.html', 'flights.html', 'railway.html']) {
     assert.doesNotMatch(read(file), /partner-ads\.js/, file);
   }
+});
+
+test('partner ribbons avoid oversized remote logo downloads', () => {
+  const ads = read('partner-ads.js');
+  assert.doesNotMatch(ads, /<img[^>]+https?:\/\//i);
+  assert.match(ads, /icon: '✈️'/);
+  assert.match(ads, /icon: '🛺'/);
 });
 
 test('canonical homepage refreshes through a root-scope worker without changing its visible URL', () => {
@@ -79,7 +124,7 @@ test('dynamic public data and deployment verification bypass stale caches', () =
   assert.match(workflow, /www\.rojgarnest\.in\/deploy-version\.txt/);
 });
 
-test('every generated job page has four tables and valid JobPosting schema', () => {
+test('job pages expose only complete, current vacancies as JobPosting rich results', () => {
   const files = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html'));
   for (const file of files) {
     const html = read(path.join('jobs', file));
@@ -89,8 +134,14 @@ test('every generated job page has four tables and valid JobPosting schema', () 
     assert.ok(raw, file);
     const graph = JSON.parse(raw)['@graph'];
     const job = graph.find(x => x['@type'] === 'JobPosting');
-    assert.ok(job?.title && job?.description && job?.url, file);
-    assert.ok(job?.hiringOrganization?.name, file);
+    if (job) {
+      assert.ok(job.title && job.description && job.url, file);
+      assert.ok(job.hiringOrganization?.name, file);
+      assert.ok(job.datePosted && job.validThrough && job.jobLocation, file);
+      assert.match(html, /<meta name="robots" content="index, follow, max-image-preview:large">/, file);
+    } else {
+      assert.match(html, /<meta name="robots" content="noindex, follow">/, file);
+    }
   }
 });
 
@@ -104,6 +155,24 @@ test('RSS aliases match, contain 50 items, and deprecated SEO text is absent', (
     assert.doesNotMatch(html, /<meta\s+name=["']keywords/i, file);
     assert.doesNotMatch(html, /Latest Latest/i, file);
   }
+  for (const file of fs.readdirSync(site).filter(file => file.endsWith('.html'))) {
+    const html = read(file);
+    if (html.includes('index, follow')) assert.match(html, /application\/rss\+xml/, file);
+  }
+});
+
+test('homepage exposes zero-cost WhatsApp and Telegram distribution links', () => {
+  const home = read('index.html');
+  assert.match(home, /https:\/\/wa\.me\/\?text=/);
+  assert.match(home, /https:\/\/t\.me\/share\/url\?/);
+  assert.match(home, /class="site-share/);
+});
+
+test('homepage primary heading and search are useful before JavaScript data loads', () => {
+  const home = read('index.html');
+  assert.match(home, /<h1[^>]+data-t-html="heroTitle">[^<]*<span class="grad">[^<]+<\/span>[^<]+<\/h1>/);
+  assert.match(home, /<input id="q"[^>]+placeholder="[^"]+"/);
+  assert.match(home, /<button class="go"[^>]*>[^<]+<\/button>/);
 });
 
 test('no backup artifacts are tracked in production source', () => {

@@ -37,8 +37,8 @@ if (location.pathname.endsWith('/index.html')) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2026120508">
-<link rel="stylesheet" href="theme-pro.css?v=9">
+<link rel="stylesheet" href="styles.css?v=2026120510">
+<link rel="stylesheet" href="theme-pro.css?v=10">
 <script>document.documentElement.dataset.theme = localStorage.getItem('jd-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 </head>
 <body>
@@ -63,17 +63,22 @@ if (location.pathname.endsWith('/index.html')) {
 <header class="hero">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="wrap">
-    <h1 class="fade-up d1" data-t-html="heroTitle"></h1>
+    <h1 class="fade-up d1" data-t-html="heroTitle">हर <span class="grad">सरकारी और प्राइवेट नौकरी</span>, एक ही जगह</h1>
     <div class="search-wrap fade-up d3">
       <form class="searchbox" id="searchForm">
         <span aria-hidden="true">🔍</span>
-        <input id="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false">
-        <button class="go" type="submit" data-t="searchBtn"></button>
+        <input id="q" type="search" autocomplete="off" placeholder="खोजें: SSC, पुलिस, इंजीनियर, बिहार, Amazon..." role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false">
+        <button class="go" type="submit" data-t="searchBtn">खोजें</button>
       </form>
       <div class="search-suggestions" id="searchSuggestions" role="listbox" hidden></div>
     </div>
     <div class="stats fade-up d4" id="stats"></div>
     <div class="svc-row svc-all fade-up d4" id="serviceCards"></div>
+    <nav class="site-share fade-up d4" aria-label="Share RojgarNest free updates">
+      <span>Free updates share karein:</span>
+      <a href="https://wa.me/?text=Government%20%2B%20private%20jobs%2C%20admit%20cards%2C%20results%20and%20free%20exam%20resources%3A%20https%3A%2F%2Fwww.rojgarnest.in%2F" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="https://t.me/share/url?url=https%3A%2F%2Fwww.rojgarnest.in%2F&amp;text=Government%20%2B%20private%20jobs%2C%20admit%20cards%2C%20results%20and%20free%20exam%20resources" target="_blank" rel="noopener noreferrer">Telegram</a>
+    </nav>
     <div class="ad-slot" data-ad-slot="home"></div>
   </div>
 </header>
@@ -111,8 +116,8 @@ if (location.pathname.endsWith('/index.html')) {
 <script src="portals.js?v=202611301503"></script>
 <script src="districts.js?v=2026120101"></script>
 <script src="extras.js?v=2026120407"></script>
-<script src="app.js?v=2026120515"></script>
-<script src="partner-ads.js?v=2026120509"></script>
+<script src="app.js?v=2026120516"></script>
+<script src="partner-ads.js?v=2026120510"></script>
 <script src="counter.js?v=2026120416"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(?:localhost|127\.0\.0\.1)$/.test(location.hostname))) {

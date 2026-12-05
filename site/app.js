@@ -457,7 +457,7 @@ function renderTagRows() {
       mba: '#9333ea', accounts: '#047857', ca: '#15803d', icwa: '#0f766e', phd: '#be185d', mbbs: '#e11d48',
       nursing: '#db2777', diploma: '#ca8a04', iti: '#a16207',
     };
-    const card = (k, name, n, css, active) => `<button class="filter-card ${css} ${active ? 'active' : ''}"${hues[k] ? ` style="--chip-color:${hues[k]}"` : ''} aria-pressed="${active}" data-tk="${key}" data-tv="${k}">
+    const card = (k, name, n, css, active) => `<button class="filter-card ${css} ${active ? 'active' : ''}"${hues[k] ? ` style="--chip-color:${hues[k]}"` : ''} aria-label="${esc(name)}" aria-pressed="${active}" data-tk="${key}" data-tv="${k}">
       <svg class="filter-card-icon" aria-hidden="true" focusable="false"><use href="assets/category-icons.svg#${icons[k] || 'all'}"></use></svg>
       <span class="filter-card-copy"><b>${esc(name)}</b>${k ? `<small>${which === 'q' ? n : `${n} ${S.lang === 'hi' ? 'अवसर' : n === 1 ? 'opening' : 'openings'}`}</small>` : which === 'q' ? '' : `<small>${S.lang === 'hi' ? 'सभी देखें' : 'View all'}</small>`}</span>
     </button>`;
