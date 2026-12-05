@@ -50,3 +50,20 @@ Plan: parse exam name from title (SSC CGL/CHSL/MTS/CPO/GD, RRB NTPC/Group D/ALP,
 - Video vs animated ad: animated ad is live (DaniyalTech). Old mp4 file removed.
 - EizyTrips ribbon expires 12 Dec 2026 (owner asked for one-week expiry).
 - Train booking stays on IRCTC; flight booking on Google Flights / IRCTC Air (EizyTrips links were removed on owner's request).
+
+## Latest status (handoff update)
+- Last commit: `41d11dc4` + `ba8a1fe` line (all pushed, tree clean). Tests: 31 pass.
+- Added this round (working): nit-trichy (22), nit-karnataka (14), nit-rourkela (2), nit-calicut (1), hero-motocorp (8), iim-ranchi (34), iim-nagpur (2), iim-visakhapatnam (1), iim-trichy (1), iit-hyderabad (9), uoh (8), iit-kanpur (8), du (22), jnu (3), iim-ahmedabad (8), iim-calcutta (1), nhpc (7), canara (5), sbi (21), powergrid (40), coal-india (6), hpcl (2).
+- Added but 0 items (parser/URL needs work): iit-roorkee, iit-madras, bhu, bhel, iocl, fci, hal, bob, sun-pharma, axis-bank, medanta, wipro, unipune, sppu-career, iit-jodhpur, iit-ropar, iit-indore, iit-tirupati, iit-goa, iit-jammu, iim-lucknow, iim-kozhikode, iim-kashipur, iim-bodh-gaya.
+- Removed: india-post-gds (annexure junk), byjus (404). upsc-notices is 403 (bot block).
+- Bank URLs verified 200 but not yet parsed: idbibank.in/careers, pnbindia.in/careers, indusind.com/in/en/careers.html.
+- Bank URLs failing: centralbankofindia, ucobank, bankofmaharashtra (timeout), psbindia (404), unionbank (timeout), bankofindia (403), kotak (404), yesbank (timeout), idfcfirstbank (301 — follow to new URL).
+
+## Next steps (in order)
+1. Bank batch: parse idbi, pnb, indusind listing pages; add as sources.
+2. Fix 0-item sources listed above (inspect each page's notice links, adjust `include`).
+3. Defence/PSU batch: BEL/HAL/BEML/Mazagon/Cochin Shipyard/Ordnance (find working URLs first).
+4. Universities/IITs/IIMs still missing: IIT Bombay, Kharagpur, Mandi, Patna, Palakkad, Bhilai, Dharwad, Dhanbad, BHU-IIT; IIM Bangalore, Shillong, Raipur, Udaipur, Rohtak, Amritsar (most blocked/404).
+5. Private batch: only URLs that return 200 (see status above); skip 403/000/404.
+6. Exam-wise sub-category tags (SSC CGL/CHSL/MTS, RRB NTPC/Group D, IBPS PO, UPSC CSE/CDS/NDA/CAPF, UGC NET, CTET) — map to existing `tags` without new UI cards.
+7. After each batch: `node scraper/run.js <ids>`, `npm test`, commit with `[local-data]`, `git push`. If pull conflicts on generated files: reset to origin/main and reapply only `scraper/sources.js`.
