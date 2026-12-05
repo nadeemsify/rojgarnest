@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
-import { fetchText, fetchJSON } from './fetch.js';
+import { fetchText, fetchJSON, postJSON } from './fetch.js';
 import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
 import { categorize } from './category.js';
@@ -22,7 +22,7 @@ import { scrapeAdmissions } from './admissions.js';
 import { jharniyojan, wbEmploymentBank, tnJobFairs, hrex, punjabRozgar, hpEmployment, hppscAdvertisements, ndmcVacancies, negdCareers } from './exchanges.js';
 import { scrapeHprca } from './hprca.js';
 import { scrapeOpsc } from './opsc.js';
-import { scrapeSuccessFactors, scrapeJio, scrapeAdani, scrapeNtpc } from './corporate.js';
+import { scrapeSuccessFactors, scrapeSuccessFactorsApi, scrapeJio, scrapeAdani, scrapeNtpc } from './corporate.js';
 
 // ---------------- Safai ke niyam (cleanup rules) ----------------
 const RULES = {
@@ -55,6 +55,36 @@ const PARSERS = {
   hprca: scrapeHprca,
   opsc: scrapeOpsc,
   successFactors: scrapeSuccessFactors,
+  successFactorsApi: scrapeSuccessFactorsApi,
+  async bemlCareers(src) {
+    const $ = load(await fetchText(src.url, { timeout: 90000 }));
+    const items = [];
+    $('a[href]').each((_, anchor) => {
+      const a = $(anchor);
+      const title = a.text().replace(/\s+/g, ' ').trim();
+      const href = a.attr('href') || '';
+      if (!title || !/\/career\//i.test(href) || !/2026|26(?:\D|$)/i.test(`${title} ${href}`)) return;
+      if (!/recruit|advert|apprentice|walk.?in|engagement|shortlist|selected|result|test|interview|corrigendum|addendum|extension/i.test(title)) return;
+      const url = new URL(href, src.url).href;
+      const kind = /selected|shortlist|result/i.test(title) ? 'result' : /test|interview|schedule/i.test(title) ? 'notice' : /corrigendum|addendum|extension|cancellation/i.test(title) ? 'notice' : 'job';
+      items.push({ title, url, apply: src.apply, kind, date: findDate(a.closest('div,li,tr,section').text()) });
+    });
+    return [...new Map(items.map(item => [item.url, item])).values()].slice(0, src.limit || 100);
+  },
+  async cochinCareers(src) {
+    const $ = load(await fetchText(src.url, { timeout: 90000 }));
+    const items = [];
+    $('a[href*="/uploads/career/"]').each((_, anchor) => {
+      const a = $(anchor);
+      const title = a.text().replace(/\s+/g, ' ').trim();
+      if (!title || /user manual|FAQ|format|scheme/i.test(title)) return;
+      if (!/vacanc|recruit|selection|result|shortlist|schedule|corrigendum|extension|apprentice|executive|trainee/i.test(title)) return;
+      const url = new URL(a.attr('href'), src.url).href;
+      const kind = /selected|shortlist|result/i.test(title) ? 'result' : /schedule|corrigendum|extension|circular/i.test(title) ? 'notice' : 'job';
+      items.push({ title, url, apply: src.apply, kind, date: findDate(a.closest('tr,li,div,section').text()) });
+    });
+    return [...new Map(items.map(item => [item.url, item])).values()].slice(0, src.limit || 100);
+  },
   jio: scrapeJio,
   adani: scrapeAdani,
   ntpc: scrapeNtpc,
@@ -97,6 +127,115 @@ const PARSERS = {
   async html(src) {
     const html = await fetchText(src.url, { timeout: src.timeout || 30000 });
     return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
+  },
+
+  // IDBI keeps each recruitment heading in an accordion and labels the useful
+  // links only as "Detailed Advertisement" / "Apply Online". Pair those links
+  // with their accordion heading so cards contain a real vacancy title.
+  async idbiCareers(src) {
+    const html = await fetchText(src.url, { timeout: 45000 });
+    const $ = load(html);
+    const rows = [];
+    $('.card-body').each((_, body) => {
+      const box = $(body);
+      const heading = box.prev().text().replace(/\s+/g, ' ').replace(/\s*\(New\)\s*$/i, '').trim();
+      const notice = box.find('a[href]').filter((__, a) => /detailed advertisement/i.test($(a).text())).first();
+      if (heading.length < 20 || !notice.length) return;
+      let url;
+      try { url = new URL(notice.attr('href'), src.url).href; } catch { return; }
+      const applyLink = box.find('a[href]').filter((__, a) => /apply online|reprint.*application/i.test($(a).text())).first();
+      let apply = null;
+      if (applyLink.length) {
+        try { apply = new URL(applyLink.attr('href'), src.url).href; } catch {}
+      }
+      rows.push({ title: heading, url, apply, isPdf: /\.pdf(?:\?|$)/i.test(url), date: findDate(heading), kind: 'job' });
+    });
+    return rows.slice(0, src.limit || 40);
+  },
+
+  // PNB uses ASP.NET postbacks for its PDF attachments, so there is no stable
+  // public PDF URL to expose. Parse each official recruitment block and link
+  // to the canonical listing with a stable fragment; dates remain source data.
+  async pnbRecruitments(src) {
+    const html = await fetchText(src.url, { timeout: 45000 });
+    const $ = load(html);
+    const rows = [];
+    $('[id*="rptGrid_lblName_"]').each((_, label) => {
+      const node = $(label);
+      const match = (node.attr('id') || '').match(/lblName_(\d+)$/);
+      const title = node.text().replace(/\s+/g, ' ').trim();
+      if (!match || title.length < 20) return;
+      const index = match[1];
+      const attachments = $(`#ContentPlaceHolder1_rptGrid_lbtnrTitle1_${index}`);
+      const blockText = attachments.text().replace(/\s+/g, ' ');
+      const endText = (blockText.match(/End Date\s*-:\s*([^F]{4,35})/i) || [])[1] || '';
+      const publishText = $(`#ContentPlaceHolder1_rptGrid_Label4_${index}`).text();
+      rows.push({
+        title,
+        url: `${src.url}#recruitment-${index}`,
+        apply: src.url,
+        date: findDate(publishText),
+        lastDate: findDate(endText),
+        kind: 'job',
+      });
+    });
+    return rows.slice(0, src.limit || 40);
+  },
+
+  // Workline exposes the bank's current openings through the same public JSON
+  // service used by its career page. This avoids scraping the empty JS shell.
+  async workline(src) {
+    const payload = await postJSON(
+      src.url,
+      { JDFileName: '', OrgCode: '', KeyName: '', Type: 'D', StateCode: '' },
+      { timeout: 45000 },
+    );
+    const jobs = JSON.parse(payload?.d?.obj1 || '[]');
+    return jobs.map(job => {
+      const location = [job.City_Name, job.State_Name].filter(Boolean).join(', ');
+      const url = `https://app1100.workline.hr/CandidatePortal/${job.TrackToken}/${encodeURIComponent(job.SearchKeyWord || job.Position_Name)}`;
+      return {
+        title: `${job.Position_Name} — ${job.Req_No}`,
+        url,
+        apply: url,
+        kind: 'job',
+        date: findDate(job.PublishDate || ''),
+        location,
+        state: job.State_Name || stateFromLocation(location),
+        team: job.FunName || job.Field1 || null,
+        exp: job.Experience || null,
+        company: job.Company_Name || null,
+      };
+    }).slice(0, src.limit || 100);
+  },
+
+  // HAL's public career page is an Angular shell. Its own WordPress API exposes
+  // the current list and stable official PDF files used by the detail screen.
+  async halCareers(src) {
+    const listing = await postJSON(src.url, {}, { timeout: 45000 });
+    const rows = await Promise.all((listing.career || []).slice(0, src.limit || 60).map(async item => {
+      const form = new FormData();
+      form.append('id', item.id);
+      const response = await fetch('https://hal-india.co.in/backend/wp-json/hal/v1/career_detail', {
+        method: 'POST', body: form, signal: AbortSignal.timeout(45000), redirect: 'follow',
+      });
+      if (!response.ok) throw new Error(`HAL career detail ${item.id}: HTTP ${response.status}`);
+      const detail = (await response.json()).career?.[0] || item;
+      const file = detail.file?.file?.[0]?.filename;
+      const url = file || detail.job_url || `${src.site}#career-${item.id}`;
+      return {
+        title: detail.title || item.title,
+        url,
+        apply: detail.job_url && !/\/career\/?$/i.test(detail.job_url) ? detail.job_url : src.apply,
+        isPdf: /\.pdf(?:\?|$)/i.test(url),
+        kind: classify(detail.title || item.title),
+        date: findDate(detail.floated_date || item.floated_date || ''),
+        lastDate: findDate(detail.activeupto || item.activeupto || ''),
+        location: detail.division || item.division || null,
+        desc: detail.description || null,
+      };
+    }));
+    return rows;
   },
 
   // Zonal railway sites: /offerings/vacancies par sirf cards hote hain ("News & Recruitment
