@@ -387,6 +387,8 @@ test('global search provides accessible live suggestions and keyboard selection'
 test('official corporate career parsers preserve job, location and direct URL', () => {
   const sf = parseSuccessFactorsPage('<table><tr><td><a class="jobTitle-link" href="/job/Test/1/">Senior Engineer</a></td><td><span class="jobLocation">Pune, MH, IN</span><span class="jobDate">4 Dec 2026</span></td></tr></table>', 'https://careers.example.com/search/');
   assert.equal(sf.length, 1); assert.equal(sf[0].state, 'Maharashtra'); assert.equal(sf[0].date, '2026-12-04');
+  const tile = parseSuccessFactorsPage('<ul><li class="job-tile"><a class="jobTitle-link" href="/job/Test/2/">Team Member</a><div>Posting Date 26 Nov 2026 Country India State Maharashtra Location Kurkumbh Req Id 108469</div></li></ul>', 'https://careers.example.com/search/');
+  assert.equal(tile[0].location, 'Kurkumbh, Maharashtra, India'); assert.equal(tile[0].date, '2026-11-26');
   const jio = parseJioPage('<h2><a href="frmjobdescription.aspx?id=1">Engineer Tech Operations ( 123 )</a></h2><p><span>Delhi</span> | <span>IT &amp; Systems</span> | Posted <span>03 Dec 2026</span></p>', 'https://careers.jio.com/list');
   assert.equal(jio[0].title, 'Engineer Tech Operations'); assert.equal(jio[0].state, 'Delhi');
   const adani = parseOracleJobs({ items: [{ requisitionList: [{ Id: '10', Title: 'Project Manager', PostedDate: '2026-12-01', PrimaryLocationCountry: 'IN', PrimaryLocation: 'Ahmedabad, Gujarat, India' }] }] }, 'CX_1', 'https://www.adani.com/opportunity/');

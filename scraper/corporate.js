@@ -10,12 +10,18 @@ export function parseSuccessFactorsPage(html, url) {
   const items = [];
   $('a.jobTitle-link[href*="/job/"]').each((_, anchor) => {
     const a = $(anchor);
-    const row = a.closest('tr');
+    const row = a.closest('tr, li.job-tile');
     const title = a.text().replace(/\s+/g, ' ').trim();
     let jobUrl;
     try { jobUrl = new URL(a.attr('href'), url).href; } catch { return; }
-    const location = row.find('.jobLocation').first().text().replace(/\s+/g, ' ').trim();
-    const dateText = row.find('.jobDate').first().text().replace(/\s+/g, ' ').trim();
+    const rowText = row.text().replace(/\s+/g, ' ').trim();
+    const city = rowText.match(/\bLocation\s+(.+?)(?=\s+Req(?:uisition)?\s+Id\b|$)/i)?.[1]?.trim() || '';
+    const state = rowText.match(/\bState\s+(.+?)(?=\s+Location\b|$)/i)?.[1]?.trim() || '';
+    const country = rowText.match(/\bCountry\s+(.+?)(?=\s+State\b|$)/i)?.[1]?.trim() || '';
+    const location = row.find('.jobLocation').first().text().replace(/\s+/g, ' ').trim()
+      || [city, state, country].filter(Boolean).join(', ');
+    const dateText = row.find('.jobDate').first().text().replace(/\s+/g, ' ').trim()
+      || rowText.match(/Posting Date\s+(.+?)(?=\s+Country\b|$)/i)?.[1]?.trim() || '';
     const team = row.find('.jobFacility').first().text().replace(/\s+/g, ' ').trim();
     if (!title || !location) return;
     items.push({ title, url: jobUrl, apply: jobUrl, kind: 'job', date: findDate(dateText), location, state: stateFromLocation(location), team });
