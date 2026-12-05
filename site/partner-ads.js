@@ -24,6 +24,9 @@
     src: 'assets/ads/DaniyalTech-RojgarNest-Preview.mp4',
     url: 'https://daniyaltech.com/',
   };
+  // Ads ek hafte tak chalenge (5 Dec 2026 se 12 Dec 2026 raat 11:59 IST tak), phir apne aap band.
+  const EXPIRES = Date.parse('2026-12-12T23:59:59+05:30');
+  const adsLive = () => Date.now() < EXPIRES;
   const KEY = id => `rn_ad_closed_${id}`;
   const closed = id => { try { return sessionStorage.getItem(KEY(id)) === '1'; } catch (e) { return false; } };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +34,7 @@
 
   function render() {
     const anchor = document.getElementById('ticker');
-    if (!anchor) return;
+    if (!anchor || !adsLive()) return;
     const list = ADS.filter(a => !closed(a.id));
     if (!list.length) return;
     const box = document.createElement('div');
@@ -57,7 +60,7 @@
   }
 
   function renderVideoAd() {
-    if (document.querySelector('[data-video-ad]')) return;
+    if (!adsLive() || document.querySelector('[data-video-ad]')) return;
     const card = document.createElement('aside');
     card.className = 'video-ad';
     card.dataset.videoAd = VIDEO_AD.id;
