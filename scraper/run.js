@@ -75,7 +75,7 @@ const PARSERS = {
       if (!href || /^(?:#|javascript:|mailto:|tel:)/i.test(href)) return;
       if (src.hrefInclude && !src.hrefInclude.test(href)) return;
       const rawTitle = (a.attr('title') || a.text()).replace(/\s+/g, ' ').trim();
-      const container = a.closest('tr,li,article,.card,.job-item,.views-row,.career-item');
+      const container = a.closest('tr,li,article,.card,.job-item,.views-row,.career-item,.title-bar,.publicationListItem');
       const context = container.text().replace(/\s+/g, ' ').trim();
       const haystack = `${rawTitle} ${href} ${context}`;
       if (src.include && !src.include.test(haystack)) return;
@@ -84,7 +84,7 @@ const PARSERS = {
       if (src.requireYear && !new RegExp(`(?:${currentYear}|${currentYear.slice(-2)})(?:\\D|$)`).test(haystack)) return;
       let title = rawTitle;
       if (!title || /^(?:apply(?: now| online)?|click here|view|details|more details|know more|download(?: details)?|detailed notification)$/i.test(title)) {
-        const contextTitle = context.replace(/\b(?:Apply|Click Here|View|Details|More Details|Know More|Download)\b/gi, '').replace(/\s+/g, ' ').trim();
+        const contextTitle = context.replace(/\b(?:Click Here|View|Details|More Details|Know More|Download)\b/gi, '').replace(/\s+/g, ' ').trim();
         const fileTitle = decodeURIComponent(new URL(href, src.url).pathname.split('/').pop() || '')
           .replace(/\.(?:pdf|docx?|html?)$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
         title = contextTitle.length >= 5 && contextTitle.length <= 260 && !/^detailed notification$/i.test(contextTitle) ? contextTitle : fileTitle;
@@ -120,6 +120,57 @@ const PARSERS = {
       date: listingDate(row.publishAt), lastDate: listingDate(row.closeAt),
       location: 'Patna, Bihar', state: 'Bihar', description: row.description || '',
     }));
+  },
+  async iitMadras() {
+    const payload = await postJSON('https://icandsr.iitm.ac.in/careers_api/getHomePageAnnounceList', { status: 1, active_only: true });
+    return (payload?.data || []).filter(row => row.tbl_status_id === 1 && listingDate(row.announce_enddate) >= today).map(row => ({
+      title: `${row.announce_title} (${row.announce_no})`,
+      url: row.announce_file_url || row.announce_link,
+      apply: row.announce_link || 'https://icandsr.iitm.ac.in/careers_api/current-openings',
+      kind: 'job', date: listingDate(row.announce_startdate), lastDate: listingDate(row.announce_enddate),
+      location: 'Chennai, Tamil Nadu', state: 'Tamil Nadu', team: row.DepartmentName || '',
+      vacancies: row.no_of_vacancy || null, exp: row.exp_required || null,
+    }));
+  },
+  async iitRopar() {
+    const payload = await fetchJSON('https://www.iitrpr.ac.in/api/v2/public/advertisements?status=1');
+    return (payload?.advertisements || []).filter(row => row.status === 1 && row.closing_date >= today).map(row => {
+      const fileId = row.adLevelFiles?.find(file => file.file_category === 'NOTICE')?.id || row.adLevelFiles?.[0]?.id;
+      const url = fileId ? `https://www.iitrpr.ac.in/api/v2/files/download/${fileId}` : 'https://www.iitrpr.ac.in/careers';
+      return {
+        title: row.title, url, apply: row.apply_link || url, kind: 'job',
+        date: listingDate(row.created_at), lastDate: listingDate(row.closing_date),
+        location: 'Rupnagar, Punjab', state: 'Punjab', team: row.ad_sub_type || '',
+      };
+    });
+  },
+  async bhuTempVacancies() {
+    const listingUrl = 'https://bhu.ac.in/Site/TempVacancy/1_2_16';
+    const page = await fetch(listingUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(90000) });
+    if (!page.ok) throw new Error(`BHU vacancies: HTTP ${page.status}`);
+    const html = await page.text();
+    const token = html.match(/antiForgeryToken='([^']+)/)?.[1];
+    if (!token) throw new Error('BHU vacancies: verification token missing');
+    const response = await fetch('https://bhu.ac.in/Homepage/GetTempVacancy', {
+      method: 'POST', signal: AbortSignal.timeout(90000),
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Requested-With': 'XMLHttpRequest', RequestVerificationToken: token },
+      body: '{obj:{"Action":5}}',
+    });
+    if (!response.ok) throw new Error(`BHU vacancies API: HTTP ${response.status}`);
+    const rows = JSON.parse(await response.text());
+    return rows.filter(row => listingDate(row.LastDate) >= today).map(row => {
+      const detail = `https://bhu.ac.in/Site/TempVacancyDetail/1_2_16?${row.TempVacancyId}`;
+      const descriptionLink = load(row.JobDescription || '')('a[href]').first().attr('href');
+      const attachment = row.Attachment || descriptionLink;
+      let url = detail;
+      try { if (attachment) url = new URL(attachment, listingUrl).href; } catch {}
+      return {
+        title: row.PostName, url, apply: detail, kind: 'job',
+        date: listingDate(row.FromDate), lastDate: listingDate(row.LastDate),
+        location: row.Location || 'Varanasi, Uttar Pradesh', state: 'Uttar Pradesh',
+        desc: String(row.JobDescription || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      };
+    });
   },
   async iitKgpProjects(src) {
     const $ = load(await fetchText(src.url, { timeout: 90000 }));

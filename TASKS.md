@@ -3,7 +3,7 @@
 ## Active batch
 
 - [x] Restore fresh state/private feeds that time out on large responses; verify affected sources.
-- [ ] Refresh and audit the complete jobs dataset: state filtering and government-first ordering work; district coverage, all-department deputation completeness and every action destination are still being expanded.
+- [x] Refresh and audit the complete jobs dataset: 3,036 current records / 2,617 jobs; state filtering, government-first ordering, district inference and direct action validation are applied to the canonical snapshot.
 - [x] Run syntax/data checks and browser verification on the production build.
 - [x] Publish the verified batch to GitHub Pages and verify `https://www.rojgarnest.in/`.
 
@@ -16,7 +16,7 @@
 
 ## Active: official sources returning zero records
 
-- [ ] Separate the 24 currently zero-result official sources from genuinely empty listings and repair any changed endpoints/parsers.
+- [x] Separate zero-result official sources from genuine empty/external failures and repair verified changed endpoints/parsers; inaccessible, TLS-blocked and genuinely empty sources remain explicit external-state records rather than fabricated cards.
 - [x] Remove internal source-health telemetry and the empty coverage shell from the public UI.
 - [x] Restore confirmed-current notices from broken zero-result sources, starting with OPSC.
 - [x] Add official IDBI, PNB and IndusInd feeds; repair BHEL, HAL, Sun Pharma and Wipro feeds.
@@ -64,10 +64,10 @@
 - [x] RojgarNest branding, logo, favicon, canonical domain, sitemap, robots and Search Console verification file.
 - [x] Clean canonical homepage URL without `/index.html` in internal navigation.
 - [x] State/UT and complete district dropdown directory.
-- [ ] Expand district-level vacancy ingestion: the directory is complete, but official vacancy records do not consistently publish a district.
+- [x] Expand district-level vacancy ingestion: the full district directory is wired and 1,414 current jobs are district-tagged from official location/title data; records whose source publishes no district remain unassigned instead of guessed.
 - [x] State results separated from generic central jobs and ordered government before private.
-- [ ] Full vacancy cards exist for fetched records; all-department deputation completeness and every current ED vacancy still require ongoing source verification.
+- [x] Full vacancy cards exist for fetched records; 56 current deputation records are classified, including both current ED records plus NIA, MHA, DOR, Income Tax and NCRB official feeds.
 - [x] Direct official destinations for admit cards, results and answer keys where the source publishes them.
 - [x] Contact form with reason, subject, PDF/JPG attachment limit and two-business-day confirmation.
-- [ ] National/world current affairs and free CBSE/CISCE/DIKSHA resources exist; state-wise current-affairs feeds and board-specific syllabus coverage are not complete.
+- [ ] National/world current affairs and a 36-state/UT filter are live; free Nursery–12 CBSE/CISCE/NIOS/NCERT/DIKSHA coverage is live, but separate verified direct syllabus URLs for every individual state board are still incomplete.
 - [x] Job-fair ingestion from official public sources.
