@@ -42,11 +42,11 @@ test('affiliate programme and disclosure are absent from the public site', () =>
   assert.doesNotMatch(read('site-config.js'), /do not run any donation|run no funding campaigns|कोई फ़ंडिंग अभियान नहीं/i);
 });
 
-test('DaniyalTech video advertisement is local, dismissible, and home-page only', () => {
+test('DaniyalTech video advertisement is local, dismissible, refreshable, and home-page only', () => {
   const ads = read('partner-ads.js');
   assert.match(ads, /assets\/ads\/DaniyalTech-RojgarNest-Preview\.mp4/);
   assert.match(ads, /video-ad-close/);
-  assert.match(ads, /sessionStorage\.setItem\(KEY\(VIDEO_AD\.id\)/);
+  assert.doesNotMatch(ads, /sessionStorage\.setItem\(KEY\(VIDEO_AD\.id\)/);
   assert.match(ads, /controls autoplay muted loop playsinline preload="metadata"/);
   assert.equal(fs.existsSync(path.join(site, 'assets', 'ads', 'DaniyalTech-RojgarNest-Preview.mp4')), true);
   assert.match(read('index.html'), /<script src="partner-ads\.js/);
