@@ -21,13 +21,15 @@
 - [x] Restore confirmed-current notices from broken zero-result sources, starting with OPSC.
 - [x] Add official IDBI, PNB and IndusInd feeds; repair BHEL, HAL, Sun Pharma and Wipro feeds.
 - [x] Add official BEML, Mazagon Dock, Cochin Shipyard and Munitions India sources.
+- [x] Add accessible official IIT/IIM sources and dedicated IIT Patna and IIT Kharagpur SRIC parsers; preserve genuine-empty current listings without fake cards.
+- [x] Add structured Cipla and Hero MotoCorp feeds and support both table and tile layouts used by official SuccessFactors sites.
 - [x] Add exam-wise UPSC, SSC, RRB, banking, UGC NET, CTET and KVS tags without new home-page cards.
 
 ## Active: search and major employer coverage
 
 - [x] Add accessible global search suggestions for jobs, departments/companies and states, including keyboard selection.
 - [x] Add verified daily official-career sync for Tata Motors (Tata Group), Jio/Reliance, Adani Group, Mahindra Group and Bajaj Group; never ingest unofficial/fraudulent career sites.
-- [ ] Continue expanding verified official feeds for other major Indian employers in later data batches without blocking these live sources.
+- [x] Complete the current major-employer batch with official Sun Pharma, Wipro, Cipla and Hero MotoCorp listings; inaccessible/blocked official endpoints remain documented external gates.
 
 ## Next: Task 1 — zero-budget organic reach and revenue readiness
 

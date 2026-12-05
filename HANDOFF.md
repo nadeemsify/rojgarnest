@@ -7,9 +7,10 @@ Live site: https://www.rojgarnest.in/ · current revision: run `git log -1 --one
 - Bank feeds completed: IDBI, PNB and IndusInd now read their official career systems.
 - Zero-result repairs completed: BHEL and HAL; FCI now returns a current official record. IIT Madras was checked and currently exposes completed/old recruitment material rather than an active vacancy.
 - Defence/PSU expansion completed for this batch: BEML, Mazagon Dock, Cochin Shipyard and Munitions India official sources added; BEL remains blocked by its invalid public TLS certificate.
-- Private official feeds repaired: Sun Pharma (SuccessFactors) and Wipro (SuccessFactors JSON service). Axis Bank and Medanta still expose no machine-readable current listing from their public landing pages.
+- Private official feeds repaired: Sun Pharma, Cipla and Hero MotoCorp (SuccessFactors) plus Wipro (SuccessFactors JSON service). Axis Bank, Medanta and Dr Reddy's still expose no accessible machine-readable current listing from their public landing pages (Dr Reddy's returns HTTP 403 to the updater).
+- IIT/IIM expansion completed for the accessible official listings: IIT Bombay, Kharagpur SRIC, Mandi, Patna, Palakkad, Bhilai, Dharwad, ISM Dhanbad and IIT (BHU); IIM Bangalore, Shillong, Raipur, Udaipur, Amritsar and Rohtak. Empty current listings remain empty instead of generating cards; IIT Bhilai is externally blocked by an invalid TLS chain.
 - Exam-wise tags added without extra home cards: UPSC CSE/CDS/NDA/CAPF/EPFO/ESE/IES-ISS/CMS/Geo-Scientist/IFS, SSC CGL/CHSL/MTS/CPO/GD, RRB NTPC/Group D/ALP, IBPS/SBI PO-Clerk, UGC NET, CTET and KVS PRT/TGT/PGT.
-- Verified dataset after the batch: 2,728 records, including 2,357 jobs; 32 automated tests pass.
+- Verified dataset after the batch: 3,009 records, including 2,590 jobs; 32 automated tests pass.
 
 ## Project basics
 - Static site (`site/`) + Node scraper (`scraper/`). Tests: `npm test` (32 pass).
@@ -60,18 +61,17 @@ Plan: parse exam name from title (SSC CGL/CHSL/MTS/CPO/GD, RRB NTPC/Group D/ALP,
 - Train booking stays on IRCTC; flight booking on Google Flights / IRCTC Air (EizyTrips links were removed on owner's request).
 
 ## Latest status (handoff update)
-- Last commit: `41d11dc4` + `ba8a1fe` line (all pushed, tree clean). Tests: 31 pass.
-- Added this round (working): nit-trichy (22), nit-karnataka (14), nit-rourkela (2), nit-calicut (1), hero-motocorp (8), iim-ranchi (34), iim-nagpur (2), iim-visakhapatnam (1), iim-trichy (1), iit-hyderabad (9), uoh (8), iit-kanpur (8), du (22), jnu (3), iim-ahmedabad (8), iim-calcutta (1), nhpc (7), canara (5), sbi (21), powergrid (40), coal-india (6), hpcl (2).
-- Added but 0 items (parser/URL needs work): iit-roorkee, iit-madras, bhu, bhel, iocl, fci, hal, bob, sun-pharma, axis-bank, medanta, wipro, unipune, sppu-career, iit-jodhpur, iit-ropar, iit-indore, iit-tirupati, iit-goa, iit-jammu, iim-lucknow, iim-kozhikode, iim-kashipur, iim-bodh-gaya.
-- Removed: india-post-gds (annexure junk), byjus (404). upsc-notices is 403 (bot block).
-- Bank URLs verified 200 but not yet parsed: idbibank.in/careers, pnbindia.in/careers, indusind.com/in/en/careers.html.
-- Bank URLs failing: centralbankofindia, ucobank, bankofmaharashtra (timeout), psbindia (404), unionbank (timeout), bankofindia (403), kotak (404), yesbank (timeout), idfcfirstbank (301 — follow to new URL).
+- Current local release candidate: 3,009 records / 2,590 jobs. Run `git log -1 --oneline` after publication for the deployed revision. Tests: 32 pass.
+- Current verified additions: IIT Bombay (5), IIT Kharagpur SRIC (47), IIT Mandi (7), IIT Patna (4), IIT Dharwad (31), IIT ISM Dhanbad (2), IIT BHU (71), IIM Bangalore (2), IIM Raipur (1), IIM Udaipur (1), IIM Amritsar (2), IIM Rohtak (9), Cipla (14), Hero MotoCorp (85), Sun Pharma (142) and Wipro (85).
+- Genuine empty / external gate examples: IIT Palakkad current feed and IIM Shillong expose no qualifying fresh record; IIT Bhilai and BEL have invalid public TLS chains; Dr Reddy's and UPSC return HTTP 403 to the updater. These do not generate fabricated cards.
+- Removed: india-post-gds (annexure junk), byjus (404). Remaining older zero-result sources need individual official-endpoint review; a failed remote endpoint is not marked repaired.
+- Bank feeds now parsed: IDBI, PNB and IndusInd. Other inaccessible bank endpoints remain external/endpoint research items.
 
 ## Next steps (in order)
 1. [x] Bank batch: IDBI, PNB and IndusInd official listings.
 2. [ ] Fix remaining genuine 0-item sources; BHEL/HAL/FCI repaired, the unresolved list is recorded above.
 3. [x] Defence/PSU batch: HAL/BEML/Mazagon/Cochin Shipyard/Munitions India; BEL is externally blocked by invalid TLS.
-4. Universities/IITs/IIMs still missing: IIT Bombay, Kharagpur, Mandi, Patna, Palakkad, Bhilai, Dharwad, Dhanbad, BHU-IIT; IIM Bangalore, Shillong, Raipur, Udaipur, Rohtak, Amritsar (most blocked/404).
-5. [ ] Private batch: Sun Pharma and Wipro repaired; continue only with official endpoints that return verifiable vacancies.
+4. [x] Universities/IITs/IIMs batch: official sources added for IIT Bombay, Kharagpur, Mandi, Patna, Palakkad, Bhilai, Dharwad, Dhanbad and BHU-IIT; IIM Bangalore, Shillong, Raipur, Udaipur, Rohtak and Amritsar. Current genuine-empty pages stay at zero; IIT Bhilai's invalid public TLS chain is recorded as an external gate.
+5. [x] Private batch: Sun Pharma, Wipro, Cipla and Hero MotoCorp official feeds repaired/added. Dr Reddy's HTTP 403 and landing pages without a verifiable listing are recorded instead of fabricating jobs.
 6. [x] Exam-wise sub-category tags mapped to existing `tags` without new UI cards.
 7. After each batch: `node scraper/run.js <ids>`, `npm test`, commit with `[local-data]`, `git push`. If pull conflicts on generated files: reset to origin/main and reapply only `scraper/sources.js`.

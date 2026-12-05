@@ -49,6 +49,16 @@ const securePublicUrl = value => {
   } catch { return null; }
 };
 const listingDate = value => value ? findDate(String(value)) : null;
+const allListingDates = value => {
+  const text = String(value || '');
+  const patterns = [
+    /\b\d{1,2}[./_-]\d{1,2}[./_-]20\d{2}\b/g,
+    /\b20\d{2}-\d{2}-\d{2}\b/g,
+    /\b\d{1,2}(?:st|nd|rd|th)?[\s-]+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,'-]+(?:20\d{2}|\d{2})\b/gi,
+    /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+20\d{2}\b/gi,
+  ];
+  return [...new Set(patterns.flatMap(pattern => [...text.matchAll(pattern)].map(match => findDate(match[0]))).filter(Boolean))].sort();
+};
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
@@ -56,6 +66,76 @@ const PARSERS = {
   opsc: scrapeOpsc,
   successFactors: scrapeSuccessFactors,
   successFactorsApi: scrapeSuccessFactorsApi,
+  async strictHtml(src) {
+    const $ = load(await fetchText(src.url, { timeout: 90000 }));
+    const items = [];
+    $('a[href]').each((_, anchor) => {
+      const a = $(anchor);
+      const href = a.attr('href') || '';
+      if (!href || /^(?:#|javascript:|mailto:|tel:)/i.test(href)) return;
+      if (src.hrefInclude && !src.hrefInclude.test(href)) return;
+      const rawTitle = (a.attr('title') || a.text()).replace(/\s+/g, ' ').trim();
+      const container = a.closest('tr,li,article,.card,.job-item,.views-row,.career-item');
+      const context = container.text().replace(/\s+/g, ' ').trim();
+      const haystack = `${rawTitle} ${href} ${context}`;
+      if (src.include && !src.include.test(haystack)) return;
+      if (src.exclude && src.exclude.test(haystack)) return;
+      const currentYear = today.slice(0, 4);
+      if (src.requireYear && !new RegExp(`(?:${currentYear}|${currentYear.slice(-2)})(?:\\D|$)`).test(haystack)) return;
+      let title = rawTitle;
+      if (!title || /^(?:apply(?: now| online)?|click here|view|details|more details|know more|download(?: details)?|detailed notification)$/i.test(title)) {
+        const contextTitle = context.replace(/\b(?:Apply|Click Here|View|Details|More Details|Know More|Download)\b/gi, '').replace(/\s+/g, ' ').trim();
+        const fileTitle = decodeURIComponent(new URL(href, src.url).pathname.split('/').pop() || '')
+          .replace(/\.(?:pdf|docx?|html?)$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+        title = contextTitle.length >= 5 && contextTitle.length <= 260 && !/^detailed notification$/i.test(contextTitle) ? contextTitle : fileTitle;
+      }
+      if (!title || title.length < 5 || title.length > 260) return;
+      if (src.titleInclude && !src.titleInclude.test(title)) return;
+      if (src.titleExclude && src.titleExclude.test(title)) return;
+      let url;
+      try { url = new URL(href, src.url).href; } catch { return; }
+      const kind = /result|selected candidate|selection list|final list/i.test(title) ? 'result'
+        : /admit card|call letter/i.test(title) ? 'admit'
+          : /syllabus|answer key|question paper/i.test(title) ? 'material'
+            : /JRF|SRF|research (?:assistant|associate|scientist)|project (?:assistant|associate|engineer|officer)|trainee|faculty position|recruitment of|applications? invited|vacanc/i.test(title) ? 'job'
+            : /shortlist|eligible|notice|corrigendum|addendum|extension|schedule|interview|test/i.test(title) ? 'notice'
+              : classify(title, url);
+      const datedText = `${title} ${context}`;
+      const closingAt = datedText.search(/(?:last|closing|deadline|end)\s*(?:date)?/i);
+      const dates = allListingDates(datedText);
+      let date = dates[0] || findDate(context);
+      let lastDate = closingAt >= 0 ? findDate(datedText.slice(closingAt, closingAt + 160)) : null;
+      if (!lastDate && dates.length > 1) lastDate = dates.at(-1);
+      if (!lastDate && date && date > today) { lastDate = date; date = null; }
+      items.push({ title, url, apply: src.apply || url, kind, date, lastDate });
+    });
+    return [...new Map(items.map(item => [item.url, item])).values()].slice(0, src.limit || 100);
+  },
+  async iitPatna() {
+    const payload = await fetchJSON('https://www.iitp.ac.in/cms-api/v1/public/notices');
+    return (payload?.data || []).filter(row => row.status === 'PUBLISHED' && row.type === 'RECRUITMENT').map(row => ({
+      title: row.title, url: row.websiteUrl || `https://www.iitp.ac.in/notices/${row.id}`,
+      apply: row.websiteUrl || `https://www.iitp.ac.in/notices/${row.id}`,
+      kind: /result|selected|shortlist|eligible|interview|test/i.test(row.title) ? 'notice' : 'job',
+      date: listingDate(row.publishAt), lastDate: listingDate(row.closeAt),
+      location: 'Patna, Bihar', state: 'Bihar', description: row.description || '',
+    }));
+  },
+  async iitKgpProjects(src) {
+    const $ = load(await fetchText(src.url, { timeout: 90000 }));
+    const items = [];
+    $('a[onclick^="advView("]').each((_, anchor) => {
+      const a = $(anchor);
+      const match = (a.attr('onclick') || '').match(/advView\((\d+)\)/);
+      if (!match) return;
+      const row = a.closest('tr');
+      const cells = row.find('td').map((__, cell) => $(cell).text().replace(/\s+/g, ' ').trim()).get();
+      const title = row.prev('tr').find('td').first().text().replace(/\s+/g, ' ').trim() || a.text().trim();
+      const url = new URL(`AdvertiseView.jsp?serial_no=${match[1]}`, src.url).href;
+      items.push({ title, url, apply: url, kind: 'job', lastDate: findDate(cells.at(-1) || ''), team: cells[0] || '' });
+    });
+    return [...new Map(items.map(item => [item.url, item])).values()].slice(0, src.limit || 120);
+  },
   async bemlCareers(src) {
     const $ = load(await fetchText(src.url, { timeout: 90000 }));
     const items = [];
