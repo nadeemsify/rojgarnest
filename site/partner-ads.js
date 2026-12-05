@@ -57,7 +57,7 @@
   }
 
   function renderVideoAd() {
-    if (closed(VIDEO_AD.id) || document.querySelector('[data-video-ad]')) return;
+    if (document.querySelector('[data-video-ad]')) return;
     const card = document.createElement('aside');
     card.className = 'video-ad';
     card.dataset.videoAd = VIDEO_AD.id;
@@ -78,7 +78,6 @@
     const video = card.querySelector('video');
     video.play().catch(() => { /* browser may require the user to press play */ });
     const dismiss = () => {
-      try { sessionStorage.setItem(KEY(VIDEO_AD.id), '1'); } catch (err) { /* private mode */ }
       video.pause();
       card.classList.add('video-ad-hide');
       setTimeout(() => card.remove(), 300);
