@@ -3,6 +3,14 @@
 Repo: `C:\Users\LENOVO\Documents\RojgarNest` · branch `main` · origin `nadeemsify/rojgarnest`
 Live site: https://www.rojgarnest.in/ · current revision: run `git log -1 --oneline`.
 
+## 2026-12-06 Claude-batch reconciliation
+- Audited the ten Claude-authored commits after `b1965b76`: Mazagon Dock, Goa/Hindustan Shipyard, Indian Coast Guard, Shipping Corporation, UCO, Union Bank and Kotak sources plus the Finance / Accounts category.
+- Removed Claude's duplicate `mazagon-dock` source ID and added a regression test requiring every configured source ID to be unique.
+- Corrected Goa Shipyard and Hindustan Shipyard from `defence` to `psu`; Goa's 40 records now classify by their actual field (apprentice/engineering/admin/finance/etc.) and no longer appear under Police / Defence. Indian Coast Guard remains Defence.
+- Audited all field categories: removed false Police / Defence matches from corporate Fire & Safety, Cyber Defense and Fisheries Inspector titles; removed false Medical matches from post-doctoral/non-medical wording, false Teaching matches from corporate Principal/Education wording, and false Hospitality matches from finance Front Office roles. Remaining cross-sector Defence/Railway matches are genuine warder, police, Agniveer, Fireman, rail-project or DMRC roles.
+- Repaired Goa Shipyard and Coast Guard fetches by using their working canonical non-`www` HTTPS hosts. Targeted verification fetched 40 and 1 official records respectively; Kotak fetched 200, Union Bank 23, UCO 1 and Mazagon Dock 4.
+- Full refresh completed with 3,241 records / 2,815 jobs, 204 unique source configurations, seven days of current affairs, 12 admissions sources and refreshed flight reference data. HSL currently has no published qualifying item; Shipping Corporation's official shore-recruitment page times out and remains an external endpoint gate.
+
 ## 2026-12-05 execution update
 - University feed repair completed: IIT Madras uses the official IC&SR API, IIT Ropar its public advertisement API, BHU its public temporary-vacancy endpoint, and IIT Roorkee/Jodhpur/Goa plus IIM Lucknow use their current official listings. The repaired batch retains 27 current records after expiry and semantic-deduplication rules.
 - Current canonical snapshot: 3,036 records / 2,617 jobs. Of those jobs, 2,026 have a state and 1,414 have a district derived from official location/title data. Deputation classification retains 56 records, including two current ED vacancies.
@@ -16,7 +24,7 @@ Live site: https://www.rojgarnest.in/ · current revision: run `git log -1 --one
 - Verified dataset after the batch: 3,009 records, including 2,590 jobs; 32 automated tests pass.
 
 ## Project basics
-- Static site (`site/`) + Node scraper (`scraper/`). Tests: `npm test` (32 pass).
+- Static site (`site/`) + Node scraper (`scraper/`). Tests: `npm test` (run before every release; current suite has 36 tests).
 - Scraper run: `node scraper/run.js [sourceId ...]` (no args = all sources). Output: `site/data/jobs.json` + SEO pages.
 - Publish: `git push origin main`. Commit message with `[local-data]` => GitHub skips its own scrape and publishes the committed data. Use it for every data/code push.
 - Deploy takes ~4–5 min. Don't push again while a deploy is running (the newer run cancels the older one).
@@ -60,7 +68,7 @@ Working (items seen recently): ssc, upsc-related pages partly, isro, ntpc (41), 
 - Train booking stays on IRCTC; flight booking on Google Flights / IRCTC Air (EizyTrips links were removed on owner's request).
 
 ## Latest status (handoff update)
-- Current local release candidate: 3,036 records / 2,617 jobs. Run `git log -1 --oneline` after publication for the deployed revision. Tests: 34 pass.
+- Current local release candidate: 3,241 records / 2,815 jobs. Run `git log -1 --oneline` after publication for the deployed revision. Tests: 37 expected; publish only after the full suite passes.
 - Current verified additions: IIT Bombay (5), IIT Kharagpur SRIC (47), IIT Mandi (7), IIT Patna (4), IIT Dharwad (31), IIT ISM Dhanbad (2), IIT BHU (71), IIM Bangalore (2), IIM Raipur (1), IIM Udaipur (1), IIM Amritsar (2), IIM Rohtak (9), Cipla (14), Hero MotoCorp (85), Sun Pharma (142) and Wipro (85).
 - Genuine empty / external gate examples: IIT Palakkad current feed and IIM Shillong expose no qualifying fresh record; IIT Bhilai and BEL have invalid public TLS chains; Dr Reddy's and UPSC return HTTP 403 to the updater. These do not generate fabricated cards.
 - Removed: india-post-gds (annexure junk), byjus (404). Remaining older zero-result sources need individual official-endpoint review; a failed remote endpoint is not marked repaired.

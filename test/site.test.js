@@ -14,10 +14,36 @@ import { injectAdsense } from '../scraper/adsense-deploy.js';
 import { parseOpscPage } from '../scraper/opsc.js';
 import { parseSuccessFactorsPage, parseJioPage, parseOracleJobs } from '../scraper/corporate.js';
 import { inferDistrict, stateNames, statesIn } from '../scraper/district.js';
+import { categorize } from '../scraper/category.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
 const read = file => fs.readFileSync(path.join(site, file), 'utf8');
+
+test('official source IDs are unique', () => {
+  const ids = SOURCES.map(source => source.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('shipyard PSUs do not contaminate the Police / Defence category', () => {
+  const shipyards = ['mazagon-dock', 'cochin-shipyard', 'goa-shipyard', 'hsl-visakhapatnam'];
+  for (const id of shipyards) {
+    assert.equal(SOURCES.find(source => source.id === id)?.dept, 'psu', id);
+  }
+  assert.equal(SOURCES.find(source => source.id === 'indian-coast-guard')?.dept, 'defence');
+  const data = JSON.parse(read(path.join('data', 'jobs.json')));
+  assert.equal(data.items.some(item => shipyards.includes(item.source) && item.cat === 'defence'), false);
+});
+
+test('field categories reject common cross-sector false matches', () => {
+  assert.equal(categorize({ title: 'Assistant Manager - Fire & Safety', dept: 'infra' }), 'operations');
+  assert.equal(categorize({ title: 'Cyber Defense IDAM SME', dept: 'it' }), 'it');
+  assert.notEqual(categorize({ title: 'Sub-Inspector of Fisheries', dept: 'civil' }), 'defence');
+  assert.equal(categorize({ title: 'Post-Doctoral Fellowship', dept: 'education' }), 'research');
+  assert.equal(categorize({ title: 'Project Research Scientist (Non-Medical)', dept: 'education' }), 'research');
+  assert.equal(categorize({ title: 'Principal Solution Architect', dept: 'it' }), 'it');
+  assert.equal(categorize({ title: 'Finance Treasury Front Office', dept: 'auto' }), 'finance');
+});
 
 test('sitemap index and sub-sitemaps contain canonical live URLs', () => {
   const index = read('sitemap.xml');
