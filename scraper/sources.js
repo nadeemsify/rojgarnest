@@ -360,7 +360,7 @@ export const SOURCES = [
     url: 'https://www.gujaratmetrorail.com/careers/', include: /advt|recruit|deputation|contract|notification|\.pdf/i, exclude: NOISE, minYear: CURRENT_YEAR, limit: 40 },
   { id: 'union-bank', type: 'html', level: 'central', dept: 'bank', locFromTitle: true,
     org: { en: 'Union Bank of India', hi: 'यूनियन बैंक ऑफ इंडिया' }, site: 'https://www.unionbankofindia.bank.in/en/common/recruitment', apply: 'https://ekam.unionbankofindia.bank.in/career/',
-    url: 'https://www.unionbankofindia.bank.in/en/common/recruitment', include: /notification|recruit|advertis|handout/i, exclude: /provisionally|shortlist|call letter|call-letter|candidates|scribe|upload|admit|ibpsreg|result|list of|guidelines|assessment/i, requireYear: true, limit: 40 },
+    url: 'https://www.unionbankofindia.bank.in/en/common/recruitment', ariaTitle: true, include: /notification|recruit|advertis|handout/i, exclude: /provisionally|shortlist|call letter|call-letter|candidates|scribe|upload|admit|ibpsreg|result|list of|guidelines|assessment|format|handout|corrigendum|schedule|training|fitness|downloading|online link|stipendiary|hockey|^apply/i, limit: 40 },
   { id: 'uco-bank', type: 'html', level: 'central', dept: 'bank', locFromTitle: true,
     org: { en: 'UCO Bank', hi: 'यूको बैंक' }, site: 'https://uco.bank.in/en/web/guest/working-with-us', apply: 'https://uco.bank.in/en/web/guest/working-with-us',
     url: 'https://uco.bank.in/en/web/guest/working-with-us', include: /advertis|recruit|engagement|apprentice|\.pdf/i, exclude: /provisionally|shortlist|candidates|selected|list of/i, requireYear: true, limit: 40 },

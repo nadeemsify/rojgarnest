@@ -114,7 +114,10 @@ export function extractLinks(html, cfg) {
     if (!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto')) return;
     let text = $a.text();
     const own = cleanTitle(text);
-    if (cfg.rowTitle) {
+    if (cfg.ariaTitle && $a.attr('aria-label')) {
+      // Link ka text sirf "Notification" ho to asli title aria-label mein hota hai (jaise Union Bank)
+      text = $a.attr('aria-label').replace(/^\s*click (here )?(to |for )?(apply now )?/i, '').trim();
+    } else if (cfg.rowTitle) {
       // Table row: exam ka naam (sabse lamba cell) + link ka text (jaise subject)
       const row = $a.closest('tr');
       if (!row.length) return;
