@@ -50,6 +50,7 @@ const POST = {
   hospital: (h, it) => it.cat === 'medical',
   itsec:  (h, it) => it.cat === 'it',
   bank:   (h, it) => it.cat === 'banking',
+  finance: (h, it) => it.cat === 'finance',
   railway:(h, it) => it.cat === 'railway',
   police: (h, it) => it.cat === 'defence',
   teacher:(h, it) => it.cat === 'teaching',
@@ -89,7 +90,7 @@ export function tagItem(it) {
   for (const [k, f] of Object.entries(QUAL)) if (f(hay, it)) tags.push(k);
   // Private non-technical roles: aam taur par graduate
   if (it.level === 'private' && !it.qual && !tags.some(t => ['btech', 'mtech', 'phd', 'mbbs', 'ca'].includes(t)) &&
-      ['sales', 'operations', 'support', 'admin', 'banking', 'other'].includes(it.cat) && !tags.includes('grad')) tags.push('grad');
+      ['sales', 'operations', 'support', 'admin', 'banking', 'finance', 'other'].includes(it.cat) && !tags.includes('grad')) tags.push('grad');
   if (tags.includes('btech') && it.cat === 'it' && !tags.includes('bca')) tags.push('bca');
   // Doctor wali post (MBBS/MD) mein "Degree/Diploma in concerned specialty" medical PG
   // degree/diploma hai — use Graduate/Diploma/B.Tech filter mein mat dikhao.

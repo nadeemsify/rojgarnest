@@ -14,6 +14,7 @@ const RULES = [
   ['sales',      /sales|marketing|business development|\bbd\b|growth|brand|relationship manager|account manager|partnership|category manager|key account|merchant/i],
   ['operations', /operations|logistics|warehouse|supply chain|delivery|fleet|procurement|inventory|dispatch|transport|driver|store manager|city manager/i],
   ['support',    /customer|support|service desk|call cent|helpdesk|experience associate/i],
+  ['finance',    /finance|financial|\bf&a\b|treasury|controllership|taxation|\btax\b|audit|chartered accountant|\bca\b|\bcma\b|\bicwa\b|accounting|accounts (officer|executive|payable|receivable|assistant)/i],
   ['admin',      /clerk|assistant|steno|data entry|\bdeo\b|\bmts\b|multi.?tasking|office|\bldc\b|\budc\b|secretar|patwari|lekhpal|\bvdo\b|peon|attendant|typist|record keeper|section officer|\bhr\b|human resource|recruiter|talent|admin|लिपिक|सहायक/i],
   ['civil',      /civil services|\bias\b|\bips\b|\bpcs\b|\bras\b|state service|combined competitive|administrative service|सिविल सेवा|राज्य सेवा/i],
 ];
