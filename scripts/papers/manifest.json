@@ -1,0 +1,851 @@
+{
+ "categories": [
+  {
+   "id": "upsc",
+   "icon": "🏛️",
+   "name": [
+    "UPSC",
+    "UPSC"
+   ],
+   "d": [
+    "Civil Services, NDA, CDS, CAPF, CMS, ESE",
+    "सिविल सेवा, NDA, CDS, CAPF, CMS, ESE"
+   ]
+  },
+  {
+   "id": "cbse",
+   "icon": "🏫",
+   "name": [
+    "CBSE Board (Class 10 & 12)",
+    "CBSE बोर्ड (कक्षा 10 और 12)"
+   ],
+   "d": [
+    "Official sample papers and marking schemes",
+    "आधिकारिक सैंपल पेपर और मार्किंग स्कीम"
+   ]
+  }
+ ],
+ "exams": [
+  {
+   "id": "cse-mains",
+   "cat": "upsc",
+   "name": [
+    "Civil Services (Main) — GS & Essay",
+    "सिविल सेवा (मुख्य) — सामान्य अध्ययन और निबंध"
+   ]
+  },
+  {
+   "id": "class-10",
+   "cat": "cbse",
+   "name": [
+    "Class 10 — Sample Papers 2026-27",
+    "कक्षा 10 — सैंपल पेपर 2026-27"
+   ]
+  },
+  {
+   "id": "class-12",
+   "cat": "cbse",
+   "name": [
+    "Class 12 — Sample Papers 2026-27",
+    "कक्षा 12 — सैंपल पेपर 2026-27"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "upsc-cse-mains-2026-gs-1",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2026,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper I",
+    "सामान्य अध्ययन प्रश्न पत्र I"
+   ],
+   "file": "papers/upsc/cse-mains/2026-gs-1.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-I-2.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2026-gs-2",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2026,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper II",
+    "सामान्य अध्ययन प्रश्न पत्र II"
+   ],
+   "file": "papers/upsc/cse-mains/2026-gs-2.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-II-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2026-gs-3",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2026,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper III",
+    "सामान्य अध्ययन प्रश्न पत्र III"
+   ],
+   "file": "papers/upsc/cse-mains/2026-gs-3.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-III-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2026-gs-4",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2026,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper IV",
+    "सामान्य अध्ययन प्रश्न पत्र IV"
+   ],
+   "file": "papers/upsc/cse-mains/2026-gs-4.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-GENERAL-STUDIES-PAPER-IV-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2026-essay",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2026,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "Essay",
+    "निबंध"
+   ],
+   "file": "papers/upsc/cse-mains/2026-essay.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/09/QP-CSM-26-010926-ESSAY-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2025-gs-1",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2025,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper I",
+    "सामान्य अध्ययन प्रश्न पत्र I"
+   ],
+   "file": "papers/upsc/cse-mains/2025-gs-1.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-i-1-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2025-gs-2",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2025,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper II",
+    "सामान्य अध्ययन प्रश्न पत्र II"
+   ],
+   "file": "papers/upsc/cse-mains/2025-gs-2.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-ii-1-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2025-gs-3",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2025,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper III",
+    "सामान्य अध्ययन प्रश्न पत्र III"
+   ],
+   "file": "papers/upsc/cse-mains/2025-gs-3.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-iii-9.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2025-gs-4",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2025,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper IV",
+    "सामान्य अध्ययन प्रश्न पत्र IV"
+   ],
+   "file": "papers/upsc/cse-mains/2025-gs-4.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-iv-9.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2025-essay",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2025,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "Essay",
+    "निबंध"
+   ],
+   "file": "papers/upsc/cse-mains/2025-essay.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/essay-9.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2024-gs-1",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2024,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper I",
+    "सामान्य अध्ययन प्रश्न पत्र I"
+   ],
+   "file": "papers/upsc/cse-mains/2024-gs-1.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-i-3-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2024-gs-2",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2024,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper II",
+    "सामान्य अध्ययन प्रश्न पत्र II"
+   ],
+   "file": "papers/upsc/cse-mains/2024-gs-2.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-ii-3-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2024-gs-3",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2024,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper III",
+    "सामान्य अध्ययन प्रश्न पत्र III"
+   ],
+   "file": "papers/upsc/cse-mains/2024-gs-3.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-iii-1-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2024-gs-4",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2024,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "General Studies Paper IV",
+    "सामान्य अध्ययन प्रश्न पत्र IV"
+   ],
+   "file": "papers/upsc/cse-mains/2024-gs-4.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-iv-1-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "upsc-cse-mains-2024-essay",
+   "cat": "upsc",
+   "exam": "cse-mains",
+   "year": 2024,
+   "kind": "paper",
+   "lang": "bi",
+   "title": [
+    "Essay",
+    "निबंध"
+   ],
+   "file": "papers/upsc/cse-mains/2024-essay.pdf",
+   "src": "https://www.upsc.gov.in/uploads/2026/07/essay-1-1.pdf",
+   "srcName": "UPSC (upsc.gov.in)"
+  },
+  {
+   "id": "cbse-10-2027-science-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Science — Sample Paper",
+    "विज्ञान — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-science-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/Science-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-science-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Science — Marking Scheme",
+    "विज्ञान — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-science-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/Science-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-englishl-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "English (Language & Literature) — Sample Paper",
+    "अंग्रेज़ी (लैंग्वेज एंड लिटरेचर) — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-englishl-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/EnglishL-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-englishl-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "English (Language & Literature) — Marking Scheme",
+    "अंग्रेज़ी (लैंग्वेज एंड लिटरेचर) — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-englishl-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/EnglishL-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-englishcomm-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "English (Communicative) — Sample Paper",
+    "अंग्रेज़ी (कम्युनिकेटिव) — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-englishcomm-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/EnglishComm-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-englishcomm-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "English (Communicative) — Marking Scheme",
+    "अंग्रेज़ी (कम्युनिकेटिव) — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-englishcomm-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/EnglishComm-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-hindicoursea-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "hi",
+   "title": [
+    "Hindi Course A — Sample Paper",
+    "हिंदी कोर्स A — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-hindicoursea-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/HindiCourseA-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-hindicoursea-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "hi",
+   "title": [
+    "Hindi Course A — Marking Scheme",
+    "हिंदी कोर्स A — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-hindicoursea-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/HindiCourseA-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-hindicourseb-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "hi",
+   "title": [
+    "Hindi Course B — Sample Paper",
+    "हिंदी कोर्स B — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-hindicourseb-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/HindiCourseB-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-hindicourseb-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "hi",
+   "title": [
+    "Hindi Course B — Marking Scheme",
+    "हिंदी कोर्स B — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-hindicourseb-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/HindiCourseB-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-mathsbasic-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Mathematics (Basic) — Sample Paper",
+    "गणित (बेसिक) — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-mathsbasic-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/MathsBasic-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-mathsbasic-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Mathematics (Basic) — Marking Scheme",
+    "गणित (बेसिक) — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-mathsbasic-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/MathsBasic-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-mathsstandard-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Mathematics (Standard) — Sample Paper",
+    "गणित (स्टैंडर्ड) — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-mathsstandard-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/MathsStandard-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-mathsstandard-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Mathematics (Standard) — Marking Scheme",
+    "गणित (स्टैंडर्ड) — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-mathsstandard-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/MathsStandard-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-socialscience-sqp",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Social Science — Sample Paper",
+    "सामाजिक विज्ञान — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-10/2026-27-socialscience-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/SocialScience-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-10-2027-socialscience-ms",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Social Science — Marking Scheme",
+    "सामाजिक विज्ञान — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-10/2026-27-socialscience-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassX_2026_27/SocialScience-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-accountancy-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Accountancy — Sample Paper",
+    "लेखाशास्त्र — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-accountancy-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Accountancy-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-accountancy-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Accountancy — Marking Scheme",
+    "लेखाशास्त्र — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-accountancy-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Accountancy-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-biology-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Biology — Sample Paper",
+    "जीव विज्ञान — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-biology-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Biology-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-biology-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Biology — Marking Scheme",
+    "जीव विज्ञान — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-biology-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Biology-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-businessstudies-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Business Studies — Sample Paper",
+    "व्यवसाय अध्ययन — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-businessstudies-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/BusinessStudies-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-businessstudies-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Business Studies — Marking Scheme",
+    "व्यवसाय अध्ययन — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-businessstudies-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/BusinessStudies-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-chemistry-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Chemistry — Sample Paper",
+    "रसायन विज्ञान — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-chemistry-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Chemistry-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-chemistry-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Chemistry — Marking Scheme",
+    "रसायन विज्ञान — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-chemistry-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Chemistry-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-economics-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Economics — Sample Paper",
+    "अर्थशास्त्र — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-economics-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Economics-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-economics-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Economics — Marking Scheme",
+    "अर्थशास्त्र — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-economics-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Economics-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-englishcore-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "English Core — Sample Paper",
+    "अंग्रेज़ी कोर — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-englishcore-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/EnglishCore-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-englishcore-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "English Core — Marking Scheme",
+    "अंग्रेज़ी कोर — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-englishcore-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/EnglishCore-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-geography-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Geography — Sample Paper",
+    "भूगोल — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-geography-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Geography-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-geography-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Geography — Marking Scheme",
+    "भूगोल — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-geography-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Geography-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-hindicore-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "hi",
+   "title": [
+    "Hindi Core — Sample Paper",
+    "हिंदी कोर — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-hindicore-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/HindiCore-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-hindicore-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "hi",
+   "title": [
+    "Hindi Core — Marking Scheme",
+    "हिंदी कोर — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-hindicore-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/HindiCore-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-history-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "History — Sample Paper",
+    "इतिहास — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-history-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/History-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-history-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "History — Marking Scheme",
+    "इतिहास — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-history-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/History-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-maths-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Mathematics — Sample Paper",
+    "गणित — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-maths-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Maths-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-maths-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Mathematics — Marking Scheme",
+    "गणित — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-maths-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Maths-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-physics-sqp",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "sample",
+   "lang": "en",
+   "title": [
+    "Physics — Sample Paper",
+    "भौतिक विज्ञान — सैंपल पेपर"
+   ],
+   "file": "papers/cbse/class-12/2026-27-physics-sqp.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Physics-SQP.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "cbse-12-2027-physics-ms",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "marking",
+   "lang": "en",
+   "title": [
+    "Physics — Marking Scheme",
+    "भौतिक विज्ञान — मार्किंग स्कीम"
+   ],
+   "file": "papers/cbse/class-12/2026-27-physics-ms.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2026_27/Physics-MS.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  }
+ ]
+}

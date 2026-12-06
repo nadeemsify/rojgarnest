@@ -652,7 +652,9 @@ function renderSpecial(links, linksTitle, listTitle, emptyMsg, study) {
   $('resultLine').textContent = t('found')(list.length + links.length);
   $('sourceLine').textContent = '';
   const shown = S.shown.special || PAGE;
-  $('results').innerHTML = `<section class="group">${sectionHead(linksTitle, links.length)}<div class="grid links">${links.map(linkCard).join('')}</div></section>
+  // Hamari site par hi download hone wale papers (study-material.html) — sabse upar
+  const own = study ? `<a class="card link-card in" href="study-material.html"><span class="lc-icon">📥</span><div><h3>${S.lang === 'hi' ? 'पिछले साल के प्रश्न पत्र — RojgarNest से डाउनलोड' : 'Previous Year Papers — download from RojgarNest'}</h3><p>${S.lang === 'hi' ? 'UPSC मुख्य परीक्षा और CBSE सैंपल पेपर की आधिकारिक PDF, सीधे यहीं से' : 'Official UPSC Mains and CBSE sample paper PDFs, right here'}</p></div><span class="cta">${t('open')}</span></a>` : '';
+  $('results').innerHTML = `<section class="group">${sectionHead(linksTitle, links.length)}<div class="grid links">${own}${links.map(linkCard).join('')}</div></section>
     <section class="group">${sectionHead(listTitle, list.length)}
       ${study ? `<button class="chip-clear" data-goto="answerkey">${t('studyKeys')}</button>` : ''}
       ${list.length ? `<div class="grid">${list.slice(0, shown).map(card).join('')}</div>` : (emptyMsg ? `<div class="empty">${esc(emptyMsg)}</div>` : '')}
