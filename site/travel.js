@@ -59,7 +59,6 @@ const head = (title, n) => `<div class="group-head"><span class="bar" style="bac
 const linkCard = l => `<a class="card link-card in" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
   <span class="lc-icon">${l.icon}</span><div><h3>${esc(l.name[lang()])}</h3><p>${esc(l.d[lang()])}</p></div><span class="cta">${t('open')}</span></a>`;
 const links = (title, list, note) => list.length ? `<section class="group">${head(title, list.length)}${note ? `<p class="fl-note">${esc(note)}</p>` : ''}<div class="grid links">${list.map(linkCard).join('')}</div></section>` : '';
-const inquiryUrl = (mode, from, to) => `contact.html?purpose=${encodeURIComponent('Travel enquiry')}&subject=${encodeURIComponent(`${mode}: ${from || ''} to ${to || ''} — ${S.date}`)}`;
 const portalLinks = (mode, query) => `<details class="travel-compare"><summary>${esc(t('compare'))}</summary><div>${(window.TRAVEL_REDIRECTS?.[mode] || []).map(p => `<a class="chip-clear" target="_blank" rel="noopener noreferrer" href="${esc(p.url(query))}">${esc(p.name)} ↗</a>`).join('')}</div></details>`;
 const disclaimer = () => `<p class="travel-disclaimer">ℹ️ ${esc(t('disclaimer'))}</p>`;
 
@@ -77,7 +76,7 @@ function renderRailway() {
       <label class="mx-cell"><span>${esc(t('quota'))}</span><select id="railQuota"><option value="GN">General</option><option value="TQ">Tatkal</option></select></label>
     </div>
     <button class="mx-search" id="railSearch">${esc(t('search'))}</button><div id="railOut"></div>
-    ${portalLinks('rail', '')}<p><a class="chip-clear" href="${inquiryUrl('Rail', S.railFrom, S.railTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
+    ${portalLinks('rail', '')}${disclaimer()}
   </section>` + links(t('railT'), RAIL_LINKS, t('railNote')) +
     `<p><a class="chip-clear" href="./#tab=job&ptag=railway">${t('railJobs')}</a></p>`;
   loadRailStations();
@@ -343,7 +342,7 @@ function renderFlights() {
       <button class="mx-search" id="flightSearch">${esc(t('search'))}</button>
       <div id="routeOut"></div>
       ${portalLinks('flight', `Flights from ${S.rFrom} to ${S.rTo} on ${S.date}${S.trip === 'round' && S.returnDate ? ` returning ${S.returnDate}` : ''}`)}
-      <p><a class="chip-clear" href="${inquiryUrl('Flight', S.rFrom, S.rTo)}">${esc(t('inquiry'))}</a></p>${disclaimer()}
+      ${disclaimer()}
     </section>
     ${links(t('airlinesT'), AIRLINE_LINKS, t('fareNote'))}
     ${links(t('airportsT'), AIRPORT_LINKS)}
