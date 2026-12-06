@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Resume Builder 2026 — ATS, Professional & International CV | RojgarNest</title>
-<meta name="description" content="Free online resume builder for Indian job seekers: ATS-friendly, professional and international CV templates with live preview, suggestions and PDF download. Your data never leaves your browser.">
+<meta name="description" content="Free online resume builder for Indian job seekers: ATS-friendly, professional and international CV templates with suggestions for schools, colleges and companies, live preview and PDF download. Your data never leaves your browser.">
 <link rel="canonical" href="https://www.rojgarnest.in/resume-builder.html"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="https://www.rojgarnest.in/feed.xml">
 <meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="Free Resume Builder — RojgarNest"><meta property="og:description" content="ATS, professional and international resume templates with live preview and PDF download."><meta property="og:url" content="https://www.rojgarnest.in/resume-builder.html"><meta property="og:image" content="https://www.rojgarnest.in/assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
@@ -14,47 +14,89 @@
 <link rel="stylesheet" href="styles.css?v=2026120508">
 <link rel="stylesheet" href="theme-pro.css?v=7">
 <style>
-  .rb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
-  @media (max-width:960px){.rb-grid{grid-template-columns:1fr}.rb-preview{position:static!important}}
-  .rb-form fieldset{border:1px solid #d9dee7;border-radius:12px;padding:12px 14px 14px;margin:0 0 14px;background:#fff}
-  .rb-form legend{font-weight:700;padding:0 6px;color:#1e3a8a}
-  .rb-form label{display:block;font-size:.88rem;margin:8px 0 3px;color:#333}
-  .rb-form input,.rb-form textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b9c2cf;border-radius:8px;font:inherit;background:#fff;color:#111}
-  .rb-form textarea{min-height:64px;resize:vertical}
-  .rb-form .chk{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:8px 0}
-  .rb-form .chk input{width:auto}
-  .rb-row{display:flex;gap:10px;flex-wrap:wrap}.rb-row>*{flex:1 1 180px;min-width:0}
-  .rb-entry{border:1px dashed #b9c2cf;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbfd}
-  .rb-entry-head{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#555;margin-bottom:4px}
-  .rb-btn{padding:7px 14px;border-radius:999px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;cursor:pointer;font:inherit;margin:4px 6px 4px 0;font-size:.9rem}
-  .rb-btn.primary{background:#1e3a8a;color:#fff}
-  .rb-btn.small{padding:4px 10px;font-size:.8rem}
-  .rb-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid #e5e9f0}
-  .rb-note{font-size:.88rem;color:#555}
-  .rb-tips{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;font-size:.92rem}
+  :root{--rb-ink:#0f172a;--rb-mute:#64748b;--rb-line:#e2e8f0;--rb-brand:#4338ca;--rb-brand2:#7c3aed;--rb-ok:#059669;--rb-warn:#b45309}
+  .rb-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+  @media (max-width:980px){.rb-wrap{grid-template-columns:1fr}.rb-preview-col{position:static!important}}
+  /* Stepper */
+  .rb-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .rb-step{flex:1 1 130px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;border:1px solid var(--rb-line);background:#fff;cursor:pointer;font:inherit;text-align:left;color:var(--rb-ink);transition:.2s}
+  .rb-step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.82rem;background:#eef2ff;color:var(--rb-brand);flex:0 0 26px}
+  .rb-step small{display:block;color:var(--rb-mute);font-size:.72rem}
+  .rb-step.on{border-color:var(--rb-brand);box-shadow:0 6px 18px rgba(67,56,202,.15)}
+  .rb-step.on .n{background:var(--rb-brand);color:#fff}
+  .rb-step.done .n{background:var(--rb-ok);color:#fff}
+  .rb-bar{height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:0 0 16px}
+  .rb-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rb-brand),var(--rb-brand2));transition:width .35s}
+  /* Cards */
+  .rb-card{background:#fff;border:1px solid var(--rb-line);border-radius:18px;padding:18px 18px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .rb-card h2{font-size:1.05rem;margin:0 0 4px;color:var(--rb-ink);display:flex;align-items:center;gap:8px}
+  .rb-card .sub{color:var(--rb-mute);font-size:.86rem;margin:0 0 12px}
+  .rb-form label{display:block;font-size:.84rem;font-weight:600;margin:10px 0 4px;color:#334155}
+  .rb-form input,.rb-form textarea,.rb-form select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff;color:var(--rb-ink);transition:border-color .15s,box-shadow .15s}
+  .rb-form input:focus,.rb-form textarea:focus,.rb-form select:focus{outline:none;border-color:var(--rb-brand);box-shadow:0 0 0 4px rgba(67,56,202,.12)}
+  .rb-form textarea{min-height:76px;resize:vertical}
+  .rb-hint{font-size:.76rem;color:var(--rb-mute);margin-top:4px}
+  .rb-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .rb-chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:10px 0;color:#334155}
+  .rb-chk input{width:auto;margin-top:3px}
+  /* Entries */
+  .rb-entry{border:1px solid var(--rb-line);border-radius:14px;padding:14px;margin:12px 0;background:linear-gradient(180deg,#fff,#f8fafc)}
+  .rb-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;color:var(--rb-brand);font-size:.9rem}
+  /* Buttons */
+  .rb-btn{padding:9px 16px;border-radius:999px;border:1px solid var(--rb-brand);background:#fff;color:var(--rb-brand);cursor:pointer;font:inherit;font-weight:600;font-size:.9rem;transition:transform .1s,box-shadow .15s}
+  .rb-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(67,56,202,.18)}
+  .rb-btn.primary{background:linear-gradient(90deg,var(--rb-brand),var(--rb-brand2));color:#fff;border-color:transparent}
+  .rb-btn.ghost{border-color:transparent;background:transparent;color:var(--rb-mute);padding:6px 10px}
+  .rb-btn.small{padding:6px 12px;font-size:.82rem}
+  .rb-nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .rb-add{border-style:dashed}
+  /* Chips */
+  .rb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;min-height:4px}
+  .rb-chip{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#3730a3;border-radius:999px;padding:5px 6px 5px 12px;font-size:.84rem;font-weight:600}
+  .rb-chip button{border:0;background:#c7d2fe;color:#3730a3;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:1}
+  /* Preview column */
+  .rb-preview-col{position:sticky;top:12px}
+  .rb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+  .rb-tab{padding:7px 14px;border-radius:999px;border:1px solid var(--rb-line);background:#fff;cursor:pointer;font:inherit;font-size:.84rem;font-weight:600;color:var(--rb-mute)}
+  .rb-tab.on{background:var(--rb-ink);color:#fff;border-color:var(--rb-ink)}
+  .rb-score{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--rb-line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+  .rb-score b{font-size:1.25rem}
+  .rb-score .bar{flex:1;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+  .rb-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rb-warn),var(--rb-ok));transition:width .35s}
+  .rb-tips{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 16px;font-size:.9rem;margin-bottom:10px}
+  .rb-tips ul{margin:6px 0 0 18px;padding:0}
   .rb-tips li{margin:4px 0}
-  .rb-preview{position:sticky;top:12px;background:#fff;color:#111;border:1px solid #cfd6e0;border-radius:4px;padding:44px 48px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,.12);font-size:.92rem;line-height:1.42}
+  .rb-preview{background:#fff;color:#111;border:1px solid #cbd5e1;border-radius:6px;padding:40px 44px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.14);font-size:.9rem;line-height:1.42}
   .rb-preview p,.rb-preview li,.rb-preview h3{color:#111}
   .rb-preview .rb-name{font-size:1.7rem;font-weight:800;margin:0;letter-spacing:.2px}
   .rb-preview .rb-title{font-size:1rem;color:#333;margin:2px 0 0}
-  .rb-preview .rb-contact{font-size:.85rem;color:#333;margin:6px 0 4px}
-  .rb-preview h3{font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:2px;margin:16px 0 6px}
-  .rb-preview .rb-item{margin:0 0 10px}
-  .rb-preview .rb-meta{font-size:.84rem;color:#444}
+  .rb-preview .rb-contact{font-size:.82rem;color:#333;margin:6px 0 4px}
+  .rb-preview h3{font-size:.86rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:2px;margin:14px 0 6px}
+  .rb-preview .rb-item{margin:0 0 9px}
+  .rb-preview .rb-meta{font-size:.82rem;color:#444}
   .rb-preview ul{margin:4px 0 0 18px;padding:0}
   .rb-preview p{margin:3px 0}
   .rb-tpl-ats{font-family:Arial,Helvetica,sans-serif}
-  .rb-tpl-pro .rb-head{background:#1e3a8a;color:#fff;margin:-44px -48px 22px;padding:30px 48px}
+  .rb-tpl-pro .rb-head{background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;margin:-40px -44px 20px;padding:28px 44px}
   .rb-tpl-pro .rb-head .rb-name,.rb-tpl-pro .rb-head .rb-title,.rb-tpl-pro .rb-head .rb-contact{color:#fff}
-  .rb-tpl-pro h3{color:#1e3a8a;border-color:#1e3a8a}
+  .rb-tpl-pro h3{color:#312e81;border-color:#312e81}
   .rb-tpl-intl{font-family:Georgia,'Times New Roman',serif}
-  .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:1rem}
+  .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:.98rem}
+  .rb-note{font-size:.84rem;color:var(--rb-mute)}
+  .rb-hidden{display:none!important}
+  .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.18);max-height:280px;overflow:auto;padding:6px}
+  .rb-sug[hidden]{display:none}
+  .rb-sug div{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:.9rem;color:var(--rb-ink)}
+  .rb-sug div small{display:block;color:var(--rb-mute);font-size:.76rem;margin-top:2px}
+  .rb-sug div.on,.rb-sug div:hover{background:#eef2ff}
+  .rb-sug .rb-sug-empty{color:var(--rb-mute);cursor:default}
+  .rb-sug .rb-sug-empty:hover{background:none}
   @media print{
     body *{visibility:hidden}
     #rbPrint,#rbPrint *{visibility:visible}
     #rbPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;aspect-ratio:auto;min-height:0;padding:0;max-width:none}
     .rb-tpl-pro .rb-head{margin:0 0 16px;padding:20px 24px}
-    .nav,.page-hero,#siteFooter,.rb-form,.rb-tips,.rb-controls,.rb-note-screen{display:none!important}
+    .nav,.page-hero,#siteFooter,.rb-wrap>section:first-child,.rb-tabs,.rb-score,.rb-tips,.rb-note-screen{display:none!important}
   }
 </style>
 </head>
@@ -67,182 +109,274 @@
     <p><span class="only-hi">ATS, प्रोफ़ेशनल और इंटरनेशनल फ़ॉर्मेट — आपका डेटा आपके ब्राउज़र में ही रहता है</span><span class="only-en">ATS, professional and international formats — your data stays in your browser</span></p>
   </div>
 </header>
+
 <main class="wrap page-wide">
-  <div class="rb-controls">
-    <button class="rb-btn" data-tpl="ats" type="button">ATS</button>
-    <button class="rb-btn" data-tpl="pro" type="button">Professional</button>
-    <button class="rb-btn" data-tpl="intl" type="button">International</button>
-    <button class="rb-btn primary" id="rbPdf" type="button">Download PDF</button>
-    <button class="rb-btn" id="rbClear" type="button">Clear form</button>
-  </div>
-  <p class="rb-note rb-note-screen"><span class="only-en">Tip: for PDF, choose "Save as PDF" as the destination. Your form data is never sent to a server; it is cleared when you close the page.</span><span class="only-hi">सुझाव: PDF के लिए प्रिंट में "Save as PDF" चुनें। आपका फ़ॉर्म डेटा किसी सर्वर पर नहीं जाता; पेज बंद करने पर वह हट जाता है।</span></p>
+  <div class="rb-steps" id="rbSteps" role="tablist"></div>
+  <div class="rb-bar"><i id="rbBar"></i></div>
 
-  <div class="rb-grid">
-    <section class="rb-form">
-      <fieldset>
-        <legend>1. Personal &amp; contact</legend>
-        <label for="fName">Full name *</label><input id="fName" autocomplete="name">
-        <label for="fTitle">Professional title (e.g. Data Entry Operator, Accountant)</label><input id="fTitle">
-        <div class="rb-row">
-          <div><label for="fEmail">Email *</label><input id="fEmail" type="email" autocomplete="email"></div>
-          <div><label for="fPhone">Mobile *</label><input id="fPhone" type="tel" autocomplete="tel"></div>
-          <div><label for="fAlt">Alternate phone</label><input id="fAlt" type="tel"></div>
+  <div class="rb-wrap">
+    <!-- ============ FORM ============ -->
+    <section class="rb-form" id="rbForm">
+
+      <!-- STEP 1 -->
+      <div class="rb-stepbox" data-step="1">
+        <div class="rb-card">
+          <h2>👤 Personal details</h2>
+          <p class="sub">Recruiter sabse pehle yahi dekhta hai. Naam aur email zaroori hain.</p>
+          <label for="fName">Full name *</label><input id="fName" autocomplete="name" placeholder="e.g. Rahul Kumar Sharma">
+          <label for="fTitle">Professional title</label><input id="fTitle" list="dlDesig" placeholder="e.g. Accounts Executive, Software Developer">
+          <div class="rb-row">
+            <div><label for="fEmail">Email *</label><input id="fEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+            <div><label for="fPhone">Mobile *</label><input id="fPhone" type="tel" autocomplete="tel" placeholder="+91 98xxxxxxxx"></div>
+            <div><label for="fAlt">Alternate phone</label><input id="fAlt" type="tel"></div>
+          </div>
+          <div class="rb-row">
+            <div><label for="fState">State / UT</label><input id="fState" list="dlStates" placeholder="Pick or type"></div>
+            <div><label for="fDistrict">District</label><input id="fDistrict" list="dlDistricts" placeholder="Pick state first, or type"></div>
+            <div><label for="fCity">City / town</label><input id="fCity" placeholder="Type your city or town"></div>
+          </div>
+          <div class="rb-row">
+            <div><label for="fPin">PIN code <span class="rb-hint">(6 digits: city, district aur state apne aap bhar jayenge)</span></label><input id="fPin" inputmode="numeric" maxlength="6" placeholder="e.g. 110001"><div class="rb-hint" id="pinMsg"></div></div>
+          </div>
+          <div class="rb-row">
+            <div><label for="fLinkedin">LinkedIn URL</label><input id="fLinkedin" placeholder="linkedin.com/in/yourname"></div>
+            <div><label for="fWeb">Portfolio / GitHub URL</label><input id="fWeb"></div>
+          </div>
+          <div class="rb-row">
+            <div><label for="fDob">Date of birth <span class="rb-hint">(optional, Professional template)</span></label><input id="fDob" placeholder="DD-MM-YYYY"></div>
+            <div><label for="fNat">Nationality <span class="rb-hint">(optional, Professional template)</span></label><input id="fNat" placeholder="Indian"></div>
+          </div>
         </div>
-        <div class="rb-row">
-          <div><label for="fCity">City</label><input id="fCity"></div>
-          <div><label for="fState">State</label><input id="fState"></div>
-          <div><label for="fPin">PIN code</label><input id="fPin" inputmode="numeric"></div>
+        <div class="rb-card">
+          <h2>🎯 Career objective</h2>
+          <p class="sub">2–4 lines: aap kaun hain, kitna experience/padhai hai, aur kya chahiye.</p>
+          <textarea id="fSummary" placeholder="e.g. Detail-oriented accounts professional with 3 years of experience in GST filing and Tally ERP. Looking for a role where I can grow in financial reporting."></textarea>
         </div>
-        <div class="rb-row">
-          <div><label for="fLinkedin">LinkedIn URL</label><input id="fLinkedin"></div>
-          <div><label for="fWeb">Portfolio / GitHub URL</label><input id="fWeb"></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="rb-stepbox" data-step="2">
+        <div class="rb-card">
+          <h2>💼 Work experience &amp; internships</h2>
+          <p class="sub">Company, school ya college ka naam list se chuniye, ya khud type kijiye. Fresher ho to internship ya training bhi daalein.</p>
+          <div id="expList"></div>
+          <button class="rb-btn small rb-add" data-add="exp" type="button">＋ Add experience</button>
         </div>
-        <div class="rb-row">
-          <div><label for="fDob">Date of birth (optional, Professional template only)</label><input id="fDob" placeholder="DD-MM-YYYY"></div>
-          <div><label for="fNat">Nationality (optional, Professional template only)</label><input id="fNat" placeholder="Indian"></div>
+        <div class="rb-card">
+          <h2>🛠️ Projects</h2>
+          <p class="sub">College, online ya personal project. Results ke saath likhein.</p>
+          <div id="projList"></div>
+          <button class="rb-btn small rb-add" data-add="proj" type="button">＋ Add project</button>
         </div>
-      </fieldset>
+      </div>
 
-      <fieldset>
-        <legend>2. Career objective / summary</legend>
-        <textarea id="fSummary" placeholder="2–4 lines: who you are, years of experience or study, what you are looking for, your top strengths"></textarea>
-      </fieldset>
+      <!-- STEP 3 -->
+      <div class="rb-stepbox" data-step="3">
+        <div class="rb-card">
+          <h2>🎓 Education</h2>
+          <p class="sub">School se lekar post-graduation tak. School ka naam bhi list se chuniye ya type kijiye.</p>
+          <div id="eduList"></div>
+          <button class="rb-btn small rb-add" data-add="edu" type="button">＋ Add education</button>
+        </div>
+        <div class="rb-card">
+          <h2>📜 Certifications &amp; training</h2>
+          <p class="sub">Online courses, govt skill programmes, computer certificates.</p>
+          <div id="certList"></div>
+          <button class="rb-btn small rb-add" data-add="cert" type="button">＋ Add certificate</button>
+        </div>
+      </div>
 
-      <fieldset>
-        <legend>3. Core skills</legend>
-        <label for="fSkills">Comma separated. Add technical + soft skills (e.g. MS Excel, Tally ERP, Typing 35 WPM, Communication)</label>
-        <textarea id="fSkills"></textarea>
-      </fieldset>
+      <!-- STEP 4 -->
+      <div class="rb-stepbox" data-step="4">
+        <div class="rb-card">
+          <h2>⚡ Skills</h2>
+          <p class="sub">List se chunein ya type karke <b>Enter</b> dabayein. Har skill ek chip ban jayega.</p>
+          <input id="skillInput" list="dlSkills" placeholder="e.g. MS Excel, Tally Prime, Typing 35 WPM">
+          <div class="rb-chips" id="skillChips"></div>
+        </div>
+        <div class="rb-card">
+          <h2>🏆 Achievements &amp; activities</h2>
+          <p class="sub">Awards, ranking, volunteer, sports, NCC/NSS etc. Har line par ek entry.</p>
+          <label for="fAch">Achievements / awards (one per line)</label><textarea id="fAch" placeholder="e.g. State level quiz winner 2024"></textarea>
+          <label for="fVol">Volunteer, sports or co-curricular (one per line)</label><textarea id="fVol"></textarea>
+        </div>
+        <div class="rb-card">
+          <h2>🗣️ Languages &amp; interests</h2>
+          <p class="sub">Level chunein: Basic, Conversant, Fluent ya Native.</p>
+          <div id="langList"></div>
+          <button class="rb-btn small rb-add" data-add="lang" type="button">＋ Add language</button>
+          <label for="fInt">Interests / hobbies (comma separated)</label><input id="fInt" placeholder="Reading, Cricket, Cooking">
+        </div>
+        <div class="rb-card">
+          <h2>🤝 References</h2>
+          <label class="rb-chk"><input type="checkbox" id="fRefAvail" checked> <span>Available on request (reference details na dikhayein)</span></label>
+          <div id="refList"></div>
+          <button class="rb-btn small rb-add" data-add="ref" type="button">＋ Add reference</button>
+        </div>
+        <div class="rb-card">
+          <h2>✍️ Declaration</h2>
+          <label class="rb-chk"><input type="checkbox" id="fDecl" checked> <span>Standard declaration dikhayein ("I hereby declare that the information given above is true to the best of my knowledge and belief.")</span></label>
+          <div class="rb-row">
+            <div><label for="fPlace">Place</label><input id="fPlace"></div>
+            <div><label for="fDate">Date</label><input id="fDate" placeholder="DD-MM-YYYY"></div>
+          </div>
+        </div>
+      </div>
 
-      <fieldset>
-        <legend>4. Work experience &amp; internships</legend>
-        <div id="expList"></div>
-        <button class="rb-btn small" data-add="exp" type="button">+ Add experience</button>
-      </fieldset>
+      <!-- STEP 5 -->
+      <div class="rb-stepbox" data-step="5">
+        <div class="rb-card">
+          <h2>✅ Review &amp; download</h2>
+          <p class="sub">Right side mein preview dekhein. Template badal kar dekh sakte hain. Jab sab sahi ho, PDF download karein.</p>
+          <div class="rb-nav" style="justify-content:flex-start">
+            <button class="rb-btn primary" id="rbPdf2" type="button">⬇ Download final PDF</button>
+            <button class="rb-btn" id="rbClear" type="button">Clear form</button>
+          </div>
+          <p class="rb-note" style="margin-top:12px">PDF ke liye print dialog mein "Save as PDF" chunein. Form data kisi server par nahi jaata; page band karne par data chala jaata hai.</p>
+        </div>
+      </div>
 
-      <fieldset>
-        <legend>5. Projects</legend>
-        <div id="projList"></div>
-        <button class="rb-btn small" data-add="proj" type="button">+ Add project</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>6. Education</legend>
-        <div id="eduList"></div>
-        <button class="rb-btn small" data-add="edu" type="button">+ Add education</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>7. Certifications &amp; training</legend>
-        <div id="certList"></div>
-        <button class="rb-btn small" data-add="cert" type="button">+ Add certificate</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>8. Achievements, awards &amp; co-curricular</legend>
-        <label for="fAch">Achievements / awards (one per line)</label><textarea id="fAch"></textarea>
-        <label for="fVol">Extra-curricular, volunteer or sports (one per line)</label><textarea id="fVol"></textarea>
-      </fieldset>
-
-      <fieldset>
-        <legend>9. Languages &amp; interests</legend>
-        <div id="langList"></div>
-        <button class="rb-btn small" data-add="lang" type="button">+ Add language</button>
-        <label for="fInt">Interests / hobbies (optional, comma separated)</label><input id="fInt">
-      </fieldset>
-
-      <fieldset>
-        <legend>10. References</legend>
-        <div class="chk"><input type="checkbox" id="fRefAvail" checked> <span>Available on request (no reference details shown)</span></div>
-        <div id="refList"></div>
-        <button class="rb-btn small" data-add="ref" type="button">+ Add reference</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>11. Declaration</legend>
-        <div class="chk"><input type="checkbox" id="fDecl" checked> <span>Include the standard declaration ("I hereby declare that the information given above is true to the best of my knowledge and belief.")</span></div>
-        <div class="rb-row"><div><label for="fPlace">Place</label><input id="fPlace"></div><div><label for="fDate">Date</label><input id="fDate" placeholder="DD-MM-YYYY"></div></div>
-      </fieldset>
-      <fieldset>
-        <legend>12. Finish</legend>
-        <p class="rb-note">Sab details bharne ke baad resume ka final version dekhein aur PDF download karein. Ye page kisi ko kuch submit nahi karta; file aapke device par download hoti hai.</p>
-        <button class="rb-btn" id="rbPreviewBtn" type="button">Preview resume</button>
-        <button class="rb-btn primary" id="rbPdf2" type="button">Download final PDF</button>
-      </fieldset>
+      <div class="rb-nav" id="rbNav">
+        <button class="rb-btn" id="rbPrev" type="button">← Back</button>
+        <button class="rb-btn primary" id="rbNext" type="button">Next →</button>
+      </div>
     </section>
 
-    <section>
+    <!-- ============ PREVIEW ============ -->
+    <section class="rb-preview-col">
+      <div class="rb-tabs">
+        <button class="rb-tab on" data-tpl="ats" type="button">ATS</button>
+        <button class="rb-tab" data-tpl="pro" type="button">Professional</button>
+        <button class="rb-tab" data-tpl="intl" type="button">International</button>
+        <button class="rb-btn small primary" id="rbPdf" type="button" style="margin-left:auto">Download PDF</button>
+      </div>
+      <div class="rb-score"><span>Profile score</span><div class="bar"><i id="rbScoreBar" style="width:0"></i></div><b id="rbScore">0%</b></div>
       <div class="rb-tips" id="rbTips"></div>
-      <div class="rb-preview rb-tpl-ats" id="rbPrint" style="margin-top:14px"></div>
+      <div class="rb-preview rb-tpl-ats" id="rbPrint"></div>
     </section>
   </div>
 </main>
+
+<!-- Suggestion lists (users can also type anything) -->
+<datalist id="dlBoards"></datalist>
+<datalist id="dlSchools"></datalist>
+<datalist id="dlColleges"></datalist>
+<datalist id="dlDegrees"></datalist>
+<datalist id="dlFields"></datalist>
+<datalist id="dlCompanies"></datalist>
+<datalist id="dlDesig"></datalist>
+<datalist id="dlSkills"></datalist>
+<datalist id="dlLangs"></datalist>
+<datalist id="dlIssuers"></datalist>
+<datalist id="dlStates"></datalist>
+<datalist id="dlDistricts"></datalist>
+<datalist id="dlJobType"></datalist>
+
 <footer id="siteFooter"></footer>
 <script src="site-config.js?v=202611301503"></script>
 <script src="page.js?v=202611301503"></script>
 <script src="counter.js?v=2026120416"></script>
+<script src="resume-data.js?v=2026120601"></script>
 <script>
 (function () {
   'use strict';
-  var tpl = 'ats';
+  var D = window.RN_RESUME_DATA || {};
+  var tpl = 'ats', step = 1, TOTAL = 5;
+  var STEP_NAMES = [['Personal', 'Details & objective'], ['Experience', 'Work & projects'], ['Education', 'School to PG'], ['Skills', 'Skills & extras'], ['Review', 'Preview & PDF']];
+  var skills = [];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ACTION = /^(managed|led|developed|built|designed|improved|increased|reduced|processed|handled|coordinated|implemented|trained|prepared|maintained|supervised|achieved|delivered|operated|organised|organized|analysed|analyzed|created|introduced|resolved|ensured|served|assisted|completed|typed|computed|verified|supported|reconciled|drafted|automated|launched|negotiated|streamlined)/i;
+  var ACTION = /^(managed|led|developed|built|designed|improved|increased|reduced|processed|handled|coordinated|implemented|trained|prepared|maintained|supervised|achieved|delivered|operated|organised|organized|analysed|analyzed|created|introduced|resolved|ensured|served|assisted|completed|typed|computed|verified|supported|reconciled|drafted|automated|launched|negotiated|streamlined|taught|designed|wrote|filed|sold|secured|won|led)/i;
 
-  // Repeatable entries: [key, label, type]
+  function fillDatalist(id, arr) {
+    var dl = $(id); if (!dl || !arr) return;
+    dl.innerHTML = arr.map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('');
+  }
+  fillDatalist('dlBoards', D.boards);
+  fillDatalist('dlSchools', D.schools);
+  fillDatalist('dlColleges', (D.colleges || []).concat(D.schools || []));
+  fillDatalist('dlDegrees', D.degrees);
+  fillDatalist('dlFields', D.fields);
+  fillDatalist('dlCompanies', D.companies);
+  fillDatalist('dlDesig', D.designations);
+  fillDatalist('dlSkills', D.skills);
+  fillDatalist('dlLangs', D.languages);
+  fillDatalist('dlIssuers', D.issuers);
+  fillDatalist('dlStates', ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry']);
+  fillDatalist('dlJobType', ['Full-time', 'Part-time', 'Internship', 'Contract', 'Freelance', 'Apprenticeship']);
+
+  // Repeatable entries. type: text | area | select | list (datalist id in 4th item)
   var LISTS = {
     exp: { id: 'expList', title: 'Experience', fields: [
-      ['title', 'Job title *'], ['company', 'Company / organisation *'], ['location', 'Location'],
-      ['type', 'Type (Full-time / Part-time / Internship / Contract)'],
-      ['start', 'Start (e.g. Jan 2022)'], ['end', 'End (leave empty if current)'],
+      ['title', 'Job title *', 'text', 'dlDesig'], ['company', 'Company / organisation *', 'text', 'dlCompanies'],
+      ['location', 'Location (city, state)', 'text', 'dlStates'], ['type', 'Type', 'text', 'dlJobType'],
+      ['start', 'Start (e.g. Jan 2022)', 'text'], ['end', 'End (empty if current)', 'text'],
       ['resp', 'Responsibilities (one per line)', 'area'],
-      ['ach', 'Achievements with numbers (one per line, e.g. "Cut errors by 20%")', 'area']] },
+      ['ach', 'Achievements with numbers (one per line, e.g. "Cut errors by 20%")', 'area']],
+      cur: true },
     proj: { id: 'projList', title: 'Project', fields: [
-      ['name', 'Project name *'], ['role', 'Your role'], ['tech', 'Tools / tech stack'],
-      ['link', 'Link (GitHub / demo)'], ['desc', 'What you built and the result (one per line)', 'area']] },
+      ['name', 'Project name *', 'text'], ['role', 'Your role', 'text'], ['tech', 'Tools / tech stack', 'text', 'dlSkills'],
+      ['link', 'Link (GitHub / demo)', 'text'], ['desc', 'What you built and the result (one per line)', 'area']] },
     edu: { id: 'eduList', title: 'Education', fields: [
-      ['degree', 'Degree / course *'], ['field', 'Field of study / specialisation'], ['inst', 'Institution / board *'],
-      ['loc', 'Location'], ['start', 'Start year'], ['end', 'End year / expected'],
-      ['grade', 'Grade (CGPA / percentage / division)'], ['extra', 'Projects, coursework or honours (optional)', 'area']] },
+      ['level', 'Level', 'select', ['School (10th / 12th)', 'ITI / Diploma', 'Graduation', 'Post-graduation', 'Doctorate / Other']],
+      ['degree', 'Degree / class / course *', 'text', 'dlDegrees'], ['field', 'Stream / field of study', 'text', 'dlFields'],
+      ['inst', 'School / college / university *', 'text', 'dlColleges'], ['board', 'Board / university (if school)', 'text', 'dlBoards'],
+      ['loc', 'Location (city, state)', 'text', 'dlStates'], ['start', 'Start year', 'text'], ['end', 'End / passing year', 'text'],
+      ['grade', 'Grade (CGPA / percentage / division)', 'text'], ['extra', 'Projects, honours or coursework (optional)', 'area']] },
     cert: { id: 'certList', title: 'Certificate', fields: [
-      ['name', 'Certificate name *'], ['issuer', 'Issuing organisation'], ['year', 'Year'], ['id', 'Credential ID / link']] },
+      ['name', 'Certificate name *', 'text'], ['issuer', 'Issuing organisation', 'text', 'dlIssuers'], ['year', 'Year', 'text'], ['id', 'Credential ID / link', 'text']] },
     lang: { id: 'langList', title: 'Language', fields: [
-      ['name', 'Language'], ['level', 'Level (Basic / Conversant / Fluent / Native)']] },
+      ['name', 'Language', 'text', 'dlLangs'],
+      ['level', 'Level', 'select', ['Basic', 'Conversant', 'Fluent', 'Native']]] },
     ref: { id: 'refList', title: 'Reference', fields: [
-      ['name', 'Name'], ['desig', 'Designation'], ['org', 'Organisation'], ['contact', 'Phone / email']] }
+      ['name', 'Name', 'text'], ['desig', 'Designation', 'text', 'dlDesig'], ['org', 'Organisation', 'text', 'dlCompanies'], ['contact', 'Phone / email', 'text']] }
   };
+
+  function inputHtml(f) {
+    var k = f[0], label = f[1], type = f[2], extra = f[3];
+    if (type === 'area') return '<div class="rb-full"><label>' + esc(label) + '</label><textarea data-k="' + k + '"></textarea></div>';
+    if (type === 'select') return '<div><label>' + esc(label) + '</label><select data-k="' + k + '"><option value="">Choose…</option>' +
+      extra.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+    var list = typeof extra === 'string' ? ' list="' + extra + '"' : '';
+    return '<div><label>' + esc(label) + '</label><input data-k="' + k + '"' + list + '></div>';
+  }
 
   function addEntry(kind, data) {
     var def = LISTS[kind];
     var box = document.createElement('div');
     box.className = 'rb-entry';
-    var html = '<div class="rb-entry-head"><span>' + def.title + '</span><button class="rb-btn small" type="button" data-rm>Remove</button></div>';
-    html += '<div class="rb-row">';
-    def.fields.forEach(function (f, i) {
-      var k = f[0], label = f[1], type = f[2];
-      if (type === 'area') {
-        html += '</div><div style="margin-top:4px"><label>' + esc(label) + '</label><textarea data-k="' + k + '"></textarea></div><div class="rb-row">';
-      } else {
-        html += '<div><label>' + esc(label) + '</label><input data-k="' + k + '"></div>';
-      }
+    var html = '<div class="rb-entry-head"><span>' + def.title + ' #' + ($(def.id).children.length + 1) + '</span>' +
+      '<button class="rb-btn ghost small" type="button" data-rm>Remove</button></div><div class="rb-row">';
+    var open = false;
+    def.fields.forEach(function (f) {
+      if (f[2] === 'area') { if (open) html += '</div>'; html += inputHtml(f); html += '<div class="rb-row">'; open = true; return; }
+      html += inputHtml(f);
     });
     html += '</div>';
-    if (kind === 'exp') html += '<div class="chk"><input type="checkbox" data-k="current"> <span>I currently work here</span></div>';
+    if (def.cur) html += '<label class="rb-chk"><input type="checkbox" data-k="current"> <span>Main abhi yahan kaam kar raha/rahi hoon</span></label>';
     box.innerHTML = html;
     if (data) Object.keys(data).forEach(function (k) {
       var el = box.querySelector('[data-k="' + k + '"]');
       if (!el) return;
       if (el.type === 'checkbox') el.checked = !!data[k]; else el.value = data[k];
     });
-    box.querySelector('[data-rm]').addEventListener('click', function () { box.remove(); render(); });
+    box.querySelector('[data-rm]').addEventListener('click', function () { box.remove(); renumber(kind); render(); });
     $(def.id).appendChild(box);
+    attachAll();
+    renumber(kind);
     render();
+  }
+  function renumber(kind) {
+    var def = LISTS[kind];
+    Array.prototype.forEach.call($(def.id).children, function (box, i) {
+      box.querySelector('.rb-entry-head span').textContent = def.title + ' #' + (i + 1);
+    });
   }
   function readList(kind) {
     return Array.prototype.map.call($(LISTS[kind].id).children, function (box) {
       var o = {};
       box.querySelectorAll('[data-k]').forEach(function (el) {
-        o[el.getAttribute('data-k')] = el.type === 'checkbox' ? el.checked : el.value;
+        o[el.getAttribute('data-k')] = el.type === 'checkbox' ? el.checked : el.value.trim();
       });
       return o;
     });
@@ -251,11 +385,171 @@
   function commas(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
   function val(id) { return $(id).value.trim(); }
 
+  // ----- Smart suggestions: short forms, initials, typos -----
+  // Reads options from each field's datalist, so it stays in sync with resume-data.js.
+  var ALIASES = window.RN_ALIASES || {};
+  var STOP = ['of', 'and', 'the', 'for', 'in', 'at', 'de', 'du', 'on'];
+  function parenAlias(name) { var m = name.match(/\(([^)]+)\)/); return m ? [m[1].trim()] : []; }
+  function initialsOf(name) {
+    var words = name.replace(/\([^)]*\)/g, '').split(/[\s&.\-,\/]+/).filter(function (w) { return w && STOP.indexOf(w.toLowerCase()) < 0; });
+    return words.length >= 2 ? [words.map(function (w) { return w[0]; }).join('').toUpperCase()] : [];
+  }
+  function isSubseq(q, s) {
+    var i = 0; for (var j = 0; j < s.length && i < q.length; j++) if (s[j] === q[i]) i++;
+    return i === q.length;
+  }
+  function scoreFor(q, name) {
+    var n = name.toLowerCase();
+    var aliases = (ALIASES[name] || []).concat(parenAlias(name), initialsOf(name));
+    if (!q) return 5;
+    if (n.indexOf(q) === 0) return 1;
+    var best = 99;
+    aliases.forEach(function (a) {
+      var al = a.toLowerCase();
+      if (al === q) best = Math.min(best, 0);
+      else if (al.indexOf(q) === 0) best = Math.min(best, 1);
+      else if (q.length >= 3 && isSubseq(q, al)) best = Math.min(best, 2);
+      else if (q.length >= 2 && al.indexOf(q) > 0) best = Math.min(best, 3);
+    });
+    if (best < 99) return best;
+    if (q.length >= 2 && n.indexOf(q) > 0) return 3;
+    if (q.length >= 4 && isSubseq(q, n)) return 4;
+    return 99;
+  }
+  function optionsOf(dlId) {
+    var dl = dlId && $(dlId);
+    return dl ? Array.prototype.map.call(dl.options, function (o) { return o.value; }) : [];
+  }
+  function attachCombo(inp) {
+    if (inp.dataset.combo) return;
+    inp.dataset.combo = '1';
+    var dlId = inp.getAttribute('list');
+    inp.removeAttribute('list');
+    inp.setAttribute('autocomplete', 'off');
+    inp.dataset.dl = dlId || '';
+    var wrap = inp.parentNode;
+    wrap.style.position = 'relative';
+    var box = document.createElement('div');
+    box.className = 'rb-sug';
+    box.hidden = true;
+    wrap.appendChild(box);
+    var active = -1, items = [];
+    function show() {
+      var q = inp.value.trim().toLowerCase();
+      var list = optionsOf(inp.dataset.dl).map(function (name) { return { name: name, s: scoreFor(q, name) }; })
+        .filter(function (x) { return x.s < 99; })
+        .sort(function (a, b) { return a.s - b.s || a.name.length - b.name.length; })
+        .slice(0, 8);
+      items = list.map(function (x) { return x.name; });
+      active = -1;
+      if (!items.length) {
+        box.innerHTML = q ? '<div class="rb-sug-empty">Suggestion nahi mila. "' + esc(inp.value.trim()) + '" hi type karke rakh sakte hain.</div>' : '';
+        box.hidden = !q;
+        return;
+      }
+      box.innerHTML = list.map(function (x, i) {
+        var full = (ALIASES[x.name] || []).filter(function (a) { return a.length > 6; });
+        return '<div data-i="' + i + '">' + esc(x.name) + (full.length ? '<small>' + esc(full.join(' · ')) + '</small>' : '') + '</div>';
+      }).join('');
+      box.hidden = false;
+    }
+    function pick(name) {
+      inp.value = name;
+      box.hidden = true;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    inp.addEventListener('input', show);
+    inp.addEventListener('focus', show);
+    inp.addEventListener('blur', function () { setTimeout(function () { box.hidden = true; }, 150); });
+    inp.addEventListener('keydown', function (e) {
+      if (box.hidden || !items.length) return;
+      var els = box.querySelectorAll('[data-i]');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        Array.prototype.forEach.call(els, function (el, i) { el.classList.toggle('on', i === active); });
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault(); pick(items[active]);
+      } else if (e.key === 'Escape') {
+        box.hidden = true;
+      }
+    });
+    box.addEventListener('mousedown', function (e) {
+      var el = e.target.closest('[data-i]'); if (!el) return;
+      e.preventDefault(); pick(items[+el.getAttribute('data-i')]);
+    });
+  }
+  function attachAll() {
+    document.querySelectorAll('input[list]').forEach(attachCombo);
+  }
+
+  // ----- State -> district suggestions (typing allowed) -----
+  var STATES = window.RN_STATE_DISTRICTS || {};
+  function findStateKey(name) {
+    var n = String(name || '').trim().toLowerCase();
+    return Object.keys(STATES).filter(function (k) { return k.toLowerCase() === n; })[0] || '';
+  }
+  function updateDistricts() {
+    var key = findStateKey(val('fState'));
+    var list = key ? STATES[key] : Object.keys(STATES).reduce(function (a, k) { return a.concat(STATES[k]); }, []);
+    fillDatalist('dlDistricts', list);
+  }
+  $('fState').addEventListener('input', updateDistricts);
+  $('fState').addEventListener('change', updateDistricts);
+  updateDistricts();
+
+  // ----- PIN code auto-fill (India Post public API) -----
+  // Only the 6-digit PIN you type is sent to api.postalpincode.in, and only when it is 6 digits.
+  var pinTimer = null, lastPin = '';
+  $('fPin').addEventListener('input', function () {
+    var pin = this.value.replace(/\D/g, '').slice(0, 6);
+    this.value = pin;
+    clearTimeout(pinTimer);
+    if (pin.length < 6) { $('pinMsg').textContent = pin ? 'PIN 6 digits ka hona chahiye.' : ''; return; }
+    if (pin === lastPin) return;
+    pinTimer = setTimeout(function () { lookupPin(pin); }, 350);
+  });
+  function lookupPin(pin) {
+    $('pinMsg').textContent = 'PIN check ho raha hai...';
+    fetch('https://api.postalpincode.in/pincode/' + pin)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var po = j && j[0] && j[0].Status === 'Success' && j[0].PostOffice && j[0].PostOffice[0];
+        if (!po) { $('pinMsg').textContent = 'Is PIN ki jaankari nahi mili. City/district haath se bharein.'; return; }
+        lastPin = pin;
+        if (!$('fCity').value) $('fCity').value = po.Block && po.Block !== 'NA' ? po.Block : po.Name;
+        if (!$('fDistrict').value) $('fDistrict').value = po.District;
+        if (!$('fState').value) $('fState').value = po.State;
+        updateDistricts(); render();
+        $('pinMsg').textContent = 'PIN se bhar diya gaya. Zaroorat ho to badal sakte hain.';
+      })
+      .catch(function () { $('pinMsg').textContent = 'PIN service abhi uplabdh nahi. Haath se bharein.'; });
+  }
+
+  // ----- Skill chips -----
+  function renderChips() {
+    $('skillChips').innerHTML = skills.map(function (s, i) {
+      return '<span class="rb-chip">' + esc(s) + '<button type="button" data-i="' + i + '" aria-label="Remove">×</button></span>';
+    }).join('');
+  }
+  $('skillInput').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ',') return;
+    e.preventDefault();
+    var v = this.value.replace(/,$/, '').trim();
+    if (v && skills.indexOf(v) < 0) skills.push(v);
+    this.value = '';
+    renderChips(); render();
+  });
+  $('skillChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-i]'); if (!b) return;
+    skills.splice(+b.getAttribute('data-i'), 1); renderChips(); render();
+  });
+
   function data() {
     return {
       name: val('fName'), title: val('fTitle'), email: val('fEmail'), phone: val('fPhone'), alt: val('fAlt'),
-      city: val('fCity'), state: val('fState'), pin: val('fPin'), linkedin: val('fLinkedin'), web: val('fWeb'),
-      dob: val('fDob'), nat: val('fNat'), summary: val('fSummary'), skills: commas(val('fSkills')),
+      city: val('fCity'), district: val('fDistrict'), state: val('fState'), pin: val('fPin'), linkedin: val('fLinkedin'), web: val('fWeb'),
+      dob: val('fDob'), nat: val('fNat'), summary: $('fSummary').value.trim(), skills: skills.slice(),
       ach: lines($('fAch').value), vol: lines($('fVol').value), interests: commas(val('fInt')),
       refAvail: $('fRefAvail').checked, decl: $('fDecl').checked, place: val('fPlace'), date: val('fDate'),
       exp: readList('exp'), proj: readList('proj'), edu: readList('edu'), cert: readList('cert'),
@@ -263,43 +557,43 @@
     };
   }
 
-  // Rule-based checks only: no AI, no network calls.
-  function tips(d) {
-    var t = [];
-    if (!d.name) t.push('Enter your full name.');
-    if (!d.title) t.push('Add a professional title that matches the job you want.');
-    if (!d.email || !/^\S+@\S+\.\S+$/.test(d.email)) t.push('Enter a valid email address.');
-    if (!/^\+?\d[\d\s-]{8,}$/.test(d.phone)) t.push('Check the mobile number (10 digits, or with +91).');
-    if (!d.city || !d.state) t.push('Add city and state so recruiters can see your location.');
-    if (!d.linkedin) t.push('Add a LinkedIn URL if you have one (many recruiters check it).');
-    if (!d.summary) t.push('Write a summary: 2–4 lines with your role, experience and strengths.');
-    else if (d.summary.split(/\s+/).length > 80) t.push('Keep the summary short (about 40–70 words).');
-    if (d.skills.length < 6) t.push('Add at least 6 skills; ATS tools match job keywords.');
-    if (!d.exp.length && !d.proj.length) t.push('Add work experience, an internship or projects.');
+  // ----- Rule-based checks + score (no AI, no network) -----
+  function check(d) {
+    var t = [], pts = 0, max = 0;
+    function rule(ok, weight, msg) { max += weight; if (ok) pts += weight; else t.push(msg); }
+    rule(!!d.name, 8, 'Full name likhein.');
+    rule(!!d.title, 6, 'Professional title add karein jo job se match kare.');
+    rule(!!d.email && /^\S+@\S+\.\S+$/.test(d.email), 8, 'Valid email likhein.');
+    rule(/^\+?\d[\d\s-]{8,}$/.test(d.phone), 8, 'Mobile number check karein (10 digits, ya +91 ke saath).');
+    rule(!!(d.city && d.state), 4, 'City aur state dono likhein.');
+    rule(!!d.linkedin, 4, 'LinkedIn URL add karein (zyada recruiters check karte hain).');
+    rule(!!d.summary, 6, 'Career objective likhein: 2–4 lines mein role aur strengths.');
+    rule(d.skills.length >= 6, 10, 'Kam se kam 6 skills add karein (ATS keywords ke liye).');
+    rule(d.exp.length > 0 || d.proj.length > 0, 10, 'Experience, internship ya projects add karein.');
     d.exp.forEach(function (e, i) {
       var n = 'Experience #' + (i + 1) + ': ';
-      if (!e.title || !e.company) t.push(n + 'enter job title and company.');
-      if (!e.start) t.push(n + 'add a start date.');
-      if (!e.end && !e.current) t.push(n + 'add an end date or tick "I currently work here".');
-      var pts = lines(e.resp).concat(lines(e.ach));
-      if (!pts.length) t.push(n + 'add at least 2 responsibilities.');
-      pts.forEach(function (p) { if (!ACTION.test(p)) t.push('"' + p.slice(0, 40) + '…" — start with an action verb (e.g. Managed, Developed, Handled).'); });
-      if (pts.length && !/\d/.test(pts.join(' '))) t.push(n + 'add numbers to show impact (e.g. "200 entries per day", "35 WPM").');
+      rule(!!(e.title && e.company), 0, n + 'job title aur company likhein.');
+      rule(!!e.start, 0, n + 'start date likhein.');
+      var all = lines(e.resp).concat(lines(e.ach));
+      rule(all.length >= 2, 0, n + 'kam se kam 2 points likhein.');
+      all.forEach(function (p) { if (!ACTION.test(p)) t.push('"' + p.slice(0, 40) + '…" — action verb se shuru karein (jaise Managed, Developed).'); });
+      rule(/\d/.test(all.join(' ')), 6, n + 'numbers jodein (jaise "200 entries per day", "35 WPM").');
     });
-    d.proj.forEach(function (p, i) { if (!p.name) t.push('Project #' + (i + 1) + ': enter a project name.'); });
+    d.proj.forEach(function (p, i) { if (!p.name) t.push('Project #' + (i + 1) + ': naam likhein.'); });
+    rule(d.edu.length > 0, 10, 'Kam se kam ek education entry add karein.');
     d.edu.forEach(function (e, i) {
-      if (!e.degree || !e.inst) t.push('Education #' + (i + 1) + ': enter degree and institution.');
-      if (!e.grade) t.push('Education #' + (i + 1) + ': add your grade (CGPA / percentage).');
+      var n = 'Education #' + (i + 1) + ': ';
+      rule(!!(e.degree && e.inst), 0, n + 'degree aur institution likhein.');
+      rule(!!e.grade, 0, n + 'grade (CGPA / percentage) likhein.');
     });
-    if (!d.edu.length) t.push('Add at least one education entry.');
-    if (!d.decl && tpl !== 'intl') t.push('Indian CVs usually end with a declaration; tick it if you want it shown.');
-    if (tpl === 'intl' && (d.dob || d.nat)) t.push('International CVs do not include date of birth or nationality; they are hidden in this template.');
-    if (!t.length) t.push('Looks good! Download the PDF and proofread it once.');
-    return t;
+    rule(d.refAvail || d.ref.length > 0, 2, 'References ka section bharein ya "Available on request" rakhein.');
+    if (tpl === 'intl' && (d.dob || d.nat)) t.push('International CV mein DOB/nationality nahi hoti; ye is template mein hide hain.');
+    if (!t.length) t.push('Sab kuch sahi lag raha hai. PDF download karke ek baar padh lein.');
+    return { tips: t, score: max ? Math.round(pts / max * 100) : 0 };
   }
 
   function contactLine(d) {
-    var place = [d.city, d.state, d.pin].filter(Boolean).join(', ');
+    var place = [d.city, d.district, d.state, d.pin].filter(Boolean).join(', ');
     return [d.email, d.phone, d.alt, place, d.linkedin, d.web].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ');
   }
   function expHtml(list) {
@@ -324,8 +618,9 @@
   function eduHtml(list) {
     return list.filter(function (e) { return e.degree || e.inst; }).map(function (e) {
       var years = [e.start, e.end].filter(Boolean).join(' – ');
+      var where = [e.inst, e.board ? '(' + e.board + ')' : '', e.loc].filter(Boolean).join(', ');
       return '<div class="rb-item"><b>' + esc(e.degree) + '</b>' + (e.field ? ' in ' + esc(e.field) : '') +
-        (e.inst ? '<div>' + esc(e.inst) + (e.loc ? ', ' + esc(e.loc) : '') + '</div>' : '') +
+        (where ? '<div>' + esc(where) + '</div>' : '') +
         '<div class="rb-meta">' + [years, e.grade].filter(Boolean).map(esc).join(' · ') + '</div>' +
         (e.extra ? '<div class="rb-meta">' + lines(e.extra).map(esc).join(' · ') + '</div>' : '') + '</div>';
     }).join('');
@@ -350,6 +645,7 @@
 
   function render() {
     var d = data();
+    var c = check(d);
     var el = $('rbPrint');
     el.className = 'rb-preview rb-tpl-' + tpl;
     var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '"><p class="rb-name">' + (d.name ? esc(d.name) : 'Your Name') + '</p>' +
@@ -372,13 +668,39 @@
       (d.decl ? section('Declaration', '<p>I hereby declare that the information given above is true to the best of my knowledge and belief.</p>' +
         '<p class="rb-meta">' + [d.place ? 'Place: ' + esc(d.place) : '', d.date ? 'Date: ' + esc(d.date) : ''].filter(Boolean).join(' &nbsp; ') + '</p>') : '');
     el.innerHTML = head + personal + body;
-    $('rbTips').innerHTML = '<b>Suggestions (rule-based)</b><ul>' + tips(d).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    $('rbTips').innerHTML = '<b>Suggestions</b><ul>' + c.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    $('rbScore').textContent = c.score + '%';
+    $('rbScoreBar').style.width = c.score + '%';
   }
 
+  // ----- Stepper -----
+  function renderSteps() {
+    $('rbSteps').innerHTML = STEP_NAMES.map(function (s, i) {
+      var n = i + 1;
+      return '<button type="button" class="rb-step' + (n === step ? ' on' : '') + (n < step ? ' done' : '') + '" data-go="' + n + '" role="tab">' +
+        '<span class="n">' + (n < step ? '✓' : n) + '</span><span><b>' + s[0] + '</b><small>' + s[1] + '</small></span></button>';
+    }).join('');
+    $('rbBar').style.width = ((step - 1) / (TOTAL - 1) * 100) + '%';
+    document.querySelectorAll('.rb-stepbox').forEach(function (b) {
+      b.classList.toggle('rb-hidden', +b.getAttribute('data-step') !== step);
+    });
+    $('rbPrev').classList.toggle('rb-hidden', step === 1);
+    $('rbNext').classList.toggle('rb-hidden', step === TOTAL);
+    $('rbNext').textContent = step === TOTAL - 1 ? 'Review →' : 'Next →';
+    document.querySelector('.rb-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function go(n) { step = Math.max(1, Math.min(TOTAL, n)); renderSteps(); }
+  $('rbSteps').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (b) go(+b.getAttribute('data-go'));
+  });
+  $('rbNext').addEventListener('click', function () { go(step + 1); });
+  $('rbPrev').addEventListener('click', function () { go(step - 1); });
+
+  // ----- Wiring -----
   document.querySelectorAll('[data-tpl]').forEach(function (b) {
     b.addEventListener('click', function () {
       tpl = b.getAttribute('data-tpl');
-      document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('primary', x === b); });
+      document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('on', x === b); });
       render();
     });
   });
@@ -387,24 +709,22 @@
   });
   $('rbPdf').addEventListener('click', function () { render(); window.print(); });
   $('rbPdf2').addEventListener('click', function () { render(); window.print(); });
-  $('rbPreviewBtn').addEventListener('click', function () {
-    render();
-    $('rbPrint').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
   $('rbClear').addEventListener('click', function () {
     if (!confirm('Clear all form data?')) return;
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
       if (x.type === 'checkbox') x.checked = (x.id === 'fRefAvail' || x.id === 'fDecl'); else x.value = '';
     });
     ['expList', 'projList', 'eduList', 'certList', 'langList', 'refList'].forEach(function (id) { $(id).innerHTML = ''; });
-    render();
+    skills = []; renderChips();
+    addEntry('exp'); addEntry('edu');
+    go(1);
   });
-  document.querySelector('.rb-form').addEventListener('input', render);
-  document.querySelector('.rb-form').addEventListener('change', render);
+  $('rbForm').addEventListener('input', render);
+  $('rbForm').addEventListener('change', render);
 
   addEntry('exp'); addEntry('edu');
-  document.querySelector('[data-tpl="ats"]').classList.add('primary');
-  render();
+  attachAll();
+  renderSteps(); renderChips(); render();
 })();
 </script>
 </body>
