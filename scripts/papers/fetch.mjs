@@ -6,15 +6,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '../..');
 const SITE = path.join(ROOT, 'site');
 const MAX_BYTES = 25 * 1024 * 1024; // GitHub par isse badi file nahi (budget); badi files Phase 2 mein compress hongi
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const checkOnly = process.argv.includes('--check');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/papers/manifest.json'), 'utf8'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Kuch sarkari sites (jaise rssb.rajasthan.gov.in) purani TLS setting use karti hain jo Node ka fetch nahi maanta — tab curl se
+function curlGet(url) {
+  return new Promise((resolve, reject) => {
+    execFile('curl', ['-s', '-f', '-L', '-m', '180', '-A', UA, url], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 }, (err, out) => err ? reject(new Error('curl: ' + err.message.split('\n')[0])) : resolve(out));
+  });
+}
 
 async function download(url) {
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -23,6 +31,7 @@ async function download(url) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return Buffer.from(await res.arrayBuffer());
     } catch (e) {
+      if (/fetch failed/.test(e.message)) return curlGet(url);
       if (attempt === 3) throw e;
       await sleep(2000 * attempt);
     }
@@ -37,6 +46,8 @@ for (const it of manifest.items) {
   if (!buf && !checkOnly) {
     try {
       buf = await download(it.src);
+      // Kuch sites (jaise RPSC) Node ke request par HTML page lauta deti hain — tab curl se dobara
+      if (buf.subarray(0, 5).toString() !== '%PDF-') buf = await curlGet(it.src);
       if (buf.subarray(0, 5).toString() !== '%PDF-') throw new Error('not a PDF (got ' + JSON.stringify(buf.subarray(0, 20).toString()) + ')');
       if (buf.length > MAX_BYTES) throw new Error(`too big: ${(buf.length / 1048576).toFixed(1)} MB`);
       fs.mkdirSync(path.dirname(dest), { recursive: true });

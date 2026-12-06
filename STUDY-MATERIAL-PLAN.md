@@ -37,13 +37,15 @@ scripts/papers/  (download + check + rename scripts; har file ka SHA, size aur s
 |---|---|---|---|
 | UPSC | CSE Prelims/Mains, NDA, CDS, CAPF, CMS, ESE | upsc.gov.in → Previous Exam Details (2024–26 sab papers) | ✅ mil gaya (593 papers; badi scan files) |
 | School boards | CBSE 10/12 sample paper + marking scheme (Hindi bhi) | cbseacademic.nic.in | ✅ mil gaya (chhoti files) |
-| SSC | CGL, CHSL, MTS, GD, CPO | ssc.gov.in (answer key/question paper) | ⏳ jaanchna hai |
-| Railway | NTPC, Group D, ALP | rrb sites (answer key mostly login ke peeche) | ⏳ jaanchna hai |
+| SSC | CGL, CHSL, MTS, GD, CPO | ssc.gov.in | ❌ papers sirf candidate login se (response sheet) — khule mein nahi |
+| Railway | NTPC, Group D, ALP | rrb sites | ❌ login ke peeche; rrbcdg site khuli bhi nahi |
 | Banking | IBPS, SBI, RBI | IBPS/SBI papers publish nahi karte | ⚠️ shayad sirf syllabus/pattern |
-| Teaching | CTET, state TET, KVS | ctet.nic.in, state boards | ⏳ jaanchna hai |
-| State PSC | UPPSC, BPSC, RPSC, MPPSC, HPSC… | state PSC sites (kai papers publish karti hain) | ⏳ jaanchna hai |
-| NTA | UGC NET, CUET | nta.ac.in (question paper + answer key) | ⏳ jaanchna hai |
-| Police/Defence | state police, Agniveer | state police boards | ⏳ jaanchna hai |
+| Teaching | REET Mains (L-1/L-2), CTET | rssb.rajasthan.gov.in ✅; ctet.nic.in ❌ (papers publish nahi) | ✅ REET Mains 2025 (7) |
+| State PSC | RAS (RPSC), HCS (HPSC); UPPSC, BPSC, MPPSC baaki | rpsc.rajasthan.gov.in (QP list), hpsc.gov.in/Previous-Question-Papers ✅; UPPSC/BPSC/MPPSC pages JS/ASPX form se — agla kadam | ✅ RAS 5, HCS Pre 6 |
+| NTA | UGC NET, CUET | nta.ac.in | ❌ sirf login se response sheet |
+| Police/CAPF | Rajasthan SI (RPSC), UPSC CAPF AC | RPSC, UPSC ✅; UP Police (uppbpb) papers publish nahi | ✅ CAPF 3, SI 1 (baaki SI scan 20+ MB) |
+| JE / AE | RSSB JEN, RPSC AEn, UPSC ESE Mains | rssb (API `filteroldpaper/<year>/<exam>`, files `storage/questionpaper_item/`), RPSC, UPSC ✅ | ✅ JEN 9, AEn 2, ESE 21 |
+| Staff Selection (state) | Rajasthan CET (Grad/12th), Patwari, VDO | rssb.rajasthan.gov.in ✅ | ✅ CET 12, Patwari 2, VDO 1 |
 
 ## Phases aur checklist
 
@@ -67,8 +69,12 @@ scripts/papers/  (download + check + rename scripts; har file ka SHA, size aur s
 - [ ] Har file khol kar check (pages sahi, padhne laayak)
 
 ### Phase 3 — Baaki categories (ek-ek karke)
-- [ ] SSC → Railway → State PSC (UP, Bihar, Rajasthan, MP pehle) → Teaching (CTET) → NTA → Police
-- [ ] Har category: source verify → 3 saal ke papers → syllabus/pattern (A. official notes)
+- [x] Sources jaanche: SSC, RRB, NTA, CTET papers khule mein nahi dete (login) — page par students ko saaf bataya
+- [x] Pehla batch (ek file max 8 MB, server par load kam): UPSC CAPF + ESE Mains, RAS, HCS Pre, Rajasthan SI, RPSC AEn, RSSB JEN, CET, Patwari, VDO, REET Mains — 69 files
+- [x] Downloader mein curl fallback (rssb ki purani TLS ke liye)
+- [ ] RPSC ki 8 MB se badi scan files (RAS Pre 2026, SI GK, Sr Teacher, Lecturer, AEn Pre) — compress ke baad
+- [ ] UPPSC, BPSC, MPPSC (form/JS wale pages) → HSSC (CET Haryana, police) → UPSSSC PET
+- [ ] Har category ka syllabus/pattern (A. official notes)
 
 ### Phase 4 — RojgarNest Notes (B)
 - [ ] Topic list: Polity, History, Geography, Economy, Science, Maths formulas, Reasoning, GK one-liners, Current affairs saar
