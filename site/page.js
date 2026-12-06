@@ -36,5 +36,5 @@
   });
   setLang(localStorage.getItem('jd-lang') || 'hi');
   // #fraud jaise link par seedha us hisse tak
-  if (location.hash) requestAnimationFrame(() => (document.querySelector(`.only-${root.lang} ${location.hash}`) || document.querySelector(location.hash))?.scrollIntoView({ block: 'start' }));
+  if (/^#[\w-]+$/.test(location.hash)) requestAnimationFrame(() => (document.querySelector(`.only-${root.lang} ${location.hash}`) || document.querySelector(location.hash))?.scrollIntoView({ block: 'start' }));
 })();
