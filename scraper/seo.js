@@ -284,7 +284,7 @@ export function buildSeo(data) {
   for (const item of jobItems) fs.writeFileSync(path.join(jobsDir, `${item.id}.html`), jobPageHtml(item, orgs));
 
   // sitemap.xml + robots.txt
-  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'typing-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/'];
+  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'iq-quiz.html', 'typing-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/'];
   const pageUrls = [...staticPages.map(u => ({ loc: BASE + u, lastmod: u === '' ? latestDate(items, today) : fileDate(u, today), changefreq: u === '' ? 'hourly' : 'monthly', priority: u === '' ? '1.0' : '0.5' })),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: latestDate(p.items, today), changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];

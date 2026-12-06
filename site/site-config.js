@@ -23,6 +23,7 @@ function serviceCardsHtml() {
   const cards = [
     { href: 'current-affairs.html', cls: 'news', icon: '📰', hi: ['डेली करेंट अफेयर्स', 'आज की देश-दुनिया की मुख्य ख़बरें · श्रेणी के हिसाब से'], en: ['Daily Current Affairs', 'National & world events of the day · category-wise'] },
     { href: 'mock-test.html', cls: 'mock', icon: '📝', hi: ['फ्री मॉक टेस्ट', 'GK · संविधान · विज्ञान · गणित — उत्तर व व्याख्या के साथ'], en: ['Free Mock Tests', 'GK · Polity · Science · Maths — with answers'] },
+    { href: 'iq-quiz.html', cls: 'iq', icon: '🧠', hi: ['IQ और GK क्विज़', 'GK · गणित · इतिहास · मेडिकल · करेंट अफेयर्स — Easy से Advanced'], en: ['IQ & GK Quiz', 'GK · Maths · History · Medical · Current Affairs — Easy to Advanced'] },
     { href: 'typing-test.html', cls: 'type', icon: '⌨️', hi: ['फ्री टाइपिंग टेस्ट', 'हिंदी व English · WPM व शुद्धता · मुफ़्त सर्टिफ़िकेट'], en: ['Free Typing Test', 'Hindi & English · WPM and accuracy · free certificate'] },
     { href: 'resume-builder.html', cls: 'resume', icon: '📄', hi: ['फ्री रिज़्यूमे बिल्डर', 'ATS · प्रोफ़ेशनल · इंटरनेशनल फ़ॉर्मेट · PDF डाउनलोड'], en: ['Free Resume Builder', 'ATS · Professional · International · PDF download'] },
     { href: './#tab=material', cls: 'study', icon: '📚', hi: ['स्टडी मटेरियल', 'NCERT · सिलेबस · पिछले प्रश्न पत्र · मुफ़्त कोर्स'], en: ['Study Material', 'NCERT · Syllabus · Previous papers · Free courses'] },

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free IQ & GK Quiz 2026 — GK, Maths, History, Medical, Current Affairs (Easy to Advanced) | RojgarNest</title>
+<meta name="description" content="Free online IQ and GK quiz in Hindi and English: General Knowledge, Maths & Reasoning, History, Medical and Current Affairs questions at Easy, Medium and Advanced level. Instant answers with explanations and your IQ-style level.">
+<link rel="canonical" href="https://www.rojgarnest.in/iq-quiz.html"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="https://www.rojgarnest.in/feed.xml">
+<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="Free IQ & GK Quiz — RojgarNest"><meta property="og:description" content="GK, Maths, History, Medical and Current Affairs quiz — Easy, Medium and Advanced — with your IQ-style level."><meta property="og:url" content="https://www.rojgarnest.in/iq-quiz.html"><meta property="og:image" content="https://www.rojgarnest.in/assets/og.png?v=3">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Free IQ & GK Quiz — RojgarNest"><meta name="twitter:description" content="GK, Maths, History, Medical and Current Affairs quiz in Hindi and English."><meta name="twitter:image" content="https://www.rojgarnest.in/assets/og.png?v=3">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2026120612">
+<link rel="stylesheet" href="theme-pro.css?v=7">
+<style>
+  /* IQ Quiz — sab class "qz-" se shuru; rang site theme se (dark mode apne aap) */
+  .qz { --primary: var(--brand); --qz-ok: var(--ok, #1f7a4d); --qz-bad: var(--danger, #b42318); margin: 18px auto 40px; max-width: 900px; }
+  .qz-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r, 6px); padding: 20px; margin-bottom: 18px; }
+  .qz-lab { display: block; font-size: .92rem; font-weight: 700; margin: 0 0 8px; color: var(--muted); }
+  .qz-subjects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .qz-sub { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+  .qz-sub span.ic { font-size: 1.4rem; }
+  .qz-sub.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); box-shadow: inset 0 0 0 1px var(--primary); }
+  .qz-seg { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .qz-seg button { flex: 1; padding: 11px 6px; border: 0; background: var(--surface); font: inherit; cursor: pointer; color: var(--muted); }
+  .qz-seg button.active { background: var(--primary); color: #fff; font-weight: 700; }
+  .qz-meta { font-size: .9rem; color: var(--muted); margin: 0 0 16px; }
+  .qz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border: 1px solid var(--primary); border-radius: 4px; font: inherit; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
+  .qz-btn:hover { filter: brightness(1.1); }
+  .qz-btn.ghost { background: transparent; color: var(--primary); }
+  .qz-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  [data-theme=dark] .qz-seg button.active, [data-theme=dark] .qz-btn:not(.ghost):not(.accent) { color: #11161f; }
+  .qz [hidden] { display: none !important; }
+  .qz-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .qz-row.center { justify-content: center; }
+  #qzPlay, #qzResult { display: none; }
+  .qz-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; color: var(--muted); font-size: .95rem; }
+  .qz-top b { color: var(--primary); }
+  .qz-bar { height: 6px; background: var(--surface-2); border-radius: 3px; margin: 10px 0 18px; overflow: hidden; }
+  .qz-bar i { display: block; height: 100%; width: 100%; background: var(--primary); transition: width .25s linear; }
+  .qz-bar i.low { background: var(--qz-bad); }
+  .qz-q { font-size: 1.25rem; line-height: 1.5; margin: 0 0 16px; color: var(--text); font-weight: 600; }
+  .qz-opts { display: grid; gap: 10px; }
+  .qz-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; font-size: 1.02rem; text-align: left; cursor: pointer; }
+  .qz-opt:hover:not(:disabled) { border-color: var(--primary); }
+  .qz-opt .k { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-weight: 700; font-size: .9rem; color: var(--muted); }
+  .qz-opt:disabled { cursor: default; }
+  .qz-opt.ok { border-color: var(--qz-ok); background: color-mix(in srgb, var(--qz-ok) 12%, var(--surface)); }
+  .qz-opt.ok .k { background: var(--qz-ok); color: #fff; }
+  .qz-opt.bad { border-color: var(--qz-bad); background: color-mix(in srgb, var(--qz-bad) 12%, var(--surface)); }
+  .qz-opt.bad .k { background: var(--qz-bad); color: #fff; }
+  .qz-exp { margin: 14px 0 0; padding: 12px 14px; border-radius: 6px; background: var(--surface-2); border-left: 4px solid var(--primary); color: var(--text); font-size: .97rem; display: none; }
+  .qz-exp b.ok { color: var(--qz-ok); } .qz-exp b.bad { color: var(--qz-bad); }
+  .qz-iq { text-align: center; margin: 4px 0 18px; }
+  .qz-iq .num { font-family: var(--serif, serif); font-size: 4rem; line-height: 1; color: var(--primary); }
+  .qz-iq .lvl { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; }
+  .qz-iq p { color: var(--muted); margin: 10px 0 0; font-size: .92rem; }
+  .qz-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .qz-stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 10px; text-align: center; }
+  .qz-stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: var(--serif, serif); font-weight: 400; }
+  .qz-stat span { font-size: .82rem; color: var(--muted); }
+  .qz-review { margin-top: 18px; }
+  .qz-review summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+  .qz-review ol { padding-left: 22px; margin: 10px 0 0; }
+  .qz-review li { margin: 0 0 12px; color: var(--text); }
+  .qz-review li small { display: block; color: var(--muted); }
+  .qz-review .yes { color: var(--qz-ok); font-weight: 700; } .qz-review .no { color: var(--qz-bad); font-weight: 700; }
+  .qz-note { font-size: .85rem; color: var(--muted); margin: 14px 0 0; }
+  .qz-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .qz-info h2 { font-size: 1.15rem; margin: 0 0 6px; color: var(--primary); }
+  .qz-info p { font-size: .95rem; color: var(--muted); margin: 0; }
+  @media (max-width: 600px) { .qz-subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qz-stats { grid-template-columns: repeat(2, 1fr); } .qz-card { padding: 14px; } .qz-q { font-size: 1.1rem; } .qz-iq .num { font-size: 3.2rem; } }
+</style>
+</head>
+<body data-page="quiz">
+<nav class="nav" id="pageNav"></nav>
+<header class="page-hero">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="wrap">
+    <h1 data-title-hi="फ्री IQ और GK क्विज़" data-title-en="Free IQ & GK Quiz"><span class="only-hi">🧠 फ्री IQ और GK क्विज़</span><span class="only-en">🧠 Free IQ & GK Quiz</span></h1>
+    <p><span class="only-hi">GK, गणित, इतिहास, मेडिकल और करेंट अफेयर्स — Easy, Medium और Advanced लेवल। हर जवाब की व्याख्या और आपका IQ लेवल।</span><span class="only-en">GK, Maths, History, Medical and Current Affairs — Easy, Medium and Advanced levels. Explanations for every answer and your IQ-style level.</span></p>
+  </div>
+</header>
+<main class="wrap qz">
+  <!-- SETUP -->
+  <section class="qz-card" id="qzSetup">
+    <span class="qz-lab"><span class="only-hi">1. विषय चुनें</span><span class="only-en">1. Choose a subject</span></span>
+    <div class="qz-subjects" id="qzSubjects"></div>
+    <span class="qz-lab"><span class="only-hi">2. लेवल चुनें</span><span class="only-en">2. Choose a level</span></span>
+    <div class="qz-seg" id="qzLevels" role="group" aria-label="Level">
+      <button type="button" data-v="easy" class="active">Easy</button>
+      <button type="button" data-v="medium">Medium</button>
+      <button type="button" data-v="advanced">Advanced</button>
+    </div>
+    <p class="qz-meta" id="qzMeta"></p>
+    <button type="button" class="qz-btn" id="qzStart">▶ <span class="only-hi">क्विज़ शुरू करें</span><span class="only-en">Start quiz</span></button>
+  </section>
+
+  <!-- PLAY -->
+  <section class="qz-card" id="qzPlay" aria-live="polite">
+    <div class="qz-top"><span id="qzProg"></span><span>⏱ <b id="qzTime"></b></span></div>
+    <div class="qz-bar"><i id="qzBar"></i></div>
+    <p class="qz-q" id="qzQ"></p>
+    <div class="qz-opts" id="qzOpts"></div>
+    <div class="qz-exp" id="qzExp"></div>
+    <div class="qz-row">
+      <button type="button" class="qz-btn" id="qzNext" hidden></button>
+      <button type="button" class="qz-btn ghost" id="qzQuit">✕ <span class="only-hi">छोड़ें</span><span class="only-en">Quit</span></button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="qz-card" id="qzResult">
+    <div class="qz-iq">
+      <div class="qz-lab" style="margin:0 0 6px"><span class="only-hi">आपका IQ स्कोर (अनुमान)</span><span class="only-en">Your IQ-style score</span></div>
+      <div class="num" id="rIq">0</div>
+      <div class="lvl" id="rLvl"></div>
+      <p id="rLine"></p>
+    </div>
+    <div class="qz-stats">
+      <div class="qz-stat"><b id="rScore">0/10</b><span><span class="only-hi">सही जवाब</span><span class="only-en">Correct</span></span></div>
+      <div class="qz-stat"><b id="rPct">0%</b><span><span class="only-hi">शुद्धता</span><span class="only-en">Accuracy</span></span></div>
+      <div class="qz-stat"><b id="rAvg">0s</b><span><span class="only-hi">औसत समय / सवाल</span><span class="only-en">Avg time / question</span></span></div>
+      <div class="qz-stat"><b id="rBest">–</b><span><span class="only-hi">आपका बेस्ट</span><span class="only-en">Your best</span></span></div>
+    </div>
+    <div class="qz-row center">
+      <button type="button" class="qz-btn" id="qzAgain">↻ <span class="only-hi">फिर से (नए सवाल)</span><span class="only-en">Try again (new questions)</span></button>
+      <button type="button" class="qz-btn accent" id="qzUp"></button>
+      <a class="qz-btn ghost" id="qzShare" target="_blank" rel="noopener">📲 <span class="only-hi">WhatsApp पर शेयर करें</span><span class="only-en">Share on WhatsApp</span></a>
+      <button type="button" class="qz-btn ghost" id="qzChange">⚙ <span class="only-hi">विषय / लेवल बदलें</span><span class="only-en">Change subject / level</span></button>
+    </div>
+    <details class="qz-review" open><summary><span class="only-hi">सभी सवाल, सही जवाब और व्याख्या</span><span class="only-en">All questions, answers and explanations</span></summary><ol id="qzReview"></ol></details>
+    <p class="qz-note"><span class="only-hi">ध्यान दें: यह IQ स्कोर इस क्विज़ में आपके सही जवाब, लेवल और गति से बना एक मनोरंजक अनुमान है — यह कोई आधिकारिक या मेडिकल IQ टेस्ट नहीं है। आपका स्कोर किसी सर्वर पर नहीं जाता।</span><span class="only-en">Note: this IQ-style score is a fun estimate from your correct answers, level and speed in this quiz — it is not an official or clinical IQ test. Your score is never sent to any server.</span></p>
+  </section>
+
+  <!-- INFO / SEO -->
+  <section class="qz-card qz-info">
+    <div>
+      <h2><span class="only-hi">क्विज़ कैसे काम करता है?</span><span class="only-en">How does the quiz work?</span></h2>
+      <p class="only-hi">हर बार 10 नए सवाल चुने जाते हैं। Easy में हर सवाल के लिए 30 सेकंड, Medium में 45 और Advanced में 60 सेकंड मिलते हैं। "Mixed" चुनने पर सभी पाँच विषयों से 2-2 सवाल आते हैं।</p>
+      <p class="only-en">Every round picks 10 fresh questions. You get 30 seconds per question in Easy, 45 in Medium and 60 in Advanced. "Mixed" gives 2 questions from each of the five subjects.</p>
+    </div>
+    <div>
+      <h2><span class="only-hi">IQ स्कोर कैसे निकलता है?</span><span class="only-en">How is the IQ-style score calculated?</span></h2>
+      <p class="only-hi">सही जवाबों का प्रतिशत, चुना गया लेवल (Advanced में ज़्यादा अंक) और जवाब देने की गति मिलाकर 70 से 145 के बीच स्कोर बनता है। 100 के आसपास औसत माना जाता है।</p>
+      <p class="only-en">Your percentage of correct answers, the level you chose (Advanced scores higher) and your answer speed are combined into a score between 70 and 145. Around 100 is average.</p>
+    </div>
+    <div>
+      <h2><span class="only-hi">और तैयारी</span><span class="only-en">More practice</span></h2>
+      <p class="only-hi">रोज़ की ख़बरों के लिए <a href="current-affairs.html">डेली करेंट अफेयर्स</a>, विषयवार अभ्यास के लिए <a href="mock-test.html">फ्री मॉक टेस्ट</a> और टाइपिंग के लिए <a href="typing-test.html">फ्री टाइपिंग टेस्ट</a> देखें।</p>
+      <p class="only-en">See <a href="current-affairs.html">Daily Current Affairs</a> for today's news, <a href="mock-test.html">Free Mock Tests</a> for subject practice and the <a href="typing-test.html">Free Typing Test</a> for typing.</p>
+    </div>
+  </section>
+</main>
+<footer id="siteFooter"></footer>
+<script src="site-config.js?v=2026120613"></script>
+<script src="page.js?v=202611301503"></script>
+<script src="quiz-data.js?v=2026120613"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const hi = () => document.documentElement.lang !== 'en';
+const t = x => Array.isArray(x) ? x[hi() ? 1 : 0] : x;          // [en, hi] ya ek hi string
+const L = (en, h) => hi() ? h : en;
+const PER_ROUND = 10;
+const LIMIT = { easy: 30, medium: 45, advanced: 60 };            // second per sawal
+const BASE = { easy: 85, medium: 95, advanced: 105 };            // IQ-style score ka aadhaar
+const LEVEL_NAME = { easy: ['Easy', 'आसान'], medium: ['Medium', 'मध्यम'], advanced: ['Advanced', 'कठिन'] };
+const SUBJECTS = [...QUIZ_SUBJECTS, { id: 'mixed', icon: '🎲', name: ['Mixed (all subjects)', 'मिक्स (सभी विषय)'] }];
+
+let subject = 'gk', level = 'easy';
+let round = [], idx = 0, answers = [], timer = null, qStart = 0, locked = false;
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+const bestKey = () => `rn_iq_best_${subject}_${level}`;
+
+/* ---------- Setup ---------- */
+function renderSetup() {
+  $('qzSubjects').innerHTML = SUBJECTS.map(s => `<button type="button" class="qz-sub${s.id === subject ? ' active' : ''}" data-s="${s.id}"><span class="ic">${s.icon}</span><span>${t(s.name)}</span></button>`).join('');
+  const best = store.get(bestKey());
+  $('qzMeta').textContent = L(
+    `${PER_ROUND} questions · ${LIMIT[level]} seconds each · answers with explanations${best ? ` · Your best IQ-style score: ${best}` : ''}`,
+    `${PER_ROUND} सवाल · हर सवाल ${LIMIT[level]} सेकंड · जवाब व्याख्या के साथ${best ? ` · आपका बेस्ट IQ स्कोर: ${best}` : ''}`);
+}
+$('qzSubjects').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; subject = b.dataset.s; renderSetup(); });
+$('qzLevels').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  level = b.dataset.v; document.querySelectorAll('#qzLevels button').forEach(x => x.classList.toggle('active', x === b)); renderSetup();
+});
+
+function pickQuestions() {
+  if (subject === 'mixed') {
+    const per = Math.ceil(PER_ROUND / QUIZ_SUBJECTS.length);
+    return shuffle(QUIZ_SUBJECTS.flatMap(s => shuffle(QUIZ[s.id][level]).slice(0, per).map(q => ({ ...q, sub: s.id })))).slice(0, PER_ROUND);
+  }
+  return shuffle(QUIZ[subject][level]).slice(0, PER_ROUND).map(q => ({ ...q, sub: subject }));
+}
+
+function start() {
+  round = pickQuestions().map(q => ({ ...q, order: shuffle([0, 1, 2, 3]) })); // option 0 = sahi jawab
+  idx = 0; answers = [];
+  $('qzSetup').style.display = 'none'; $('qzResult').style.display = 'none'; $('qzPlay').style.display = 'block';
+  showQ();
+  $('qzPlay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('qzStart').addEventListener('click', start);
+
+/* ---------- Play ---------- */
+function showQ() {
+  locked = false; clearInterval(timer);
+  const q = round[idx];
+  const subName = t(SUBJECTS.find(s => s.id === q.sub).name);
+  $('qzProg').textContent = L(`Question ${idx + 1} / ${round.length} · ${subName} · ${LEVEL_NAME[level][0]}`, `सवाल ${idx + 1} / ${round.length} · ${subName} · ${LEVEL_NAME[level][1]}`);
+  $('qzQ').textContent = t(q.q);
+  $('qzOpts').innerHTML = q.order.map((oi, n) => `<button type="button" class="qz-opt" data-o="${oi}"><span class="k">${'ABCD'[n]}</span><span></span></button>`).join('');
+  [...$('qzOpts').children].forEach(b => { b.lastElementChild.textContent = t(q.o[+b.dataset.o]); });
+  $('qzExp').style.display = 'none'; $('qzNext').hidden = true;
+  qStart = Date.now(); tick();
+  timer = setInterval(tick, 250);
+}
+function tick() {
+  const left = Math.max(0, LIMIT[level] - (Date.now() - qStart) / 1000);
+  $('qzTime').textContent = Math.ceil(left) + 's';
+  $('qzBar').style.width = (left / LIMIT[level] * 100) + '%';
+  $('qzBar').classList.toggle('low', left <= 5);
+  if (left <= 0) answer(null);
+}
+function answer(chosen) {
+  if (locked) return; locked = true; clearInterval(timer);
+  const q = round[idx], ok = chosen === 0;
+  answers.push({ chosen, ok, secs: Math.min(LIMIT[level], (Date.now() - qStart) / 1000) });
+  [...$('qzOpts').children].forEach(b => {
+    const o = +b.dataset.o; b.disabled = true;
+    if (o === 0) b.classList.add('ok'); else if (o === chosen) b.classList.add('bad');
+  });
+  renderExp();
+  $('qzNext').hidden = false;
+  $('qzNext').textContent = idx + 1 < round.length ? L('Next question →', 'अगला सवाल →') : L('See result 🎉', 'रिज़ल्ट देखें 🎉');
+  $('qzNext').focus({ preventScroll: true });
+}
+function renderExp() {
+  const a = answers[idx]; if (!a) return;
+  const q = round[idx];
+  const head = a.ok ? `<b class="ok">✔ ${L('Correct!', 'सही जवाब!')}</b>` : `<b class="bad">✘ ${a.chosen === null ? L('Time up!', 'समय ख़त्म!') : L('Wrong.', 'ग़लत।')}</b> ${L('Correct answer', 'सही जवाब')}: <b></b>`;
+  $('qzExp').innerHTML = head + '<br><span></span>';
+  if (!a.ok) $('qzExp').querySelectorAll('b')[1].textContent = t(q.o[0]);
+  $('qzExp').lastElementChild.textContent = t(q.e);
+  $('qzExp').style.display = 'block';
+}
+$('qzOpts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !locked) answer(+b.dataset.o); });
+document.addEventListener('keydown', e => {
+  if ($('qzPlay').style.display !== 'block' || /input|textarea|select/i.test(e.target.tagName)) return;
+  const n = 'abcd1234'.indexOf(e.key.toLowerCase()) % 4;
+  if (!locked && e.key.length === 1 && n >= 0) { const b = $('qzOpts').children[n]; if (b) answer(+b.dataset.o); }
+  else if (locked && e.key === 'Enter' && document.activeElement !== $('qzNext')) $('qzNext').click();
+});
+$('qzNext').addEventListener('click', () => { if (++idx < round.length) showQ(); else finish(); });
+$('qzQuit').addEventListener('click', () => { clearInterval(timer); $('qzPlay').style.display = 'none'; $('qzSetup').style.display = 'block'; renderSetup(); });
+
+/* ---------- Result ---------- */
+function iqScore(pct, avgSecs) {
+  const speed = Math.max(0, 1 - avgSecs / LIMIT[level]);            // jaldi jawab = zyada
+  const raw = BASE[level] + (pct - 0.5) * 60 + (pct >= 0.5 ? speed * 6 : 0);
+  return Math.round(Math.min(145, Math.max(70, raw)));
+}
+function iqLevel(iq) {
+  if (iq >= 130) return ['Genius', 'प्रतिभाशाली (Genius)'];
+  if (iq >= 115) return ['Very Smart', 'बहुत तेज़ दिमाग़'];
+  if (iq >= 100) return ['Smart', 'तेज़ दिमाग़'];
+  if (iq >= 85) return ['Average', 'औसत'];
+  return ['Keep practising', 'और अभ्यास करें'];
+}
+let last = null;
+function finish() {
+  clearInterval(timer);
+  const correct = answers.filter(a => a.ok).length, pct = correct / round.length;
+  const avg = answers.reduce((s, a) => s + a.secs, 0) / answers.length;
+  const iq = iqScore(pct, avg);
+  const prev = +store.get(bestKey()) || 0;
+  if (iq > prev) store.set(bestKey(), iq);
+  last = { correct, pct, avg, iq, best: Math.max(iq, prev) };
+  $('qzPlay').style.display = 'none'; $('qzResult').style.display = 'block';
+  renderResult();
+  $('qzResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderResult() {
+  if (!last) return;
+  const { correct, pct, avg, iq, best } = last;
+  $('rIq').textContent = iq;
+  $('rLvl').textContent = t(iqLevel(iq));
+  const subName = t(SUBJECTS.find(s => s.id === subject).name);
+  $('rLine').textContent = L(`${subName} · ${LEVEL_NAME[level][0]} level`, `${subName} · ${LEVEL_NAME[level][1]} लेवल`);
+  $('rScore').textContent = `${correct}/${round.length}`;
+  $('rPct').textContent = Math.round(pct * 100) + '%';
+  $('rAvg').textContent = Math.round(avg) + 's';
+  $('rBest').textContent = best;
+  const nextLevel = { easy: 'medium', medium: 'advanced' }[level];
+  $('qzUp').hidden = !(nextLevel && pct >= 0.7);
+  if (nextLevel) $('qzUp').textContent = L(`Try ${LEVEL_NAME[nextLevel][0]} level ⬆`, `${LEVEL_NAME[nextLevel][1]} लेवल आज़माएँ ⬆`);
+  const msg = L(`I scored ${correct}/${round.length} (IQ-style score ${iq}) in the ${subName} quiz (${LEVEL_NAME[level][0]}) on RojgarNest. Can you beat me? https://www.rojgarnest.in/iq-quiz.html`,
+    `मैंने RojgarNest पर ${subName} क्विज़ (${LEVEL_NAME[level][1]}) में ${correct}/${round.length} सही किए (IQ स्कोर ${iq})। क्या आप मुझसे आगे निकल सकते हैं? https://www.rojgarnest.in/iq-quiz.html`);
+  $('qzShare').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('qzReview').innerHTML = round.map(() => '<li><span class="q"></span><small></small><small class="e"></small></li>').join('');
+  [...$('qzReview').children].forEach((li, i) => {
+    const q = round[i], a = answers[i];
+    li.children[0].textContent = t(q.q) + ' ';
+    const mark = document.createElement('span'); mark.className = a.ok ? 'yes' : 'no';
+    mark.textContent = a.ok ? '✔' : (a.chosen === null ? L('✘ (time up)', '✘ (समय ख़त्म)') : '✘');
+    li.children[0].appendChild(mark);
+    li.children[1].textContent = L('Answer: ', 'जवाब: ') + t(q.o[0]) + (a.ok || a.chosen === null ? '' : L(' · Your answer: ', ' · आपका जवाब: ') + t(q.o[a.chosen]));
+    li.children[2].textContent = t(q.e);
+  });
+}
+$('qzAgain').addEventListener('click', start);
+$('qzUp').addEventListener('click', () => {
+  level = { easy: 'medium', medium: 'advanced' }[level];
+  document.querySelectorAll('#qzLevels button').forEach(x => x.classList.toggle('active', x.dataset.v === level));
+  start();
+});
+$('qzChange').addEventListener('click', () => { $('qzResult').style.display = 'none'; $('qzSetup').style.display = 'block'; renderSetup(); $('qzSetup').scrollIntoView({ behavior: 'smooth' }); });
+
+// Site ki bhasha (हिं / EN) badalne par sab kuch nayi bhasha mein
+new MutationObserver(() => {
+  renderSetup();
+  if ($('qzPlay').style.display === 'block' && round[idx]) {
+    const q = round[idx];
+    $('qzQ').textContent = t(q.q);
+    [...$('qzOpts').children].forEach(b => { b.lastElementChild.textContent = t(q.o[+b.dataset.o]); });
+    const subName = t(SUBJECTS.find(s => s.id === q.sub).name);
+    $('qzProg').textContent = L(`Question ${idx + 1} / ${round.length} · ${subName} · ${LEVEL_NAME[level][0]}`, `सवाल ${idx + 1} / ${round.length} · ${subName} · ${LEVEL_NAME[level][1]}`);
+    if (locked) { renderExp(); $('qzNext').textContent = idx + 1 < round.length ? L('Next question →', 'अगला सवाल →') : L('See result 🎉', 'रिज़ल्ट देखें 🎉'); }
+  }
+  if ($('qzResult').style.display === 'block') renderResult();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+renderSetup();
+})();
+</script>
+<script src="counter.js?v=2026120416"></script>
+</body>
+</html>
