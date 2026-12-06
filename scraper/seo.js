@@ -252,7 +252,7 @@ export function buildSeo(data) {
       title: `${en} ${YR} — ${hi} | Official Updates | RojgarNest`,
       h1: `${en} ${YR} — ${hi}`,
       desc: `सबसे ताज़ा ${hi} ${YR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। ${en} ${YR} with official links.`,
-      keywords: `${en.toLowerCase()} %Y%, latest ${en.toLowerCase()}, ${hi}, sarkari ${en.toLowerCase()}, ${en.toLowerCase()} today, govt ${en.toLowerCase()} %Y%`,
+      keywords: `${en.toLowerCase()} %Y%, latest ${en.toLowerCase()} %Y%, ${en.toLowerCase()} today, ${en.toLowerCase()} notification %Y%, ${en.toLowerCase()} apply online %Y%, ${en.toLowerCase()} last date %Y%, govt ${en.toLowerCase()} %Y%, ${hi}, sarkari ${en.toLowerCase()}`,
       intro: `${hi} की सभी नई सूचनाएँ एक जगह — आधिकारिक नोटिफ़िकेशन लिंक के साथ।`, items: items.filter(i => i.kind === k),
     });
   }
