@@ -64,7 +64,7 @@
       <div class="vc" title="Live visitors">
         <span class="vc-live"></span>
         <div class="vc-box"><span class="vc-label"><span class="only-hi">आज</span><span class="only-en">Today</span></span><div class="vc-digits" data-k="day">${digitsHtml(4)}</div></div>
-        <div class="vc-box vc-total"><span class="vc-label" title="पुराने होस्टिंग के 5000 visits + आज तक के live visits"><span class="only-hi">कुल (पुराने 5000 सहित)</span><span class="only-en">Total (incl. 5000 old)</span></span><div class="vc-digits" data-k="total">${digitsHtml(7)}</div></div>
+        <div class="vc-box vc-total"><span class="vc-label"><span class="only-hi">कुल</span><span class="only-en">Total</span></span><div class="vc-digits" data-k="total">${digitsHtml(7)}</div></div>
       </div>`;
     el.hidden = false;
   }
