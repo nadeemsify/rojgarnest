@@ -29,7 +29,7 @@
   .rb-btn{padding:7px 14px;border-radius:999px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;cursor:pointer;font:inherit;margin:4px 6px 4px 0;font-size:.9rem}
   .rb-btn.primary{background:#1e3a8a;color:#fff}
   .rb-btn.small{padding:4px 10px;font-size:.8rem}
-  .rb-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px}
+  .rb-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid #e5e9f0}
   .rb-note{font-size:.88rem;color:#555}
   .rb-tips{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;font-size:.92rem}
   .rb-tips li{margin:4px 0}
@@ -162,6 +162,12 @@
         <legend>11. Declaration</legend>
         <div class="chk"><input type="checkbox" id="fDecl" checked> <span>Include the standard declaration ("I hereby declare that the information given above is true to the best of my knowledge and belief.")</span></div>
         <div class="rb-row"><div><label for="fPlace">Place</label><input id="fPlace"></div><div><label for="fDate">Date</label><input id="fDate" placeholder="DD-MM-YYYY"></div></div>
+      </fieldset>
+      <fieldset>
+        <legend>12. Finish</legend>
+        <p class="rb-note">Sab details bharne ke baad resume ka final version dekhein aur PDF download karein. Ye page kisi ko kuch submit nahi karta; file aapke device par download hoti hai.</p>
+        <button class="rb-btn" id="rbPreviewBtn" type="button">Preview resume</button>
+        <button class="rb-btn primary" id="rbPdf2" type="button">Download final PDF</button>
       </fieldset>
     </section>
 
@@ -380,6 +386,11 @@
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
   $('rbPdf').addEventListener('click', function () { render(); window.print(); });
+  $('rbPdf2').addEventListener('click', function () { render(); window.print(); });
+  $('rbPreviewBtn').addEventListener('click', function () {
+    render();
+    $('rbPrint').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('rbClear').addEventListener('click', function () {
     if (!confirm('Clear all form data?')) return;
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
