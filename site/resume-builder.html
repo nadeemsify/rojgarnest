@@ -2,10 +2,10 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Resume Builder 2026 — ATS, Professional & International CV | RojgarNest</title>
-<meta name="description" content="Free online resume builder for Indian job seekers: ATS-friendly, professional and international CV templates. Live preview, rule-based suggestions and PDF download. Your data never leaves your browser.">
+<meta name="description" content="Free online resume builder for Indian job seekers: ATS-friendly, professional and international CV templates with live preview, suggestions and PDF download. Your data never leaves your browser.">
 <link rel="canonical" href="https://www.rojgarnest.in/resume-builder.html"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="https://www.rojgarnest.in/feed.xml">
 <meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="Free Resume Builder — RojgarNest"><meta property="og:description" content="ATS, professional and international resume templates with live preview and PDF download."><meta property="og:url" content="https://www.rojgarnest.in/resume-builder.html"><meta property="og:image" content="https://www.rojgarnest.in/assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
@@ -15,41 +15,45 @@
 <link rel="stylesheet" href="theme-pro.css?v=7">
 <style>
   .rb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
-  @media (max-width:900px){.rb-grid{grid-template-columns:1fr}}
-  .rb-form fieldset{border:1px solid var(--line,#d9dee7);border-radius:10px;padding:12px 14px;margin:0 0 14px}
-  .rb-form legend{font-weight:700;padding:0 6px}
-  .rb-form label{display:block;font-size:.9rem;margin:6px 0 2px}
-  .rb-form input,.rb-form textarea,.rb-form select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b9c2cf;border-radius:8px;font:inherit}
-  .rb-form textarea{min-height:70px;resize:vertical}
-  .rb-row{display:flex;gap:8px}.rb-row>*{flex:1}
-  .rb-entry{border-top:1px dashed #cdd4de;padding-top:8px;margin-top:8px}
-  .rb-btn{padding:7px 12px;border-radius:8px;border:1px solid #1d4ed8;background:#fff;color:#1d4ed8;cursor:pointer;font:inherit;margin:4px 4px 4px 0}
-  .rb-btn.primary{background:#1d4ed8;color:#fff}
-  .rb-tips{background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:10px 14px;font-size:.92rem}
+  @media (max-width:960px){.rb-grid{grid-template-columns:1fr}.rb-preview{position:static!important}}
+  .rb-form fieldset{border:1px solid #d9dee7;border-radius:12px;padding:12px 14px 14px;margin:0 0 14px;background:#fff}
+  .rb-form legend{font-weight:700;padding:0 6px;color:#1e3a8a}
+  .rb-form label{display:block;font-size:.88rem;margin:8px 0 3px;color:#333}
+  .rb-form input,.rb-form textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b9c2cf;border-radius:8px;font:inherit;background:#fff;color:#111}
+  .rb-form textarea{min-height:64px;resize:vertical}
+  .rb-form .chk{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:8px 0}
+  .rb-form .chk input{width:auto}
+  .rb-row{display:flex;gap:10px;flex-wrap:wrap}.rb-row>*{flex:1 1 180px;min-width:0}
+  .rb-entry{border:1px dashed #b9c2cf;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbfd}
+  .rb-entry-head{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#555;margin-bottom:4px}
+  .rb-btn{padding:7px 14px;border-radius:999px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;cursor:pointer;font:inherit;margin:4px 6px 4px 0;font-size:.9rem}
+  .rb-btn.primary{background:#1e3a8a;color:#fff}
+  .rb-btn.small{padding:4px 10px;font-size:.8rem}
+  .rb-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px}
+  .rb-note{font-size:.88rem;color:#555}
+  .rb-tips{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;font-size:.92rem}
   .rb-tips li{margin:4px 0}
-  .rb-preview{position:sticky;top:12px;background:#fff;color:#111;border:1px solid #cfd6e0;border-radius:6px;padding:28px;min-height:900px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-  .rb-preview h2,.rb-preview h3,.rb-preview p,.rb-preview li{color:#111}
-  .rb-preview .rb-name{font-size:1.7rem;font-weight:800;margin:0}
-  .rb-preview .rb-contact{font-size:.88rem;color:#333;margin:4px 0 12px}
-  .rb-preview h3{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:2px;margin:14px 0 6px}
-  .rb-preview .rb-item{margin:0 0 8px}
-  .rb-preview .rb-item b{font-weight:700}
-  .rb-preview .rb-meta{font-size:.88rem;color:#444}
+  .rb-preview{position:sticky;top:12px;background:#fff;color:#111;border:1px solid #cfd6e0;border-radius:4px;padding:44px 48px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,.12);font-size:.92rem;line-height:1.42}
+  .rb-preview p,.rb-preview li,.rb-preview h3{color:#111}
+  .rb-preview .rb-name{font-size:1.7rem;font-weight:800;margin:0;letter-spacing:.2px}
+  .rb-preview .rb-title{font-size:1rem;color:#333;margin:2px 0 0}
+  .rb-preview .rb-contact{font-size:.85rem;color:#333;margin:6px 0 4px}
+  .rb-preview h3{font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:2px;margin:16px 0 6px}
+  .rb-preview .rb-item{margin:0 0 10px}
+  .rb-preview .rb-meta{font-size:.84rem;color:#444}
   .rb-preview ul{margin:4px 0 0 18px;padding:0}
-  /* Template: ATS — plain single column, no colour */
+  .rb-preview p{margin:3px 0}
   .rb-tpl-ats{font-family:Arial,Helvetica,sans-serif}
-  /* Template: Professional — dark header band */
-  .rb-tpl-pro .rb-head{background:#1e3a8a;color:#fff;margin:-28px -28px 16px;padding:22px 28px}
-  .rb-tpl-pro .rb-head .rb-name,.rb-tpl-pro .rb-head .rb-contact{color:#fff}
+  .rb-tpl-pro .rb-head{background:#1e3a8a;color:#fff;margin:-44px -48px 22px;padding:30px 48px}
+  .rb-tpl-pro .rb-head .rb-name,.rb-tpl-pro .rb-head .rb-title,.rb-tpl-pro .rb-head .rb-contact{color:#fff}
   .rb-tpl-pro h3{color:#1e3a8a;border-color:#1e3a8a}
-  /* Template: International — serif, Letter/A4-friendly, no personal details block */
   .rb-tpl-intl{font-family:Georgia,'Times New Roman',serif}
   .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:1rem}
-  .rb-note{font-size:.88rem;color:#555}
   @media print{
     body *{visibility:hidden}
     #rbPrint,#rbPrint *{visibility:visible}
-    #rbPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;min-height:0;padding:0}
+    #rbPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;aspect-ratio:auto;min-height:0;padding:0;max-width:none}
+    .rb-tpl-pro .rb-head{margin:0 0 16px;padding:20px 24px}
     .nav,.page-hero,#siteFooter,.rb-form,.rb-tips,.rb-controls,.rb-note-screen{display:none!important}
   }
 </style>
@@ -64,64 +68,100 @@
   </div>
 </header>
 <main class="wrap page-wide">
-  <div class="rb-controls" style="margin:10px 0 16px">
+  <div class="rb-controls">
     <button class="rb-btn" data-tpl="ats" type="button">ATS</button>
     <button class="rb-btn" data-tpl="pro" type="button">Professional</button>
     <button class="rb-btn" data-tpl="intl" type="button">International</button>
-    <button class="rb-btn primary" id="rbPdf" type="button">Download PDF (print)</button>
+    <button class="rb-btn primary" id="rbPdf" type="button">Download PDF</button>
     <button class="rb-btn" id="rbClear" type="button">Clear form</button>
   </div>
-  <p class="rb-note rb-note-screen">Tip: PDF ke liye "Save as PDF" destination chunein. Form ka data kisi server par nahi jaata; page band karne par data chala jaata hai.</p>
+  <p class="rb-note rb-note-screen"><span class="only-en">Tip: for PDF, choose "Save as PDF" as the destination. Your form data is never sent to a server; it is cleared when you close the page.</span><span class="only-hi">सुझाव: PDF के लिए प्रिंट में "Save as PDF" चुनें। आपका फ़ॉर्म डेटा किसी सर्वर पर नहीं जाता; पेज बंद करने पर वह हट जाता है।</span></p>
 
   <div class="rb-grid">
     <section class="rb-form">
-      <fieldset id="aiBox" style="background:#f5f8ff">
-        <legend>AI draft (Google Gemini)</legend>
-        <p class="rb-note">Neeche apni jaankari saadi bhasha mein likhein (kaam, padhai, skills). AI us se resume ka draft bharega. <b>Ye jaankari Google Gemini ko bheji jaayegi</b> aur save nahi hogi. Bina tick kiye ye feature kaam nahi karega.</p>
-        <textarea id="aiText" placeholder="Jaise: 2 saal Tally aur MS Excel mein data entry; 35 WPM typing; B.Com 2021 Delhi University; ..."></textarea>
-        <label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem"><input type="checkbox" id="aiConsent" style="width:auto;margin-top:3px"> <span>Samajh gaya/gayi hoon ki ye text Google Gemini ko AI draft ke liye bheja jaayega.</span></label>
-        <button class="rb-btn primary" id="aiGo" type="button">AI se draft banayein</button>
-        <p class="rb-note" id="aiMsg"></p>
-      </fieldset>
       <fieldset>
-        <legend>Personal details</legend>
+        <legend>1. Personal &amp; contact</legend>
         <label for="fName">Full name *</label><input id="fName" autocomplete="name">
+        <label for="fTitle">Professional title (e.g. Data Entry Operator, Accountant)</label><input id="fTitle">
         <div class="rb-row">
-          <div><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email"></div>
-          <div><label for="fPhone">Phone</label><input id="fPhone" type="tel" autocomplete="tel"></div>
+          <div><label for="fEmail">Email *</label><input id="fEmail" type="email" autocomplete="email"></div>
+          <div><label for="fPhone">Mobile *</label><input id="fPhone" type="tel" autocomplete="tel"></div>
+          <div><label for="fAlt">Alternate phone</label><input id="fAlt" type="tel"></div>
         </div>
-        <label for="fCity">City, State</label><input id="fCity">
-        <label for="fLinks">LinkedIn / portfolio (optional)</label><input id="fLinks">
+        <div class="rb-row">
+          <div><label for="fCity">City</label><input id="fCity"></div>
+          <div><label for="fState">State</label><input id="fState"></div>
+          <div><label for="fPin">PIN code</label><input id="fPin" inputmode="numeric"></div>
+        </div>
+        <div class="rb-row">
+          <div><label for="fLinkedin">LinkedIn URL</label><input id="fLinkedin"></div>
+          <div><label for="fWeb">Portfolio / GitHub URL</label><input id="fWeb"></div>
+        </div>
+        <div class="rb-row">
+          <div><label for="fDob">Date of birth (optional, Professional template only)</label><input id="fDob" placeholder="DD-MM-YYYY"></div>
+          <div><label for="fNat">Nationality (optional, Professional template only)</label><input id="fNat" placeholder="Indian"></div>
+        </div>
       </fieldset>
 
       <fieldset>
-        <legend>Summary / objective</legend>
-        <textarea id="fSummary" placeholder="2–3 lines: role, years of experience, key skills"></textarea>
+        <legend>2. Career objective / summary</legend>
+        <textarea id="fSummary" placeholder="2–4 lines: who you are, years of experience or study, what you are looking for, your top strengths"></textarea>
       </fieldset>
 
       <fieldset>
-        <legend>Experience</legend>
-        <div id="expList"></div>
-        <button class="rb-btn" id="addExp" type="button">+ Add experience</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>Education</legend>
-        <div id="eduList"></div>
-        <button class="rb-btn" id="addEdu" type="button">+ Add education</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>Skills</legend>
-        <label for="fSkills">Comma separated (e.g. MS Excel, Typing 35 WPM, Tally)</label>
+        <legend>3. Core skills</legend>
+        <label for="fSkills">Comma separated. Add technical + soft skills (e.g. MS Excel, Tally ERP, Typing 35 WPM, Communication)</label>
         <textarea id="fSkills"></textarea>
       </fieldset>
 
       <fieldset>
-        <legend>Other (optional)</legend>
-        <label for="fCerts">Certifications / achievements</label><textarea id="fCerts"></textarea>
-        <label for="fLang">Languages</label><input id="fLang" placeholder="Hindi, English">
-        <label for="fRef">References</label><input id="fRef" placeholder="Available on request">
+        <legend>4. Work experience &amp; internships</legend>
+        <div id="expList"></div>
+        <button class="rb-btn small" data-add="exp" type="button">+ Add experience</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>5. Projects</legend>
+        <div id="projList"></div>
+        <button class="rb-btn small" data-add="proj" type="button">+ Add project</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>6. Education</legend>
+        <div id="eduList"></div>
+        <button class="rb-btn small" data-add="edu" type="button">+ Add education</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>7. Certifications &amp; training</legend>
+        <div id="certList"></div>
+        <button class="rb-btn small" data-add="cert" type="button">+ Add certificate</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>8. Achievements, awards &amp; co-curricular</legend>
+        <label for="fAch">Achievements / awards (one per line)</label><textarea id="fAch"></textarea>
+        <label for="fVol">Extra-curricular, volunteer or sports (one per line)</label><textarea id="fVol"></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>9. Languages &amp; interests</legend>
+        <div id="langList"></div>
+        <button class="rb-btn small" data-add="lang" type="button">+ Add language</button>
+        <label for="fInt">Interests / hobbies (optional, comma separated)</label><input id="fInt">
+      </fieldset>
+
+      <fieldset>
+        <legend>10. References</legend>
+        <div class="chk"><input type="checkbox" id="fRefAvail" checked> <span>Available on request (no reference details shown)</span></div>
+        <div id="refList"></div>
+        <button class="rb-btn small" data-add="ref" type="button">+ Add reference</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>11. Declaration</legend>
+        <div class="chk"><input type="checkbox" id="fDecl" checked> <span>Include the standard declaration ("I hereby declare that the information given above is true to the best of my knowledge and belief.")</span></div>
+        <div class="rb-row"><div><label for="fPlace">Place</label><input id="fPlace"></div><div><label for="fDate">Date</label><input id="fDate" placeholder="DD-MM-YYYY"></div></div>
       </fieldset>
     </section>
 
@@ -141,102 +181,191 @@
   var tpl = 'ats';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ACTION = /^(managed|led|developed|built|designed|improved|increased|reduced|processed|handled|coordinated|implemented|trained|prepared|maintained|supervised|achieved|delivered|operated|organised|organized|analysed|analyzed|created|introduced|resolved|ensured|served|assisted|completed|typed|computed|verified|supported)/i;
+  var ACTION = /^(managed|led|developed|built|designed|improved|increased|reduced|processed|handled|coordinated|implemented|trained|prepared|maintained|supervised|achieved|delivered|operated|organised|organized|analysed|analyzed|created|introduced|resolved|ensured|served|assisted|completed|typed|computed|verified|supported|reconciled|drafted|automated|launched|negotiated|streamlined)/i;
 
-  function entryRow(kind, data) {
-    var d = document.createElement('div');
-    d.className = 'rb-entry';
-    if (kind === 'exp') {
-      d.innerHTML = '<div class="rb-row"><div><label>Job title</label><input data-k="title"></div><div><label>Organisation</label><input data-k="org"></div></div>' +
-        '<div class="rb-row"><div><label>From (e.g. Jan 2022)</label><input data-k="from"></div><div><label>To (or Present)</label><input data-k="to"></div></div>' +
-        '<label>Achievements / duties (one per line)</label><textarea data-k="points"></textarea>' +
-        '<button class="rb-btn" type="button" data-rm>Remove</button>';
-    } else {
-      d.innerHTML = '<div class="rb-row"><div><label>Degree / course</label><input data-k="degree"></div><div><label>Institute</label><input data-k="inst"></div></div>' +
-        '<div class="rb-row"><div><label>Year / session</label><input data-k="year"></div><div><label>Marks / percentage / CGPA</label><input data-k="marks"></div></div>' +
-        '<button class="rb-btn" type="button" data-rm>Remove</button>';
-    }
-    if (data) Object.keys(data).forEach(function (k) { var el = d.querySelector('[data-k="' + k + '"]'); if (el) el.value = data[k]; });
-    d.querySelector('[data-rm]').addEventListener('click', function () { d.remove(); render(); });
-    d.addEventListener('input', render);
-    return d;
+  // Repeatable entries: [key, label, type]
+  var LISTS = {
+    exp: { id: 'expList', title: 'Experience', fields: [
+      ['title', 'Job title *'], ['company', 'Company / organisation *'], ['location', 'Location'],
+      ['type', 'Type (Full-time / Part-time / Internship / Contract)'],
+      ['start', 'Start (e.g. Jan 2022)'], ['end', 'End (leave empty if current)'],
+      ['resp', 'Responsibilities (one per line)', 'area'],
+      ['ach', 'Achievements with numbers (one per line, e.g. "Cut errors by 20%")', 'area']] },
+    proj: { id: 'projList', title: 'Project', fields: [
+      ['name', 'Project name *'], ['role', 'Your role'], ['tech', 'Tools / tech stack'],
+      ['link', 'Link (GitHub / demo)'], ['desc', 'What you built and the result (one per line)', 'area']] },
+    edu: { id: 'eduList', title: 'Education', fields: [
+      ['degree', 'Degree / course *'], ['field', 'Field of study / specialisation'], ['inst', 'Institution / board *'],
+      ['loc', 'Location'], ['start', 'Start year'], ['end', 'End year / expected'],
+      ['grade', 'Grade (CGPA / percentage / division)'], ['extra', 'Projects, coursework or honours (optional)', 'area']] },
+    cert: { id: 'certList', title: 'Certificate', fields: [
+      ['name', 'Certificate name *'], ['issuer', 'Issuing organisation'], ['year', 'Year'], ['id', 'Credential ID / link']] },
+    lang: { id: 'langList', title: 'Language', fields: [
+      ['name', 'Language'], ['level', 'Level (Basic / Conversant / Fluent / Native)']] },
+    ref: { id: 'refList', title: 'Reference', fields: [
+      ['name', 'Name'], ['desig', 'Designation'], ['org', 'Organisation'], ['contact', 'Phone / email']] }
+  };
+
+  function addEntry(kind, data) {
+    var def = LISTS[kind];
+    var box = document.createElement('div');
+    box.className = 'rb-entry';
+    var html = '<div class="rb-entry-head"><span>' + def.title + '</span><button class="rb-btn small" type="button" data-rm>Remove</button></div>';
+    html += '<div class="rb-row">';
+    def.fields.forEach(function (f, i) {
+      var k = f[0], label = f[1], type = f[2];
+      if (type === 'area') {
+        html += '</div><div style="margin-top:4px"><label>' + esc(label) + '</label><textarea data-k="' + k + '"></textarea></div><div class="rb-row">';
+      } else {
+        html += '<div><label>' + esc(label) + '</label><input data-k="' + k + '"></div>';
+      }
+    });
+    html += '</div>';
+    if (kind === 'exp') html += '<div class="chk"><input type="checkbox" data-k="current"> <span>I currently work here</span></div>';
+    box.innerHTML = html;
+    if (data) Object.keys(data).forEach(function (k) {
+      var el = box.querySelector('[data-k="' + k + '"]');
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!data[k]; else el.value = data[k];
+    });
+    box.querySelector('[data-rm]').addEventListener('click', function () { box.remove(); render(); });
+    $(def.id).appendChild(box);
+    render();
   }
-  function readList(id) {
-    return Array.prototype.map.call($(id).children, function (d) {
+  function readList(kind) {
+    return Array.prototype.map.call($(LISTS[kind].id).children, function (box) {
       var o = {};
-      d.querySelectorAll('[data-k]').forEach(function (el) { o[el.getAttribute('data-k')] = el.value; });
+      box.querySelectorAll('[data-k]').forEach(function (el) {
+        o[el.getAttribute('data-k')] = el.type === 'checkbox' ? el.checked : el.value;
+      });
       return o;
     });
   }
   function lines(s) { return String(s || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
   function commas(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function val(id) { return $(id).value.trim(); }
 
   function data() {
     return {
-      name: $('fName').value.trim(), email: $('fEmail').value.trim(), phone: $('fPhone').value.trim(),
-      city: $('fCity').value.trim(), links: $('fLinks').value.trim(), summary: $('fSummary').value.trim(),
-      exp: readList('expList'), edu: readList('eduList'), skills: commas($('fSkills').value),
-      certs: lines($('fCerts').value), lang: $('fLang').value.trim(), ref: $('fRef').value.trim()
+      name: val('fName'), title: val('fTitle'), email: val('fEmail'), phone: val('fPhone'), alt: val('fAlt'),
+      city: val('fCity'), state: val('fState'), pin: val('fPin'), linkedin: val('fLinkedin'), web: val('fWeb'),
+      dob: val('fDob'), nat: val('fNat'), summary: val('fSummary'), skills: commas(val('fSkills')),
+      ach: lines($('fAch').value), vol: lines($('fVol').value), interests: commas(val('fInt')),
+      refAvail: $('fRefAvail').checked, decl: $('fDecl').checked, place: val('fPlace'), date: val('fDate'),
+      exp: readList('exp'), proj: readList('proj'), edu: readList('edu'), cert: readList('cert'),
+      lang: readList('lang'), ref: readList('ref')
     };
   }
 
   // Rule-based checks only: no AI, no network calls.
   function tips(d) {
     var t = [];
-    var all = [d.summary].concat(d.exp.map(function (e) { return e.points; })).join(' ');
-    if (!d.name) t.push('Full name bharein — ye sabse zaroori hai.');
-    if (!d.email || !/^\S+@\S+\.\S+$/.test(d.email)) t.push('Valid email likhein.');
-    if (!/^\+?\d[\d\s-]{8,}$/.test(d.phone)) t.push('Phone number check karein (10 digit ya +91 ke saath).');
-    if (!d.summary) t.push('Summary likhein: 2–3 lines mein role aur key skills.');
-    else if (d.summary.split(/\s+/).length > 70) t.push('Summary chhoti rakhein (lagbhag 40–60 shabd).');
-    if (!d.exp.length && !d.edu.length) t.push('Experience ya education add karein.');
+    if (!d.name) t.push('Enter your full name.');
+    if (!d.title) t.push('Add a professional title that matches the job you want.');
+    if (!d.email || !/^\S+@\S+\.\S+$/.test(d.email)) t.push('Enter a valid email address.');
+    if (!/^\+?\d[\d\s-]{8,}$/.test(d.phone)) t.push('Check the mobile number (10 digits, or with +91).');
+    if (!d.city || !d.state) t.push('Add city and state so recruiters can see your location.');
+    if (!d.linkedin) t.push('Add a LinkedIn URL if you have one (many recruiters check it).');
+    if (!d.summary) t.push('Write a summary: 2–4 lines with your role, experience and strengths.');
+    else if (d.summary.split(/\s+/).length > 80) t.push('Keep the summary short (about 40–70 words).');
+    if (d.skills.length < 6) t.push('Add at least 6 skills; ATS tools match job keywords.');
+    if (!d.exp.length && !d.proj.length) t.push('Add work experience, an internship or projects.');
     d.exp.forEach(function (e, i) {
-      var pts = lines(e.points);
-      if (!e.title || !e.org) t.push('Experience #' + (i + 1) + ': job title aur organisation bharein.');
-      if (pts.length === 0) t.push('Experience #' + (i + 1) + ': kam se kam 2 points likhein.');
-      pts.forEach(function (p) { if (!ACTION.test(p)) t.push('"' + p.slice(0, 40) + '…" — action verb se shuru karein (jaise Managed, Developed, Handled).'); });
-      if (!/\d/.test(e.points || '')) t.push('Experience #' + (i + 1) + ': numbers jodein (jaise "200 students", "35 WPM").');
+      var n = 'Experience #' + (i + 1) + ': ';
+      if (!e.title || !e.company) t.push(n + 'enter job title and company.');
+      if (!e.start) t.push(n + 'add a start date.');
+      if (!e.end && !e.current) t.push(n + 'add an end date or tick "I currently work here".');
+      var pts = lines(e.resp).concat(lines(e.ach));
+      if (!pts.length) t.push(n + 'add at least 2 responsibilities.');
+      pts.forEach(function (p) { if (!ACTION.test(p)) t.push('"' + p.slice(0, 40) + '…" — start with an action verb (e.g. Managed, Developed, Handled).'); });
+      if (pts.length && !/\d/.test(pts.join(' '))) t.push(n + 'add numbers to show impact (e.g. "200 entries per day", "35 WPM").');
     });
-    if (d.skills.length < 5) t.push('Skills kam se kam 5 likhein (ATS keywords ke liye).');
-    if (/\b(hobbies|hobby|shauk)\b/i.test(all)) t.push('Hobbies sirf zarurat ho to hi rakhein.');
-    if (tpl === 'intl' && d.phone === '') t.push('International CV mein phone aur email zaroor hon.');
-    if (!t.length) t.push('Bahut achha! Ab PDF download karke ek baar zaroor padh lein.');
+    d.proj.forEach(function (p, i) { if (!p.name) t.push('Project #' + (i + 1) + ': enter a project name.'); });
+    d.edu.forEach(function (e, i) {
+      if (!e.degree || !e.inst) t.push('Education #' + (i + 1) + ': enter degree and institution.');
+      if (!e.grade) t.push('Education #' + (i + 1) + ': add your grade (CGPA / percentage).');
+    });
+    if (!d.edu.length) t.push('Add at least one education entry.');
+    if (!d.decl && tpl !== 'intl') t.push('Indian CVs usually end with a declaration; tick it if you want it shown.');
+    if (tpl === 'intl' && (d.dob || d.nat)) t.push('International CVs do not include date of birth or nationality; they are hidden in this template.');
+    if (!t.length) t.push('Looks good! Download the PDF and proofread it once.');
     return t;
   }
 
   function contactLine(d) {
-    return [d.email, d.phone, d.city, d.links].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ');
+    var place = [d.city, d.state, d.pin].filter(Boolean).join(', ');
+    return [d.email, d.phone, d.alt, place, d.linkedin, d.web].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ');
   }
-  function expHtml(d) {
-    return d.exp.filter(function (e) { return e.title || e.org; }).map(function (e) {
-      var pts = lines(e.points);
-      return '<div class="rb-item"><b>' + esc(e.title) + '</b>' + (e.org ? ', ' + esc(e.org) : '') +
-        '<div class="rb-meta">' + esc(e.from) + (e.to ? ' – ' + esc(e.to) : '') + '</div>' +
+  function expHtml(list) {
+    return list.filter(function (e) { return e.title || e.company; }).map(function (e) {
+      var pts = lines(e.resp).concat(lines(e.ach));
+      var when = [e.start, e.current ? 'Present' : e.end].filter(Boolean).join(' – ');
+      return '<div class="rb-item"><b>' + esc(e.title) + '</b>' + (e.company ? ', ' + esc(e.company) : '') +
+        (e.location ? ' — ' + esc(e.location) : '') + (e.type ? ' <span class="rb-meta">(' + esc(e.type) + ')</span>' : '') +
+        (when ? '<div class="rb-meta">' + esc(when) + '</div>' : '') +
         (pts.length ? '<ul>' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     }).join('');
   }
-  function eduHtml(d) {
-    return d.edu.filter(function (e) { return e.degree || e.inst; }).map(function (e) {
-      return '<div class="rb-item"><b>' + esc(e.degree) + '</b>' + (e.inst ? ', ' + esc(e.inst) : '') +
-        '<div class="rb-meta">' + [e.year, e.marks].filter(Boolean).map(esc).join(' · ') + '</div></div>';
+  function projHtml(list) {
+    return list.filter(function (p) { return p.name; }).map(function (p) {
+      var pts = lines(p.desc);
+      return '<div class="rb-item"><b>' + esc(p.name) + '</b>' + (p.role ? ' — ' + esc(p.role) : '') +
+        (p.tech ? '<div class="rb-meta">Tools: ' + esc(p.tech) + '</div>' : '') +
+        (p.link ? '<div class="rb-meta">' + esc(p.link) + '</div>' : '') +
+        (pts.length ? '<ul>' + pts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    }).join('');
+  }
+  function eduHtml(list) {
+    return list.filter(function (e) { return e.degree || e.inst; }).map(function (e) {
+      var years = [e.start, e.end].filter(Boolean).join(' – ');
+      return '<div class="rb-item"><b>' + esc(e.degree) + '</b>' + (e.field ? ' in ' + esc(e.field) : '') +
+        (e.inst ? '<div>' + esc(e.inst) + (e.loc ? ', ' + esc(e.loc) : '') + '</div>' : '') +
+        '<div class="rb-meta">' + [years, e.grade].filter(Boolean).map(esc).join(' · ') + '</div>' +
+        (e.extra ? '<div class="rb-meta">' + lines(e.extra).map(esc).join(' · ') + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function certHtml(list) {
+    return list.filter(function (c) { return c.name; }).map(function (c) {
+      return '<div class="rb-item"><b>' + esc(c.name) + '</b>' + [c.issuer, c.year, c.id].filter(Boolean).map(function (x) { return ', ' + esc(x); }).join('') + '</div>';
+    }).join('');
+  }
+  function langText(list) {
+    return list.filter(function (l) { return l.name; }).map(function (l) {
+      return esc(l.name) + (l.level ? ' (' + esc(l.level) + ')' : '');
+    }).join(' · ');
+  }
+  function refHtml(list) {
+    return list.filter(function (r) { return r.name; }).map(function (r) {
+      return '<div class="rb-item"><b>' + esc(r.name) + '</b>' + [r.desig, r.org, r.contact].filter(Boolean).map(function (x) { return ', ' + esc(x); }).join('') + '</div>';
     }).join('');
   }
   function section(title, body) { return body ? '<h3>' + title + '</h3>' + body : ''; }
+  function bullets(arr) { return arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
 
   function render() {
     var d = data();
     var el = $('rbPrint');
     el.className = 'rb-preview rb-tpl-' + tpl;
     var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '"><p class="rb-name">' + (d.name ? esc(d.name) : 'Your Name') + '</p>' +
+      (d.title ? '<p class="rb-title">' + esc(d.title) + '</p>' : '') +
       '<p class="rb-contact">' + contactLine(d) + '</p></div>';
-    var body = section('Summary', d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
-      section('Experience', expHtml(d)) +
-      section('Education', eduHtml(d)) +
-      section('Skills', d.skills.length ? '<p>' + d.skills.map(esc).join(' · ') + '</p>' : '') +
-      section('Certifications & Achievements', d.certs.length ? '<ul>' + d.certs.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
-      section('Languages', d.lang ? '<p>' + esc(d.lang) + '</p>' : '') +
-      section('References', d.ref ? '<p>' + esc(d.ref) + '</p>' : '');
-    el.innerHTML = head + body;
+    var personal = (tpl === 'pro' && (d.dob || d.nat)) ? section('Personal details', '<p>' +
+      [d.dob ? 'Date of birth: ' + esc(d.dob) : '', d.nat ? 'Nationality: ' + esc(d.nat) : ''].filter(Boolean).join(' · ') + '</p>') : '';
+    var lang = langText(d.lang);
+    var body = section('Career objective', d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
+      section('Core skills', d.skills.length ? '<p>' + d.skills.map(esc).join(' · ') + '</p>' : '') +
+      section('Work experience', expHtml(d.exp)) +
+      section('Projects', projHtml(d.proj)) +
+      section('Education', eduHtml(d.edu)) +
+      section('Certifications &amp; training', certHtml(d.cert)) +
+      section('Achievements &amp; awards', bullets(d.ach)) +
+      section('Co-curricular &amp; volunteer', bullets(d.vol)) +
+      section('Languages', lang ? '<p>' + lang + '</p>' : '') +
+      (tpl === 'intl' ? '' : section('Interests', d.interests.length ? '<p>' + d.interests.map(esc).join(' · ') + '</p>' : '')) +
+      section('References', d.refAvail ? '<p>Available on request.</p>' : refHtml(d.ref)) +
+      (d.decl ? section('Declaration', '<p>I hereby declare that the information given above is true to the best of my knowledge and belief.</p>' +
+        '<p class="rb-meta">' + [d.place ? 'Place: ' + esc(d.place) : '', d.date ? 'Date: ' + esc(d.date) : ''].filter(Boolean).join(' &nbsp; ') + '</p>') : '');
+    el.innerHTML = head + personal + body;
     $('rbTips').innerHTML = '<b>Suggestions (rule-based)</b><ul>' + tips(d).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
   }
 
@@ -247,50 +376,22 @@
       render();
     });
   });
-  $('addExp').addEventListener('click', function () { $('expList').appendChild(entryRow('exp')); render(); });
-  $('addEdu').addEventListener('click', function () { $('eduList').appendChild(entryRow('edu')); render(); });
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
+  });
   $('rbPdf').addEventListener('click', function () { render(); window.print(); });
   $('rbClear').addEventListener('click', function () {
-    if (!confirm('Form ka saara data hata dein?')) return;
-    document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) { x.value = ''; });
-    $('expList').innerHTML = ''; $('eduList').innerHTML = ''; render();
+    if (!confirm('Clear all form data?')) return;
+    document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
+      if (x.type === 'checkbox') x.checked = (x.id === 'fRefAvail' || x.id === 'fDecl'); else x.value = '';
+    });
+    ['expList', 'projList', 'eduList', 'certList', 'langList', 'refList'].forEach(function (id) { $(id).innerHTML = ''; });
+    render();
   });
   document.querySelector('.rb-form').addEventListener('input', render);
+  document.querySelector('.rb-form').addEventListener('change', render);
 
-  // AI draft: sends only the user's typed text, after explicit consent.
-  // RESUME_API_URL is set after the proxy in api/resume.js is deployed.
-  var RESUME_API_URL = '';
-  function fillFrom(d) {
-    $('fName').value = d.name || ''; $('fEmail').value = d.email || ''; $('fPhone').value = d.phone || '';
-    $('fCity').value = d.city || ''; $('fLinks').value = d.links || ''; $('fSummary').value = d.summary || '';
-    $('fSkills').value = (d.skills || []).join(', '); $('fCerts').value = (d.certs || []).join('\n');
-    $('fLang').value = d.lang || ''; $('fRef').value = d.ref || '';
-    $('expList').innerHTML = ''; $('eduList').innerHTML = '';
-    (d.exp || []).forEach(function (e) { $('expList').appendChild(entryRow('exp', { title: e.title, org: e.org, from: e.from, to: e.to, points: (e.points || []).join('\n') })); });
-    (d.edu || []).forEach(function (e) { $('eduList').appendChild(entryRow('edu', { degree: e.degree, inst: e.inst, year: e.year, marks: e.marks })); });
-    if (!(d.exp || []).length) $('expList').appendChild(entryRow('exp'));
-    if (!(d.edu || []).length) $('eduList').appendChild(entryRow('edu'));
-    render();
-  }
-  $('aiGo').addEventListener('click', function () {
-    var msg = $('aiMsg');
-    if (!RESUME_API_URL) { msg.textContent = 'AI draft abhi band hai (server set nahi hua). Neeche ka form bharein.'; return; }
-    if (!$('aiConsent').checked) { msg.textContent = 'Pehle upar wala checkbox tick karein.'; return; }
-    var text = $('aiText').value.trim();
-    if (text.length < 20) { msg.textContent = 'Kuch jaankari likhein (kam se kam 20 akshar).'; return; }
-    msg.textContent = 'Draft ban raha hai...';
-    fetch(RESUME_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, template: tpl }) })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok) { msg.textContent = res.j.error || 'Draft nahi bana.'; return; }
-        fillFrom(res.j.draft || {});
-        msg.textContent = 'Draft bhar diya gaya. Ise zaroor padh kar check karein.';
-      })
-      .catch(function () { msg.textContent = 'Network error. Phir koshish karein.'; });
-  });
-
-  $('expList').appendChild(entryRow('exp'));
-  $('eduList').appendChild(entryRow('edu'));
+  addEntry('exp'); addEntry('edu');
   document.querySelector('[data-tpl="ats"]').classList.add('primary');
   render();
 })();
