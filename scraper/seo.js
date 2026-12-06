@@ -176,6 +176,8 @@ function jobPageHtml(it, orgs) {
 <footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }
 
+// Collection pages roz regenerate hote hain, isliye title mein current month dikhta hai (freshness signal)
+const UPDATED_LABEL = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases = [] }) {
   const url = file === 'index.html' ? BASE + 'naukri/' : BASE + 'naukri/' + file;
   const list = items.slice(0, 120);
@@ -237,7 +239,7 @@ export function buildSeo(data) {
     const shortNames = STATE_ALIASES[st] || [];
     pages.push({
       file: `${slug(st)}-sarkari-naukri.html`, group: 'state', label: `${st} (${hi})`,
-      title: `${st} Jobs ${YR} — Sarkari Naukri & Private Vacancies | RojgarNest`,
+      title: `${st} Jobs ${YR} — Sarkari Naukri & Private Vacancies | [Updated ${UPDATED_LABEL}] RojgarNest`,
       h1: `Jobs in ${st} ${YR} — ${hi} सरकारी व प्राइवेट नौकरियाँ`,
       desc: `Jobs in ${st} (${hi}) ${YR}: latest state government and private vacancies, admit cards, results, answer keys and job fairs — district-wise with official links.`,
       keywords: `${st} sarkari naukri %Y%, ${st} govt jobs, ${hi} सरकारी नौकरी, ${st} latest jobs, ${st} admit card, ${st} result, ${st} rozgar mela, ${st} private jobs, ${st} vacancy %Y%`,
@@ -249,7 +251,7 @@ export function buildSeo(data) {
   for (const [k, [file, en, hi]] of Object.entries(KINDS)) {
     pages.push({
       file: `${file}.html`, group: 'kind', label: `${en} (${hi})`,
-      title: `${en} ${YR} — ${hi} | Official Updates | RojgarNest`,
+      title: `${en} ${YR} — ${hi} | Official Updates | [Updated ${UPDATED_LABEL}] RojgarNest`,
       h1: `${en} ${YR} — ${hi}`,
       desc: `सबसे ताज़ा ${hi} ${YR}: केंद्र और राज्य सरकार, PSU, बैंक, रेलवे, पुलिस — आधिकारिक वेबसाइटों से रोज़ अपडेट। ${en} ${YR} with official links.`,
       keywords: `${en.toLowerCase()} %Y%, latest ${en.toLowerCase()} %Y%, ${en.toLowerCase()} today, ${en.toLowerCase()} notification %Y%, ${en.toLowerCase()} apply online %Y%, ${en.toLowerCase()} last date %Y%, govt ${en.toLowerCase()} %Y%, ${hi}, sarkari ${en.toLowerCase()}`,
