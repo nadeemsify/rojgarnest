@@ -191,6 +191,7 @@ const CERT_PRIMARY = '#14305c'; // RojgarNest navy (light theme --brand) — cer
 const CERT_GOLD = '#c9a227';
 const SERIF = "'Tiro Devanagari Hindi', Georgia, serif";
 const SANS = "Mukta, 'Noto Sans Devanagari', system-ui, sans-serif";
+const LOGO = new Image(); LOGO.src = 'assets/logo-header.webp?v=8'; // certificate ke upar (same site se, taaki PNG download chale)
 
 /* ================== PASSAGES ================== */
 const TEXTS = {
@@ -419,6 +420,7 @@ $('ttCertBtn').addEventListener('click', async () => {
       document.fonts.load(`700 30px ${SANS}`, 'Aa नाम'),
       document.fonts.load(`400 30px ${SANS}`, 'Aa नाम')]);
   } catch (e) { /* system font se kaam chal jayega */ }
+  if (!LOGO.complete) await new Promise(r => { LOGO.onload = LOGO.onerror = r; setTimeout(r, 3000); });
   drawCert(name, lastResult);
   $('ttCertWrap').style.display = 'block';
   $('ttCertWrap').scrollIntoView({ behavior: 'smooth' });
@@ -440,8 +442,14 @@ function drawCert(name, r) {
   [[74, 74], [W - 74, 74], [74, H - 74], [W - 74, H - 74]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 14, 0, Math.PI * 2); x.fill(); });
 
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillStyle = blue; x.font = `700 32px ${SANS}`;
-  x.fillText(SITE_NAME.toUpperCase(), W / 2, 160);
+  // RojgarNest logo (upar beech mein); logo load na ho to naam likh dein
+  if (LOGO.complete && LOGO.naturalWidth) {
+    const lh = 120, lw = lh * LOGO.naturalWidth / LOGO.naturalHeight;
+    x.drawImage(LOGO, W / 2 - lw / 2, 86, lw, lh);
+  } else {
+    x.fillStyle = blue; x.font = `700 32px ${SANS}`;
+    x.fillText(SITE_NAME.toUpperCase(), W / 2, 160);
+  }
 
   x.fillStyle = '#1f2937'; x.font = `400 76px ${SERIF}`;
   x.fillText('Certificate of Typing Proficiency', W / 2, 270);
