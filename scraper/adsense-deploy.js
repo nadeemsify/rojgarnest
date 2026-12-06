@@ -25,7 +25,7 @@ export function injectAdsense(root, code) {
     changed++;
   }
   // ads.txt mein publisher ID "pub-" se shuru hota hai, "ca-" nahi
-  fs.writeFileSync(path.join(root, 'ads.txt'), `google.com, ${match[1].replace(/^ca-/, 'pub-')}, DIRECT, f08c47fec0942fa0\n`);
+  fs.writeFileSync(path.join(root, 'ads.txt'), `google.com, ${match[1].replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
   return changed;
 }
 
