@@ -76,11 +76,12 @@ scripts/papers/  (download + check + rename scripts; har file ka SHA, size aur s
 - [ ] UPPSC, BPSC, MPPSC (form/JS wale pages) → HSSC (CET Haryana, police) → UPSSSC PET
 - [ ] Har category ka syllabus/pattern (A. official notes)
 
-### Phase 4 — RojgarNest Notes (B)
-- [ ] Topic list: Polity, History, Geography, Economy, Science, Maths formulas, Reasoning, GK one-liners, Current affairs saar
-- [ ] Har topic: Hindi + English HTML page + PDF (hamari site se), tathya jaanch ke saath
+### Phase 4 — Notes (A: official, B: RojgarNest)
+- [x] A. Official syllabus/curriculum (26 PDF): RAS Pre/Mains (Hindi + English), HCS, Rajasthan SI, Rajasthan CET (Grad/12th), CBSE 2026-27 (Class 10: 3, Class 11-12: 12) — `scripts/papers/add-notes-official.cjs`, files `site/notes/official/`
+- [x] B. RojgarNest notes, pehla set (6 topic × Hindi + English = 12 PDF): Constitution, Modern History, Geography, General Science, Maths formulas, Economy — source `scripts/notes/notes-data.mjs`, build `node scripts/notes/build.mjs` (Chrome headless PDF), list `site/notes-data.js`
+- [ ] B. Agla set: Reasoning, English grammar, Hindi vyakaran, Rajasthan GK, Haryana GK, Computer basics, Current affairs saar
 - [ ] Har exam page se related notes ke link
-
+- [ ] UPSC / SSC / RRB syllabus (notification PDF se) — A mein
 ### Phase 5 — Rakh-rakhaav
 - [ ] Har naye saal ke papers jodna (scraper/script se check)
 - [ ] Download counter (bina database, jaise visitor counter)

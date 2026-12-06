@@ -653,7 +653,7 @@ function renderSpecial(links, linksTitle, listTitle, emptyMsg, study) {
   $('sourceLine').textContent = '';
   const shown = S.shown.special || PAGE;
   // Hamari site par hi download hone wale papers (study-material.html) — sabse upar
-  const own = study ? `<a class="card link-card in" href="study-material.html"><span class="lc-icon">📥</span><div><h3>${S.lang === 'hi' ? 'पिछले साल के प्रश्न पत्र — RojgarNest से डाउनलोड' : 'Previous Year Papers — download from RojgarNest'}</h3><p>${S.lang === 'hi' ? 'UPSC, RAS, HCS, पुलिस SI, JE, REET, CET और CBSE की आधिकारिक PDF, सीधे यहीं से' : 'Official UPSC, RAS, HCS, Police SI, JE, REET, CET and CBSE PDFs, right here'}</p></div><span class="cta">${t('open')}</span></a>` : '';
+  const own = study ? `<a class="card link-card in" href="study-material.html"><span class="lc-icon">📥</span><div><h3>${S.lang === 'hi' ? 'पिछले साल के प्रश्न पत्र — RojgarNest से डाउनलोड' : 'Previous Year Papers — download from RojgarNest'}</h3><p>${S.lang === 'hi' ? 'UPSC, RAS, HCS, पुलिस SI, JE, REET, CET, CBSE के पेपर, सिलेबस और हिंदी-English नोट्स' : 'UPSC, RAS, HCS, Police SI, JE, REET, CET, CBSE papers, syllabus and Hindi-English notes'}</p></div><span class="cta">${t('open')}</span></a>` : '';
   $('results').innerHTML = `<section class="group">${sectionHead(linksTitle, links.length)}<div class="grid links">${own}${links.map(linkCard).join('')}</div></section>
     <section class="group">${sectionHead(listTitle, list.length)}
       ${study ? `<button class="chip-clear" data-goto="answerkey">${t('studyKeys')}</button>` : ''}

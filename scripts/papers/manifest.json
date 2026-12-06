@@ -2037,6 +2037,396 @@
    "file": "papers/state-psc/hcs-pre/2021-csat.pdf",
    "src": "https://hpsc.gov.in/Portals/0/02_Q_Paper_2_CSAT_Master%20Copy_25-7-2022_unlocked.pdf",
    "srcName": "HPSC (hpsc.gov.in)"
+  },
+  {
+   "id": "ras-ras-pre-syllabus-hindi",
+   "cat": "state-psc",
+   "exam": "ras",
+   "year": 2026,
+   "kind": "syllabus",
+   "lang": "hi",
+   "title": [
+    "RAS Prelims — Syllabus (Hindi)",
+    "RAS प्रारंभिक — पाठ्यक्रम (हिंदी)"
+   ],
+   "file": "notes/official/state-psc/ras/ras-pre-syllabus-hindi.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/72EB70FF-69B4-4E9E-A7EE-8D71543BCE34.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "ras-ras-pre-syllabus-english",
+   "cat": "state-psc",
+   "exam": "ras",
+   "year": 2026,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "RAS Prelims — Syllabus (English)",
+    "RAS प्रारंभिक — पाठ्यक्रम (अंग्रेज़ी)"
+   ],
+   "file": "notes/official/state-psc/ras/ras-pre-syllabus-english.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/7D943B35-2D9E-4E50-BC3E-3726268AE18B.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "ras-ras-mains-syllabus-hindi",
+   "cat": "state-psc",
+   "exam": "ras",
+   "year": 2026,
+   "kind": "syllabus",
+   "lang": "hi",
+   "title": [
+    "RAS Mains — Syllabus (Hindi)",
+    "RAS मुख्य — पाठ्यक्रम (हिंदी)"
+   ],
+   "file": "notes/official/state-psc/ras/ras-mains-syllabus-hindi.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/AA44F830-0A8A-426A-B2F5-0B55C7A6DAB1.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "ras-ras-mains-syllabus-english",
+   "cat": "state-psc",
+   "exam": "ras",
+   "year": 2026,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "RAS Mains — Syllabus (English)",
+    "RAS मुख्य — पाठ्यक्रम (अंग्रेज़ी)"
+   ],
+   "file": "notes/official/state-psc/ras/ras-mains-syllabus-english.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/238A2E0E-B0D0-49C2-8E5E-D299A915037F.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "ras-ras-mains-scheme",
+   "cat": "state-psc",
+   "exam": "ras",
+   "year": 2026,
+   "kind": "syllabus",
+   "lang": "bi",
+   "title": [
+    "RAS Mains — Exam Scheme",
+    "RAS मुख्य — परीक्षा योजना"
+   ],
+   "file": "notes/official/state-psc/ras/ras-mains-scheme.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/C112D918-2998-45A0-BE42-3A7A82DFF032.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "hcs-pre-hcs-syllabus",
+   "cat": "state-psc",
+   "exam": "hcs-pre",
+   "year": 2026,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "HCS Prelims & Mains — Syllabus",
+    "HCS प्रारंभिक और मुख्य — पाठ्यक्रम"
+   ],
+   "file": "notes/official/state-psc/hcs-pre/hcs-syllabus.pdf",
+   "src": "https://hpsc.gov.in/Portals/0/Syllabus_HCS_2025_28_01_2026.pdf",
+   "srcName": "HPSC (hpsc.gov.in)"
+  },
+  {
+   "id": "rpsc-si-si-syllabus-paper-1",
+   "cat": "police",
+   "exam": "rpsc-si",
+   "year": 2025,
+   "kind": "syllabus",
+   "lang": "bi",
+   "title": [
+    "Sub Inspector — Syllabus Paper I",
+    "सब इंस्पेक्टर — पाठ्यक्रम प्रश्न पत्र I"
+   ],
+   "file": "notes/official/police/rpsc-si/si-syllabus-paper-1.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/B1186D1E-D4A8-4699-8D06-608E930CEECE.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "rpsc-si-si-syllabus-paper-2",
+   "cat": "police",
+   "exam": "rpsc-si",
+   "year": 2025,
+   "kind": "syllabus",
+   "lang": "bi",
+   "title": [
+    "Sub Inspector — Syllabus Paper II",
+    "सब इंस्पेक्टर — पाठ्यक्रम प्रश्न पत्र II"
+   ],
+   "file": "notes/official/police/rpsc-si/si-syllabus-paper-2.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/A1E1781F-8C6F-44BD-9DF2-E75D3D258617.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "rpsc-si-si-physical-test",
+   "cat": "police",
+   "exam": "rpsc-si",
+   "year": 2025,
+   "kind": "syllabus",
+   "lang": "bi",
+   "title": [
+    "Sub Inspector — Physical Test Scheme",
+    "सब इंस्पेक्टर — शारीरिक परीक्षा योजना"
+   ],
+   "file": "notes/official/police/rpsc-si/si-physical-test.pdf",
+   "src": "https://rpsc.rajasthan.gov.in/Static/Syllabus/C9AFDB5C-42AB-43D2-9C5D-9218DD00BBED.pdf",
+   "srcName": "RPSC (rpsc.rajasthan.gov.in)"
+  },
+  {
+   "id": "rssb-cet-grad-cet-grad-syllabus",
+   "cat": "ssc-state",
+   "exam": "rssb-cet-grad",
+   "year": 2024,
+   "kind": "syllabus",
+   "lang": "bi",
+   "title": [
+    "CET Graduation Level — Scheme & Syllabus",
+    "CET स्नातक स्तर — योजना और पाठ्यक्रम"
+   ],
+   "file": "notes/official/ssc-state/rssb-cet-grad/cet-grad-syllabus.pdf",
+   "src": "https://rssb.rajasthan.gov.in/storage/syllabus_item/1724935234.pdf",
+   "srcName": "RSSB (rssb.rajasthan.gov.in)"
+  },
+  {
+   "id": "rssb-cet-12-cet-12-syllabus",
+   "cat": "ssc-state",
+   "exam": "rssb-cet-12",
+   "year": 2024,
+   "kind": "syllabus",
+   "lang": "bi",
+   "title": [
+    "CET Senior Secondary Level — Scheme & Syllabus",
+    "CET सीनियर सेकेंडरी स्तर — योजना और पाठ्यक्रम"
+   ],
+   "file": "notes/official/ssc-state/rssb-cet-12/cet-12-syllabus.pdf",
+   "src": "https://rssb.rajasthan.gov.in/storage/syllabus_item/1724934435.pdf",
+   "srcName": "RSSB (rssb.rajasthan.gov.in)"
+  },
+  {
+   "id": "class-10-curriculum-maths",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Mathematics — Curriculum 2026-27",
+    "गणित — पाठ्यक्रम 2026-27"
+   ],
+   "file": "notes/official/cbse/class-10/curriculum-maths.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-10-curriculum-science",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Science — Curriculum 2026-27",
+    "विज्ञान — पाठ्यक्रम 2026-27"
+   ],
+   "file": "notes/official/cbse/class-10/curriculum-science.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Science_SecP1_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-10-curriculum-socialscience",
+   "cat": "cbse",
+   "exam": "class-10",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Social Science — Curriculum 2026-27",
+    "सामाजिक विज्ञान — पाठ्यक्रम 2026-27"
+   ],
+   "file": "notes/official/cbse/class-10/curriculum-socialscience.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1X_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-physics",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Physics — Curriculum 2026-27 (Class 11-12)",
+    "भौतिक विज्ञान — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-physics.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Physics_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-chemistry",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Chemistry — Curriculum 2026-27 (Class 11-12)",
+    "रसायन विज्ञान — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-chemistry.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Chemistry_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-biology",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Biology — Curriculum 2026-27 (Class 11-12)",
+    "जीव विज्ञान — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-biology.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Biology_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-maths",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Mathematics — Curriculum 2026-27 (Class 11-12)",
+    "गणित — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-maths.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Maths_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-accountancy",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Accountancy — Curriculum 2026-27 (Class 11-12)",
+    "लेखाशास्त्र — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-accountancy.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Accountancy_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-businessstudies",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Business Studies — Curriculum 2026-27 (Class 11-12)",
+    "व्यवसाय अध्ययन — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-businessstudies.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/BusinessStudies_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-economics",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Economics — Curriculum 2026-27 (Class 11-12)",
+    "अर्थशास्त्र — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-economics.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Economics_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-history",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "History — Curriculum 2026-27 (Class 11-12)",
+    "इतिहास — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-history.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/History_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-geography",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Geography — Curriculum 2026-27 (Class 11-12)",
+    "भूगोल — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-geography.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Geography_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-politicalscience",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "Political Science — Curriculum 2026-27 (Class 11-12)",
+    "राजनीति विज्ञान — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-politicalscience.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/PoliticalScience_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-english-core",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "en",
+   "title": [
+    "English Core — Curriculum 2026-27 (Class 11-12)",
+    "अंग्रेज़ी कोर — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-english-core.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/English_core_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
+  },
+  {
+   "id": "class-12-curriculum-hindi-core",
+   "cat": "cbse",
+   "exam": "class-12",
+   "year": 2027,
+   "kind": "syllabus",
+   "lang": "hi",
+   "title": [
+    "Hindi Core — Curriculum 2026-27 (Class 11-12)",
+    "हिंदी कोर — पाठ्यक्रम 2026-27 (कक्षा 11-12)"
+   ],
+   "file": "notes/official/cbse/class-12/curriculum-hindi-core.pdf",
+   "src": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Hindi_Core_SecP2_2026-27.pdf",
+   "srcName": "CBSE (cbseacademic.nic.in)"
   }
  ]
 }
