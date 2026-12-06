@@ -396,7 +396,7 @@ test('AdSense deployment keeps publisher data out of source and injects only the
   assert.equal(injectAdsense(dir, code), 1);
   assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /adsbygoogle\.js/);
   assert.equal(fs.readFileSync(path.join(dir, 'google-verification.html'), 'utf8'), 'google-site-verification: token');
-  assert.match(fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8'), /^google\.com, ca-pub-\d{16}, DIRECT/);
+  assert.match(fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8'), /^google\.com, pub-\d{16}, DIRECT/);
 });
 
 test('OPSC postback listings produce current official notice records', () => {
