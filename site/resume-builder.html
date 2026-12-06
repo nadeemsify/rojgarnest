@@ -66,7 +66,7 @@
   .rb-tips{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 16px;font-size:.9rem;margin-bottom:10px}
   .rb-tips ul{margin:6px 0 0 18px;padding:0}
   .rb-tips li{margin:4px 0}
-  .rb-preview{background:#fff;color:#111;border:1px solid #cbd5e1;border-radius:6px;padding:40px 44px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.14);font-size:.9rem;line-height:1.42}
+  .rb-preview{background:#fff;color:#111;border:1px solid #cbd5e1;border-radius:6px;padding:40px 44px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.14);font-size:10.5pt;line-height:1.4}
   .rb-preview p,.rb-preview li,.rb-preview h3{color:#111}
   .rb-preview .rb-name{font-size:1.7rem;font-weight:800;margin:0;letter-spacing:.2px}
   .rb-preview .rb-title{font-size:1rem;color:#333;margin:2px 0 0}
@@ -75,13 +75,21 @@
   .rb-preview .rb-item{margin:0 0 9px}
   .rb-preview .rb-meta{font-size:.82rem;color:#444}
   .rb-preview ul{margin:4px 0 0 18px;padding:0}
-  .rb-preview p{margin:3px 0}
-  .rb-tpl-ats{font-family:Arial,Helvetica,sans-serif}
-  .rb-tpl-pro .rb-head{background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;margin:-40px -44px 20px;padding:28px 44px}
+  .rb-preview p,.rb-preview li{margin:3px 0;text-align:justify;text-justify:inter-word;hyphens:manual}
+  .rb-tpl-ats{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt}
+  .rb-tpl-ats h3{font-size:10.5pt;font-weight:700}
+  .rb-tpl-ats .rb-name{font-size:18pt}
+  .rb-photo-box{display:flex;gap:14px;align-items:flex-start;margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc}
+  .rb-photo-box input[type=file]{width:100%;font:inherit;font-size:.85rem}
+  .rb-photo-thumb{width:72px;height:72px;border-radius:50%;background:#e0e7ff;display:grid;place-items:center;overflow:hidden;font-size:2rem;flex:0 0 72px;border:2px solid #c7d2fe}
+  .rb-photo-thumb img{width:100%;height:100%;object-fit:cover}
+  .rb-photo{position:absolute;right:44px;top:34px;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .rb-tpl-pro .rb-head{position:relative;background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;margin:-40px -44px 20px;padding:28px 44px}
   .rb-tpl-pro .rb-head .rb-name,.rb-tpl-pro .rb-head .rb-title,.rb-tpl-pro .rb-head .rb-contact{color:#fff}
   .rb-tpl-pro h3{color:#312e81;border-color:#312e81}
-  .rb-tpl-intl{font-family:Georgia,'Times New Roman',serif}
-  .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:.98rem}
+  .rb-tpl-intl{font-family:'Times New Roman',Times,serif;font-size:11pt;line-height:1.35}
+  .rb-tpl-intl .rb-name{font-size:20pt;letter-spacing:0}
+  .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:12pt;font-weight:700}
   .rb-note{font-size:.84rem;color:var(--rb-mute)}
   .rb-hidden{display:none!important}
   .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.18);max-height:280px;overflow:auto;padding:6px}
@@ -91,6 +99,7 @@
   .rb-sug div.on,.rb-sug div:hover{background:#eef2ff}
   .rb-sug .rb-sug-empty{color:var(--rb-mute);cursor:default}
   .rb-sug .rb-sug-empty:hover{background:none}
+  @page{size:A4;margin:14mm}
   @media print{
     body *{visibility:hidden}
     #rbPrint,#rbPrint *{visibility:visible}
@@ -125,6 +134,15 @@
           <p class="sub">Recruiter sabse pehle yahi dekhta hai. Naam aur email zaroori hain.</p>
           <label for="fName">Full name *</label><input id="fName" autocomplete="name" placeholder="e.g. Rahul Kumar Sharma">
           <label for="fTitle">Professional title</label><input id="fTitle" list="dlDesig" placeholder="e.g. Accounts Executive, Software Developer">
+          <div class="rb-photo-box">
+            <div class="rb-photo-thumb" id="photoThumb">👤</div>
+            <div>
+              <label for="fPhoto">Profile photo <span class="rb-hint">(optional, sirf Professional template mein dikhegi; JPG/PNG, 5 MB tak)</span></label>
+              <input id="fPhoto" type="file" accept="image/*">
+              <button class="rb-btn small" id="photoRemove" type="button" style="margin-top:6px">Photo hatayein</button>
+              <div class="rb-hint" id="photoMsg">Photo aapke device par hi rahegi; kisi server par upload nahi hoti.</div>
+            </div>
+          </div>
           <div class="rb-row">
             <div><label for="fEmail">Email *</label><input id="fEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
             <div><label for="fPhone">Mobile *</label><input id="fPhone" type="tel" autocomplete="tel" placeholder="+91 98xxxxxxxx"></div>
@@ -248,7 +266,9 @@
         <button class="rb-tab on" data-tpl="ats" type="button">ATS</button>
         <button class="rb-tab" data-tpl="pro" type="button">Professional</button>
         <button class="rb-tab" data-tpl="intl" type="button">International</button>
+        <select id="rbSize" class="rb-tab" aria-label="Font size" style="padding:6px 10px"><option value="s">Font: Small</option><option value="m" selected>Font: Medium</option><option value="l">Font: Large</option></select>
         <button class="rb-btn small primary" id="rbPdf" type="button" style="margin-left:auto">Download PDF</button>
+        <button class="rb-btn small" id="rbWord" type="button">Download Word (.doc)</button>
       </div>
       <div class="rb-score"><span>Profile score</span><div class="bar"><i id="rbScoreBar" style="width:0"></i></div><b id="rbScore">0%</b></div>
       <div class="rb-tips" id="rbTips"></div>
@@ -384,6 +404,38 @@
   function lines(s) { return String(s || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
   function commas(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
   function val(id) { return $(id).value.trim(); }
+
+  // ----- Profile photo: stays in the browser only (never uploaded) -----
+  var photo = '';
+  function setPhoto(src) {
+    photo = src || '';
+    $('photoThumb').innerHTML = photo ? '<img alt="" src="' + photo + '">' : '👤';
+    render();
+  }
+  $('fPhoto').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { $('photoMsg').textContent = 'Sirf image file chunein (JPG/PNG).'; return; }
+    if (f.size > 5 * 1024 * 1024) { $('photoMsg').textContent = 'File 5 MB se badi hai. Chhoti file chunein.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 320, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        setPhoto(c.toDataURL('image/jpeg', 0.88));
+        $('photoMsg').textContent = 'Photo lag gayi. Professional template mein dikhegi.';
+      };
+      img.onerror = function () { $('photoMsg').textContent = 'Ye image nahi khul rahi. Dusri file chunein.'; };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+  $('photoRemove').addEventListener('click', function () {
+    $('fPhoto').value = ''; $('photoMsg').textContent = 'Photo hata di gayi.'; setPhoto('');
+  });
 
   // ----- Smart suggestions: short forms, initials, typos -----
   // Reads options from each field's datalist, so it stays in sync with resume-data.js.
@@ -587,6 +639,25 @@
       rule(!!e.grade, 0, n + 'grade (CGPA / percentage) likhein.');
     });
     rule(d.refAvail || d.ref.length > 0, 2, 'References ka section bharein ya "Available on request" rakhein.');
+    // Spelling: common CV misspellings (rule-based, no network)
+    var MIS = { recieve:'receive', seperate:'separate', occured:'occurred', accomodation:'accommodation',
+      experiance:'experience', expereince:'experience', adress:'address', managment:'management', mangement:'management',
+      responsability:'responsibility', resposible:'responsible', carrer:'career', comunication:'communication',
+      acheive:'achieve', acheivement:'achievement', developement:'development', succesful:'successful', sucessful:'successful',
+      enviroment:'environment', beleive:'believe', definately:'definitely', occassion:'occasion', intrested:'interested',
+      knowlege:'knowledge', profesional:'professional', professonal:'professional', computor:'computer', typeing:'typing',
+      qualifcation:'qualification', assistent:'assistant', accountent:'accountant', diploama:'diploma', universty:'university',
+      collage:'college', exellent:'excellent', goverment:'government', govt:'government' };
+    var blob = JSON.stringify(d);
+    Object.keys(MIS).forEach(function (w) {
+      if (new RegExp("\b" + w + "\b", "i").test(blob)) t.push("Spelling: \"" + w + "\" ko \"" + MIS[w] + "\" karein.");
+    });
+    if (/  /.test(blob.replace(/\n/g, " "))) t.push("Extra spaces hata dein (double space mila).");
+    if (d.name && d.name === d.name.toLowerCase()) t.push("Naam ke shuruaati letters capital (bade) mein likhein.");
+    var bl = []; d.exp.concat(d.proj).forEach(function (e) { bl = bl.concat(lines(e.resp || ''), lines(e.ach || ''), lines(e.desc || '')); });
+    var withDot = bl.filter(function (x) { return /.$/.test(x); }).length;
+    if (withDot && withDot < bl.length) t.push("Bullets mein punctuation ek jaisi rakhein (ya sab par period, ya kisi par nahi).");
+    if (tpl === 'ats' && /[🌀-🫿★☆✓✔•■-◿]/u.test(blob)) t.push("ATS ke liye emoji ya special symbols (★ ✔ ■) hata dein; ye parser mein galat padhe jaate hain.");
     if (tpl === 'intl' && (d.dob || d.nat)) t.push('International CV mein DOB/nationality nahi hoti; ye is template mein hide hain.');
     if (!t.length) t.push('Sab kuch sahi lag raha hai. PDF download karke ek baar padh lein.');
     return { tips: t, score: max ? Math.round(pts / max * 100) : 0 };
@@ -641,14 +712,17 @@
     }).join('');
   }
   function section(title, body) { return body ? '<h3>' + title + '</h3>' + body : ''; }
-  function bullets(arr) { return arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+  function fix(s) { s = String(s || '').replace(/s+/g, ' ').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function bullets(arr) { return arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + esc(fix(x)) + '</li>'; }).join('') + '</ul>' : ''; }
 
+  var SIZES = { s: '9.5pt', m: '', l: '12pt' };
+  var sizeChoice = 'm';
   function render() {
     var d = data();
     var c = check(d);
     var el = $('rbPrint');
     el.className = 'rb-preview rb-tpl-' + tpl;
-    var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '"><p class="rb-name">' + (d.name ? esc(d.name) : 'Your Name') + '</p>' +
+    var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '">' + (tpl === 'pro' && photo ? '<img class="rb-photo" alt="" src="' + photo + '">' : '') + '<p class="rb-name">' + (d.name ? esc(d.name) : 'Your Name') + '</p>' +
       (d.title ? '<p class="rb-title">' + esc(d.title) + '</p>' : '') +
       '<p class="rb-contact">' + contactLine(d) + '</p></div>';
     var personal = (tpl === 'pro' && (d.dob || d.nat)) ? section('Personal details', '<p>' +
@@ -667,6 +741,7 @@
       section('References', d.refAvail ? '<p>Available on request.</p>' : refHtml(d.ref)) +
       (d.decl ? section('Declaration', '<p>I hereby declare that the information given above is true to the best of my knowledge and belief.</p>' +
         '<p class="rb-meta">' + [d.place ? 'Place: ' + esc(d.place) : '', d.date ? 'Date: ' + esc(d.date) : ''].filter(Boolean).join(' &nbsp; ') + '</p>') : '');
+    el.style.fontSize = SIZES[sizeChoice] || '';
     el.innerHTML = head + personal + body;
     $('rbTips').innerHTML = '<b>Suggestions</b><ul>' + c.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     $('rbScore').textContent = c.score + '%';
@@ -709,19 +784,38 @@
   });
   $('rbPdf').addEventListener('click', function () { render(); window.print(); });
   $('rbPdf2').addEventListener('click', function () { render(); window.print(); });
+  // Word: HTML-based .doc file that Microsoft Word opens and lets the user edit
+  $('rbWord').addEventListener('click', function () {
+    render();
+    var el = $('rbPrint'), cs = window.getComputedStyle(el);
+    var css = 'body{font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';line-height:1.4;color:#111}' +
+      'p,li{text-align:justify;margin:3pt 0}h3{font-size:10.5pt;text-transform:uppercase;border-bottom:1px solid #999;margin:12pt 0 4pt}' +
+      '.rb-name{font-size:18pt;font-weight:bold;margin:0}.rb-meta{font-size:9.5pt;color:#444}ul{margin:3pt 0 0 18pt}' +
+      '.rb-head{background:#312e81;color:#fff;padding:14pt}.rb-head *{color:#fff}';
+    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + el.innerHTML + '</body></html>';
+    var blob = new Blob(['﻿' + html], { type: 'application/msword' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (data().name || 'resume').replace(/[^a-z0-9]+/gi, '_') + '_resume.doc';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
   $('rbClear').addEventListener('click', function () {
     if (!confirm('Clear all form data?')) return;
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
       if (x.type === 'checkbox') x.checked = (x.id === 'fRefAvail' || x.id === 'fDecl'); else x.value = '';
     });
     ['expList', 'projList', 'eduList', 'certList', 'langList', 'refList'].forEach(function (id) { $(id).innerHTML = ''; });
-    skills = []; renderChips();
+    skills = []; renderChips(); setPhoto('');
     addEntry('exp'); addEntry('edu');
     go(1);
   });
   $('rbForm').addEventListener('input', render);
   $('rbForm').addEventListener('change', render);
 
+  $('rbSize').addEventListener('change', function () { sizeChoice = this.value; render(); });
+  // Browser spellcheck on all text fields (red underline for typos)
+  document.querySelectorAll('.rb-form textarea, .rb-form input[type=text], .rb-form input:not([type])').forEach(function (e) { e.spellcheck = true; e.setAttribute('lang', 'en'); });
   addEntry('exp'); addEntry('edu');
   attachAll();
   renderSteps(); renderChips(); render();
