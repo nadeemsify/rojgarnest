@@ -52,6 +52,40 @@ export function findLastDate(str = '') {
   const m = str.match(/(last date|closing date|till|upto|up to|अंतिम तिथि)[^0-9]{0,40}([^\n]{0,30})/i);
   return m ? findDate(m[2]) : null;
 }
+// Title ke andar likhi tareekhein (position ke saath). "08.12.26", "16th December 2026",
+// "1st November, 2026", "3 Aug 2026" — sab ISO mein.
+const DATE_RE = /\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2}|\d{2})\b|\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s,'-]+(20\d{2})\b/gi;
+function titleDates(str = '') {
+  return [...str.matchAll(DATE_RE)].map(m => ({
+    at: m.index,
+    iso: m[1] ? iso(m[1], m[2], m[3]) : iso(m[4], MONTHS[m[5].toLowerCase()], m[6]),
+  })).filter(d => d.iso);
+}
+// Title se antim tithi / event ki tareekh: "open from X to Y", "till Y", "last date Y",
+// "walk-in interview on Y", "CBT to be held on Y". Publish date ("Date: X") ko deadline nahi maante.
+export function titleDeadline(title = '') {
+  const dates = titleDates(title);
+  if (!dates.length) return { deadline: null, event: null, latest: null };
+  const after = (re, gap) => {
+    let best = null;
+    for (const m of title.matchAll(re)) {
+      const end = m.index + m[0].length;
+      const d = dates.find(x => x.at >= end && x.at - end <= gap);
+      if (d && (!best || d.iso > best)) best = d.iso;
+    }
+    return best;
+  };
+  // Result / merit list ki title mein interview ki tareekh deadline nahi hoti
+  if (/\b(?:result|selected|shortlist|merit|marks)/i.test(title)) return { deadline: null, event: null, latest: dates.map(d => d.iso).sort().at(-1) };
+  const deadline = [
+    after(/\b(?:till|upto|up to|last date(?: of [a-z ]+)?|closing date|on or before)\b[\s:-]*/gi, 40),
+    after(/\bto\s*/gi, 2), // "from X to Y" — Y turant "to" ke baad ho
+  ].filter(Boolean).sort().at(-1) || null;
+  const event = after(/\b(?:walk[\s-]*in(?:[\s-]*interview)?|interview|held|scheduled|conducted)\b[^.|]{0,60}?\bon\b[\s:-]*/gi, 3)
+    || after(/\bwalk[\s-]*in[\s-]*interview\s+(?:on\s+)?/gi, 5);
+  const latest = dates.map(d => d.iso).sort().at(-1);
+  return { deadline, event, latest };
+}
 function findLastTableDate(str = '') {
   const dates = [...str.matchAll(/\b\d{1,2}[./_-]\d{1,2}[./_-]20\d{2}\b/g)]
     .map(m => findDate(m[0])).filter(Boolean);

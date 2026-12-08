@@ -8,7 +8,7 @@ import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
-import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly } from './parse.js';
+import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly, titleDeadline } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
 import { categorize } from './category.js';
 import { tagItem } from './tags.js';
@@ -532,9 +532,24 @@ const carried = prev.items.filter(i => {
   if (refreshed.has(i.source)) { removed.refreshed++; return false; }
   return true;
 });
+// Kai sources antim tithi alag column mein nahi dete, title mein likhte hain
+// ("portal open from X to Y", "walk-in interview on Y"). Wahan se lastDate bharo
+// taaki tareekh nikalte hi card apne aap hat jaaye.
+const withTitleDates = it => {
+  if (it.lastDate) return it;
+  const { deadline, event, latest } = titleDeadline(it.title);
+  const last = [deadline, event].filter(Boolean).sort().at(-1);
+  if (last) return { ...it, lastDate: last };
+  // Bina date wale card ki title mein sirf saal-bhar purani tareekhein = purani suchna
+  if (!it.date && latest && latest < daysAgo(365)) return { ...it, date: latest };
+  return it;
+};
+const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (it.lastDate && it.lastDate < today) { removed.expired++; return false; }
+  // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
+  if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
   // saalon tak open mat rakho. Genuine current recruitments ka window 2 saal
   // se chhota hota hai; longer values source parsing errors hain.
@@ -554,7 +569,7 @@ const keep = it => {
   if (missing && it.lastSeen < daysAgo(RULES.govtMissingDays)) { removed.gone++; return false; }
   return true;
 };
-let items = [...fresh, ...carried].filter(keep);
+let items = [...fresh, ...carried].map(withTitleDates).filter(keep);
 
 // Dikhne wala title saaf karo (ID raw title se bani rehti hai, isliye links nahi tootte)
 // aur "application format" jaisi attachments hatao.

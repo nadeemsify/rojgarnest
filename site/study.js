@@ -6,6 +6,10 @@ const T = {
   hi: {
     all: 'सभी', india: '📍 भारत', state: 'राज्य / केंद्र शासित प्रदेश', source: 'स्रोत', open: 'खोलें →', updated: d => `अपडेट: ${d}`, none: 'इस फ़िल्टर के लिए अभी कोई खबर नहीं है।',
     credit: 'स्रोत: <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia — Current events</a> (CC BY-SA 4.0)। ख़बरें अंग्रेज़ी में हैं; हर ख़बर के साथ मूल समाचार का लिंक है।',
+    hlHead: '🗞️ RojgarNest करेंट अफेयर्स डेस्क', hlIndia: '🇮🇳 भारत', hlWorld: '🌐 अंतरराष्ट्रीय', hlWiki: '🗓️ दिन-वार घटनाएँ (Wikipedia)',
+    hlNote: 'RojgarNest डेस्क देश के प्रमुख अख़बारों की ताज़ा ख़बरों में से परीक्षा के काम की ख़बरें छाँटकर विषय-वार सजाती है — दिन में कई बार अपडेट। पूरी ख़बर अख़बार की वेबसाइट पर खुलेगी।', more: 'और दिखाएँ',
+    imp: '📌 परीक्षा के लिए अहम', impOnly: '📌 सिर्फ़ परीक्षा के लिए अहम',
+    topics: { polity: '🏛️ राजव्यवस्था', economy: '💹 अर्थव्यवस्था', intl: '🌐 अंतरराष्ट्रीय संबंध', defence: '🛡️ रक्षा व सुरक्षा', space: '🚀 विज्ञान व अंतरिक्ष', env: '🌿 पर्यावरण', sports: '🏅 खेल', appoint: '🎖️ नियुक्ति व पुरस्कार', scheme: '📋 योजनाएँ व नीतियाँ', general: '📰 अन्य' },
     affairsNote: 'हर दिन की मुख्य देश-दुनिया की घटनाएँ — प्रतियोगी परीक्षाओं (SSC, बैंक, UPSC, राज्य PSC) के करेंट अफेयर्स के लिए।',
     mockHead: '📝 प्रैक्टिस टेस्ट चुनें', mockNote: 'हर टेस्ट में 10 सवाल, 10 मिनट। हर जवाब के बाद सही उत्तर और व्याख्या दिखेगी।', start: 'टेस्ट शुरू करें →', best: n => `आपका सबसे अच्छा स्कोर: ${n}/10`, qOf: (i, n) => `सवाल ${i} / ${n}`,
     next: 'अगला सवाल →', finish: 'नतीजा देखें', correct: '✅ सही!', wrong: '❌ गलत। सही उत्तर:', timeUp: '⏰ समय समाप्त!', result: (s, n) => `आपका स्कोर: ${s} / ${n}`,
@@ -15,6 +19,10 @@ const T = {
   en: {
     all: 'All', india: '📍 India', state: 'State / Union Territory', source: 'Source', open: 'Open →', updated: d => `Updated: ${d}`, none: 'No current item is available for this filter.',
     credit: 'Source: <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia — Current events</a> (CC BY-SA 4.0). Each item links to the original news report.',
+    hlHead: '🗞️ RojgarNest Current Affairs Desk', hlIndia: '🇮🇳 India', hlWorld: '🌐 International', hlWiki: '🗓️ Day-wise events (Wikipedia)',
+    hlNote: "Our desk picks exam-relevant stories from India's leading newspapers and sorts them by subject — refreshed several times a day. The full story opens on the newspaper's website.", more: 'Show more',
+    imp: '📌 Important for exams', impOnly: '📌 Exam-important only',
+    topics: { polity: '🏛️ Polity', economy: '💹 Economy', intl: '🌐 International relations', defence: '🛡️ Defence & security', space: '🚀 Science & space', env: '🌿 Environment', sports: '🏅 Sports', appoint: '🎖️ Appointments & awards', scheme: '📋 Schemes & policies', general: '📰 Other' },
     affairsNote: 'Key national and world events of each day — for current-affairs preparation for SSC, banking, UPSC and state PSC exams.',
     mockHead: '📝 Choose a practice test', mockNote: '10 questions, 10 minutes each. You see the correct answer and explanation after every question.', start: 'Start test →', best: n => `Your best score: ${n}/10`, qOf: (i, n) => `Question ${i} of ${n}`,
     next: 'Next question →', finish: 'See result', correct: '✅ Correct!', wrong: '❌ Wrong. Correct answer:', timeUp: '⏰ Time is up!', result: (s, n) => `Your score: ${s} / ${n}`,
@@ -32,7 +40,33 @@ const head = (title, n) => `<div class="group-head"><span class="bar" style="bac
 const fmtDay = iso => new Date(iso + 'T00:00:00').toLocaleDateString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 // ---------------- Current affairs ----------------
-let AFF = null; const A = { cat: '', state: '' };
+let AFF = null; const A = { cat: '', state: '', more: {}, topic: '', imp: false };
+const TOPIC_ORDER = ['polity', 'economy', 'intl', 'defence', 'space', 'env', 'scheme', 'appoint', 'sports', 'general'];
+const HL_SHOW = 15;
+const ago = iso => {
+  const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 6e4));
+  const hi = lang() === 'hi';
+  if (m < 60) return hi ? `${m} मिनट पहले` : `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? (hi ? `${h} घंटे पहले` : `${h} h ago`) : (hi ? `${Math.round(h / 24)} दिन पहले` : `${Math.round(h / 24)} d ago`);
+};
+function renderHeadlines() {
+  const allHl = AFF.headlines || [];
+  if (!allHl.length) return '';
+  const tp = h => h.topic || 'general';
+  const hl = allHl.filter(h => (!A.topic || tp(h) === A.topic) && (!A.imp || h.imp));
+  const tchip = (v, label, n) => `<button class="chip ${A.topic === v ? 'active' : ''}" data-hl-topic="${esc(v)}">${esc(label)} <small>${n}</small></button>`;
+  const chips = `<div class="chip-wrap">${tchip('', t('all'), allHl.length)}${TOPIC_ORDER.filter(k => allHl.some(h => tp(h) === k)).map(k => tchip(k, t('topics')[k], allHl.filter(h => tp(h) === k).length)).join('')}<button class="chip ${A.imp ? 'active' : ''}" data-hl-imp>${esc(t('impOnly'))} <small>${allHl.filter(h => h.imp).length}</small></button></div>`;
+  // Hindi page par Hindi akhbaar pehle, English page par English
+  const byLang = (a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0) || (a.lang === lang() ? 0 : 1) - (b.lang === lang() ? 0 : 1) || (b.at || '').localeCompare(a.at || '');
+  const col = (region, title) => {
+    const list = hl.filter(h => h.region === region).sort(byLang);
+    if (!list.length) return '';
+    const shown = A.more[region] ? list : list.slice(0, HL_SHOW);
+    return `<div class="hl-col"><h3>${esc(title)} <small>${list.length}</small></h3><ul class="hl-list">${shown.map(h => `<li lang="${esc(h.lang)}"${h.imp ? ' class="imp"' : ''}><span class="hl-tags"><span class="tag">${esc(t('topics')[tp(h)])}</span>${h.imp ? `<span class="tag k-job">${esc(t('imp'))}</span>` : ''}</span><a href="${esc(safeUrl(h.u))}" target="_blank" rel="noopener noreferrer nofollow">${esc(h.t)}</a><small>${h.at ? esc(ago(h.at)) + ' · ' : ''}${esc(h.src)}</small></li>`).join('')}</ul>${list.length > shown.length ? `<button class="btn" data-hl-more="${region}">${esc(t('more'))} (${list.length - shown.length})</button>` : ''}</div>`;
+  };
+  return `<section class="group hl-desk">${head(t('hlHead'), hl.length)}<p class="fl-note">${esc(t('hlNote'))}</p>${chips}<div class="hl-grid">${col('india', t('hlIndia'))}${col('world', t('hlWorld'))}</div>${hl.length ? '' : `<div class="empty">${t('none')}</div>`}</section>`;
+}
 const CAT_ICON = { 'Armed conflicts and attacks': '⚔️', 'Arts and culture': '🎭', 'Business and economy': '💹', 'Disasters and accidents': '🌪️', 'Health and environment': '🌿', 'International relations': '🌐', 'Law and crime': '⚖️', 'Politics and elections': '🗳️', 'Science and technology': '🔬', 'Sports': '🏅' };
 function renderAffairs() {
   if (!AFF) { root.innerHTML = '<div class="grid">' + '<div class="skel"></div>'.repeat(6) + '</div>'; return; }
@@ -43,6 +77,8 @@ function renderAffairs() {
   const chip = (v, label, n) => `<button class="chip ${A.cat === v ? 'active' : ''}" data-cat="${esc(v)}">${label} <small>${n}</small></button>`;
   root.innerHTML = `
     <p class="fl-note">${esc(t('affairsNote'))} <b>${esc(t('updated')(new Date(AFF.updatedAt).toLocaleString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })))}</b></p><button class="btn primary" data-download-ca>⬇ ${esc(t('downloadPdf'))}</button>
+    ${renderHeadlines()}
+    ${AFF.days.length ? head(t('hlWiki')) : ''}
     <div class="select" style="max-width:420px;margin:14px 0"><select id="affairsState" aria-label="${esc(t('state'))}"><option value="">${esc(t('state'))} — ${esc(t('all'))}</option>${(AFF.states || []).map(state => `<option value="${esc(state)}" ${A.state === state ? 'selected' : ''}>${esc(state)} (${all.filter(e => (e.states || []).includes(state)).length})</option>`).join('')}</select></div>
     <div class="chip-wrap">${chip('', t('all'), all.filter(e => !A.state || (e.states || []).includes(A.state)).length)}${chip('india', t('india'), all.filter(e => e.india && (!A.state || (e.states || []).includes(A.state))).length)}${cats.map(c => { const s = all.find(e => e.cat === c); return chip(c, `${CAT_ICON[c] || '📰'} ${esc(catName(s))}`, all.filter(e => e.cat === c && (!A.state || (e.states || []).includes(A.state))).length); }).join('')}</div>
     ${AFF.days.map(d => { const ev = d.events.filter(pass); return ev.length ? `<section class="group">${head('🗓️ ' + fmtDay(d.date), ev.length)}
@@ -66,7 +102,7 @@ function downloadAffairsPdf() {
   let pdf = '%PDF-1.4\n'; const offsets = [0]; objects.forEach((o, i) => { offsets[i + 1] = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; }); const xref = pdf.length; pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map(n => String(n).padStart(10, '0') + ' 00000 n ').join('\n')}\ntrailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' })); a.download = `rojgarnest-current-affairs-${AFF.days[0].date}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-root.addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { A.cat = c.dataset.cat; renderAffairs(); } if (e.target.closest('[data-download-ca]')) downloadAffairsPdf(); });
+root.addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { A.cat = c.dataset.cat; renderAffairs(); } if (e.target.closest('[data-download-ca]')) downloadAffairsPdf(); const m = e.target.closest('[data-hl-more]'); if (m) { A.more[m.dataset.hlMore] = true; renderAffairs(); } const tc = e.target.closest('[data-hl-topic]'); if (tc) { A.topic = tc.dataset.hlTopic; A.more = {}; renderAffairs(); } if (e.target.closest('[data-hl-imp]')) { A.imp = !A.imp; A.more = {}; renderAffairs(); } });
 root.addEventListener('change', e => { if (e.target.id === 'affairsState') { A.state = e.target.value; renderAffairs(); } });
 
 // ---------------- Mock tests ----------------
