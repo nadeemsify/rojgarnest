@@ -57,7 +57,7 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
 const norm = s => String(s || '').toLowerCase().replace(/[.\-\/_,()'"’|:;+&]+/g, ' ').replace(/\s+/g, ' ').trim();
 const head = (title, n) => `<div class="group-head"><span class="bar" style="background:var(--brand)"></span><h2>${esc(title)}</h2>${n != null ? `<span class="n">${n}</span>` : ''}</div>`;
 const linkCard = l => `<a class="card link-card in" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
-  <span class="lc-icon">${l.icon}</span><div><h3>${esc(l.name[lang()])}</h3><p>${esc(l.d[lang()])}</p></div><span class="cta">${t('open')}</span></a>`;
+  ${l.logo ? `<span class="lc-icon lc-logo"><img src="${esc(l.logo)}" alt="${esc(l.name.en)} logo" loading="lazy" decoding="async"></span>` : `<span class="lc-icon">${l.icon}</span>`}<div><h3>${esc(l.name[lang()])}</h3><p>${esc(l.d[lang()])}</p></div><span class="cta">${t('open')}</span></a>`;
 const links = (title, list, note) => list.length ? `<section class="group">${head(title, list.length)}${note ? `<p class="fl-note">${esc(note)}</p>` : ''}<div class="grid links">${list.map(linkCard).join('')}</div></section>` : '';
 const portalLinks = (mode, query) => `<details class="travel-compare"><summary>${esc(t('compare'))}</summary><div>${(window.TRAVEL_REDIRECTS?.[mode] || []).map(p => `<a class="chip-clear" target="_blank" rel="noopener noreferrer" href="${esc(p.url(query))}">${esc(p.name)} ↗</a>`).join('')}</div></details>`;
 const disclaimer = () => `<p class="travel-disclaimer">ℹ️ ${esc(t('disclaimer'))}</p>`;
