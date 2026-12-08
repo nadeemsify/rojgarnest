@@ -941,6 +941,9 @@ async function init() {
     DATA = await res.json();
     // Har item mein vibhag/company ka naam aur site jodo (file chhoti rakhne ke liye ye alag rakhe gaye hain)
     DATA.items.forEach(i => { const o = DATA.orgs[i.source] || {}; i.org = o.org; i.site = o.site; });
+    // Antim tithi nikal gayi to agle update ka intezaar kiye bina turant chhupao (IST ke hisaab se)
+    const todayIST = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    DATA.items = DATA.items.filter(i => !i.lastDate || i.lastDate >= todayIST);
   } catch (e) {
     console.error(e);
   }
