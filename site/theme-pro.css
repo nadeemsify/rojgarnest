@@ -147,3 +147,38 @@ section.group[id^="grp-"] { scroll-margin-top: 90px; }
 .dt-ad .video-ad-link b { font-size: 13px; color: #fff; }
 .dt-ad .video-ad-link strong { white-space: nowrap; flex: none; font-size: 11px; padding: 7px 11px; }
 @media (max-width: 640px) { .video-ad.dt-ad { width: min(280px, calc(100vw - 20px)); } .dt-ad .dt-ad-body { height: 150px; } }
+
+/* =====================================================================
+   Polish (Dec 2026) — "Soochna Patra" theme ke saath mel khaate hue.
+   Home ke service cards ab akhbaar jaise saaf cards hain: safed card,
+   upar patli rangeen patti, rangeen icon. Hatana ho to yeh block delete karein.
+   ===================================================================== */
+.svc { --c: var(--brand); background: var(--surface) !important; color: var(--text); text-shadow: none;
+  border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 6px; box-shadow: none; }
+.svc::after { display: none; }
+.svc:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 55%, var(--line)); border-top-color: var(--c);
+  box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--c) 70%, transparent); }
+.svc:hover .svc-icon { transform: none; }
+.svc-icon { border-radius: 6px; background: color-mix(in srgb, var(--c) 12%, transparent); }
+.svc-text b { color: var(--text); font-weight: 700; }
+.svc-text small { color: var(--muted); opacity: 1; }
+.svc-go { color: var(--c); }
+.svc.news { --c: #6d28d9; } .svc.mock { --c: #be123c; } .svc.iq { --c: #4d7c0f; } .svc.type { --c: #0369a1; }
+.svc.resume { --c: #4338ca; } .svc.study { --c: #b45309; } .svc.adm { --c: #0f766e; } .svc.rail { --c: #14305c; }
+.svc.air { --c: #0f766e; } .svc.hotel { --c: #be185d; } .svc.bus { --c: #a16207; } .svc.visa { --c: #3730a3; } .svc.svisa { --c: #047857; }
+[data-theme="dark"] .svc.rail, [data-theme="dark"] .svc.visa, [data-theme="dark"] .svc.resume, [data-theme="dark"] .svc.news { --c: #8fb0e6; }
+[data-theme="dark"] .svc-icon { background: color-mix(in srgb, var(--c) 20%, transparent); }
+
+/* Keyboard se chalane walon ke liye saaf focus */
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Section heading ke saath ginti ek chhote label mein */
+.group-head .n { background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 8px; font-weight: 700; }
+
+/* Job card: title par hover ho to navy, tags ek jaise */
+.card:hover h3 { color: var(--brand); }
+.tag { border-radius: 3px; }
+
+/* Stats: ginti bade aur saaf */
+.stat b, .stat strong { font-size: 30px; line-height: 1.1; }
+@media (max-width: 640px) { .stat b, .stat strong { font-size: 24px; } }
