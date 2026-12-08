@@ -12,61 +12,166 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=2026120508">
-<link rel="stylesheet" href="theme-pro.css?v=13"><link rel="stylesheet" href="theme-glass.css?v=1">
+<link rel="stylesheet" href="theme-pro.css?v=13"><link rel="stylesheet" href="theme-glass.css?v=2">
 <style>
-  :root{--rb-ink:#0f172a;--rb-mute:#64748b;--rb-line:#e2e8f0;--rb-brand:#4338ca;--rb-brand2:#7c3aed;--rb-ok:#059669;--rb-warn:#b45309}
-  .rb-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+  /* ===== Resume Builder — premium studio UI ===== */
+  @property --p{syntax:'<number>';inherits:false;initial-value:0}
+  :root{--rb-ink:#0f172a;--rb-mute:#64748b;--rb-line:rgba(148,163,184,.28);--rb-brand:#4f46e5;--rb-brand2:#7c3aed;--rb-brand3:#db2777;--rb-ok:#059669;--rb-warn:#d97706;--rb-bad:#e11d48;
+    --rb-surface:rgba(255,255,255,.78);--rb-field:#fff;--rb-field-line:#d5dbe7;--rb-shadow:0 1px 1px rgba(15,23,42,.04),0 10px 30px -12px rgba(30,27,75,.22)}
+  [data-theme="dark"]{--rb-ink:#e2e8f0;--rb-mute:#94a3b8;--rb-line:rgba(148,163,184,.18);--rb-surface:rgba(20,27,52,.82);--rb-field:rgba(12,18,38,.75);--rb-field-line:rgba(148,163,184,.28);--rb-shadow:0 10px 34px -12px rgba(0,0,0,.6)}
+  .rb-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
   @media (max-width:980px){.rb-wrap{grid-template-columns:1fr}.rb-preview-col{position:static!important}}
-  /* Stepper */
-  .rb-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-  .rb-step{flex:1 1 130px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;border:1px solid var(--rb-line);background:#fff;cursor:pointer;font:inherit;text-align:left;color:var(--rb-ink);transition:.2s}
-  .rb-step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.82rem;background:#eef2ff;color:var(--rb-brand);flex:0 0 26px}
-  .rb-step small{display:block;color:var(--rb-mute);font-size:.72rem}
-  .rb-step.on{border-color:var(--rb-brand);box-shadow:0 6px 18px rgba(67,56,202,.15)}
-  .rb-step.on .n{background:var(--rb-brand);color:#fff}
-  .rb-step.done .n{background:var(--rb-ok);color:#fff}
-  .rb-bar{height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:0 0 16px}
-  .rb-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rb-brand),var(--rb-brand2));transition:width .35s}
+
+  /* Progress stepper */
+  .rb-progress{position:relative;background:var(--rb-surface);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid var(--rb-line);border-radius:22px;padding:12px 12px 0;box-shadow:var(--rb-shadow);overflow:hidden}
+  .rb-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;counter-reset:s}
+  .rb-step{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:0;background:transparent;cursor:pointer;font:inherit;text-align:left;color:var(--rb-ink);transition:background .25s,transform .25s}
+  .rb-step:hover{background:rgba(99,102,241,.08)}
+  .rb-step:not(:last-child)::after{content:"";position:absolute;right:-6px;top:50%;width:6px;height:2px;background:var(--rb-line)}
+  .rb-step .n{position:relative;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.88rem;background:rgba(99,102,241,.1);color:var(--rb-brand);flex:0 0 34px;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+  .rb-step b{display:block;font-size:.9rem;line-height:1.15}
+  .rb-step small{display:block;color:var(--rb-mute);font-size:.72rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rb-step.on{background:linear-gradient(135deg,rgba(79,70,229,.12),rgba(219,39,119,.08))}
+  .rb-step.on .n{background:linear-gradient(135deg,var(--rb-brand),var(--rb-brand2) 60%,var(--rb-brand3));color:#fff;box-shadow:0 8px 20px -6px rgba(124,58,237,.7);transform:rotate(-6deg) scale(1.06)}
+  .rb-step.on .n::after{content:"";position:absolute;inset:-5px;border-radius:15px;border:2px solid rgba(124,58,237,.35);animation:rbPulse 2.2s ease-out infinite}
+  .rb-step.done .n{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 6px 16px -6px rgba(5,150,105,.6)}
+  @keyframes rbPulse{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+  .rb-bar{height:4px;margin:10px -12px 0;background:rgba(148,163,184,.18)}
+  .rb-bar i{position:relative;display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rb-brand),var(--rb-brand2),var(--rb-brand3));transition:width .6s cubic-bezier(.2,.8,.2,1);overflow:hidden;min-width:8%}
+  .rb-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-100%);animation:rbShine 2.4s ease-in-out infinite}
+  @keyframes rbShine{to{transform:translateX(100%)}}
+  @media (max-width:720px){.rb-steps{grid-template-columns:repeat(5,1fr)}.rb-step{justify-content:center;padding:8px 4px}.rb-step>span:last-child{display:none}.rb-step::after{display:none}}
+
+  /* Step colour accents */
+  .rb-stepbox{--acc1:#4f46e5;--acc2:#7c3aed}
+  .rb-stepbox[data-step="2"]{--acc1:#7c3aed;--acc2:#db2777}
+  .rb-stepbox[data-step="3"]{--acc1:#0891b2;--acc2:#10b981}
+  .rb-stepbox[data-step="4"]{--acc1:#ea580c;--acc2:#f59e0b}
+  .rb-stepbox[data-step="5"]{--acc1:#059669;--acc2:#22c55e}
+  .rb-stepbox:not(.rb-hidden) .rb-card{animation:rbRise .55s cubic-bezier(.2,.8,.2,1) both}
+  .rb-stepbox:not(.rb-hidden) .rb-card:nth-child(2){animation-delay:.07s}
+  .rb-stepbox:not(.rb-hidden) .rb-card:nth-child(3){animation-delay:.14s}
+  .rb-stepbox:not(.rb-hidden) .rb-card:nth-child(4){animation-delay:.21s}
+  .rb-stepbox:not(.rb-hidden) .rb-card:nth-child(5){animation-delay:.28s}
+  @keyframes rbRise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
   /* Cards */
-  .rb-card{background:#fff;border:1px solid var(--rb-line);border-radius:18px;padding:18px 18px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-  .rb-card h2{font-size:1.05rem;margin:0 0 4px;color:var(--rb-ink);display:flex;align-items:center;gap:8px}
-  .rb-card .sub{color:var(--rb-mute);font-size:.86rem;margin:0 0 12px}
-  .rb-form label{display:block;font-size:.84rem;font-weight:600;margin:10px 0 4px;color:#334155}
-  .rb-form input,.rb-form textarea,.rb-form select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff;color:var(--rb-ink);transition:border-color .15s,box-shadow .15s}
-  .rb-form input:focus,.rb-form textarea:focus,.rb-form select:focus{outline:none;border-color:var(--rb-brand);box-shadow:0 0 0 4px rgba(67,56,202,.12)}
-  .rb-form textarea{min-height:76px;resize:vertical}
-  .rb-hint{font-size:.76rem;color:var(--rb-mute);margin-top:4px}
-  .rb-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-  .rb-chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:10px 0;color:#334155}
-  .rb-chk input{width:auto;margin-top:3px}
+  .rb-card{position:relative;background:var(--rb-surface);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid var(--rb-line);border-radius:22px;padding:22px 22px 20px;margin:0 0 16px;box-shadow:var(--rb-shadow);overflow:hidden}
+  .rb-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--acc1),var(--acc2));opacity:.9}
+  .rb-card h2{font-size:1.12rem;margin:0 0 4px;color:var(--rb-ink);display:flex;align-items:center;gap:12px;letter-spacing:-.01em}
+  .rb-card h2 .ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:1.2rem;flex:0 0 40px;background:linear-gradient(135deg,var(--acc1),var(--acc2));box-shadow:0 8px 18px -8px var(--acc1),inset 0 1px 0 rgba(255,255,255,.35)}
+  .rb-card .sub{color:var(--rb-mute);font-size:.86rem;margin:2px 0 14px 52px;line-height:1.5}
+  .rb-form label{display:block;font-size:.8rem;font-weight:700;margin:14px 0 6px;color:var(--rb-ink);letter-spacing:.01em}
+  .rb-form label .rb-hint{display:inline;font-weight:500}
+  .rb-form input,.rb-form textarea,.rb-form select{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--rb-field-line);border-radius:14px;font:inherit;font-size:.95rem;background:var(--rb-field);color:var(--rb-ink);transition:border-color .2s,box-shadow .2s,transform .2s}
+  .rb-form input:hover,.rb-form textarea:hover,.rb-form select:hover{border-color:#a5b4fc}
+  .rb-form input:focus,.rb-form textarea:focus,.rb-form select:focus{outline:none;border-color:var(--acc1,var(--rb-brand));box-shadow:0 0 0 4px color-mix(in srgb,var(--acc1,#4f46e5) 16%,transparent),0 8px 20px -12px var(--acc1,#4f46e5)}
+  .rb-form input::placeholder,.rb-form textarea::placeholder{color:#a0aec0}
+  .rb-form textarea{min-height:92px;resize:vertical;line-height:1.55}
+  .rb-form select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  .rb-full{grid-column:1/-1}
+  .rb-wrap .rb-form input:not([type=checkbox]):not([type=file]),.rb-wrap .rb-form textarea,.rb-wrap .rb-form select{background-color:var(--rb-field)!important;border:1.5px solid var(--rb-field-line)!important;border-radius:14px!important}
+  .rb-wrap .rb-form input:not([type=checkbox]):hover,.rb-wrap .rb-form textarea:hover{border-color:#a5b4fc!important}
+  .rb-wrap .rb-form input:not([type=checkbox]):focus,.rb-wrap .rb-form textarea:focus,.rb-wrap .rb-form select:focus{border-color:var(--acc1,#4f46e5)!important}
+  .rb-hint{font-size:.76rem;color:var(--rb-mute);margin-top:5px}
+  .rb-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+  .rb-chk{display:flex!important;gap:12px;align-items:center;font-size:.9rem!important;font-weight:600!important;margin:12px 0!important;color:var(--rb-ink);cursor:pointer;padding:12px 14px;border-radius:14px;background:rgba(99,102,241,.06);border:1px solid var(--rb-line)}
+  .rb-chk input{appearance:none;-webkit-appearance:none;width:22px!important;height:22px;flex:0 0 22px;padding:0!important;border-radius:7px;border:2px solid #a5b4fc;background:var(--rb-field);display:grid;place-items:center;cursor:pointer;transition:.2s}
+  .rb-chk input::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-3px;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+  .rb-chk input:checked{background:linear-gradient(135deg,var(--acc1,#4f46e5),var(--acc2,#7c3aed));border-color:transparent}
+  .rb-chk input:checked::after{transform:rotate(45deg) scale(1)}
+
+  /* Photo uploader */
+  .rb-photo-box{display:flex;gap:18px;align-items:center;margin-top:16px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(79,70,229,.07),rgba(219,39,119,.06));border:1.5px dashed rgba(124,58,237,.35)}
+  .rb-photo-wrap{position:relative;isolation:isolate;padding:4px;border-radius:50%;flex:0 0 auto}
+  .rb-photo-wrap::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#4f46e5,#7c3aed,#db2777,#f59e0b,#4f46e5);z-index:-1;animation:rbSpin 6s linear infinite}
+  .rb-photo-thumb{position:relative;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:2.1rem;background:var(--rb-field);border:3px solid var(--rb-field)}
+  @keyframes rbSpin{to{transform:rotate(360deg)}}
+  .rb-photo-thumb img{width:100%;height:100%;object-fit:cover}
+  .rb-photo-body{flex:1;min-width:0}
+  .rb-photo-body .t{font-weight:800;color:var(--rb-ink);font-size:.95rem}
+  .rb-photo-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+  .rb-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+  .rb-form label.rb-upload{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:.85rem;color:#fff}
+  .rb-file:focus-visible+.rb-upload,.rb-upload:focus-within{outline:3px solid #a5b4fc;outline-offset:2px}
+
   /* Entries */
-  .rb-entry{border:1px solid var(--rb-line);border-radius:14px;padding:14px;margin:12px 0;background:linear-gradient(180deg,#fff,#f8fafc)}
-  .rb-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;color:var(--rb-brand);font-size:.9rem}
+  .rb-entry{position:relative;border:1px solid var(--rb-line);border-radius:18px;padding:16px 16px 16px 20px;margin:14px 0;background:color-mix(in srgb,var(--rb-field) 70%,transparent);box-shadow:0 6px 18px -14px rgba(15,23,42,.35);animation:rbRise .45s cubic-bezier(.2,.8,.2,1) both}
+  .rb-entry::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--acc1),var(--acc2))}
+  .rb-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:800;color:var(--acc1,var(--rb-brand));font-size:.86rem;text-transform:uppercase;letter-spacing:.06em}
+
   /* Buttons */
-  .rb-btn{padding:9px 16px;border-radius:999px;border:1px solid var(--rb-brand);background:#fff;color:var(--rb-brand);cursor:pointer;font:inherit;font-weight:600;font-size:.9rem;transition:transform .1s,box-shadow .15s}
-  .rb-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(67,56,202,.18)}
-  .rb-btn.primary{background:linear-gradient(90deg,var(--rb-brand),var(--rb-brand2));color:#fff;border-color:transparent}
-  .rb-btn.ghost{border-color:transparent;background:transparent;color:var(--rb-mute);padding:6px 10px}
-  .rb-btn.small{padding:6px 12px;font-size:.82rem}
-  .rb-nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
-  .rb-add{border-style:dashed}
+  .rb-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:14px;border:1.5px solid var(--rb-field-line);background:var(--rb-field);color:var(--rb-ink);cursor:pointer;font:inherit;font-weight:700;font-size:.9rem;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s;white-space:nowrap}
+  .rb-btn:hover{transform:translateY(-2px);border-color:#a5b4fc;box-shadow:0 10px 22px -10px rgba(79,70,229,.45)}
+  .rb-btn:active{transform:translateY(0) scale(.98)}
+  .rb-btn svg{width:17px;height:17px;flex:0 0 17px}
+  .rb-btn.primary{background:linear-gradient(135deg,var(--rb-brand),var(--rb-brand2) 55%,var(--rb-brand3));background-size:160% 160%;color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px rgba(124,58,237,.75);animation:rbGrad 6s ease infinite}
+  .rb-btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+  .rb-btn.primary:hover::after{left:130%}
+  @keyframes rbGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .rb-btn.ghost{border-color:transparent;background:transparent;color:var(--rb-mute);padding:6px 10px;font-size:.78rem;text-transform:none;letter-spacing:0}
+  .rb-btn.ghost:hover{color:var(--rb-bad);background:rgba(225,29,72,.08);box-shadow:none;transform:none}
+  .rb-btn.small{padding:9px 15px;font-size:.84rem;border-radius:12px}
+  .rb-nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .rb-nav .rb-btn{padding:13px 26px}
+  .rb-add{width:100%;margin-top:4px;border:2px dashed color-mix(in srgb,var(--acc1,#4f46e5) 45%,transparent)!important;background:color-mix(in srgb,var(--acc1,#4f46e5) 6%,transparent)!important;color:var(--acc1,var(--rb-brand))!important;padding:12px!important}
+  .rb-add:hover{background:color-mix(in srgb,var(--acc1,#4f46e5) 12%,transparent)!important}
+
   /* Chips */
-  .rb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;min-height:4px}
-  .rb-chip{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#3730a3;border-radius:999px;padding:5px 6px 5px 12px;font-size:.84rem;font-weight:600}
-  .rb-chip button{border:0;background:#c7d2fe;color:#3730a3;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:1}
-  /* Preview column */
-  .rb-preview-col{position:sticky;top:12px}
-  .rb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-  .rb-tab{padding:7px 14px;border-radius:999px;border:1px solid var(--rb-line);background:#fff;cursor:pointer;font:inherit;font-size:.84rem;font-weight:600;color:var(--rb-mute)}
-  .rb-tab.on{background:var(--rb-ink);color:#fff;border-color:var(--rb-ink)}
-  .rb-score{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--rb-line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
-  .rb-score b{font-size:1.25rem}
-  .rb-score .bar{flex:1;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}
-  .rb-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rb-warn),var(--rb-ok));transition:width .35s}
-  .rb-tips{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 16px;font-size:.9rem;margin-bottom:10px}
-  .rb-tips ul{margin:6px 0 0 18px;padding:0}
-  .rb-tips li{margin:4px 0}
-  .rb-preview{background:#fff;color:#111;border:1px solid #cbd5e1;border-radius:6px;padding:40px 44px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.14);font-size:10.5pt;line-height:1.4}
+  .rb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;min-height:4px}
+  .rb-chip{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc1) 16%,transparent),color-mix(in srgb,var(--acc2) 14%,transparent));color:var(--rb-ink);border:1px solid color-mix(in srgb,var(--acc1) 30%,transparent);border-radius:999px;padding:6px 6px 6px 14px;font-size:.84rem;font-weight:700;animation:rbPop .35s cubic-bezier(.2,1.6,.4,1) both}
+  .rb-chip button{border:0;background:rgba(15,23,42,.08);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;transition:.2s}
+  .rb-chip button:hover{background:var(--rb-bad);color:#fff;transform:rotate(90deg)}
+  @keyframes rbPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+  /* Preview studio */
+  .rb-preview-col{position:sticky;top:12px;background:var(--rb-surface);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--rb-line);border-radius:24px;padding:14px;box-shadow:var(--rb-shadow)}
+  .rb-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .rb-seg{position:relative;display:inline-flex;padding:4px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid var(--rb-line)}
+  [data-theme="dark"] .rb-seg{background:rgba(0,0,0,.25)}
+  .rb-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:10px;background:linear-gradient(135deg,var(--rb-brand),var(--rb-brand2));box-shadow:0 6px 16px -6px rgba(79,70,229,.8);transition:left .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1)}
+  .rb-seg button{position:relative;z-index:1;border:0;background:transparent;padding:8px 14px;border-radius:10px;font:inherit;font-size:.82rem;font-weight:700;color:var(--rb-mute);cursor:pointer;transition:color .3s;white-space:nowrap}
+  .rb-seg button.on{color:#fff}
+  .rb-tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+  .rb-size{appearance:none;-webkit-appearance:none;border:1px solid var(--rb-line);background:var(--rb-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--rb-ink);border-radius:12px;padding:9px 28px 9px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+  .rb-dl{display:inline-flex;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(124,58,237,.75)}
+  .rb-dl .rb-btn{border-radius:0;box-shadow:none;padding:9px 14px}
+  .rb-dl .rb-btn:hover{transform:none}
+  .rb-dl .rb-btn+.rb-btn{border-left:1px solid rgba(255,255,255,.25)}
+  .rb-dl .rb-word{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-color:transparent;animation:none}
+
+  /* Strength meter */
+  .rb-insight{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+  .rb-meter{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;background:var(--rb-field);border:1px solid var(--rb-line)}
+  .rb-ring{--p:0;--rc:#e11d48;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--p)*1%),rgba(148,163,184,.22) 0);transition:--p 1s cubic-bezier(.2,.8,.2,1),--rc .5s;flex:0 0 58px;position:relative}
+  .rb-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--rb-field)}
+  .rb-ring b{position:relative;font-size:.95rem;font-weight:900;color:var(--rb-ink)}
+  .rb-meter .lbl{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--rb-mute);font-weight:700}
+  .rb-meter strong{display:block;font-size:.95rem;color:var(--rb-ink);white-space:nowrap}
+  .rb-tips{border-radius:18px;background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(219,39,119,.06));border:1px solid rgba(245,158,11,.35);font-size:.86rem;align-self:stretch;min-width:0;position:relative}
+  .rb-tips.good{background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(34,197,94,.06));border-color:rgba(16,185,129,.4)}
+  .rb-tips summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;height:100%;min-height:58px;box-sizing:border-box;font-weight:700;color:var(--rb-ink)}
+  .rb-tips summary::-webkit-details-marker{display:none}
+  .rb-tips summary .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .rb-tips summary em{font-style:normal;min-width:24px;height:24px;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-size:.75rem;font-weight:800}
+  .rb-tips.good summary em{background:linear-gradient(135deg,#10b981,#059669)}
+  .rb-tips summary::after{content:"";width:8px;height:8px;border:solid var(--rb-mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s;margin:-4px 4px 0}
+  .rb-tips[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+  .rb-tips ul{position:absolute;z-index:6;top:calc(100% + 8px);left:0;right:0;margin:0;padding:12px 16px 12px 34px;max-height:240px;overflow:auto;border-radius:16px;background:var(--rb-field);border:1px solid rgba(245,158,11,.4);box-shadow:0 24px 44px -16px rgba(15,23,42,.45);animation:rbRise .3s both}
+  .rb-tips[open] summary{height:auto}
+  .rb-insight{align-items:start}
+  .rb-insight>*{height:100%;box-sizing:border-box}
+  .rb-tips li{margin:5px 0;color:var(--rb-ink);line-height:1.45}
+  .rb-tips li::marker{color:#f59e0b}
+  @media (max-width:560px){.rb-insight{grid-template-columns:1fr}.rb-tools{margin-left:0;width:100%}.rb-dl{flex:1}.rb-dl .rb-btn{flex:1}}
+
+  .rb-stage{position:relative;border-radius:18px;padding:22px;background:radial-gradient(circle at 20% 0%,rgba(124,58,237,.18),transparent 55%),radial-gradient(circle at 100% 100%,rgba(219,39,119,.14),transparent 50%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(99,102,241,.06) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(99,102,241,.06) 23px 24px),#eef0f8}
+  [data-theme="dark"] .rb-stage{background-color:#0b1022}
+  @media (max-width:560px){.rb-stage{padding:10px}}
+
+  .rb-preview{background:#fff;color:#111;border:0;border-radius:4px;padding:40px 44px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 24px -8px rgba(15,23,42,.25),0 40px 70px -30px rgba(49,46,129,.45);font-size:10.5pt;line-height:1.4;transition:box-shadow .3s}
+  .rb-preview.swap{animation:rbSwap .45s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rbSwap{0%{opacity:.4;transform:translateY(6px) scale(.985)}100%{opacity:1;transform:none}}
   .rb-preview p,.rb-preview li,.rb-preview h3{color:#111}
   .rb-preview .rb-name{font-size:1.7rem;font-weight:800;margin:0;letter-spacing:.2px}
   .rb-preview .rb-title{font-size:1rem;color:#333;margin:2px 0 0}
@@ -79,10 +184,6 @@
   .rb-tpl-ats{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt}
   .rb-tpl-ats h3{font-size:10.5pt;font-weight:700}
   .rb-tpl-ats .rb-name{font-size:18pt}
-  .rb-photo-box{display:flex;gap:14px;align-items:flex-start;margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc}
-  .rb-photo-box input[type=file]{width:100%;font:inherit;font-size:.85rem}
-  .rb-photo-thumb{width:72px;height:72px;border-radius:50%;background:#e0e7ff;display:grid;place-items:center;overflow:hidden;font-size:2rem;flex:0 0 72px;border:2px solid #c7d2fe}
-  .rb-photo-thumb img{width:100%;height:100%;object-fit:cover}
   .rb-photo{position:absolute;right:44px;top:34px;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .rb-tpl-pro .rb-head{position:relative;background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;margin:-40px -44px 20px;padding:28px 44px}
   .rb-tpl-pro .rb-head .rb-name,.rb-tpl-pro .rb-head .rb-title,.rb-tpl-pro .rb-head .rb-contact{color:#fff}
@@ -92,20 +193,22 @@
   .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:12pt;font-weight:700}
   .rb-note{font-size:.84rem;color:var(--rb-mute)}
   .rb-hidden{display:none!important}
-  .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.18);max-height:280px;overflow:auto;padding:6px}
+  .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;background:var(--rb-field);backdrop-filter:blur(14px);border:1px solid var(--rb-line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.35);max-height:280px;overflow:auto;padding:6px;animation:rbRise .2s both}
   .rb-sug[hidden]{display:none}
-  .rb-sug div{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:.9rem;color:var(--rb-ink)}
+  .rb-sug div{padding:9px 12px;border-radius:10px;cursor:pointer;font-size:.9rem;color:var(--rb-ink)}
   .rb-sug div small{display:block;color:var(--rb-mute);font-size:.76rem;margin-top:2px}
-  .rb-sug div.on,.rb-sug div:hover{background:#eef2ff}
+  .rb-sug div.on,.rb-sug div:hover{background:linear-gradient(90deg,rgba(79,70,229,.12),rgba(219,39,119,.06))}
   .rb-sug .rb-sug-empty{color:var(--rb-mute);cursor:default}
   .rb-sug .rb-sug-empty:hover{background:none}
+  @media (prefers-reduced-motion:reduce){.rb-progress *,.rb-card,.rb-entry,.rb-chip,.rb-btn,.rb-photo-wrap::before,.rb-preview{animation:none!important;transition:none!important}}
   @page{size:A4;margin:14mm}
   @media print{
     body *{visibility:hidden}
     #rbPrint,#rbPrint *{visibility:visible}
+    .rb-preview-col,.rb-stage{position:static!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
     #rbPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;aspect-ratio:auto;min-height:0;padding:0;max-width:none}
     .rb-tpl-pro .rb-head{margin:0 0 16px;padding:20px 24px}
-    .nav,.page-hero,#siteFooter,.rb-wrap>section:first-child,.rb-tabs,.rb-score,.rb-tips,.rb-note-screen{display:none!important}
+    .nav,.page-hero,#siteFooter,.rb-wrap>section:first-child,.rb-toolbar,.rb-insight,.rb-progress,.rb-note-screen{display:none!important}
   }
 </style>
 </head>
@@ -114,14 +217,13 @@
 <header class="page-hero">
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap">
-    <h1 data-title-hi="रिज़्यूमे बिल्डर" data-title-en="Resume Builder"><span class="only-hi">📄 फ्री रिज़्यूमे बिल्डर</span><span class="only-en">📄 Free Resume Builder</span></h1>
-    <p><span class="only-hi">ATS, प्रोफ़ेशनल और इंटरनेशनल फ़ॉर्मेट — आपका डेटा आपके ब्राउज़र में ही रहता है</span><span class="only-en">ATS, professional and international formats — your data stays in your browser</span></p>
+    <h1 data-title-hi="Resume Builder" data-title-en="Resume Builder">📄 Free Resume Builder</h1>
+    <p>ATS, professional and international formats — your data stays in your browser</p>
   </div>
 </header>
 
 <main class="wrap page-wide">
-  <div class="rb-steps" id="rbSteps" role="tablist"></div>
-  <div class="rb-bar"><i id="rbBar"></i></div>
+  <div class="rb-progress"><div class="rb-steps" id="rbSteps" role="tablist"></div><div class="rb-bar"><i id="rbBar"></i></div></div>
 
   <div class="rb-wrap">
     <!-- ============ FORM ============ -->
@@ -130,113 +232,117 @@
       <!-- STEP 1 -->
       <div class="rb-stepbox" data-step="1">
         <div class="rb-card">
-          <h2>👤 Personal details</h2>
-          <p class="sub">Recruiter sabse pehle yahi dekhta hai. Naam aur email zaroori hain.</p>
-          <label for="fName">Full name *</label><input id="fName" autocomplete="name" placeholder="e.g. Rahul Kumar Sharma">
-          <label for="fTitle">Professional title</label><input id="fTitle" list="dlDesig" placeholder="e.g. Accounts Executive, Software Developer">
+          <h2 data-t="hPersonal"></h2>
+          <p class="sub" data-t="subPersonal"></p>
+          <label for="fName" data-t="lName"></label><input id="fName" autocomplete="name" data-tp="pName">
+          <label for="fTitle" data-t="lTitle"></label><input id="fTitle" list="dlDesig" data-tp="pTitle">
           <div class="rb-photo-box">
-            <div class="rb-photo-thumb" id="photoThumb">👤</div>
-            <div>
-              <label for="fPhoto">Profile photo <span class="rb-hint">(optional, sirf Professional template mein dikhegi; JPG/PNG, 5 MB tak)</span></label>
-              <input id="fPhoto" type="file" accept="image/*">
-              <button class="rb-btn small" id="photoRemove" type="button" style="margin-top:6px">Photo hatayein</button>
-              <div class="rb-hint" id="photoMsg">Photo aapke device par hi rahegi; kisi server par upload nahi hoti.</div>
+            <div class="rb-photo-wrap"><div class="rb-photo-thumb" id="photoThumb">👤</div></div>
+            <div class="rb-photo-body">
+              <div class="t" data-t="lPhoto"></div>
+              <div class="rb-hint" data-t="photoHint"></div>
+              <div class="rb-photo-actions">
+                <input id="fPhoto" class="rb-file" type="file" accept="image/*">
+                <label class="rb-btn small primary rb-upload" for="fPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span data-t="bPhotoUp"></span></label>
+                <button class="rb-btn small" id="photoRemove" type="button" data-t="bPhotoRemove"></button>
+              </div>
+              <div class="rb-hint" id="photoMsg" data-t="photoPrivacy"></div>
             </div>
           </div>
           <div class="rb-row">
-            <div><label for="fEmail">Email *</label><input id="fEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
-            <div><label for="fPhone">Mobile *</label><input id="fPhone" type="tel" autocomplete="tel" placeholder="+91 98xxxxxxxx"></div>
-            <div><label for="fAlt">Alternate phone</label><input id="fAlt" type="tel"></div>
+            <div><label for="fEmail" data-t="lEmail"></label><input id="fEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+            <div><label for="fPhone" data-t="lPhone"></label><input id="fPhone" type="tel" autocomplete="tel" placeholder="+91 98xxxxxxxx"></div>
+            <div><label for="fAlt" data-t="lAlt"></label><input id="fAlt" type="tel"></div>
           </div>
           <div class="rb-row">
-            <div><label for="fState">State / UT</label><input id="fState" list="dlStates" placeholder="Pick or type"></div>
-            <div><label for="fDistrict">District</label><input id="fDistrict" list="dlDistricts" placeholder="Pick state first, or type"></div>
-            <div><label for="fCity">City / town</label><input id="fCity" placeholder="Type your city or town"></div>
+            <div><label for="fState" data-t="lState"></label><input id="fState" list="dlStates" data-tp="pState"></div>
+            <div><label for="fDistrict" data-t="lDistrict"></label><input id="fDistrict" list="dlDistricts" data-tp="pDistrict"></div>
+            <div><label for="fCity" data-t="lCity"></label><input id="fCity" data-tp="pCity"></div>
           </div>
           <div class="rb-row">
-            <div><label for="fPin">PIN code <span class="rb-hint">(6 digits: city, district aur state apne aap bhar jayenge)</span></label><input id="fPin" inputmode="numeric" maxlength="6" placeholder="e.g. 110001"><div class="rb-hint" id="pinMsg"></div></div>
+            <div><label for="fPin" data-t="lPin"></label><input id="fPin" inputmode="numeric" maxlength="6" data-tp="pPin"><div class="rb-hint" id="pinMsg"></div></div>
           </div>
           <div class="rb-row">
-            <div><label for="fLinkedin">LinkedIn URL</label><input id="fLinkedin" placeholder="linkedin.com/in/yourname"></div>
-            <div><label for="fWeb">Portfolio / GitHub URL</label><input id="fWeb"></div>
+            <div><label for="fLinkedin" data-t="lLinkedin"></label><input id="fLinkedin" placeholder="linkedin.com/in/yourname"></div>
+            <div><label for="fWeb" data-t="lWeb"></label><input id="fWeb"></div>
           </div>
           <div class="rb-row">
-            <div><label for="fDob">Date of birth <span class="rb-hint">(optional, Professional template)</span></label><input id="fDob" placeholder="DD-MM-YYYY"></div>
-            <div><label for="fNat">Nationality <span class="rb-hint">(optional, Professional template)</span></label><input id="fNat" placeholder="Indian"></div>
+            <div><label for="fDob" data-t="lDob"></label><input id="fDob" data-tp="pDate"></div>
+            <div><label for="fNat" data-t="lNat"></label><input id="fNat" data-tp="pNat"></div>
           </div>
         </div>
         <div class="rb-card">
-          <h2>🎯 Career objective</h2>
-          <p class="sub">2–4 lines: aap kaun hain, kitna experience/padhai hai, aur kya chahiye.</p>
-          <textarea id="fSummary" placeholder="e.g. Detail-oriented accounts professional with 3 years of experience in GST filing and Tally ERP. Looking for a role where I can grow in financial reporting."></textarea>
+          <h2 data-t="hObjective"></h2>
+          <p class="sub" data-t="subObjective"></p>
+          <textarea id="fSummary" data-tp="pSummary"></textarea>
         </div>
       </div>
 
       <!-- STEP 2 -->
       <div class="rb-stepbox" data-step="2">
         <div class="rb-card">
-          <h2>💼 Work experience &amp; internships</h2>
-          <p class="sub">Company, school ya college ka naam list se chuniye, ya khud type kijiye. Fresher ho to internship ya training bhi daalein.</p>
+          <h2 data-t="hExp"></h2>
+          <p class="sub" data-t="subExp"></p>
           <div id="expList"></div>
-          <button class="rb-btn small rb-add" data-add="exp" type="button">＋ Add experience</button>
+          <button class="rb-btn small rb-add" data-add="exp" type="button" data-t="addExp"></button>
         </div>
         <div class="rb-card">
-          <h2>🛠️ Projects</h2>
-          <p class="sub">College, online ya personal project. Results ke saath likhein.</p>
+          <h2 data-t="hProj"></h2>
+          <p class="sub" data-t="subProj"></p>
           <div id="projList"></div>
-          <button class="rb-btn small rb-add" data-add="proj" type="button">＋ Add project</button>
+          <button class="rb-btn small rb-add" data-add="proj" type="button" data-t="addProj"></button>
         </div>
       </div>
 
       <!-- STEP 3 -->
       <div class="rb-stepbox" data-step="3">
         <div class="rb-card">
-          <h2>🎓 Education</h2>
-          <p class="sub">School se lekar post-graduation tak. School ka naam bhi list se chuniye ya type kijiye.</p>
+          <h2 data-t="hEdu"></h2>
+          <p class="sub" data-t="subEdu"></p>
           <div id="eduList"></div>
-          <button class="rb-btn small rb-add" data-add="edu" type="button">＋ Add education</button>
+          <button class="rb-btn small rb-add" data-add="edu" type="button" data-t="addEdu"></button>
         </div>
         <div class="rb-card">
-          <h2>📜 Certifications &amp; training</h2>
-          <p class="sub">Online courses, govt skill programmes, computer certificates.</p>
+          <h2 data-t="hCert"></h2>
+          <p class="sub" data-t="subCert"></p>
           <div id="certList"></div>
-          <button class="rb-btn small rb-add" data-add="cert" type="button">＋ Add certificate</button>
+          <button class="rb-btn small rb-add" data-add="cert" type="button" data-t="addCert"></button>
         </div>
       </div>
 
       <!-- STEP 4 -->
       <div class="rb-stepbox" data-step="4">
         <div class="rb-card">
-          <h2>⚡ Skills</h2>
-          <p class="sub">List se chunein ya type karke <b>Enter</b> dabayein. Har skill ek chip ban jayega.</p>
-          <input id="skillInput" list="dlSkills" placeholder="e.g. MS Excel, Tally Prime, Typing 35 WPM">
+          <h2 data-t="hSkills"></h2>
+          <p class="sub" data-t="subSkills"></p>
+          <input id="skillInput" list="dlSkills" data-tp="pSkills">
           <div class="rb-chips" id="skillChips"></div>
         </div>
         <div class="rb-card">
-          <h2>🏆 Achievements &amp; activities</h2>
-          <p class="sub">Awards, ranking, volunteer, sports, NCC/NSS etc. Har line par ek entry.</p>
-          <label for="fAch">Achievements / awards (one per line)</label><textarea id="fAch" placeholder="e.g. State level quiz winner 2024"></textarea>
-          <label for="fVol">Volunteer, sports or co-curricular (one per line)</label><textarea id="fVol"></textarea>
+          <h2 data-t="hAch"></h2>
+          <p class="sub" data-t="subAch"></p>
+          <label for="fAch" data-t="lAch"></label><textarea id="fAch" data-tp="pAch"></textarea>
+          <label for="fVol" data-t="lVol"></label><textarea id="fVol"></textarea>
         </div>
         <div class="rb-card">
-          <h2>🗣️ Languages &amp; interests</h2>
-          <p class="sub">Level chunein: Basic, Conversant, Fluent ya Native.</p>
+          <h2 data-t="hLang"></h2>
+          <p class="sub" data-t="subLang"></p>
           <div id="langList"></div>
-          <button class="rb-btn small rb-add" data-add="lang" type="button">＋ Add language</button>
-          <label for="fInt">Interests / hobbies (comma separated)</label><input id="fInt" placeholder="Reading, Cricket, Cooking">
+          <button class="rb-btn small rb-add" data-add="lang" type="button" data-t="addLang"></button>
+          <label for="fInt" data-t="lInt"></label><input id="fInt" data-tp="pInt">
         </div>
         <div class="rb-card">
-          <h2>🤝 References</h2>
-          <label class="rb-chk"><input type="checkbox" id="fRefAvail" checked> <span>Available on request (reference details na dikhayein)</span></label>
+          <h2 data-t="hRef"></h2>
+          <label class="rb-chk"><input type="checkbox" id="fRefAvail" checked> <span data-t="lRefAvail"></span></label>
           <div id="refList"></div>
-          <button class="rb-btn small rb-add" data-add="ref" type="button">＋ Add reference</button>
+          <button class="rb-btn small rb-add" data-add="ref" type="button" data-t="addRef"></button>
         </div>
         <div class="rb-card">
-          <h2>✍️ Declaration</h2>
-          <label class="rb-chk"><input type="checkbox" id="fDecl" checked> <span>Standard declaration dikhayein ("I hereby declare that the information given above is true to the best of my knowledge and belief.")</span></label>
+          <h2 data-t="hDecl"></h2>
+          <label class="rb-chk"><input type="checkbox" id="fDecl" checked> <span data-t="lDecl"></span></label>
           <div class="rb-row">
-            <div><label for="fPlace">Place</label><input id="fPlace"></div>
-            <div><label for="fDate">Date</label><input id="fDate" placeholder="DD-MM-YYYY"></div>
+            <div><label for="fPlace" data-t="lPlace"></label><input id="fPlace"></div>
+            <div><label for="fDate" data-t="lDate"></label><input id="fDate" data-tp="pDate"></div>
           </div>
         </div>
       </div>
@@ -244,35 +350,43 @@
       <!-- STEP 5 -->
       <div class="rb-stepbox" data-step="5">
         <div class="rb-card">
-          <h2>✅ Review &amp; download</h2>
-          <p class="sub">Right side mein preview dekhein. Template badal kar dekh sakte hain. Jab sab sahi ho, PDF download karein.</p>
+          <h2 data-t="hReview"></h2>
+          <p class="sub" data-t="subReview"></p>
           <div class="rb-nav" style="justify-content:flex-start">
-            <button class="rb-btn primary" id="rbPdf2" type="button">⬇ Download final PDF</button>
-            <button class="rb-btn" id="rbClear" type="button">Clear form</button>
+            <button class="rb-btn primary" id="rbPdf2" type="button" data-t="bPdfFinal"></button>
+            <button class="rb-btn" id="rbClear" type="button" data-t="bClear"></button>
           </div>
-          <p class="rb-note" style="margin-top:12px">PDF ke liye print dialog mein "Save as PDF" chunein. Form data kisi server par nahi jaata; page band karne par data chala jaata hai.</p>
+          <p class="rb-note" style="margin-top:12px" data-t="notePdf"></p>
         </div>
       </div>
 
       <div class="rb-nav" id="rbNav">
-        <button class="rb-btn" id="rbPrev" type="button">← Back</button>
-        <button class="rb-btn primary" id="rbNext" type="button">Next →</button>
+        <button class="rb-btn" id="rbPrev" type="button" data-t="bBack"></button>
+        <button class="rb-btn primary" id="rbNext" type="button"></button>
       </div>
     </section>
 
     <!-- ============ PREVIEW ============ -->
     <section class="rb-preview-col">
-      <div class="rb-tabs">
-        <button class="rb-tab on" data-tpl="ats" type="button">ATS</button>
-        <button class="rb-tab" data-tpl="pro" type="button">Professional</button>
-        <button class="rb-tab" data-tpl="intl" type="button">International</button>
-        <select id="rbSize" class="rb-tab" aria-label="Font size" style="padding:6px 10px"><option value="s">Font: Small</option><option value="m" selected>Font: Medium</option><option value="l">Font: Large</option></select>
-        <button class="rb-btn small primary" id="rbPdf" type="button" style="margin-left:auto">Download PDF</button>
-        <button class="rb-btn small" id="rbWord" type="button">Download Word (.doc)</button>
+      <div class="rb-toolbar">
+        <div class="rb-seg" id="rbSeg" role="tablist"><span class="rb-seg-ind"></span>
+          <button class="on" data-tpl="ats" type="button">ATS</button>
+          <button data-tpl="pro" type="button" data-t="tplPro"></button>
+          <button data-tpl="intl" type="button" data-t="tplIntl"></button>
+        </div>
+        <div class="rb-tools">
+          <select id="rbSize" class="rb-size" data-ta="aFont"><option value="s" data-t="fontS"></option><option value="m" selected data-t="fontM"></option><option value="l" data-t="fontL"></option></select>
+          <div class="rb-dl">
+            <button class="rb-btn small primary" id="rbPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span data-t="bPdf"></span></button>
+            <button class="rb-btn small rb-word" id="rbWord" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span data-t="bWord"></span></button>
+          </div>
+        </div>
       </div>
-      <div class="rb-score"><span>Profile score</span><div class="bar"><i id="rbScoreBar" style="width:0"></i></div><b id="rbScore">0%</b></div>
-      <div class="rb-tips" id="rbTips"></div>
-      <div class="rb-preview rb-tpl-ats" id="rbPrint"></div>
+      <div class="rb-insight">
+        <div class="rb-meter"><div class="rb-ring" id="rbRing"><b id="rbScore">0%</b></div><div><span class="lbl" data-t="score"></span><strong id="rbScoreLbl"></strong></div></div>
+        <details class="rb-tips" id="rbTipsBox"><summary><em id="rbTipsN">0</em><span class="tx" id="rbTipsTop"></span></summary><ul id="rbTips"></ul></details>
+      </div>
+      <div class="rb-stage"><div class="rb-preview rb-tpl-ats" id="rbPrint"></div></div>
     </section>
   </div>
 </main>
@@ -302,7 +416,89 @@
   'use strict';
   var D = window.RN_RESUME_DATA || {};
   var tpl = 'ats', step = 1, TOTAL = 5;
-  var STEP_NAMES = [['Personal', 'Details & objective'], ['Experience', 'Work & projects'], ['Education', 'School to PG'], ['Skills', 'Skills & extras'], ['Review', 'Preview & PDF']];
+
+  // ----- All builder text (English only: resumes are written in English) -----
+  var TX = {
+    en: {
+      steps: [['Personal', 'Details & objective'], ['Experience', 'Work & projects'], ['Education', 'School to PG'], ['Skills', 'Skills & extras'], ['Review', 'Preview & PDF']],
+      hPersonal: '👤 Personal details', subPersonal: 'This is the first thing a recruiter reads. Name and email are required.',
+      lName: 'Full name *', pName: 'e.g. Rahul Kumar Sharma', lTitle: 'Professional title', pTitle: 'e.g. Accounts Executive, Software Developer',
+      lPhoto: 'Profile photo', photoHint: 'Optional. Shown only in the Professional template. JPG or PNG, up to 5 MB.', bPhotoUp: 'Upload photo',
+      bPhotoRemove: 'Remove photo', photoPrivacy: 'Your photo stays on your device and is never uploaded to any server.',
+      lEmail: 'Email *', lPhone: 'Mobile *', lAlt: 'Alternate phone', lState: 'State / UT', pState: 'Select or type',
+      lDistrict: 'District', pDistrict: 'Select a state first, or type', lCity: 'City / town', pCity: 'Type your city or town',
+      lPin: 'PIN code <span class="rb-hint">(6 digits; city, district and state are filled in automatically)</span>', pPin: 'e.g. 110001',
+      lLinkedin: 'LinkedIn URL', lWeb: 'Portfolio / GitHub URL',
+      lDob: 'Date of birth <span class="rb-hint">(optional; Professional template)</span>', pDate: 'DD-MM-YYYY',
+      lNat: 'Nationality <span class="rb-hint">(optional; Professional template)</span>', pNat: 'Indian',
+      hObjective: '🎯 Career objective', subObjective: 'Two to four lines: who you are, your experience or education, and the role you want.',
+      pSummary: 'e.g. Detail-oriented accounts professional with 3 years of experience in GST filing and Tally ERP. Looking for a role where I can grow in financial reporting.',
+      hExp: '💼 Work experience &amp; internships', subExp: 'Pick a company, school or college from the list, or type your own. Freshers can add internships or training.',
+      addExp: '＋ Add experience', hProj: '🛠️ Projects', subProj: 'College, online or personal projects. Describe the result.', addProj: '＋ Add project',
+      hEdu: '🎓 Education', subEdu: 'From school to post-graduation. Pick your school from the list or type its name.', addEdu: '＋ Add education',
+      hCert: '📜 Certifications &amp; training', subCert: 'Online courses, government skill programmes and computer certificates.', addCert: '＋ Add certificate',
+      hSkills: '⚡ Skills', subSkills: 'Pick from the list or type and press <b>Enter</b>. Each skill becomes a chip.', pSkills: 'e.g. MS Excel, Tally Prime, Typing 35 WPM',
+      hAch: '🏆 Achievements &amp; activities', subAch: 'Awards, rankings, volunteering, sports, NCC/NSS and similar. One entry per line.',
+      lAch: 'Achievements / awards (one per line)', pAch: 'e.g. State-level quiz winner 2024', lVol: 'Volunteer, sports or co-curricular (one per line)',
+      hLang: '🗣️ Languages &amp; interests', subLang: 'Choose a level: Basic, Conversational, Fluent or Native.', addLang: '＋ Add language',
+      lInt: 'Interests / hobbies (comma separated)', pInt: 'Reading, Cricket, Cooking',
+      hRef: '🤝 References', lRefAvail: 'Show “Available on request” (hide reference details)', addRef: '＋ Add reference',
+      hDecl: '✍️ Declaration', lDecl: 'Include the standard declaration', lPlace: 'Place', lDate: 'Date',
+      hReview: '✅ Review &amp; download', subReview: 'Check the preview on the right and try other templates. When everything looks right, download the PDF.',
+      bPdfFinal: '⬇ Download final PDF', bClear: 'Clear form',
+      notePdf: 'In the print dialog, choose “Save as PDF”. Your data is never sent to a server and is cleared when you close the page.',
+      bBack: '← Back', bNext: 'Next →', bReview: 'Review →', tplPro: 'Professional', tplIntl: 'International', aFont: 'Font size',
+      fontS: 'Font: Small', fontM: 'Font: Medium', fontL: 'Font: Large', bPdf: 'PDF', bWord: 'Word', score: 'Profile strength', lvl: ['Just started', 'Getting there', 'Strong', 'Excellent'], tipsN: 'suggestions', tipsOk: 'Ready to download',
+      remove: 'Remove', removeSkill: 'Remove skill', choose: 'Choose…', current: 'I currently work here',
+      eExp: 'Experience', eProj: 'Project', eEdu: 'Education', eCert: 'Certificate', eLang: 'Language', eRef: 'Reference',
+      f: { title: 'Job title *', company: 'Company / organisation *', location: 'Location (city, state)', type: 'Employment type', start: 'Start (e.g. Jan 2022)', end: 'End (leave empty if current)',
+        resp: 'Responsibilities (one per line)', ach: 'Achievements with numbers (one per line, e.g. “Cut errors by 20%”)',
+        pname: 'Project name *', role: 'Your role', tech: 'Tools / tech stack', link: 'Link (GitHub / demo)', desc: 'What you built and the result (one per line)',
+        level: 'Level', degree: 'Degree / class / course *', field: 'Stream / field of study', inst: 'School / college / university *', board: 'Board / university (for school)',
+        loc: 'Location (city, state)', syear: 'Start year', eyear: 'End / passing year', grade: 'Grade (CGPA / percentage / division)', extra: 'Projects, honours or coursework (optional)',
+        cname: 'Certificate name *', issuer: 'Issuing organisation', year: 'Year', cid: 'Credential ID / link',
+        lname: 'Language', llevel: 'Level', rname: 'Name', desig: 'Designation', org: 'Organisation', contact: 'Phone / email' },
+      eduLevels: { school: 'School (10th / 12th)', diploma: 'ITI / Diploma', grad: 'Graduation', pg: 'Post-graduation', other: 'Doctorate / Other' },
+      langLevels: { basic: 'Basic', conv: 'Conversational', fluent: 'Fluent', native: 'Native' },
+      jobTypes: ['Full-time', 'Part-time', 'Internship', 'Contract', 'Freelance', 'Apprenticeship'],
+      photoType: 'Please choose an image file (JPG or PNG).', photoBig: 'The file is larger than 5 MB. Please choose a smaller file.',
+      photoOk: 'Photo added. It appears in the Professional template.', photoBad: 'This image could not be opened. Please choose another file.', photoGone: 'Photo removed.',
+      noSug: function (v) { return 'No suggestion found. You can keep “' + v + '” as typed.'; },
+      pinLen: 'The PIN code must have 6 digits.', pinWait: 'Checking PIN code…', pinNone: 'No details found for this PIN code. Please fill in the city and district yourself.',
+      pinOk: 'Filled in from the PIN code. You can change it if needed.', pinErr: 'The PIN code service is unavailable right now. Please fill in the details yourself.',
+      tips: { name: 'Add your full name.', title: 'Add a professional title that matches the job.', email: 'Add a valid email address.',
+        phone: 'Check your mobile number (10 digits, or with +91).', place: 'Add both your city and state.', linkedin: 'Add your LinkedIn URL — most recruiters check it.',
+        summary: 'Write a career objective: your role and strengths in 2–4 lines.', skills: 'Add at least 6 skills (these are the keywords ATS software looks for).',
+        work: 'Add experience, an internship or projects.', expHead: 'Experience #', expTitle: 'add the job title and company.', expStart: 'add the start date.',
+        expPoints: 'write at least 2 points.', verb: function (p) { return '“' + p + '…” — start with an action verb (e.g. Managed, Developed).'; },
+        nums: 'add numbers (e.g. “200 entries per day”, “35 WPM”).', projName: function (i) { return 'Project #' + i + ': add a name.'; },
+        edu: 'Add at least one education entry.', eduHead: 'Education #', eduInst: 'add the degree and institution.', eduGrade: 'add your grade (CGPA or percentage).',
+        refs: 'Fill in references or keep “Available on request”.', spell: function (w, r) { return 'Spelling: change “' + w + '” to “' + r + '”.'; },
+        spaces: 'Remove extra spaces (a double space was found).', caps: 'Start each part of your name with a capital letter.',
+        punct: 'Keep punctuation consistent in bullet points (a full stop on all of them or on none).',
+        emoji: 'Remove emoji and special symbols (★ ✔ ■) for ATS; parsers misread them.', intl: 'International CVs do not include date of birth or nationality, so this template hides them.',
+        ok: 'Everything looks good. Download the PDF and read it through once.' },
+      sugHead: 'Suggestions', confirmClear: 'Clear all form data?',
+      cv: { yourName: 'Your Name', personal: 'Personal details', dob: 'Date of birth', nat: 'Nationality', objective: 'Career objective', skills: 'Core skills',
+        work: 'Work experience', proj: 'Projects', edu: 'Education', cert: 'Certifications &amp; training', ach: 'Achievements &amp; awards', vol: 'Co-curricular &amp; volunteer',
+        lang: 'Languages', int: 'Interests', refs: 'References', onReq: 'Available on request.', decl: 'Declaration',
+        declText: 'I hereby declare that the information given above is true to the best of my knowledge and belief.',
+        place: 'Place', date: 'Date', present: 'Present', tools: 'Tools', inField: ' in ' }
+    }
+  };
+  var LG = function () { return 'en'; }; // resumes are written in English only
+  var T = function (k) { return TX[LG()][k]; };
+  function iconize() {
+    document.querySelectorAll('.rb-card h2').forEach(function (h) {
+      var m = h.innerHTML.match(/^(\S+)\s+/);
+      if (m && !/[A-Za-z<]/.test(m[1])) h.innerHTML = '<span class="ico">' + m[1] + '</span><span>' + h.innerHTML.slice(m[0].length) + '</span>';
+    });
+  }
+  function applyStatic() {
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = T(el.getAttribute('data-t')); });
+    document.querySelectorAll('[data-tp]').forEach(function (el) { el.placeholder = T(el.getAttribute('data-tp')); });
+    document.querySelectorAll('[data-ta]').forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-ta'))); });
+  }
   var skills = [];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -323,62 +519,69 @@
   fillDatalist('dlLangs', D.languages);
   fillDatalist('dlIssuers', D.issuers);
   fillDatalist('dlStates', ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry']);
-  fillDatalist('dlJobType', ['Full-time', 'Part-time', 'Internship', 'Contract', 'Freelance', 'Apprenticeship']);
+  fillDatalist('dlJobType', T('jobTypes'));
 
   // Repeatable entries. type: text | area | select | list (datalist id in 4th item)
   var LISTS = {
-    exp: { id: 'expList', title: 'Experience', fields: [
-      ['title', 'Job title *', 'text', 'dlDesig'], ['company', 'Company / organisation *', 'text', 'dlCompanies'],
-      ['location', 'Location (city, state)', 'text', 'dlStates'], ['type', 'Type', 'text', 'dlJobType'],
-      ['start', 'Start (e.g. Jan 2022)', 'text'], ['end', 'End (empty if current)', 'text'],
-      ['resp', 'Responsibilities (one per line)', 'area'],
-      ['ach', 'Achievements with numbers (one per line, e.g. "Cut errors by 20%")', 'area']],
+    exp: { id: 'expList', title: 'eExp', fields: [
+      ['title', 'title', 'text', 'dlDesig'], ['company', 'company', 'text', 'dlCompanies'],
+      ['location', 'location', 'text', 'dlStates'], ['type', 'type', 'text', 'dlJobType'],
+      ['start', 'start', 'text'], ['end', 'end', 'text'],
+      ['resp', 'resp', 'area'], ['ach', 'ach', 'area']],
       cur: true },
-    proj: { id: 'projList', title: 'Project', fields: [
-      ['name', 'Project name *', 'text'], ['role', 'Your role', 'text'], ['tech', 'Tools / tech stack', 'text', 'dlSkills'],
-      ['link', 'Link (GitHub / demo)', 'text'], ['desc', 'What you built and the result (one per line)', 'area']] },
-    edu: { id: 'eduList', title: 'Education', fields: [
-      ['level', 'Level', 'select', ['School (10th / 12th)', 'ITI / Diploma', 'Graduation', 'Post-graduation', 'Doctorate / Other']],
-      ['degree', 'Degree / class / course *', 'text', 'dlDegrees'], ['field', 'Stream / field of study', 'text', 'dlFields'],
-      ['inst', 'School / college / university *', 'text', 'dlColleges'], ['board', 'Board / university (if school)', 'text', 'dlBoards'],
-      ['loc', 'Location (city, state)', 'text', 'dlStates'], ['start', 'Start year', 'text'], ['end', 'End / passing year', 'text'],
-      ['grade', 'Grade (CGPA / percentage / division)', 'text'], ['extra', 'Projects, honours or coursework (optional)', 'area']] },
-    cert: { id: 'certList', title: 'Certificate', fields: [
-      ['name', 'Certificate name *', 'text'], ['issuer', 'Issuing organisation', 'text', 'dlIssuers'], ['year', 'Year', 'text'], ['id', 'Credential ID / link', 'text']] },
-    lang: { id: 'langList', title: 'Language', fields: [
-      ['name', 'Language', 'text', 'dlLangs'],
-      ['level', 'Level', 'select', ['Basic', 'Conversant', 'Fluent', 'Native']]] },
-    ref: { id: 'refList', title: 'Reference', fields: [
-      ['name', 'Name', 'text'], ['desig', 'Designation', 'text', 'dlDesig'], ['org', 'Organisation', 'text', 'dlCompanies'], ['contact', 'Phone / email', 'text']] }
+    proj: { id: 'projList', title: 'eProj', fields: [
+      ['name', 'pname', 'text'], ['role', 'role', 'text'], ['tech', 'tech', 'text', 'dlSkills'],
+      ['link', 'link', 'text'], ['desc', 'desc', 'area']] },
+    edu: { id: 'eduList', title: 'eEdu', fields: [
+      ['level', 'level', 'select', 'eduLevels'],
+      ['degree', 'degree', 'text', 'dlDegrees'], ['field', 'field', 'text', 'dlFields'],
+      ['inst', 'inst', 'text', 'dlColleges'], ['board', 'board', 'text', 'dlBoards'],
+      ['loc', 'loc', 'text', 'dlStates'], ['start', 'syear', 'text'], ['end', 'eyear', 'text'],
+      ['grade', 'grade', 'text'], ['extra', 'extra', 'area']] },
+    cert: { id: 'certList', title: 'eCert', fields: [
+      ['name', 'cname', 'text'], ['issuer', 'issuer', 'text', 'dlIssuers'], ['year', 'year', 'text'], ['id', 'cid', 'text']] },
+    lang: { id: 'langList', title: 'eLang', fields: [
+      ['name', 'lname', 'text', 'dlLangs'],
+      ['level', 'llevel', 'select', 'langLevels']] },
+    ref: { id: 'refList', title: 'eRef', fields: [
+      ['name', 'rname', 'text'], ['desig', 'desig', 'text', 'dlDesig'], ['org', 'org', 'text', 'dlCompanies'], ['contact', 'contact', 'text']] }
   };
+  // Purane saved English option values ko naye keys se milana
+  var OLD_OPT = { 'School (10th / 12th)': 'school', 'ITI / Diploma': 'diploma', 'Graduation': 'grad', 'Post-graduation': 'pg', 'Doctorate / Other': 'other',
+    'Basic': 'basic', 'Conversant': 'conv', 'Fluent': 'fluent', 'Native': 'native' };
 
   function inputHtml(f) {
-    var k = f[0], label = f[1], type = f[2], extra = f[3];
-    if (type === 'area') return '<div class="rb-full"><label>' + esc(label) + '</label><textarea data-k="' + k + '"></textarea></div>';
-    if (type === 'select') return '<div><label>' + esc(label) + '</label><select data-k="' + k + '"><option value="">Choose…</option>' +
-      extra.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+    var k = f[0], label = '<label data-tf="' + f[1] + '">' + esc(T('f')[f[1]]) + '</label>', type = f[2], extra = f[3];
+    if (type === 'area') return '<div class="rb-full">' + label + '<textarea data-k="' + k + '"></textarea></div>';
+    if (type === 'select') return '<div>' + label + '<select data-k="' + k + '" data-opts="' + extra + '">' + optionsHtml(extra, '') + '</select></div>';
     var list = typeof extra === 'string' ? ' list="' + extra + '"' : '';
-    return '<div><label>' + esc(label) + '</label><input data-k="' + k + '"' + list + '></div>';
+    return '<div>' + label + '<input data-k="' + k + '"' + list + '></div>';
+  }
+  function optionsHtml(group, selected) {
+    var o = T(group);
+    return '<option value="">' + esc(T('choose')) + '</option>' + Object.keys(o).map(function (key) {
+      return '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + esc(o[key]) + '</option>';
+    }).join('');
   }
 
   function addEntry(kind, data) {
     var def = LISTS[kind];
     var box = document.createElement('div');
     box.className = 'rb-entry';
-    var html = '<div class="rb-entry-head"><span>' + def.title + ' #' + ($(def.id).children.length + 1) + '</span>' +
-      '<button class="rb-btn ghost small" type="button" data-rm>Remove</button></div><div class="rb-row">';
+    var html = '<div class="rb-entry-head"><span>' + T(def.title) + ' #' + ($(def.id).children.length + 1) + '</span>' +
+      '<button class="rb-btn ghost small" type="button" data-rm>' + esc(T('remove')) + '</button></div><div class="rb-row">';
     var open = false;
     def.fields.forEach(function (f) {
       if (f[2] === 'area') { if (open) html += '</div>'; html += inputHtml(f); html += '<div class="rb-row">'; open = true; return; }
       html += inputHtml(f);
     });
     html += '</div>';
-    if (def.cur) html += '<label class="rb-chk"><input type="checkbox" data-k="current"> <span>Main abhi yahan kaam kar raha/rahi hoon</span></label>';
+    if (def.cur) html += '<label class="rb-chk"><input type="checkbox" data-k="current"> <span data-tc>' + esc(T('current')) + '</span></label>';
     box.innerHTML = html;
     if (data) Object.keys(data).forEach(function (k) {
       var el = box.querySelector('[data-k="' + k + '"]');
       if (!el) return;
-      if (el.type === 'checkbox') el.checked = !!data[k]; else el.value = data[k];
+      if (el.type === 'checkbox') el.checked = !!data[k]; else el.value = el.tagName === 'SELECT' ? (OLD_OPT[data[k]] || data[k]) : data[k];
     });
     box.querySelector('[data-rm]').addEventListener('click', function () { box.remove(); renumber(kind); render(); });
     $(def.id).appendChild(box);
@@ -389,7 +592,7 @@
   function renumber(kind) {
     var def = LISTS[kind];
     Array.prototype.forEach.call($(def.id).children, function (box, i) {
-      box.querySelector('.rb-entry-head span').textContent = def.title + ' #' + (i + 1);
+      box.querySelector('.rb-entry-head span').textContent = T(def.title) + ' #' + (i + 1);
     });
   }
   function readList(kind) {
@@ -415,8 +618,8 @@
   $('fPhoto').addEventListener('change', function () {
     var f = this.files && this.files[0];
     if (!f) return;
-    if (!/^image\//.test(f.type)) { $('photoMsg').textContent = 'Sirf image file chunein (JPG/PNG).'; return; }
-    if (f.size > 5 * 1024 * 1024) { $('photoMsg').textContent = 'File 5 MB se badi hai. Chhoti file chunein.'; return; }
+    if (!/^image\//.test(f.type)) { $('photoMsg').textContent = T('photoType'); return; }
+    if (f.size > 5 * 1024 * 1024) { $('photoMsg').textContent = T('photoBig'); return; }
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
@@ -426,15 +629,15 @@
         c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         setPhoto(c.toDataURL('image/jpeg', 0.88));
-        $('photoMsg').textContent = 'Photo lag gayi. Professional template mein dikhegi.';
+        $('photoMsg').textContent = T('photoOk');
       };
-      img.onerror = function () { $('photoMsg').textContent = 'Ye image nahi khul rahi. Dusri file chunein.'; };
+      img.onerror = function () { $('photoMsg').textContent = T('photoBad'); };
       img.src = reader.result;
     };
     reader.readAsDataURL(f);
   });
   $('photoRemove').addEventListener('click', function () {
-    $('fPhoto').value = ''; $('photoMsg').textContent = 'Photo hata di gayi.'; setPhoto('');
+    $('fPhoto').value = ''; $('photoMsg').textContent = T('photoGone'); setPhoto('');
   });
 
   // ----- Smart suggestions: short forms, initials, typos -----
@@ -485,20 +688,22 @@
     box.className = 'rb-sug';
     box.hidden = true;
     wrap.appendChild(box);
-    var active = -1, items = [];
+    var active = -1, items = [], picking = false;
+    function hide() { box.hidden = true; items = []; active = -1; }
     function show() {
+      if (picking) return;
       var q = inp.value.trim().toLowerCase();
-      var list = optionsOf(inp.dataset.dl).map(function (name) { return { name: name, s: scoreFor(q, name) }; })
+      var all = optionsOf(inp.dataset.dl);
+      // Jo likha hai wo list ke kisi naam se poora mel khata hai = chun liya gaya; box band
+      if (q && all.some(function (name) { return name.toLowerCase() === q; })) return hide();
+      var list = all.map(function (name) { return { name: name, s: scoreFor(q, name) }; })
         .filter(function (x) { return x.s < 99; })
         .sort(function (a, b) { return a.s - b.s || a.name.length - b.name.length; })
         .slice(0, 8);
       items = list.map(function (x) { return x.name; });
       active = -1;
-      if (!items.length) {
-        box.innerHTML = q ? '<div class="rb-sug-empty">Suggestion nahi mila. "' + esc(inp.value.trim()) + '" hi type karke rakh sakte hain.</div>' : '';
-        box.hidden = !q;
-        return;
-      }
+      // Koi sujhav nahi (apna naya naam likh rahe hain) = box mat dikhao; jo likha wahi rahega
+      if (!items.length) return hide();
       box.innerHTML = list.map(function (x, i) {
         var full = (ALIASES[x.name] || []).filter(function (a) { return a.length > 6; });
         return '<div data-i="' + i + '">' + esc(x.name) + (full.length ? '<small>' + esc(full.join(' · ')) + '</small>' : '') + '</div>';
@@ -507,8 +712,11 @@
     }
     function pick(name) {
       inp.value = name;
-      box.hidden = true;
+      hide();
+      // Preview update ke liye 'input' bhejte hain, par box dobara na khule
+      picking = true;
       inp.dispatchEvent(new Event('input', { bubbles: true }));
+      picking = false;
     }
     inp.addEventListener('input', show);
     inp.addEventListener('focus', show);
@@ -520,10 +728,10 @@
         e.preventDefault();
         active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
         Array.prototype.forEach.call(els, function (el, i) { el.classList.toggle('on', i === active); });
-      } else if (e.key === 'Enter' && active >= 0) {
-        e.preventDefault(); pick(items[active]);
-      } else if (e.key === 'Escape') {
-        box.hidden = true;
+      } else if (e.key === 'Enter') {
+        if (active >= 0) { e.preventDefault(); pick(items[active]); } else hide();
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
+        hide();
       }
     });
     box.addEventListener('mousedown', function (e) {
@@ -557,31 +765,31 @@
     var pin = this.value.replace(/\D/g, '').slice(0, 6);
     this.value = pin;
     clearTimeout(pinTimer);
-    if (pin.length < 6) { $('pinMsg').textContent = pin ? 'PIN 6 digits ka hona chahiye.' : ''; return; }
+    if (pin.length < 6) { $('pinMsg').textContent = pin ? T('pinLen') : ''; return; }
     if (pin === lastPin) return;
     pinTimer = setTimeout(function () { lookupPin(pin); }, 350);
   });
   function lookupPin(pin) {
-    $('pinMsg').textContent = 'PIN check ho raha hai...';
+    $('pinMsg').textContent = T('pinWait');
     fetch('https://api.postalpincode.in/pincode/' + pin)
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var po = j && j[0] && j[0].Status === 'Success' && j[0].PostOffice && j[0].PostOffice[0];
-        if (!po) { $('pinMsg').textContent = 'Is PIN ki jaankari nahi mili. City/district haath se bharein.'; return; }
+        if (!po) { $('pinMsg').textContent = T('pinNone'); return; }
         lastPin = pin;
         if (!$('fCity').value) $('fCity').value = po.Block && po.Block !== 'NA' ? po.Block : po.Name;
         if (!$('fDistrict').value) $('fDistrict').value = po.District;
         if (!$('fState').value) $('fState').value = po.State;
         updateDistricts(); render();
-        $('pinMsg').textContent = 'PIN se bhar diya gaya. Zaroorat ho to badal sakte hain.';
+        $('pinMsg').textContent = T('pinOk');
       })
-      .catch(function () { $('pinMsg').textContent = 'PIN service abhi uplabdh nahi. Haath se bharein.'; });
+      .catch(function () { $('pinMsg').textContent = T('pinErr'); });
   }
 
   // ----- Skill chips -----
   function renderChips() {
     $('skillChips').innerHTML = skills.map(function (s, i) {
-      return '<span class="rb-chip">' + esc(s) + '<button type="button" data-i="' + i + '" aria-label="Remove">×</button></span>';
+      return '<span class="rb-chip">' + esc(s) + '<button type="button" data-i="' + i + '" aria-label="' + esc(T('removeSkill')) + '">×</button></span>';
     }).join('');
   }
   $('skillInput').addEventListener('keydown', function (e) {
@@ -611,34 +819,34 @@
 
   // ----- Rule-based checks + score (no AI, no network) -----
   function check(d) {
-    var t = [], pts = 0, max = 0;
+    var t = [], pts = 0, max = 0, M = T('tips');
     function rule(ok, weight, msg) { max += weight; if (ok) pts += weight; else t.push(msg); }
-    rule(!!d.name, 8, 'Full name likhein.');
-    rule(!!d.title, 6, 'Professional title add karein jo job se match kare.');
-    rule(!!d.email && /^\S+@\S+\.\S+$/.test(d.email), 8, 'Valid email likhein.');
-    rule(/^\+?\d[\d\s-]{8,}$/.test(d.phone), 8, 'Mobile number check karein (10 digits, ya +91 ke saath).');
-    rule(!!(d.city && d.state), 4, 'City aur state dono likhein.');
-    rule(!!d.linkedin, 4, 'LinkedIn URL add karein (zyada recruiters check karte hain).');
-    rule(!!d.summary, 6, 'Career objective likhein: 2–4 lines mein role aur strengths.');
-    rule(d.skills.length >= 6, 10, 'Kam se kam 6 skills add karein (ATS keywords ke liye).');
-    rule(d.exp.length > 0 || d.proj.length > 0, 10, 'Experience, internship ya projects add karein.');
+    rule(!!d.name, 8, M.name);
+    rule(!!d.title, 6, M.title);
+    rule(!!d.email && /^\S+@\S+\.\S+$/.test(d.email), 8, M.email);
+    rule(/^\+?\d[\d\s-]{8,}$/.test(d.phone), 8, M.phone);
+    rule(!!(d.city && d.state), 4, M.place);
+    rule(!!d.linkedin, 4, M.linkedin);
+    rule(!!d.summary, 6, M.summary);
+    rule(d.skills.length >= 6, 10, M.skills);
+    rule(d.exp.length > 0 || d.proj.length > 0, 10, M.work);
     d.exp.forEach(function (e, i) {
-      var n = 'Experience #' + (i + 1) + ': ';
-      rule(!!(e.title && e.company), 0, n + 'job title aur company likhein.');
-      rule(!!e.start, 0, n + 'start date likhein.');
+      var n = M.expHead + (i + 1) + ': ';
+      rule(!!(e.title && e.company), 0, n + M.expTitle);
+      rule(!!e.start, 0, n + M.expStart);
       var all = lines(e.resp).concat(lines(e.ach));
-      rule(all.length >= 2, 0, n + 'kam se kam 2 points likhein.');
-      all.forEach(function (p) { if (!ACTION.test(p)) t.push('"' + p.slice(0, 40) + '…" — action verb se shuru karein (jaise Managed, Developed).'); });
-      rule(/\d/.test(all.join(' ')), 6, n + 'numbers jodein (jaise "200 entries per day", "35 WPM").');
+      rule(all.length >= 2, 0, n + M.expPoints);
+      all.forEach(function (p) { if (!ACTION.test(p)) t.push(M.verb(p.slice(0, 40))); });
+      rule(/\d/.test(all.join(' ')), 6, n + M.nums);
     });
-    d.proj.forEach(function (p, i) { if (!p.name) t.push('Project #' + (i + 1) + ': naam likhein.'); });
-    rule(d.edu.length > 0, 10, 'Kam se kam ek education entry add karein.');
+    d.proj.forEach(function (p, i) { if (!p.name) t.push(M.projName(i + 1)); });
+    rule(d.edu.length > 0, 10, M.edu);
     d.edu.forEach(function (e, i) {
-      var n = 'Education #' + (i + 1) + ': ';
-      rule(!!(e.degree && e.inst), 0, n + 'degree aur institution likhein.');
-      rule(!!e.grade, 0, n + 'grade (CGPA / percentage) likhein.');
+      var n = M.eduHead + (i + 1) + ': ';
+      rule(!!(e.degree && e.inst), 0, n + M.eduInst);
+      rule(!!e.grade, 0, n + M.eduGrade);
     });
-    rule(d.refAvail || d.ref.length > 0, 2, 'References ka section bharein ya "Available on request" rakhein.');
+    rule(d.refAvail || d.ref.length > 0, 2, M.refs);
     // Spelling: common CV misspellings (rule-based, no network)
     var MIS = { recieve:'receive', seperate:'separate', occured:'occurred', accomodation:'accommodation',
       experiance:'experience', expereince:'experience', adress:'address', managment:'management', mangement:'management',
@@ -650,16 +858,16 @@
       collage:'college', exellent:'excellent', goverment:'government', govt:'government' };
     var blob = JSON.stringify(d);
     Object.keys(MIS).forEach(function (w) {
-      if (new RegExp("\b" + w + "\b", "i").test(blob)) t.push("Spelling: \"" + w + "\" ko \"" + MIS[w] + "\" karein.");
+      if (new RegExp("\\b" + w + "\\b", "i").test(blob)) t.push(M.spell(w, MIS[w]));
     });
-    if (/  /.test(blob.replace(/\n/g, " "))) t.push("Extra spaces hata dein (double space mila).");
-    if (d.name && d.name === d.name.toLowerCase()) t.push("Naam ke shuruaati letters capital (bade) mein likhein.");
+    if (/  /.test(blob.replace(/\n/g, " "))) t.push(M.spaces);
+    if (d.name && d.name === d.name.toLowerCase()) t.push(M.caps);
     var bl = []; d.exp.concat(d.proj).forEach(function (e) { bl = bl.concat(lines(e.resp || ''), lines(e.ach || ''), lines(e.desc || '')); });
     var withDot = bl.filter(function (x) { return /.$/.test(x); }).length;
-    if (withDot && withDot < bl.length) t.push("Bullets mein punctuation ek jaisi rakhein (ya sab par period, ya kisi par nahi).");
-    if (tpl === 'ats' && /[🌀-🫿★☆✓✔•■-◿]/u.test(blob)) t.push("ATS ke liye emoji ya special symbols (★ ✔ ■) hata dein; ye parser mein galat padhe jaate hain.");
-    if (tpl === 'intl' && (d.dob || d.nat)) t.push('International CV mein DOB/nationality nahi hoti; ye is template mein hide hain.');
-    if (!t.length) t.push('Sab kuch sahi lag raha hai. PDF download karke ek baar padh lein.');
+    if (withDot && withDot < bl.length) t.push(M.punct);
+    if (tpl === 'ats' && /[🌀-🫿★☆✓✔•■-◿]/u.test(blob)) t.push(M.emoji);
+    if (tpl === 'intl' && (d.dob || d.nat)) t.push(M.intl);
+    if (!t.length) t.push(M.ok);
     return { tips: t, score: max ? Math.round(pts / max * 100) : 0 };
   }
 
@@ -670,7 +878,7 @@
   function expHtml(list) {
     return list.filter(function (e) { return e.title || e.company; }).map(function (e) {
       var pts = lines(e.resp).concat(lines(e.ach));
-      var when = [e.start, e.current ? 'Present' : e.end].filter(Boolean).join(' – ');
+      var when = [e.start, e.current ? T('cv').present : e.end].filter(Boolean).join(' – ');
       return '<div class="rb-item"><b>' + esc(e.title) + '</b>' + (e.company ? ', ' + esc(e.company) : '') +
         (e.location ? ' — ' + esc(e.location) : '') + (e.type ? ' <span class="rb-meta">(' + esc(e.type) + ')</span>' : '') +
         (when ? '<div class="rb-meta">' + esc(when) + '</div>' : '') +
@@ -681,7 +889,7 @@
     return list.filter(function (p) { return p.name; }).map(function (p) {
       var pts = lines(p.desc);
       return '<div class="rb-item"><b>' + esc(p.name) + '</b>' + (p.role ? ' — ' + esc(p.role) : '') +
-        (p.tech ? '<div class="rb-meta">Tools: ' + esc(p.tech) + '</div>' : '') +
+        (p.tech ? '<div class="rb-meta">' + T('cv').tools + ': ' + esc(p.tech) + '</div>' : '') +
         (p.link ? '<div class="rb-meta">' + esc(p.link) + '</div>' : '') +
         (pts.length ? '<ul>' + pts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     }).join('');
@@ -690,7 +898,7 @@
     return list.filter(function (e) { return e.degree || e.inst; }).map(function (e) {
       var years = [e.start, e.end].filter(Boolean).join(' – ');
       var where = [e.inst, e.board ? '(' + e.board + ')' : '', e.loc].filter(Boolean).join(', ');
-      return '<div class="rb-item"><b>' + esc(e.degree) + '</b>' + (e.field ? ' in ' + esc(e.field) : '') +
+      return '<div class="rb-item"><b>' + esc(e.degree) + '</b>' + (e.field ? T('cv').inField + esc(e.field) : '') +
         (where ? '<div>' + esc(where) + '</div>' : '') +
         '<div class="rb-meta">' + [years, e.grade].filter(Boolean).map(esc).join(' · ') + '</div>' +
         (e.extra ? '<div class="rb-meta">' + lines(e.extra).map(esc).join(' · ') + '</div>' : '') + '</div>';
@@ -703,7 +911,7 @@
   }
   function langText(list) {
     return list.filter(function (l) { return l.name; }).map(function (l) {
-      return esc(l.name) + (l.level ? ' (' + esc(l.level) + ')' : '');
+      var lv = T('langLevels')[OLD_OPT[l.level] || l.level] || l.level; return esc(l.name) + (lv ? ' (' + esc(lv) + ')' : '');
     }).join(' · ');
   }
   function refHtml(list) {
@@ -722,35 +930,43 @@
     var c = check(d);
     var el = $('rbPrint');
     el.className = 'rb-preview rb-tpl-' + tpl;
-    var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '">' + (tpl === 'pro' && photo ? '<img class="rb-photo" alt="" src="' + photo + '">' : '') + '<p class="rb-name">' + (d.name ? esc(d.name) : 'Your Name') + '</p>' +
+    var C = T('cv');
+    var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '">' + (tpl === 'pro' && photo ? '<img class="rb-photo" alt="" src="' + photo + '">' : '') + '<p class="rb-name">' + (d.name ? esc(d.name) : C.yourName) + '</p>' +
       (d.title ? '<p class="rb-title">' + esc(d.title) + '</p>' : '') +
       '<p class="rb-contact">' + contactLine(d) + '</p></div>';
-    var personal = (tpl === 'pro' && (d.dob || d.nat)) ? section('Personal details', '<p>' +
-      [d.dob ? 'Date of birth: ' + esc(d.dob) : '', d.nat ? 'Nationality: ' + esc(d.nat) : ''].filter(Boolean).join(' · ') + '</p>') : '';
+    var personal = (tpl === 'pro' && (d.dob || d.nat)) ? section(C.personal, '<p>' +
+      [d.dob ? C.dob + ': ' + esc(d.dob) : '', d.nat ? C.nat + ': ' + esc(d.nat) : ''].filter(Boolean).join(' · ') + '</p>') : '';
     var lang = langText(d.lang);
-    var body = section('Career objective', d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
-      section('Core skills', d.skills.length ? '<p>' + d.skills.map(esc).join(' · ') + '</p>' : '') +
-      section('Work experience', expHtml(d.exp)) +
-      section('Projects', projHtml(d.proj)) +
-      section('Education', eduHtml(d.edu)) +
-      section('Certifications &amp; training', certHtml(d.cert)) +
-      section('Achievements &amp; awards', bullets(d.ach)) +
-      section('Co-curricular &amp; volunteer', bullets(d.vol)) +
-      section('Languages', lang ? '<p>' + lang + '</p>' : '') +
-      (tpl === 'intl' ? '' : section('Interests', d.interests.length ? '<p>' + d.interests.map(esc).join(' · ') + '</p>' : '')) +
-      section('References', d.refAvail ? '<p>Available on request.</p>' : refHtml(d.ref)) +
-      (d.decl ? section('Declaration', '<p>I hereby declare that the information given above is true to the best of my knowledge and belief.</p>' +
-        '<p class="rb-meta">' + [d.place ? 'Place: ' + esc(d.place) : '', d.date ? 'Date: ' + esc(d.date) : ''].filter(Boolean).join(' &nbsp; ') + '</p>') : '');
+    var body = section(C.objective, d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
+      section(C.skills, d.skills.length ? '<p>' + d.skills.map(esc).join(' · ') + '</p>' : '') +
+      section(C.work, expHtml(d.exp)) +
+      section(C.proj, projHtml(d.proj)) +
+      section(C.edu, eduHtml(d.edu)) +
+      section(C.cert, certHtml(d.cert)) +
+      section(C.ach, bullets(d.ach)) +
+      section(C.vol, bullets(d.vol)) +
+      section(C.lang, lang ? '<p>' + lang + '</p>' : '') +
+      (tpl === 'intl' ? '' : section(C.int, d.interests.length ? '<p>' + d.interests.map(esc).join(' · ') + '</p>' : '')) +
+      section(C.refs, d.refAvail ? '<p>' + C.onReq + '</p>' : refHtml(d.ref)) +
+      (d.decl ? section(C.decl, '<p>' + C.declText + '</p>' +
+        '<p class="rb-meta">' + [d.place ? C.place + ': ' + esc(d.place) : '', d.date ? C.date + ': ' + esc(d.date) : ''].filter(Boolean).join(' &nbsp; ') + '</p>') : '');
     el.style.fontSize = SIZES[sizeChoice] || '';
     el.innerHTML = head + personal + body;
-    $('rbTips').innerHTML = '<b>Suggestions</b><ul>' + c.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-    $('rbScore').textContent = c.score + '%';
-    $('rbScoreBar').style.width = c.score + '%';
+    var good = c.tips.length === 1 && c.tips[0] === T('tips').ok;
+    $('rbTipsBox').classList.toggle('good', good);
+    $('rbTipsN').textContent = good ? '✓' : c.tips.length;
+    $('rbTipsTop').textContent = good ? T('tipsOk') : c.tips[0];
+    $('rbTips').innerHTML = c.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    var ring = $('rbRing'), sc = c.score;
+    ring.style.setProperty('--p', sc);
+    ring.style.setProperty('--rc', sc < 40 ? '#e11d48' : sc < 70 ? '#f59e0b' : sc < 90 ? '#10b981' : '#059669');
+    $('rbScore').textContent = sc + '%';
+    $('rbScoreLbl').textContent = T('lvl')[sc < 40 ? 0 : sc < 70 ? 1 : sc < 90 ? 2 : 3];
   }
 
   // ----- Stepper -----
   function renderSteps() {
-    $('rbSteps').innerHTML = STEP_NAMES.map(function (s, i) {
+    $('rbSteps').innerHTML = T('steps').map(function (s, i) {
       var n = i + 1;
       return '<button type="button" class="rb-step' + (n === step ? ' on' : '') + (n < step ? ' done' : '') + '" data-go="' + n + '" role="tab">' +
         '<span class="n">' + (n < step ? '✓' : n) + '</span><span><b>' + s[0] + '</b><small>' + s[1] + '</small></span></button>';
@@ -761,10 +977,9 @@
     });
     $('rbPrev').classList.toggle('rb-hidden', step === 1);
     $('rbNext').classList.toggle('rb-hidden', step === TOTAL);
-    $('rbNext').textContent = step === TOTAL - 1 ? 'Review →' : 'Next →';
-    document.querySelector('.rb-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('rbNext').textContent = step === TOTAL - 1 ? T('bReview') : T('bNext');
   }
-  function go(n) { step = Math.max(1, Math.min(TOTAL, n)); renderSteps(); }
+  function go(n) { step = Math.max(1, Math.min(TOTAL, n)); renderSteps(); document.querySelector('.rb-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   $('rbSteps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (b) go(+b.getAttribute('data-go'));
   });
@@ -772,11 +987,18 @@
   $('rbPrev').addEventListener('click', function () { go(step - 1); });
 
   // ----- Wiring -----
+  function moveSeg() {
+    var on = document.querySelector('#rbSeg button.on'), ind = document.querySelector('.rb-seg-ind');
+    if (on && ind) { ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; }
+  }
+  window.addEventListener('resize', moveSeg);
   document.querySelectorAll('[data-tpl]').forEach(function (b) {
     b.addEventListener('click', function () {
       tpl = b.getAttribute('data-tpl');
       document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      moveSeg();
       render();
+      var p = $('rbPrint'); p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap');
     });
   });
   document.querySelectorAll('[data-add]').forEach(function (b) {
@@ -801,7 +1023,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
   $('rbClear').addEventListener('click', function () {
-    if (!confirm('Clear all form data?')) return;
+    if (!confirm(T('confirmClear'))) return;
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
       if (x.type === 'checkbox') x.checked = (x.id === 'fRefAvail' || x.id === 'fDecl'); else x.value = '';
     });
@@ -816,9 +1038,25 @@
   $('rbSize').addEventListener('change', function () { sizeChoice = this.value; render(); });
   // Browser spellcheck on all text fields (red underline for typos)
   document.querySelectorAll('.rb-form textarea, .rb-form input[type=text], .rb-form input:not([type])').forEach(function (e) { e.spellcheck = true; e.setAttribute('lang', 'en'); });
+  document.querySelector('.rb-wrap').setAttribute('lang', 'en');
+  // Bhasha badalte hi poora builder (form, suggestions, resume) usi bhasha mein — reload ki zaroorat nahi
+  // Builder UI and resume are always in English
+  function applyLang() {
+    applyStatic();
+    fillDatalist('dlJobType', T('jobTypes'));
+    document.querySelectorAll('[data-tf]').forEach(function (el) { el.textContent = T('f')[el.getAttribute('data-tf')]; });
+    document.querySelectorAll('[data-tc]').forEach(function (el) { el.textContent = T('current'); });
+    document.querySelectorAll('[data-rm]').forEach(function (el) { el.textContent = T('remove'); });
+    document.querySelectorAll('select[data-opts]').forEach(function (el) { var v = el.value; el.innerHTML = optionsHtml(el.getAttribute('data-opts'), v); });
+    Object.keys(LISTS).forEach(renumber);
+    if ($('photoMsg').textContent && !$('fPhoto').value) $('photoMsg').textContent = T('photoPrivacy');
+    $('pinMsg').textContent = '';
+    iconize(); renderSteps(); renderChips(); render(); moveSeg();
+  }
+  applyStatic();
   addEntry('exp'); addEntry('edu');
   attachAll();
-  renderSteps(); renderChips(); render();
+  applyLang();
 })();
 </script>
 </body>

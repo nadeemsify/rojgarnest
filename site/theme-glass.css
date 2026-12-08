@@ -81,22 +81,31 @@ h1, h2, h3, .hero h1, .group-head h2, .tag-section-title, .compact-page-title h1
 .stat:hover { transform: translateY(-3px); box-shadow: var(--glow) !important; }
 .stat b, .stat strong { font-family: var(--sans); font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-/* ---------- Tool cards: glass tiles with glowing icon ---------- */
-.svc { background: var(--glass) !important; border: 1px solid var(--glass-line) !important; border-top: 1px solid var(--glass-line) !important; border-radius: 18px !important;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow) !important; isolation: isolate;
-  transition: transform .4s var(--ease), box-shadow .4s, border-color .4s !important; }
-.svc::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity .4s;
-  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%); }
+/* ---------- Tool cards: rangeen gradient glass (har card ka apna rang) ---------- */
+.svc { --g1: #4f46e5; --g2: #818cf8; background: linear-gradient(135deg, var(--g1), var(--g2)) !important; color: #fff !important;
+  border: 1px solid rgba(255,255,255,.35) !important; border-top: 1px solid rgba(255,255,255,.55) !important; border-radius: 18px !important; isolation: isolate;
+  box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 12px 28px -14px color-mix(in srgb, var(--g1) 80%, transparent) !important; text-shadow: 0 1px 2px rgba(0,0,0,.18);
+  transition: transform .4s var(--ease), box-shadow .4s, filter .4s !important; }
+.svc.news { --g1: #6d28d9; --g2: #a855f7; } .svc.mock { --g1: #be123c; --g2: #f43f5e; } .svc.iq { --g1: #3f6212; --g2: #84cc16; }
+.svc.type { --g1: #0369a1; --g2: #38bdf8; } .svc.resume { --g1: #4338ca; --g2: #818cf8; } .svc.study { --g1: #c2410c; --g2: #f7a531; }
+.svc.adm { --g1: #0e7490; --g2: #22c55e; } .svc.rail { --g1: #1f3f94; --g2: #2f6fe0; } .svc.air { --g1: #0f8f8a; --g2: #19c2b8; }
+.svc.hotel { --g1: #9d174d; --g2: #ec4899; } .svc.bus { --g1: #b45309; --g2: #f59e0b; } .svc.visa { --g1: #3730a3; --g2: #6366f1; } .svc.svisa { --g1: #065f46; --g2: #10b981; }
+/* Deputation card ka rang Current Affairs se alag */
+.svc[href*="deputation"] { --g1: #334155; --g2: #64748b; }
+/* Upar se halki glass chamak */
+.svc::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%); }
 .svc::after { display: block !important; content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-120%); transition: transform .9s var(--ease); }
-.svc:hover { transform: translateY(-5px) scale(1.015); border-color: color-mix(in srgb, var(--c) 45%, transparent) !important;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent), 0 18px 40px -16px color-mix(in srgb, var(--c) 65%, transparent) !important; }
-.svc:hover::before { opacity: 1; } .svc:hover::after { transform: translateX(120%); }
-.svc-icon { border-radius: 14px !important; background: linear-gradient(140deg, color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 8%, transparent)) !important;
-  border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--c) 70%, transparent); transition: transform .45s var(--ease); }
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-120%); transition: transform .9s var(--ease); }
+.svc:hover { transform: translateY(-5px) scale(1.02); filter: saturate(1.12);
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 20px 40px -16px color-mix(in srgb, var(--g1) 90%, transparent) !important; }
+.svc:hover::after { transform: translateX(120%); }
+.svc-icon { border-radius: 14px !important; background: rgba(255,255,255,.22) !important; border: 1px solid rgba(255,255,255,.4);
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: transform .45s var(--ease); }
 .svc:hover .svc-icon { transform: translateY(-2px) rotate(-6deg) scale(1.08) !important; }
-.svc-go { transition: transform .3s var(--ease); } .svc:hover .svc-go { transform: translateX(4px); }
-[data-theme="dark"] .svc::after { background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.12) 50%, transparent 65%); }
+.svc-text b { color: #fff !important; }
+.svc-text small { color: rgba(255,255,255,.9) !important; opacity: 1; }
+.svc-go { color: #fff !important; transition: transform .3s var(--ease); } .svc:hover .svc-go { transform: translateX(4px); }
 
 /* ---------- Tabs & chips: glass pills, gradient when active ---------- */
 .tabs-wrap { background: color-mix(in srgb, var(--bg) 55%, transparent) !important; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
@@ -135,8 +144,18 @@ h1, h2, h3, .hero h1, .group-head h2, .tag-section-title, .compact-page-title h1
 @keyframes glassIn { from { opacity: 0; transform: translateY(16px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .tag { border-radius: 999px !important; backdrop-filter: none; }
 .ca-card, .fx-card, .link-card, .adm-card, .why-card, .mock-card, .hl-col, .group, .filter-card { border-radius: 18px; }
-.ca-card, .fx-card, .link-card, .adm-card, .why-card, .mock-card, .hl-col, .filter-card { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; box-shadow: var(--shadow) !important; }
-.ca-card:hover, .fx-card:hover, .link-card:hover, .adm-card:hover, .mock-card:hover, .filter-card:hover { box-shadow: var(--glow) !important; }
+.ca-card, .fx-card, .link-card, .adm-card, .why-card, .mock-card, .hl-col { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; box-shadow: var(--shadow) !important; }
+.ca-card:hover, .fx-card:hover, .link-card:hover, .adm-card:hover, .mock-card:hover { box-shadow: var(--glow) !important; }
+
+/* ---------- Category cards (UPSC, SSC, Railway, 10th pass…): apna rang, thoda gehra glass ---------- */
+.filter-card { background: linear-gradient(135deg, color-mix(in srgb, var(--chip-color) 26%, var(--glass-strong)), color-mix(in srgb, var(--chip-color) 11%, var(--glass-strong))) !important;
+  border: 1px solid color-mix(in srgb, var(--chip-color) 35%, transparent) !important; border-radius: 16px !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 8px 20px -12px color-mix(in srgb, var(--chip-color) 55%, transparent) !important; }
+.filter-card-icon { background: linear-gradient(140deg, color-mix(in srgb, var(--chip-color) 42%, transparent), color-mix(in srgb, var(--chip-color) 18%, transparent)) !important; }
+.filter-card-copy b { color: color-mix(in srgb, var(--chip-color) 70%, var(--text)); }
+.filter-card.active .filter-card-copy b { color: #fff; }
+.filter-card:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--chip-color) 45%, transparent), 0 14px 28px -14px color-mix(in srgb, var(--chip-color) 75%, transparent) !important; }
+.filter-card.active { background: linear-gradient(135deg, var(--chip-color), color-mix(in srgb, var(--chip-color) 65%, #111827)) !important; }
 
 /* ---------- Section headings ---------- */
 .group-head .bar { background: var(--grad) !important; border-radius: 6px; }
@@ -160,7 +179,7 @@ footer, #siteFooter { background: var(--glass) !important; backdrop-filter: var(
 /* ---------- Phones: kam blur, chhote radius — tez aur saaf ---------- */
 @media (max-width: 640px) {
   body::before, body::after { filter: blur(50px); }
-  .svc, .stat, .tab, .chip { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .stat, .tab, .chip, .svc-icon { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .svc { border-radius: 16px !important; }
   .card { border-radius: 16px !important; }
   .card:hover, .svc:hover { transform: none !important; }
