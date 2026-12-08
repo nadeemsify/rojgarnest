@@ -34,11 +34,11 @@ const AIRLINE_LINKS = [
 
 // Airports — live arrivals/departures (official)
 const AIRPORT_LINKS = [
-  { icon: '🛫', url: 'https://www.newdelhiairport.in/live-flight-information', name: { en: 'Delhi Airport — Live Flights', hi: 'दिल्ली एयरपोर्ट — लाइव उड़ानें' }, d: { en: 'Live arrivals, departures, gates and delays', hi: 'लाइव आगमन, प्रस्थान, गेट और देरी' } },
-  { icon: '🛫', url: 'https://www.bengaluruairport.com/', name: { en: 'Bengaluru Airport', hi: 'बेंगलुरु एयरपोर्ट' }, d: { en: 'Flight status and airport information', hi: 'फ़्लाइट स्टेटस और एयरपोर्ट जानकारी' } },
-  { icon: '🛫', url: 'https://www.hyderabad.aero/', name: { en: 'Hyderabad Airport', hi: 'हैदराबाद एयरपोर्ट' }, d: { en: 'Flight status and airport information', hi: 'फ़्लाइट स्टेटस और एयरपोर्ट जानकारी' } },
-  { icon: '🛫', url: 'https://www.chennaiairport.com/', name: { en: 'Chennai Airport', hi: 'चेन्नई एयरपोर्ट' }, d: { en: 'Flight status and airport information', hi: 'फ़्लाइट स्टेटस और एयरपोर्ट जानकारी' } },
-  { icon: '🏢', url: 'https://www.aai.aero/', name: { en: 'Airports Authority of India', hi: 'भारतीय विमानपत्तन प्राधिकरण (AAI)' }, d: { en: 'All AAI airports, flight information and notices', hi: 'सभी AAI एयरपोर्ट, फ़्लाइट जानकारी और सूचनाएँ' } },
+  { icon: '🛫', logo: 'assets/airlines/delhi.webp', url: 'https://www.newdelhiairport.in/live-flight-information', name: { en: 'Delhi Airport — Live Flights', hi: 'दिल्ली एयरपोर्ट — लाइव उड़ानें' }, d: { en: 'Live arrivals, departures, gates and delays', hi: 'लाइव आगमन, प्रस्थान, गेट और देरी' } },
+  { icon: '🛫', logo: 'assets/airlines/bengaluru.webp', url: 'https://www.bengaluruairport.com/', name: { en: 'Bengaluru Airport', hi: 'बेंगलुरु एयरपोर्ट' }, d: { en: 'Flight status and airport information', hi: 'फ़्लाइट स्टेटस और एयरपोर्ट जानकारी' } },
+  { icon: '🛫', logo: 'assets/airlines/hyderabad.webp', url: 'https://www.hyderabad.aero/', name: { en: 'Hyderabad Airport', hi: 'हैदराबाद एयरपोर्ट' }, d: { en: 'Flight status and airport information', hi: 'फ़्लाइट स्टेटस और एयरपोर्ट जानकारी' } },
+  { icon: '🛫', logo: 'assets/airlines/aai.webp', url: 'https://www.chennaiairport.com/', name: { en: 'Chennai Airport', hi: 'चेन्नई एयरपोर्ट' }, d: { en: 'Flight status and airport information', hi: 'फ़्लाइट स्टेटस और एयरपोर्ट जानकारी' } },
+  { icon: '🏢', logo: 'assets/airlines/aai.webp', url: 'https://www.aai.aero/', name: { en: 'Airports Authority of India', hi: 'भारतीय विमानपत्तन प्राधिकरण (AAI)' }, d: { en: 'All AAI airports, flight information and notices', hi: 'सभी AAI एयरपोर्ट, फ़्लाइट जानकारी और सूचनाएँ' } },
 ];
 
 // Yatra ke liye zaroori
