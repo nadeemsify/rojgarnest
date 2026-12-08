@@ -23,7 +23,7 @@ RAIL_LINKS.splice(2, 0,
 
 // Airlines — booking aur official offers
 const AIRLINE_LINKS = [
-  { icon: '✈️', logo: 'assets/airlines/indigo.webp', url: 'https://www.goindigo.in/', name: { en: 'IndiGo', hi: 'इंडिगो (IndiGo)' }, d: { en: 'Official booking, fares, offers and flight status', hi: 'आधिकारिक बुकिंग, किराया, ऑफ़र और फ़्लाइट स्टेटस' } },
+  { icon: '✈️', logo: 'assets/airlines/indigo.webp?v=2', url: 'https://www.goindigo.in/', name: { en: 'IndiGo', hi: 'इंडिगो (IndiGo)' }, d: { en: 'Official booking, fares, offers and flight status', hi: 'आधिकारिक बुकिंग, किराया, ऑफ़र और फ़्लाइट स्टेटस' } },
   { icon: '✈️', logo: 'assets/airlines/airindia.webp', url: 'https://www.airindia.com/', name: { en: 'Air India', hi: 'एयर इंडिया' }, d: { en: 'Official booking, fares, offers and flight status', hi: 'आधिकारिक बुकिंग, किराया, ऑफ़र और फ़्लाइट स्टेटस' } },
   { icon: '✈️', logo: 'assets/airlines/aiexpress.webp', url: 'https://www.airindiaexpress.com/', name: { en: 'Air India Express', hi: 'एयर इंडिया एक्सप्रेस' }, d: { en: 'Official booking, fares and offers', hi: 'आधिकारिक बुकिंग, किराया और ऑफ़र' } },
   { icon: '🏷️', logo: 'assets/airlines/akasa.webp', url: 'https://www.akasaair.com/offers', name: { en: 'Akasa Air — Offers', hi: 'अकासा एयर — ऑफ़र' }, d: { en: 'Current official offers and discount codes', hi: 'मौजूदा आधिकारिक ऑफ़र और डिस्काउंट कोड' } },
