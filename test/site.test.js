@@ -97,6 +97,17 @@ test('state pages map full-name and abbreviation job searches to one canonical U
   }
 });
 
+test('private and deputation audiences have separate indexable landing pages', () => {
+  const privateJobs = read('naukri/private-jobs.html');
+  const deputationJobs = read('naukri/deputation-jobs.html');
+  assert.match(privateJobs, /<link rel="canonical" href="https:\/\/www\.rojgarnest\.in\/naukri\/private-jobs\.html">/);
+  assert.match(privateJobs, /Private Jobs/);
+  assert.match(deputationJobs, /<link rel="canonical" href="https:\/\/www\.rojgarnest\.in\/naukri\/deputation-jobs\.html">/);
+  assert.match(deputationJobs, /Government Deputation Jobs/);
+  assert.match(read('sitemap-pages.xml'), /naukri\/private-jobs\.html/);
+  assert.match(read('sitemap-pages.xml'), /naukri\/deputation-jobs\.html/);
+});
+
 test('repaired university feeds retain current official vacancy records', () => {
   const data = JSON.parse(read(path.join('data', 'jobs.json')));
   const repaired = ['bhu', 'iit-madras', 'iit-roorkee', 'iit-jodhpur', 'iit-ropar', 'iit-goa', 'iim-lucknow'];

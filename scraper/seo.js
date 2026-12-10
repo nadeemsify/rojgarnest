@@ -56,6 +56,8 @@ const xml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const sortKey = i => i.date || i.firstSeen || '';
 const KIND_LABEL = { job: 'भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', fair: 'रोज़गार मेला', material: 'स्टडी मटेरियल', notice: 'सूचना' };
+const isDeputation = item => item.kind === 'job' && item.level !== 'private'
+  && /deputation|प्रतिनियुक्त|प्रतिनियोजन/i.test([item.title, item.desc, item.team, ...(item.tags || [])].join(' '));
 
 function isoDate(value) {
   const s = String(value || '').trim();
@@ -258,6 +260,25 @@ export function buildSeo(data) {
       intro: `${hi} की सभी नई सूचनाएँ एक जगह — आधिकारिक नोटिफ़िकेशन लिंक के साथ।`, items: items.filter(i => i.kind === k),
     });
   }
+  // High-intent audiences that should not be mixed into one generic jobs page.
+  pages.push({
+    file: 'private-jobs.html', group: 'special', label: 'Private Jobs (प्राइवेट नौकरी)',
+    title: `Private Jobs ${YR} — Latest Company Vacancies in India | RojgarNest`,
+    h1: `Private Jobs ${YR} — भारत में नई प्राइवेट नौकरियाँ`,
+    desc: `Latest private jobs in India ${YR}: company vacancies by state, district, qualification and field with direct official career links. भारत की नई प्राइवेट नौकरियाँ।`,
+    keywords: `private jobs %Y%, latest private jobs, company jobs in India, private vacancy, private jobs near me, प्राइवेट नौकरी`,
+    intro: 'कंपनियों और verified career portals की नई vacancies — location, qualification और official application link के साथ।',
+    items: items.filter(i => i.kind === 'job' && i.level === 'private'),
+  });
+  pages.push({
+    file: 'deputation-jobs.html', group: 'special', label: 'Deputation Jobs (प्रतिनियुक्ति)',
+    title: `Deputation Jobs ${YR} — Central & State Government Vacancies | RojgarNest`,
+    h1: `Government Deputation Jobs ${YR} — प्रतिनियुक्ति रिक्तियाँ`,
+    desc: `Latest deputation vacancies ${YR} for serving Central and State Government, PSU and autonomous-body employees, with department, last date and official circular links.`,
+    keywords: `deputation jobs %Y%, government deputation vacancy, central government deputation jobs, state government deputation vacancy, प्रतिनियुक्ति रिक्तियां`,
+    intro: 'सेवारत सरकारी, PSU और autonomous-body कर्मचारियों के लिए केंद्र व राज्य विभागों की deputation vacancies।',
+    items: items.filter(isDeputation),
+  });
   // Tags / categories
   for (const [t, [file, en, hi]] of Object.entries(TAGS)) {
     pages.push({
@@ -270,7 +291,7 @@ export function buildSeo(data) {
     });
   }
   // "More" links (internal linking — Google ke liye zaroori)
-  const moreHtml = ['state', 'kind', 'tag'].map(g => `<p class="seo-chips">${pages.filter(p => p.group === g).map(p => `<a href="${p.file}">${esc(p.label)}</a>`).join(' ')}</p>`).join('');
+  const moreHtml = ['special', 'state', 'kind', 'tag'].map(g => `<p class="seo-chips">${pages.filter(p => p.group === g).map(p => `<a href="${p.file}">${esc(p.label)}</a>`).join(' ')}</p>`).join('');
   for (const p of pages) fs.writeFileSync(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
   // Index of all SEO pages
   fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({
