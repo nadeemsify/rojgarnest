@@ -11,6 +11,7 @@ import { tagItem } from '../scraper/tags.js';
 import { onLeg } from '../scraper/flights.js';
 import { extractInfo } from '../scraper/pdfinfo.js';
 import { injectAdsense } from '../scraper/adsense-deploy.js';
+import { injectAnalytics, MEASUREMENT_ID } from '../scraper/analytics-deploy.js';
 import { parseOpscPage } from '../scraper/opsc.js';
 import { parseSuccessFactorsPage, parseJioPage, parseOracleJobs } from '../scraper/corporate.js';
 import { inferDistrict, stateNames, statesIn } from '../scraper/district.js';
@@ -19,6 +20,19 @@ import { categorize } from '../scraper/category.js';
 const root = path.resolve(import.meta.dirname, '..');
 const site = path.join(root, 'site');
 const read = file => fs.readFileSync(path.join(site, file), 'utf8');
+
+test('GA4 deploy injection is valid, idempotent and privacy-safe', () => {
+  const source = '<html><head><title>Test</title></head><body></body></html>';
+  const output = injectAnalytics(source);
+  assert.match(output, new RegExp(MEASUREMENT_ID));
+  assert.match(output, /analytics\.js/);
+  assert.equal(injectAnalytics(output), output);
+  assert.throws(() => injectAnalytics(source, 'invalid'));
+  const tracker = read('analytics.js');
+  for (const event of ['service_view', 'study_material_download', 'official_link_click']) assert.match(tracker, new RegExp(event));
+  assert.doesNotMatch(tracker, /localStorage|sessionStorage|textContent\s*:/);
+  assert.match(fs.readFileSync(path.join(root, 'scraper', 'analytics-deploy.js'), 'utf8'), /entry\.isDirectory\(\)/);
+});
 
 test('official source IDs are unique', () => {
   const ids = SOURCES.map(source => source.id);

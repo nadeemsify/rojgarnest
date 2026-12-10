@@ -411,10 +411,10 @@ root.addEventListener('input', e => {
 root.addEventListener('click', e => {
   const sg = e.target.closest('[data-sug]'); if (sg) { e.preventDefault(); pickSug(sg.dataset.for, sg.dataset.sug); return; }
   if (e.target.name === 'trip') { S.trip = e.target.value; render(); return; }
-  if (e.target.id === 'railSearch') { searchTrains(); return; }
+  if (e.target.id === 'railSearch') { window.rnTrack?.('rail_enquiry', { trip_type: S.trip || 'oneway' }); searchTrains(); return; }
   if (e.target.id === 'railSwap') { const a = $('railFrom').value; $('railFrom').value = $('railTo').value; $('railTo').value = a; return; }
   if (e.target.id === 'rSwap') { [S.rFrom, S.rTo] = [S.rTo, S.rFrom]; $('rFrom').value = S.rFrom; $('rTo').value = S.rTo; renderRouteBox(); return; }
-  if (e.target.id === 'flightSearch') { S.rFrom = $('rFrom').value; S.rTo = $('rTo').value; renderRouteBox(); return; }
+  if (e.target.id === 'flightSearch') { window.rnTrack?.('flight_enquiry', { trip_type: S.trip || 'oneway' }); S.rFrom = $('rFrom').value; S.rTo = $('rTo').value; renderRouteBox(); return; }
   const al = e.target.closest('[data-al]'); if (al) { S.airline = al.dataset.al; S.shown = 30; renderRouteBox(); return; }
   const so = e.target.closest('[data-sort]'); if (so) { S.sort = so.dataset.sort; renderRouteBox(); return; }
   const ds = e.target.closest('[data-dslot]'); if (ds) { S.dslot = ds.dataset.dslot; renderRouteBox(); return; }

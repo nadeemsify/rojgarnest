@@ -92,6 +92,7 @@ function renderAffairs() {
 function pdfEsc(s) { return String(s).normalize('NFKD').replace(/[^\x20-\x7e]/g, ' ').replace(/([\\()])/g, '\\$1'); }
 function downloadAffairsPdf() {
   if (!AFF?.days?.length) return;
+  window.rnTrack?.('study_material_download', { format: 'pdf', material: 'current_affairs' });
   const lines = ['RojgarNest - Daily Current Affairs', `Updated: ${new Date(AFF.updatedAt).toLocaleString('en-IN')}`, 'Source: Wikipedia Current Events (CC BY-SA 4.0)', ''];
   AFF.days.forEach(d => { lines.push(fmtDay(d.date)); d.events.forEach(e => lines.push(`${e.topic ? `${e.topic}: ` : ''}${e.text}`)); lines.push(''); });
   const wrapped = []; lines.forEach(line => { const words = pdfEsc(line).split(/\s+/); let out = ''; words.forEach(w => { if ((out + ' ' + w).length > 92) { wrapped.push(out); out = w; } else out += (out ? ' ' : '') + w; }); wrapped.push(out); });
@@ -120,6 +121,7 @@ function renderMockHome() {
 }
 function startSet(id) {
   Q.set = MOCK_SETS.find(s => s.id === id); Q.i = 0; Q.score = 0; Q.answered = false; Q.answers = [];
+  window.rnTrack?.('mock_test_start', { test: id });
   Q.order = Q.set.qs.map((_, k) => k).sort(() => Math.random() - 0.5); // har baar naya kram
   Q.endAt = Date.now() + 10 * 60 * 1000;
   clearInterval(Q.timer); Q.timer = setInterval(tick, 1000);
@@ -159,6 +161,7 @@ function renderResult(timeUp) {
   clearInterval(Q.timer); const n = Q.set.qs.length;
   Q.score = Q.answers.reduce((score, answer, i) => answer == null ? score : answer === Q.set.qs[Q.order[i]].a ? score + 1 : score - 0.25, 0);
   const pct = Math.max(0, Math.round(Q.score / n * 100));
+  window.rnTrack?.('mock_test_complete', { test: Q.set.id, score_band: pct >= 80 ? '80_plus' : pct >= 50 ? '50_79' : 'under_50', timed_out: timeUp ? 'yes' : 'no' });
   const prev = +localStorage.getItem(bestKey(Q.set.id)) || 0; if (Q.score > prev || localStorage.getItem(bestKey(Q.set.id)) == null) localStorage.setItem(bestKey(Q.set.id), Q.score);
   root.innerHTML = `<div class="quiz quiz-result">
     ${timeUp ? `<p class="quiz-count">${t('timeUp')}</p>` : ''}

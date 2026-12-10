@@ -357,6 +357,7 @@ function finish() {
   let cw = 0, ww = 0;
   tw.forEach((w, i) => { if (i === tw.length - 1 && !/\s$/.test(typedStr) && gw[i] !== w && gw[i]?.startsWith(w)) return; w === gw[i] ? cw++ : ww++; });
   lastResult = { wpm, acc, cpm, cw, ww, elapsedSec, lang, level: $('ttLevel').value };
+  window.rnTrack?.('typing_test_complete', { language: lang, level: $('ttLevel').value, wpm_band: wpm >= 60 ? '60_plus' : wpm >= 40 ? '40_59' : wpm >= 25 ? '25_39' : 'under_25' });
   $('ttInput').disabled = true;
   $('rWpm').textContent = wpm; $('rAcc').textContent = acc + '%';
   $('rCpm').textContent = cpm; $('rWords').textContent = cw + ' / ' + ww;
@@ -512,11 +513,13 @@ function fmtDur(s) { const m = Math.floor(s / 60), sec = s % 60; return m ? `${m
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
 $('ttPng').addEventListener('click', () => {
+  window.rnTrack?.('typing_certificate_download', { format: 'png' });
   const a = document.createElement('a');
   a.download = 'RojgarNest-Typing-Certificate-' + ($('ttName').value.trim().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'user') + '.png';
   a.href = $('ttCanvas').toDataURL('image/png'); a.click();
 });
 $('ttPdf').addEventListener('click', () => {
+  window.rnTrack?.('typing_certificate_download', { format: 'pdf' });
   const img = $('ttCanvas').toDataURL('image/png');
   const w = window.open('', '_blank');
   if (!w) { alert(uiHi() ? 'पॉप-अप ब्लॉक है — कृपया इस साइट के लिए पॉप-अप चालू करें।' : 'Popup blocked — please allow popups for this site.'); return; }

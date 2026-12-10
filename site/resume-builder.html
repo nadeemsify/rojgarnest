@@ -1004,10 +1004,11 @@
   document.querySelectorAll('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
-  $('rbPdf').addEventListener('click', function () { render(); window.print(); });
-  $('rbPdf2').addEventListener('click', function () { render(); window.print(); });
+  $('rbPdf').addEventListener('click', function () { window.rnTrack?.('resume_download', { format: 'pdf' }); render(); window.print(); });
+  $('rbPdf2').addEventListener('click', function () { window.rnTrack?.('resume_download', { format: 'pdf' }); render(); window.print(); });
   // Word: HTML-based .doc file that Microsoft Word opens and lets the user edit
   $('rbWord').addEventListener('click', function () {
+    window.rnTrack?.('resume_download', { format: 'word' });
     render();
     var el = $('rbPrint'), cs = window.getComputedStyle(el);
     var css = 'body{font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';line-height:1.4;color:#111}' +

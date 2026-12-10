@@ -51,6 +51,8 @@ jobs:
         env:
           ADSENSE_CODE: ${{ secrets.ADSENSE_CODE }}
         run: node scraper/adsense-deploy.js
+      - name: Inject GA4 service analytics into deploy artifact
+        run: node scraper/analytics-deploy.js
       - name: Stamp deployment revision
         shell: bash
         run: printf '%s' "$GITHUB_SHA" > site/deploy-version.txt
