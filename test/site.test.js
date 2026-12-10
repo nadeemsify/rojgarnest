@@ -138,7 +138,7 @@ test('DaniyalTech advertisement is absent from the public site', () => {
 test('partner ribbons avoid oversized remote logo downloads', () => {
   const ads = read('partner-ads.js');
   assert.doesNotMatch(ads, /<img[^>]+https?:\/\//i);
-  assert.match(ads, /icon: '✈️'/);
+  assert.doesNotMatch(ads, /EizyTrips|eizytrips|eizytrips\.com/i);
   assert.match(ads, /icon: '🛺'/);
 });
 

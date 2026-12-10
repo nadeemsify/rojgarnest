@@ -5,13 +5,6 @@
   const TAG = 'utm_source=rojgarnest&utm_medium=referral&ref=rojgarnest';
   const ADS = [
     {
-      id: 'eizytrips', cls: 'eizy',
-      icon: '✈️',
-      url: `https://www.eizytrips.com/?${TAG}&utm_campaign=rojgarnest_ribbon`,
-      hi: ['सस्ती फ़्लाइट, होटल, बस और वीज़ा', 'एक ही जगह — EizyTrips पर अभी बुक करें', 'अभी बुक करें'],
-      en: ['Cheap flights, hotels, buses & visas', 'All in one place — book now on EizyTrips', 'Book now'],
-    },
-    {
       id: 'drive-india', cls: 'drive',
       icon: '🛺',
       url: `https://drive-india.com/?${TAG}&utm_campaign=rojgarnest_ribbon`,
