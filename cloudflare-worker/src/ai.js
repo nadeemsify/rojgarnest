@@ -50,10 +50,11 @@ function clean(value, max) {
   return String(value || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, max);
 }
 
-// Masks emails, phone numbers and long digit runs (IDs) so they are not sent to Google.
+// Masks emails, phone numbers, PAN and long digit runs (IDs) so they are not sent to Google.
 export function maskPersonal(text) {
   return String(text || '')
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
+    .replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, '[PAN]')
     .replace(/(\+?\d[\d\s-]{8,}\d)/g, '[number]');
 }
 

@@ -1223,9 +1223,14 @@
     if (!r.ok) throw new Error(j.error || 'The AI assistant is not available right now.');
     return j;
   }
+  var aiConsented = false;
   document.addEventListener('click', async function (e) {
     var btn = e.target.closest && e.target.closest('.rb-ai-btn');
     if (!btn) return;
+    if (!aiConsented) {
+      if (!confirm('AI will send your job title and the text you wrote (not your name, email or phone) to Google Gemini to improve it. Continue?')) return;
+      aiConsented = true;
+    }
     var task = btn.getAttribute('data-ai'), row = btn.closest('.rb-ai-row'), entry = btn.closest('.rb-entry');
     var title = val('fTitle'), text = '', target = null;
     if (task === 'summary') { target = $('fSummary'); text = target.value.trim() || aiNotes(); }

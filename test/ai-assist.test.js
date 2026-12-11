@@ -16,6 +16,13 @@ test('personal details are masked before text is sent to Google', () => {
   assert.ok(!out.includes('12345678901'));
 });
 
+test('PAN card numbers are masked before text is sent to Google', () => {
+  const out = maskPersonal('My PAN is ABCDE1234F and I work at TCS');
+  assert.ok(!out.includes('ABCDE1234F'));
+  assert.ok(out.includes('[PAN]'));
+  assert.ok(out.includes('TCS'));
+});
+
 test('assist sends only the task text, masked, with the key in a header (never in the URL)', async () => {
   let seen;
   const fake = async (url, init) => { seen = { url, init }; return geminiReply({ text: 'Detail-oriented administrator with 9 years of government experience.' }); };
