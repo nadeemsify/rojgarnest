@@ -407,7 +407,7 @@
     <h2 id="rbPayTitle">Premium Resume</h2>
     <p class="rb-pay-price" id="rbPayPrice"></p>
     <p>UPI के लिए QR scan करें। Debit/Credit Card के लिए नीचे PayU checkout खोलें।</p>
-    <img class="rb-pay-qr" id="rbPayQr" src="assets/payu-resume-professional-qr.svg" width="250" height="250" alt="RojgarNest premium resume PayU checkout QR">
+    <img class="rb-pay-qr" id="rbPayQr" src="assets/payu-resume-professional-qr.png" width="250" height="250" alt="RojgarNest premium resume PayU checkout QR">
     <div class="rb-pay-actions">
       <a class="rb-btn primary" id="rbPayNow" href="https://u.payu.in/PAYUMN/uIdiw76Aqt5K" target="_blank" rel="noopener noreferrer">Pay by Debit / Credit Card</a>
       <button class="rb-btn" id="rbPaidConfirm" type="button">Payment complete — unlock download</button>
@@ -1030,9 +1030,9 @@
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
   var PAYU_PRODUCTS = {
-    ats: { name: 'ATS Resume', amount: 499, url: 'https://u.payu.in/PAYUMN/9rG7he9Mq0Ec', qr: 'assets/payu-resume-ats-qr.svg' },
-    pro: { name: 'Professional Resume', amount: 299, url: 'https://u.payu.in/PAYUMN/uIdiw76Aqt5K', qr: 'assets/payu-resume-professional-qr.svg' },
-    intl: { name: 'International Resume', amount: 399, url: 'https://u.payu.in/PAYUMN/bJrAGBbY9z3E', qr: 'assets/payu-resume-international-qr.svg' }
+    ats: { name: 'ATS Resume', amount: 499, url: 'https://u.payu.in/PAYUMN/9rG7he9Mq0Ec', qr: 'assets/payu-resume-ats-qr.png' },
+    pro: { name: 'Professional Resume', amount: 299, url: 'https://u.payu.in/PAYUMN/uIdiw76Aqt5K', qr: 'assets/payu-resume-professional-qr.png' },
+    intl: { name: 'International Resume', amount: 399, url: 'https://u.payu.in/PAYUMN/bJrAGBbY9z3E', qr: 'assets/payu-resume-international-qr.png' }
   };
   var PAYU_UNLOCK_KEY = 'rn_resume_paid_v2_';
   var pendingDownload = '';
