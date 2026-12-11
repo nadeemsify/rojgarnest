@@ -241,7 +241,7 @@
   .rb-pay-restore-row input:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
   .rb-pay-restore-row .rb-btn{padding:10px 16px}
   #rbWord[hidden],.rb-btn[hidden]{display:none!important}
-  .rb-form[data-tpl="basic"] .rb-ai-goal,.rb-form[data-tpl="basic"] .rb-ai-row{display:none!important}
+  .rb-form[data-tpl="basic"] .rb-ai-goal,.rb-form[data-tpl="basic"] .rb-ai-row,.rb-form[data-tpl="basic"] .rb-upload-old{display:none!important}
   .rb-ai-goal{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(219,39,119,.06));border:1px solid rgba(124,58,237,.22)}
   .rb-ai-goal label{display:block;font-size:.82rem;font-weight:800;color:#6d28d9;margin:0 0 6px}
   [data-theme="dark"] .rb-ai-goal label{color:#c4b5fd}
@@ -324,6 +324,27 @@
 
       <!-- STEP 1 -->
       <div class="rb-stepbox" data-step="1">
+        <div class="rb-card rb-upload-old" id="rbUploadOld">
+          <h2>📤 Upload your old &amp; boring resume</h2>
+          <p class="sub">Paste your outdated resume below. Our AI rebuilds it as a modern, ATS-friendly resume that matches today's market requirements.</p>
+          <label for="fOldResume" style="font-size:.82rem;font-weight:700;margin:0 0 4px;display:block">Step 1 — Paste your old resume</label>
+          <textarea id="fOldResume" maxlength="4000" rows="5" placeholder="Paste everything from your old resume here — name, experience, education, skills. Don't worry about formatting, AI will handle it."></textarea>
+          <label for="fNewInfo" style="font-size:.82rem;font-weight:700;margin:12px 0 4px;display:block">Step 2 — What's new? <span style="font-weight:500;color:var(--rb-mute)">(optional)</span></label>
+          <textarea id="fNewInfo" maxlength="1500" rows="3" placeholder="e.g. I recently joined TCS as Senior Developer, learned React &amp; AWS, want to target product companies in Bangalore"></textarea>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+            <button class="rb-btn small primary" id="rbParseOld" type="button" style="font-size:.88rem;padding:10px 22px">✨ Build my new resume</button>
+            <span class="rb-ai-note" style="font-size:.72rem;color:var(--rb-mute)">AI combines your old resume + new info → modern resume ready to download</span>
+          </div>
+          <div id="rbParseStatus" style="margin-top:8px"></div>
+          <div id="rbRetryBox" hidden style="margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(79,70,229,.06),rgba(124,58,237,.04));border:1px solid rgba(79,70,229,.18)">
+            <label for="fRetryFeedback" style="font-size:.82rem;font-weight:700;display:block;margin:0 0 4px">Not happy? Tell AI what to improve</label>
+            <textarea id="fRetryFeedback" maxlength="500" rows="2" placeholder="e.g. Make it more formal, add more technical keywords, shorten the summary, focus on leadership roles"></textarea>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+              <button class="rb-btn small primary" id="rbRetryBuild" type="button">✨ Rebuild resume</button>
+              <span id="rbRetryCount" style="font-size:.72rem;color:var(--rb-mute)"></span>
+            </div>
+          </div>
+        </div>
         <div class="rb-card">
           <h2 data-t="hPersonal"></h2>
           <p class="sub" data-t="subPersonal"></p>
@@ -1498,6 +1519,94 @@
   $('rbClear').addEventListener('click', clearForm);
   $('rbClear2').addEventListener('click', clearForm);
   $('rbClearAll').addEventListener('click', clearForm);
+
+  // --- Upload old resume → AI rebuilds it ---
+  var parseAttempts = 0, PARSE_MAX = 5;
+  function fillFromParse(res) {
+    if (res.name) $('fName').value = res.name;
+    if (res.title) $('fTitle').value = res.title;
+    if (res.email) $('fEmail').value = res.email;
+    if (res.phone) $('fPhone').value = res.phone;
+    if (res.city) $('fCity').value = res.city;
+    if (res.summary) $('fSummary').value = res.summary;
+    $('expList').innerHTML = '';
+    if (res.experience && res.experience.length) {
+      res.experience.forEach(function (exp) {
+        addEntry('exp', { title: exp.title || '', company: exp.company || '', location: exp.city || '', start: exp.start || '', end: exp.end || '', resp: (exp.bullets || []).join('\n') });
+      });
+    } else { addEntry('exp'); }
+    $('eduList').innerHTML = '';
+    if (res.education && res.education.length) {
+      res.education.forEach(function (edu) {
+        addEntry('edu', { degree: edu.degree || '', field: edu.field || '', inst: edu.institution || '', start: edu.start || '', end: edu.end || '', grade: edu.grade || '' });
+      });
+    } else { addEntry('edu'); }
+    if (res.skills && res.skills.length) { skills = res.skills.slice(0, 60); renderChips(); }
+    $('certList').innerHTML = '';
+    if (res.certifications && res.certifications.length) { res.certifications.forEach(function (c) { addEntry('cert', { name: c }); }); }
+    $('langList').innerHTML = '';
+    if (res.languages && res.languages.length) { res.languages.forEach(function (l) { addEntry('lang', { name: l }); }); }
+    render();
+  }
+  function updateRetryCount() {
+    var left = PARSE_MAX - parseAttempts;
+    $('rbRetryCount').textContent = left + ' rebuild' + (left !== 1 ? 's' : '') + ' remaining';
+    if (left <= 0) { $('rbRetryBuild').disabled = true; $('rbRetryBuild').textContent = 'Limit reached'; }
+  }
+  async function doParse(extraGoal) {
+    var oldText = $('fOldResume').value.trim();
+    var newInfo = ($('fNewInfo').value.trim() + (extraGoal ? '\n' + extraGoal : '')).trim();
+    if (newInfo) $('aiGoal').value = newInfo;
+    var r;
+    try {
+      r = await fetch(AI_API + '/api/ai/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: 'parse', title: '', text: oldText, goal: newInfo, variant: 0 }), cache: 'no-store' });
+    } catch (_) { throw new Error('Could not reach the AI assistant. Please check your internet connection and try again.'); }
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.error || 'The AI assistant is not available right now.');
+    fillFromParse(j);
+    return j;
+  }
+  $('rbParseOld').addEventListener('click', async function () {
+    var oldText = $('fOldResume').value.trim();
+    if (oldText.length < 50) { $('rbParseStatus').innerHTML = '<span style="color:var(--rb-bad)">Please paste more of your resume — at least a few lines of experience and education.</span>'; return; }
+    if (!confirm('AI will send your pasted resume text to Google Gemini to rebuild it into a modern format. Your name, email and phone will be masked. Continue?')) return;
+    var btn = this;
+    btn.disabled = true; btn.textContent = '✨ Building your resume…';
+    $('rbParseStatus').innerHTML = '<span style="color:var(--rb-brand)">⏳ AI is reading your old resume and building a better one… this may take 10-15 seconds.</span>';
+    $('rbRetryBox').hidden = true;
+    try {
+      parseAttempts = 1;
+      await doParse('');
+      $('rbParseStatus').innerHTML = '<span style="color:var(--rb-ok)">✅ Your new resume is ready! Review the preview, then download as PDF.</span>';
+      $('rbRetryBox').hidden = false;
+      $('rbRetryBuild').disabled = false; $('rbRetryBuild').textContent = '✨ Rebuild resume';
+      updateRetryCount();
+      go(5);
+    } catch (err) {
+      $('rbParseStatus').innerHTML = '<span style="color:var(--rb-bad)">❌ ' + esc(err.message) + '</span>';
+    }
+    btn.disabled = false; btn.textContent = '✨ Build my new resume';
+  });
+  $('rbRetryBuild').addEventListener('click', async function () {
+    if (parseAttempts >= PARSE_MAX) return;
+    var feedback = $('fRetryFeedback').value.trim();
+    if (!feedback) { $('rbParseStatus').innerHTML = '<span style="color:var(--rb-bad)">Tell AI what to improve before rebuilding.</span>'; return; }
+    var btn = this;
+    btn.disabled = true; btn.textContent = '✨ Rebuilding…';
+    $('rbParseStatus').innerHTML = '<span style="color:var(--rb-brand)">⏳ AI is improving your resume based on your feedback…</span>';
+    try {
+      parseAttempts++;
+      await doParse(feedback);
+      $('rbParseStatus').innerHTML = '<span style="color:var(--rb-ok)">✅ Resume rebuilt! Check the preview.</span>';
+      $('fRetryFeedback').value = '';
+      updateRetryCount();
+      go(5);
+    } catch (err) {
+      parseAttempts--;
+      $('rbParseStatus').innerHTML = '<span style="color:var(--rb-bad)">❌ ' + esc(err.message) + '</span>';
+    }
+    btn.disabled = false; btn.textContent = '✨ Rebuild resume';
+  });
   $('rbForm').addEventListener('input', render);
   $('rbForm').addEventListener('change', render);
 

@@ -57,6 +57,6 @@ test('AI endpoint refuses other websites and oversized requests', async () => {
   const env = { GEMINI_API_KEY: 'k', CORS_ORIGINS: 'https://www.rojgarnest.in' };
   const other = await worker.fetch(new Request('https://w.example/api/ai/assist', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' }), env);
   assert.equal(other.status, 403);
-  const big = await worker.fetch(new Request('https://w.example/api/ai/assist', { method: 'POST', headers: { Origin: 'https://www.rojgarnest.in' }, body: 'x'.repeat(7000) }), env);
+  const big = await worker.fetch(new Request('https://w.example/api/ai/assist', { method: 'POST', headers: { Origin: 'https://www.rojgarnest.in' }, body: 'x'.repeat(13000) }), env);
   assert.equal(big.status, 413);
 });

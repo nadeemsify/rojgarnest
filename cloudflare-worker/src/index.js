@@ -211,7 +211,7 @@ async function handle(request, env) {
   if (url.pathname === '/api/ai/assist' && request.method === 'POST') {
     if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);
     const body = await request.text();
-    if (body.length > 6000) return json({ error: 'Request too large' }, 413, origin, cfg);
+    if (body.length > 12000) return json({ error: 'Request too large' }, 413, origin, cfg);
     let input; try { input = JSON.parse(body); } catch { return json({ error: 'Invalid request' }, 400, origin, cfg); }
     return json(await assist(input, env, request.headers.get('cf-connecting-ip') || ''), 200, origin, cfg);
   }
