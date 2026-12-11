@@ -7,3 +7,9 @@ workers_dev = true
 PAYU_ENV = "production"
 PUBLIC_SITE_URL = "https://www.rojgarnest.in"
 CORS_ORIGINS = "https://www.rojgarnest.in,https://rojgarnest.in"
+
+# Per-visitor limit for the free Gemini resume assistant (free on all Workers plans; no billing).
+[[ratelimits]]
+name = "AI_LIMITER"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }

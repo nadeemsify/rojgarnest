@@ -1,3 +1,5 @@
+import { assist } from './ai.js';
+
 export const PRODUCTS = Object.freeze({
   ats: { name: 'ATS Resume', amount: '499.00' },
   pro: { name: 'Professional Resume', amount: '299.00' },
@@ -206,6 +208,13 @@ async function handle(request, env) {
     return new Response(null, { status: 204, headers: { ...headers(origin, cfg), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
   }
   if (url.pathname === '/health' && request.method === 'GET') return json({ ok: true, service: 'rojgarnest-payments', runtime: 'cloudflare-worker' }, 200, origin, cfg);
+  if (url.pathname === '/api/ai/assist' && request.method === 'POST') {
+    if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);
+    const body = await request.text();
+    if (body.length > 6000) return json({ error: 'Request too large' }, 413, origin, cfg);
+    let input; try { input = JSON.parse(body); } catch { return json({ error: 'Invalid request' }, 400, origin, cfg); }
+    return json(await assist(input, env, request.headers.get('cf-connecting-ip') || ''), 200, origin, cfg);
+  }
   requireConfig(cfg);
   if (url.pathname === '/api/payu/order' && request.method === 'POST') {
     if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);

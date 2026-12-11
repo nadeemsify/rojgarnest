@@ -240,6 +240,26 @@
   .rb-pay-restore-row input:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
   .rb-pay-restore-row .rb-btn{padding:10px 16px}
   #rbWord[hidden],.rb-btn[hidden]{display:none!important}
+  .rb-ai-goal{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(219,39,119,.06));border:1px solid rgba(124,58,237,.22)}
+  .rb-ai-goal label{display:block;font-size:.82rem;font-weight:800;color:#6d28d9;margin:0 0 6px}
+  [data-theme="dark"] .rb-ai-goal label{color:#c4b5fd}
+  .rb-ai-goal label span{font-weight:600;color:var(--rb-mute)}
+  .rb-ai-goal textarea{min-height:58px}
+  .rb-ai-goal small{display:block;margin-top:6px;font-size:.72rem;color:var(--rb-mute)}
+  .rb-ai-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}
+  .rb-ai-btn{border:0;cursor:pointer;font:inherit;font-size:.8rem;font-weight:800;color:#fff;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#db2777);box-shadow:0 8px 18px -10px rgba(124,58,237,.9);transition:transform .15s,box-shadow .2s}
+  .rb-ai-btn:hover{transform:translateY(-1px);box-shadow:0 12px 22px -10px rgba(219,39,119,.9)}
+  .rb-ai-btn[disabled]{opacity:.6;cursor:wait;transform:none}
+  .rb-ai-note{font-size:.72rem;color:var(--rb-mute)}
+  .rb-ai-out{margin:8px 0 12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(124,58,237,.28);background:linear-gradient(135deg,rgba(124,58,237,.07),rgba(219,39,119,.05));animation:rbRise .3s both}
+  .rb-ai-out p,.rb-ai-out li{margin:0 0 6px;font-size:.86rem;line-height:1.5}
+  .rb-ai-out ul{margin:0 0 6px;padding-left:18px}
+  .rb-ai-out .rb-ai-head{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#7c3aed;margin-bottom:6px}
+  .rb-ai-out .rb-ai-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .rb-ai-out .rb-ai-chip{border:1px dashed #a78bfa;background:#fff;color:#4c1d95;border-radius:999px;padding:5px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+  [data-theme="dark"] .rb-ai-out .rb-ai-chip{background:rgba(15,23,42,.6);color:#ddd6fe}
+  .rb-ai-out .rb-ai-chip.added{opacity:.45;cursor:default}
+  .rb-ai-out.err{border-color:#fecaca;background:#fef2f2;color:#991b1b}
   .rb-pay-card.is-done>:not(.rb-pay-head):not(.rb-pay-close):not(.rb-pay-done):not(.rb-pay-status){display:none!important}
   .rb-pay-done{text-align:center;padding:6px 0 4px;animation:rbRise .4s both}
   .rb-pay-done-tick{width:58px;height:58px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 12px 26px -10px rgba(22,163,74,.7)}
@@ -344,7 +364,13 @@
         <div class="rb-card">
           <h2 data-t="hObjective"></h2>
           <p class="sub" data-t="subObjective"></p>
+          <div class="rb-ai-goal">
+            <label for="aiGoal">✨ Tell AI what you want <span>(optional)</span></label>
+            <textarea id="aiGoal" maxlength="1500" placeholder="e.g. Admin job in Dubai, formal tone, keep it short — or paste the job description you are applying for"></textarea>
+            <small>AI uses this for your summary, experience points and skills. It never adds facts you did not write.</small>
+          </div>
           <textarea id="fSummary" data-tp="pSummary"></textarea>
+          <div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="summary">✨ Write with AI</button><span class="rb-ai-note">Free · only this text and your job title are sent</span></div>
         </div>
       </div>
 
@@ -387,6 +413,7 @@
           <p class="sub" data-t="subSkills"></p>
           <input id="skillInput" list="dlSkills" data-tp="pSkills">
           <div class="rb-chips" id="skillChips"></div>
+          <div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="skills">✨ Suggest skills with AI</button></div>
         </div>
         <div class="rb-card">
           <h2 data-t="hAch"></h2>
@@ -710,6 +737,7 @@
       html += inputHtml(f);
     });
     html += '</div>';
+    if (kind === 'exp') html += '<div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="bullets">✨ Improve points with AI</button></div>';
     if (def.cur) html += '<label class="rb-chk"><input type="checkbox" data-k="current"> <span data-tc>' + esc(T('current')) + '</span></label>';
     box.innerHTML = html;
     if (data) Object.keys(data).forEach(function (k) {
@@ -1165,6 +1193,71 @@
   document.querySelectorAll('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
+  // ----- AI writing help (Google Gemini, free tier) via our Worker. Only the text being improved and a job title
+  // are sent — never name, email, phone or address. Suggestions are shown for the user to accept or ignore.
+  var AI_API = (window.RN_PAYMENT_API || 'https://rojgarnest-payments.nadeemsify.workers.dev').replace(/\/$/, '');
+  function aiPanel(anchor) {
+    var next = anchor.nextElementSibling;
+    if (next && next.classList.contains('rb-ai-out')) next.remove();
+    var box = document.createElement('div'); box.className = 'rb-ai-out';
+    anchor.insertAdjacentElement('afterend', box);
+    return box;
+  }
+  function aiNotes() {
+    var d = data(), parts = [];
+    if (d.title) parts.push('Role: ' + d.title);
+    d.exp.forEach(function (e) { if (e.title || e.company) parts.push('Worked as ' + [e.title, e.company].filter(Boolean).join(' at ') + (e.start ? ' since ' + e.start : '') + (e.resp ? '. Duties: ' + e.resp.replace(/\n/g, '; ') : '')); });
+    if (d.skills.length) parts.push('Skills: ' + d.skills.join(', '));
+    d.edu.forEach(function (e) { if (e.degree) parts.push('Education: ' + e.degree); });
+    return parts.join('. ').slice(0, 1400);
+  }
+  async function callAi(task, title, text, variant) {
+    var r = await fetch(AI_API + '/api/ai/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: task, title: title, text: text, goal: ($('aiGoal').value || '').trim(), variant: variant || 0 }), cache: 'no-store' });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.error || 'The AI assistant is not available right now.');
+    return j;
+  }
+  document.addEventListener('click', async function (e) {
+    var btn = e.target.closest && e.target.closest('.rb-ai-btn');
+    if (!btn) return;
+    var task = btn.getAttribute('data-ai'), row = btn.closest('.rb-ai-row'), entry = btn.closest('.rb-entry');
+    var title = val('fTitle'), text = '', target = null;
+    if (task === 'summary') { target = $('fSummary'); text = target.value.trim() || aiNotes(); }
+    if (task === 'bullets') { target = entry.querySelector('[data-k="resp"]'); text = target.value.trim(); title = (entry.querySelector('[data-k="title"]').value.trim() || title); }
+    if (task === 'skills') { text = skills.join(', '); }
+    var box = aiPanel(row);
+    if (task !== 'skills' && text.length < 15) { box.classList.add('err'); box.textContent = task === 'bullets' ? 'Write your duties in a few words first, then let AI polish them.' : 'Add your job title and some experience first, then let AI write your summary.'; return; }
+    btn.disabled = true; var label = btn.textContent; btn.textContent = '✨ Thinking…';
+    box.innerHTML = '<div class="rb-ai-head">AI is writing…</div>';
+    window.rnTrack?.('resume_ai_request', { task: task });
+    try {
+      var variant = +(btn.dataset.variant || 0);
+      var res = await callAi(task, title, text, variant);
+      btn.dataset.variant = String((variant + 1) % 5);
+      box.innerHTML = '<div class="rb-ai-head">AI suggestion — check the facts before using</div>';
+      if (task === 'summary' || task === 'bullets') {
+        var newText = task === 'summary' ? res.text : res.bullets.join('\n');
+        box.insertAdjacentHTML('beforeend', task === 'summary' ? '<p>' + esc(res.text) + '</p>' : '<ul>' + res.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>');
+        box.insertAdjacentHTML('beforeend', '<div class="rb-ai-acts"><button class="rb-btn small primary" type="button" data-use>Use this</button><button class="rb-btn small" type="button" data-again>↻ Try again</button><button class="rb-btn small" type="button" data-skip>Dismiss</button></div>');
+        box.querySelector('[data-use]').addEventListener('click', function () { target.value = newText; target.dispatchEvent(new Event('input', { bubbles: true })); box.remove(); });
+      } else {
+        var acts = document.createElement('div'); acts.className = 'rb-ai-acts';
+        res.skills.forEach(function (sk) {
+          var c = document.createElement('button'); c.type = 'button'; c.className = 'rb-ai-chip'; c.textContent = '+ ' + sk;
+          if (skills.indexOf(sk) >= 0) c.classList.add('added');
+          c.addEventListener('click', function () { if (skills.indexOf(sk) < 0) { skills.push(sk); renderChips(); render(); } c.classList.add('added'); });
+          acts.appendChild(c);
+        });
+        box.appendChild(acts);
+        box.insertAdjacentHTML('beforeend', '<div class="rb-ai-acts"><button class="rb-btn small" type="button" data-again>↻ More ideas</button><button class="rb-btn small" type="button" data-skip>Done</button></div>');
+      }
+      box.querySelector('[data-skip]').addEventListener('click', function () { box.remove(); });
+      box.querySelector('[data-again]').addEventListener('click', function () { btn.click(); });
+    } catch (err) {
+      box.classList.add('err'); box.textContent = err.message || 'The AI assistant is not available right now.';
+    } finally { btn.disabled = false; btn.textContent = label; }
+  });
+
   var PAYU_PRODUCTS = {
     ats: { name: 'ATS Resume', amount: 499 },
     pro: { name: 'Professional Resume', amount: 299 },
