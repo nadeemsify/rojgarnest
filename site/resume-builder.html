@@ -1067,7 +1067,7 @@
   };
   // Set to the deployed Cloudflare Worker URL (e.g. https://rojgarnest-payments.<subdomain>.workers.dev).
   // While empty, premium checkout shows a clear "being set up" message and nothing is charged.
-  var PAYMENT_API = (window.RN_PAYMENT_API || '').replace(/\/$/, '');
+  var PAYMENT_API = (window.RN_PAYMENT_API || 'https://rojgarnest-payments.nadeemsify.workers.dev').replace(/\/$/, '');
   var PAYU_UNLOCK_KEY = 'rn_resume_verified_v3_';
   var PAYU_RECEIPT_KEY = 'rn_resume_receipt_v1_';
   var pendingDownload = '';
