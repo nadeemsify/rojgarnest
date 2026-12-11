@@ -1653,8 +1653,13 @@
     return true;
   }
   applyStatic();
-  var hasDraft = false;
-  try { hasDraft = !!localStorage.getItem(DRAFT_KEY); } catch (_) {}
+  var hasDraft = false, draftData = null;
+  try { draftData = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) {}
+  if (draftData && draftData.v === 1 && draftData.f) {
+    var df = draftData.f;
+    hasDraft = !!(df.fName || df.fTitle || df.fEmail || df.fSummary || (draftData.skills && draftData.skills.length) || draftData.photo);
+  }
+  if (!hasDraft && draftData) { try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} draftData = null; }
   if (hasDraft && !returningFromPayment) {
     if (confirm('You have a saved resume draft. Continue editing it?\n\nPress OK to load your draft, or Cancel to start fresh.')) {
       loadDraft();
