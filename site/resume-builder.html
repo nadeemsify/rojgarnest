@@ -477,6 +477,7 @@
           <button data-tpl="intl" type="button">International · ₹399</button>
         </div>
         <div class="rb-tools">
+          <button class="rb-btn small ghost" id="rbClearAll" type="button" title="Clear all data and start fresh" style="color:var(--danger,#dc2626);font-size:.78rem">🗑️ Clear All</button>
           <select id="rbSize" class="rb-size" data-ta="aFont"><option value="s" data-t="fontS"></option><option value="m" selected data-t="fontM"></option><option value="l" data-t="fontL"></option></select>
           <div class="rb-dl">
             <button class="rb-btn small primary" id="rbPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span data-t="bPdf"></span></button>
@@ -1496,6 +1497,7 @@
   }
   $('rbClear').addEventListener('click', clearForm);
   $('rbClear2').addEventListener('click', clearForm);
+  $('rbClearAll').addEventListener('click', clearForm);
   $('rbForm').addEventListener('input', render);
   $('rbForm').addEventListener('change', render);
 
