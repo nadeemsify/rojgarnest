@@ -448,7 +448,7 @@
           <select id="rbSize" class="rb-size" data-ta="aFont"><option value="s" data-t="fontS"></option><option value="m" selected data-t="fontM"></option><option value="l" data-t="fontL"></option></select>
           <div class="rb-dl">
             <button class="rb-btn small primary" id="rbPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span data-t="bPdf"></span></button>
-            <button class="rb-btn small rb-word" id="rbWord" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span data-t="bWord"></span></button>
+            <button class="rb-btn small rb-word" id="rbWord" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span data-t="bWord"></span></button>
           </div>
         </div>
       </div>
@@ -497,12 +497,12 @@
     <div class="rb-pay-done" id="rbPayDone" hidden>
       <div class="rb-pay-done-tick">✓</div>
       <h3>Your resume is ready</h3>
-      <p>Both formats are included with your purchase. Download them now — you can come back and re-download anytime on this device.</p>
+      <p>Both PDF and Word are included with your purchase. Tap once to get both — you can come back and re-download anytime on this device.</p>
       <div class="rb-pay-done-actions">
-        <button class="rb-btn primary" id="rbGetPdf" type="button">Download PDF</button>
-        <button class="rb-btn" id="rbGetWord" type="button">Download Word (editable)</button>
+        <button class="rb-btn primary" id="rbGetPdf" type="button">Download PDF + Word</button>
+        <button class="rb-btn" id="rbGetWord" type="button">Download Word only (editable)</button>
       </div>
-      <p class="rb-pay-done-hint">The Word file downloads automatically. For the PDF, choose “Save as PDF” as the printer in the window that opens. Use the Word file to make any further edits.</p>
+      <p class="rb-pay-done-hint">The Word file downloads straight away and a window opens for the PDF — choose “Save as PDF” as the printer there. Use the Word file to make any further edits.</p>
     </div>
     <p class="rb-pay-note">A failed or cancelled payment is never charged as a sale. If money was debited for a failed payment, it is reversed automatically by PayU and your bank to the same source account — you do not need to request it (under RBI rules: UPI by the next working day, cards and net banking within 5 working days). Keep the transaction ID for support.</p>
   </div>
@@ -562,10 +562,10 @@
       hRef: '🤝 References', lRefAvail: 'Show “Available on request” (hide reference details)', addRef: '＋ Add reference',
       hDecl: '✍️ Declaration', lDecl: 'Include the standard declaration', lPlace: 'Place', lDate: 'Date',
       hReview: '✅ Review &amp; download', subReview: 'Check the preview on the right and try other templates. When everything looks right, download the PDF.',
-      bPdfFinal: '⬇ Download final PDF', bClear: 'Clear form',
+      bPdfFinal: 'Download PDF + Word', bClear: 'Clear form',
       notePdf: 'In the print dialog, choose “Save as PDF”. Your data is never sent to a server and is cleared when you close the page.',
       bBack: '← Back', bNext: 'Next →', bReview: 'Review →', tplPro: 'Professional', tplIntl: 'International', aFont: 'Font size',
-      fontS: 'Font: Small', fontM: 'Font: Medium', fontL: 'Font: Large', bPdf: 'PDF', bWord: 'Word', score: 'Profile strength', lvl: ['Just started', 'Getting there', 'Strong', 'Excellent'], tipsN: 'suggestions', tipsOk: 'Ready to download',
+      fontS: 'Font: Small', fontM: 'Font: Medium', fontL: 'Font: Large', bPdf: 'PDF + Word', bWord: 'Word', score: 'Profile strength', lvl: ['Just started', 'Getting there', 'Strong', 'Excellent'], tipsN: 'suggestions', tipsOk: 'Ready to download',
       remove: 'Remove', removeSkill: 'Remove skill', choose: 'Choose…', current: 'I currently work here',
       eExp: 'Experience', eProj: 'Project', eEdu: 'Education', eCert: 'Certificate', eLang: 'Language', eRef: 'Reference',
       f: { title: 'Job title *', company: 'Company / organisation *', location: 'Location (city, state)', type: 'Employment type', start: 'Start (e.g. Jan 2022)', end: 'End (leave empty if current)',
@@ -1232,7 +1232,9 @@
   window.addEventListener('beforeprint', function () { syncPrintLock(); });
   function syncPrintLock() { document.body.classList.toggle('rb-locked', isPremiumTemplate() && !isDownloadUnlocked()); }
   function downloadPdf() { window.rnTrack?.('resume_download', { format: 'pdf', paid: isPremiumTemplate(), template: tpl }); render(); window.print(); }
-  function requestPdf() { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('pdf'); downloadPdf(); }
+  // One click gives both files: the editable Word file downloads first, then the print window opens for "Save as PDF".
+  function downloadBoth() { downloadWord(); setTimeout(downloadPdf, 800); }
+  function requestPdf() { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('both'); downloadBoth(); }
   $('rbPdf').addEventListener('click', requestPdf);
   $('rbPdf2').addEventListener('click', requestPdf);
   $('rbPayClose').addEventListener('click', closePaywall);
@@ -1313,9 +1315,8 @@
     document.querySelector('.rb-pay-card').classList.add('is-done');
     $('rbPayDone').hidden = false;
     $('rbGetPdf').focus();
-    setTimeout(function () { downloadWord(); }, 700);
   }
-  $('rbGetPdf').addEventListener('click', function () { closePaywall(); downloadPdf(); });
+  $('rbGetPdf').addEventListener('click', function () { closePaywall(); downloadBoth(); });
   $('rbGetWord').addEventListener('click', function () { downloadWord(); });
   $('rbPayCheck').addEventListener('click', function () {
     paymentPolls = 0;
@@ -1367,7 +1368,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-  $('rbWord').addEventListener('click', function () { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('word'); downloadWord(); });
+  $('rbWord').addEventListener('click', requestPdf);
   $('rbClear').addEventListener('click', function () {
     if (!confirm(T('confirmClear'))) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
