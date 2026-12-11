@@ -170,8 +170,15 @@
   .rb-stage{position:relative;border-radius:18px;padding:22px;background:radial-gradient(circle at 20% 0%,rgba(124,58,237,.18),transparent 55%),radial-gradient(circle at 100% 100%,rgba(219,39,119,.14),transparent 50%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(99,102,241,.06) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(99,102,241,.06) 23px 24px),#eef0f8}
   [data-theme="dark"] .rb-stage{background-color:#0b1022}
   @media (max-width:560px){.rb-stage{padding:10px}}
+  .rb-scale{position:relative;width:100%;overflow:hidden}
+  .rb-pages{position:absolute;inset:0;pointer-events:none;z-index:25}
+  .rb-pages .rb-break{position:absolute;left:0;right:0;border-top:2px dashed rgba(99,102,241,.55)}
+  .rb-pages .rb-break span{position:absolute;right:8px;top:-11px;font:700 11px/1 system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:4px 9px;border-radius:999px;box-shadow:0 4px 10px -4px rgba(79,70,229,.7)}
+  .rb-pagecount{text-align:center;font-size:.76rem;font-weight:700;color:var(--rb-mute);margin:10px 0 0}
+  .rb-pagecount.warn{color:#b45309}
+  @media (min-width:981px){.rb-stage{max-height:calc(100vh - 210px);overflow:auto;scrollbar-width:thin}}
 
-  .rb-preview{background:#fff;color:#111;border:0;border-radius:4px;padding:40px 44px;width:100%;max-width:794px;margin:0 auto;aspect-ratio:210/297;box-sizing:border-box;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 24px -8px rgba(15,23,42,.25),0 40px 70px -30px rgba(49,46,129,.45);font-size:10.5pt;line-height:1.4;transition:box-shadow .3s}
+  .rb-preview{background:#fff;color:#111;border:0;border-radius:4px;padding:53px;width:794px;max-width:none;margin:0;min-height:1123px;box-sizing:border-box;overflow:visible;transform-origin:0 0;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 24px -8px rgba(15,23,42,.25),0 40px 70px -30px rgba(49,46,129,.45);font-size:10.5pt;line-height:1.4;transition:box-shadow .3s}
   .rb-preview.swap{animation:rbSwap .45s cubic-bezier(.2,.8,.2,1)}
   @keyframes rbSwap{0%{opacity:.4;transform:translateY(6px) scale(.985)}100%{opacity:1;transform:none}}
   .rb-preview p,.rb-preview li,.rb-preview h3{color:#111}
@@ -187,7 +194,7 @@
   .rb-tpl-ats h3{font-size:10.5pt;font-weight:700}
   .rb-tpl-ats .rb-name{font-size:18pt}
   .rb-photo{position:absolute;right:44px;top:34px;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-  .rb-tpl-pro .rb-head{position:relative;background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;margin:-40px -44px 20px;padding:28px 44px}
+  .rb-tpl-pro .rb-head{position:relative;background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;margin:-53px -53px 20px;padding:30px 53px}
   .rb-tpl-pro .rb-head .rb-name,.rb-tpl-pro .rb-head .rb-title,.rb-tpl-pro .rb-head .rb-contact{color:#fff}
   .rb-tpl-pro h3{color:#312e81;border-color:#312e81}
   .rb-tpl-intl{font-family:'Times New Roman',Times,serif;font-size:11pt;line-height:1.35}
@@ -232,6 +239,13 @@
   [data-theme="dark"] .rb-pay-restore-row input{background:rgba(12,18,38,.8);color:#e2e8f0;border-color:rgba(148,163,184,.3)}
   .rb-pay-restore-row input:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
   .rb-pay-restore-row .rb-btn{padding:10px 16px}
+  .rb-pay-card.is-done>:not(.rb-pay-head):not(.rb-pay-close):not(.rb-pay-done):not(.rb-pay-status){display:none!important}
+  .rb-pay-done{text-align:center;padding:6px 0 4px;animation:rbRise .4s both}
+  .rb-pay-done-tick{width:58px;height:58px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 12px 26px -10px rgba(22,163,74,.7)}
+  .rb-pay-done h3{margin:0 0 6px;font-size:1.15rem;color:inherit}
+  .rb-pay-done-actions{display:grid;gap:10px;margin:14px 0 8px}
+  .rb-pay-done-actions .rb-btn{width:100%;padding:14px}
+  .rb-pay-done-hint{font-size:.74rem!important}
   .rb-pay-get{margin:10px 0 4px;padding:0;list-style:none;display:grid;gap:6px}
   .rb-pay-get li{position:relative;padding-left:24px;font-size:.84rem;line-height:1.45;color:#334155}
   .rb-pay-get li::before{content:"✓";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center}
@@ -256,8 +270,11 @@
     body *{visibility:hidden}
     #rbPrint,#rbPrint *{visibility:visible}
     .rb-preview-col,.rb-stage{position:static!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
-    #rbPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;aspect-ratio:auto;min-height:0;padding:0;max-width:none}
-    .rb-tpl-pro .rb-head{margin:0 0 16px;padding:20px 24px}
+    #rbPrint{position:absolute;left:0;top:0;width:100%!important;box-shadow:none;border:none;aspect-ratio:auto;min-height:0!important;padding:0!important;max-width:none;transform:none!important;margin:0!important}
+    .rb-scale{height:auto!important;overflow:visible!important}
+    .rb-pages,.rb-pagecount{display:none!important}
+    .rb-stage{max-height:none!important;overflow:visible!important}
+    .rb-tpl-pro .rb-head{margin:0 0 16px!important;padding:20px 24px!important}
     .nav,.page-hero,#siteFooter,.rb-wrap>section:first-child,.rb-toolbar,.rb-insight,.rb-progress,.rb-note-screen{display:none!important}
     body.rb-locked #rbPrint,body.rb-locked #rbPrint *{visibility:hidden!important}
     body.rb-locked::after{content:"This premium template unlocks after payment at rojgarnest.in/resume-builder.html. The Basic template is free.";visibility:visible;position:fixed;left:0;right:0;top:40%;text-align:center;font:14pt Arial,sans-serif;color:#111}
@@ -439,7 +456,7 @@
         <div class="rb-meter"><div class="rb-ring" id="rbRing"><b id="rbScore">0%</b></div><div><span class="lbl" data-t="score"></span><strong id="rbScoreLbl"></strong></div></div>
         <details class="rb-tips" id="rbTipsBox"><summary><em id="rbTipsN">0</em><span class="tx" id="rbTipsTop"></span></summary><ul id="rbTips"></ul></details>
       </div>
-      <div class="rb-stage"><div class="rb-preview rb-tpl-basic" id="rbPrint"></div></div>
+      <div class="rb-stage"><div class="rb-scale" id="rbScale"><div class="rb-preview rb-tpl-basic" id="rbPrint"></div><div class="rb-pages" id="rbPages" aria-hidden="true"></div></div><p class="rb-pagecount" id="rbPageCount"></p></div>
     </section>
   </div>
 </main>
@@ -477,6 +494,16 @@
       </div>
     </details>
     <div class="rb-pay-status" id="rbPayStatus" role="status" aria-live="polite" hidden></div>
+    <div class="rb-pay-done" id="rbPayDone" hidden>
+      <div class="rb-pay-done-tick">✓</div>
+      <h3>Your resume is ready</h3>
+      <p>Both formats are included with your purchase. Download them now — you can come back and re-download anytime on this device.</p>
+      <div class="rb-pay-done-actions">
+        <button class="rb-btn primary" id="rbGetPdf" type="button">Download PDF</button>
+        <button class="rb-btn" id="rbGetWord" type="button">Download Word (editable)</button>
+      </div>
+      <p class="rb-pay-done-hint">The Word file downloads automatically. For the PDF, choose “Save as PDF” as the printer in the window that opens. Use the Word file to make any further edits.</p>
+    </div>
     <p class="rb-pay-note">A failed or cancelled payment is never charged as a sale. If money was debited for a failed payment, it is reversed automatically by PayU and your bank to the same source account — you do not need to request it (under RBI rules: UPI by the next working day, cards and net banking within 5 working days). Keep the transaction ID for support.</p>
   </div>
 </div>
@@ -569,7 +596,7 @@
         emoji: 'Remove emoji and special symbols (★ ✔ ■) for ATS; parsers misread them.', intl: 'International CVs do not include date of birth or nationality, so this template hides them.',
         ok: 'Everything looks good. Download the PDF and read it through once.' },
       sugHead: 'Suggestions', confirmClear: 'Clear all form data?',
-      cv: { yourName: 'Your Name', personal: 'Personal details', dob: 'Date of birth', nat: 'Nationality', objective: 'Career objective', skills: 'Core skills',
+      cv: { yourName: 'Your Name', personal: 'Personal details', dob: 'Date of birth', nat: 'Nationality', objective: 'Career objective', summaryHead: 'Professional summary', skills: 'Core skills',
         work: 'Work experience', proj: 'Projects', edu: 'Education', cert: 'Certifications &amp; training', ach: 'Achievements &amp; awards', vol: 'Co-curricular &amp; volunteer',
         lang: 'Languages', int: 'Interests', refs: 'References', onReq: 'Available on request.', decl: 'Declaration',
         declText: 'I hereby declare that the information given above is true to the best of my knowledge and belief.',
@@ -1029,6 +1056,30 @@
   function fix(s) { s = String(s || '').replace(/s+/g, ' ').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function bullets(arr) { return arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + esc(fix(x)) + '</li>'; }).join('') + '</ul>' : ''; }
 
+  // Scale the true-size A4 page to the available width and mark where the printed pages break.
+  var PAGE_W = 794, PAGE_MARGIN = 53, PAGE_CONTENT = 1017; // A4 at 96 dpi with 14 mm margins (same as @page)
+  function fitPreview() {
+    var wrap = $('rbScale'), el = $('rbPrint'), marks = $('rbPages');
+    if (!wrap || !el) return;
+    var s = Math.min(1, wrap.clientWidth / PAGE_W) || 1;
+    el.style.minHeight = '';
+    var contentH = Math.max(0, el.scrollHeight - PAGE_MARGIN * 2);
+    var pages = Math.max(1, Math.ceil((contentH - 2) / PAGE_CONTENT));
+    el.style.minHeight = (pages * PAGE_CONTENT + PAGE_MARGIN * 2) + 'px';
+    el.style.transform = 'scale(' + s + ')';
+    el.style.marginLeft = Math.max(0, (wrap.clientWidth - PAGE_W * s) / 2) + 'px';
+    wrap.style.height = Math.ceil(el.offsetHeight * s) + 'px';
+    var html = '';
+    for (var p = 1; p < pages; p++) html += '<div class="rb-break" style="top:' + Math.round((PAGE_MARGIN + PAGE_CONTENT * p) * s) + 'px;left:' + el.style.marginLeft + ';right:' + el.style.marginLeft + '"><span>Page ' + (p + 1) + '</span></div>';
+    marks.innerHTML = html;
+    var pc = $('rbPageCount');
+    if (pc) {
+      pc.textContent = pages === 1 ? '1 page · A4' : pages + ' pages · A4' + (pages > 2 ? ' — tip: use Font: Small or shorten text for a 1–2 page resume' : '');
+      pc.classList.toggle('warn', pages > 2);
+    }
+  }
+  window.addEventListener('resize', function () { fitPreview(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitPreview(); });
   var SIZES = { s: '9.5pt', m: '', l: '12pt' };
   var sizeChoice = 'm';
   function render() {
@@ -1040,10 +1091,10 @@
     var head = '<div class="' + (tpl === 'pro' ? 'rb-head' : '') + '">' + (tpl === 'pro' && photo ? '<img class="rb-photo" alt="" src="' + photo + '">' : '') + '<p class="rb-name">' + (d.name ? esc(d.name) : C.yourName) + '</p>' +
       (d.title ? '<p class="rb-title">' + esc(d.title) + '</p>' : '') +
       '<p class="rb-contact">' + contactLine(d) + '</p></div>';
-    var personal = (tpl === 'pro' && (d.dob || d.nat)) ? section(C.personal, '<p>' +
+    var personal = ((tpl === 'pro' || tpl === 'intl') && (d.dob || d.nat)) ? section(C.personal, '<p>' +
       [d.dob ? C.dob + ': ' + esc(d.dob) : '', d.nat ? C.nat + ': ' + esc(d.nat) : ''].filter(Boolean).join(' · ') + '</p>') : '';
     var lang = langText(d.lang);
-    var body = section(C.objective, d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
+    var body = section(tpl === 'basic' ? C.objective : C.summaryHead, d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
       section(C.skills, d.skills.length ? '<p>' + d.skills.map(esc).join(' · ') + '</p>' : '') +
       section(C.work, expHtml(d.exp)) +
       section(C.proj, projHtml(d.proj)) +
@@ -1070,6 +1121,7 @@
     $('rbScoreLbl').textContent = T('lvl')[sc < 40 ? 0 : sc < 70 ? 1 : sc < 90 ? 2 : 3];
     if (typeof syncPrintLock === 'function') syncPrintLock();
     saveDraft();
+    fitPreview();
   }
 
   // ----- Stepper -----
@@ -1169,6 +1221,7 @@
     $('rbPayStatus').hidden = true;
     $('rbPayCheck').hidden = true;
     $('rbPayNow').disabled = false; $('rbPayNow').hidden = false;
+    $('rbPayDone').hidden = true; document.querySelector('.rb-pay-card').classList.remove('is-done');
     $('rbPaywall').hidden = false;
     document.body.style.overflow = 'hidden';
     $('rbPayClose').focus();
@@ -1256,8 +1309,14 @@
     document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === productKey); });
     if (typeof moveSeg === 'function') moveSeg();
     render();
-    setTimeout(function () { closePaywall(); if (pendingDownload === 'word') downloadWord(); else downloadPdf(); }, 1600);
+    // Deliver both formats: the editable Word file downloads at once, the PDF is one tap away.
+    document.querySelector('.rb-pay-card').classList.add('is-done');
+    $('rbPayDone').hidden = false;
+    $('rbGetPdf').focus();
+    setTimeout(function () { downloadWord(); }, 700);
   }
+  $('rbGetPdf').addEventListener('click', function () { closePaywall(); downloadPdf(); });
+  $('rbGetWord').addEventListener('click', function () { downloadWord(); });
   $('rbPayCheck').addEventListener('click', function () {
     paymentPolls = 0;
     if (activePayment) checkPayment(activePayment.txnid, activePayment.token, activePayment.product, activePayment.format);
