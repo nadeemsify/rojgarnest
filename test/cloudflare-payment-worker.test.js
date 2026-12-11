@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { PRODUCTS, callbackReceipt, classifyTransaction, createReceiptToken, paymentRequestHash, responseHash, restorePurchase, verifyReceiptToken } from '../cloudflare-worker/src/index.js';
+import worker, { PRODUCTS, callbackReceipt, createUnlockToken, verifyUnlockToken, classifyTransaction, createReceiptToken, paymentRequestHash, responseHash, restorePurchase, verifyReceiptToken } from '../cloudflare-worker/src/index.js';
 
 const env = {
   PAYU_ENV: 'test', PAYU_MERCHANT_KEY: 'merchant-key', PAYU_MERCHANT_SALT: 'merchant-salt',
@@ -79,4 +79,30 @@ test('restore unlocks only a PayU-confirmed payment with matching email and exac
   await assert.rejects(() => restorePurchase({ txnid: 'RNrestore12345', email: 'buyer@example.com' }, cfg, async () => ({ ...paid, status: 'failure', unmappedstatus: 'failed' })), /failed/);
   await assert.rejects(() => restorePurchase({ txnid: 'RNrestore12345', email: 'buyer@example.com' }, cfg, async () => null), /No successful payment/);
   await assert.rejects(() => restorePurchase({ txnid: 'not-a-txn', email: 'buyer@example.com' }, cfg, async () => paid), /No successful payment/);
+});
+
+test('unlock proof is signed by the server and cannot be faked or swapped with an order receipt', async () => {
+  const unlock = await createUnlockToken({ txnid: 'RNunlock12345', product: 'intl' }, env.PAYMENT_SIGNING_SECRET);
+  assert.equal((await verifyUnlockToken(unlock, env.PAYMENT_SIGNING_SECRET)).product, 'intl');
+  const receipt = await createReceiptToken({ txnid: 'RNorder12345', product: 'intl', amount: PRODUCTS.intl.amount, exp: Date.now() + 60_000 }, env.PAYMENT_SIGNING_SECRET);
+  await assert.rejects(() => verifyUnlockToken(receipt, env.PAYMENT_SIGNING_SECRET), /Invalid/);
+  const forged = Buffer.from(JSON.stringify({ kind: 'unlock', txnid: 'RNx12345678', product: 'ats', amount: '499.00', exp: Date.now() + 1e9 })).toString('base64url') + '.fake';
+  await assert.rejects(() => verifyUnlockToken(forged, env.PAYMENT_SIGNING_SECRET), /Invalid/);
+  await assert.rejects(() => verifyUnlockToken('not-a-token', env.PAYMENT_SIGNING_SECRET), /Invalid/);
+  const verify = async token => (await worker.fetch(new Request(`https://payments.example/api/unlock/verify?token=${encodeURIComponent(token)}`, { headers: { Origin: 'https://www.rojgarnest.in' } }), env)).json();
+  assert.deepEqual(await verify(unlock), { ok: true, product: 'intl', transactionId: 'RNunlock12345' });
+  assert.deepEqual(await verify(forged), { ok: false });
+  assert.deepEqual(await verify(receipt), { ok: false });
+});
+
+test('status endpoint refuses an unlock token used as an order receipt', async () => {
+  const unlock = await createUnlockToken({ txnid: 'RNunlock12345', product: 'pro' }, env.PAYMENT_SIGNING_SECRET);
+  const response = await worker.fetch(new Request(`https://payments.example/api/payu/status?txnid=RNunlock12345&token=${encodeURIComponent(unlock)}`, { headers: { Origin: 'https://www.rojgarnest.in' } }), env);
+  assert.equal(response.status, 400);
+});
+
+test('restore returns a signed unlock proof', async () => {
+  const paid = { status: 'success', unmappedstatus: 'captured', amt: '299.00', email: 'b@example.com', udf1: 'pro' };
+  const ok = await restorePurchase({ txnid: 'RNrestore12345', email: 'b@example.com' }, cfg, async () => paid);
+  assert.equal((await verifyUnlockToken(ok.unlockToken, env.PAYMENT_SIGNING_SECRET)).product, 'pro');
 });

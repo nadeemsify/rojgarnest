@@ -232,6 +232,15 @@
   [data-theme="dark"] .rb-pay-restore-row input{background:rgba(12,18,38,.8);color:#e2e8f0;border-color:rgba(148,163,184,.3)}
   .rb-pay-restore-row input:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
   .rb-pay-restore-row .rb-btn{padding:10px 16px}
+  .rb-pay-get{margin:10px 0 4px;padding:0;list-style:none;display:grid;gap:6px}
+  .rb-pay-get li{position:relative;padding-left:24px;font-size:.84rem;line-height:1.45;color:#334155}
+  .rb-pay-get li::before{content:"✓";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center}
+  [data-theme="dark"] .rb-pay-get li{color:#cbd5e1}
+  .rb-pay-agree{font-size:.72rem!important;line-height:1.45;margin-top:10px!important;color:#64748b!important}
+  .rb-pay-agree a{color:#4f46e5;font-weight:600}
+  [data-theme="dark"] .rb-pay-agree a{color:#a5b4fc}
+  @media screen{body.rb-locked #rbPrint{position:relative;user-select:none;-webkit-user-select:none}
+  body.rb-locked #rbPrint::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='150'%3E%3Ctext x='125' y='82' text-anchor='middle' transform='rotate(-30 125 75)' font-family='Arial,sans-serif' font-size='20' font-weight='800' fill='rgba(79,70,229,0.24)'%3EPREVIEW %E2%80%A2 RojgarNest%3C/text%3E%3C/svg%3E");background-repeat:repeat}}
   .rb-pay-status[data-state="success"]{background:#dcfce7;color:#166534}.rb-pay-status[data-state="failed"],.rb-pay-status[data-state="invalid"]{background:#fee2e2;color:#991b1b}.rb-pay-status[data-state="pending"]{background:#fef3c7;color:#92400e}
   .rb-hidden{display:none!important}
   .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;background:var(--rb-field);backdrop-filter:blur(14px);border:1px solid var(--rb-line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.35);max-height:280px;overflow:auto;padding:6px;animation:rbRise .2s both}
@@ -444,6 +453,11 @@
     </div>
     <div class="rb-pay-trust"><span>🔒 Secured by PayU</span><span>UPI · Debit · Credit card</span><span>Verified before unlock</span></div>
     <p>Pay securely on PayU with UPI, debit card or credit card. Your download unlocks only after the payment is verified with PayU.</p>
+    <ul class="rb-pay-get">
+      <li>Your resume in this template as a print-ready PDF and an editable Word (.doc) file</li>
+      <li>Instant delivery the moment PayU confirms the payment</li>
+      <li>Edit and re-download on this device for 12 months; restore on any device with your transaction ID</li>
+    </ul>
     <div class="rb-pay-fields">
       <label>Customer name<input id="rbPayName" autocomplete="name" maxlength="60" required></label>
       <label>Email<input id="rbPayEmail" type="email" autocomplete="email" maxlength="120" required></label>
@@ -453,6 +467,7 @@
       <button class="rb-btn primary" id="rbPayNow" type="button">Continue securely — UPI QR / Card</button>
       <button class="rb-btn" id="rbPayCheck" type="button" hidden>Check payment status</button>
     </div>
+    <p class="rb-pay-agree">By paying you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Payment &amp; Refund Policy</a>. Sold by Nadeem Akhtar (RojgarNest), West Delhi, Delhi 110018. <a href="contact.html#grievance" target="_blank" rel="noopener">Grievance Officer</a>.</p>
     <details class="rb-pay-restore" id="rbRestore">
       <summary>Already paid? Restore your purchase</summary>
       <p>Enter the transaction ID (starts with RN, shown after payment and in your PayU receipt) and the email you paid with above.</p>
@@ -575,6 +590,22 @@
     document.querySelectorAll('[data-ta]').forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-ta'))); });
   }
   var skills = [];
+  var DRAFT_KEY = 'rn_resume_draft_v1', draftReady = false, draftTimer = 0;
+  function saveDraft() {
+    if (!draftReady) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () {
+      try {
+        var f = {};
+        document.querySelectorAll('#rbForm input[id], #rbForm textarea[id], #rbForm select[id]').forEach(function (el) {
+          if (el.type === 'file' || el.closest('.rb-entry')) return;
+          f[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+        });
+        var lists = {}; Object.keys(LISTS).forEach(function (k) { lists[k] = readList(k); });
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, f: f, lists: lists, skills: skills, photo: photo, tpl: tpl, saved: Date.now() }));
+      } catch (_) {}
+    }, 300);
+  }
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ACTION = /^(managed|led|developed|built|designed|improved|increased|reduced|processed|handled|coordinated|implemented|trained|prepared|maintained|supervised|achieved|delivered|operated|organised|organized|analysed|analyzed|created|introduced|resolved|ensured|served|assisted|completed|typed|computed|verified|supported|reconciled|drafted|automated|launched|negotiated|streamlined|taught|designed|wrote|filed|sold|secured|won|led)/i;
@@ -1038,6 +1069,7 @@
     $('rbScore').textContent = sc + '%';
     $('rbScoreLbl').textContent = T('lvl')[sc < 40 ? 0 : sc < 70 ? 1 : sc < 90 ? 2 : 3];
     if (typeof syncPrintLock === 'function') syncPrintLock();
+    saveDraft();
   }
 
   // ----- Stepper -----
@@ -1088,20 +1120,36 @@
   // Set to the deployed Cloudflare Worker URL (e.g. https://rojgarnest-payments.<subdomain>.workers.dev).
   // While empty, premium checkout shows a clear "being set up" message and nothing is charged.
   var PAYMENT_API = (window.RN_PAYMENT_API || 'https://rojgarnest-payments.nadeemsify.workers.dev').replace(/\/$/, '');
-  var PAYU_UNLOCK_KEY = 'rn_resume_verified_v3_';
+  // v4: stores the Worker-signed unlock proof. Older entries without a signature are ignored (they could be forged).
+  var PAYU_UNLOCK_KEY = 'rn_resume_unlock_v4_';
   var PAYU_RECEIPT_KEY = 'rn_resume_receipt_v1_';
   var pendingDownload = '';
   var paymentPolls = 0;
   var activePayment = null;
+  var returningFromPayment = /(^|[#&])txnid=/.test(location.hash);
+  // Only unlocks the payment server has confirmed in this page load count; browser storage alone never unlocks.
+  var verifiedUnlocks = {};
   // localStorage (not sessionStorage) so a paid customer keeps access after closing the tab or returning from a UPI app.
   var payStore = (function () { try { localStorage.setItem('rn_t', '1'); localStorage.removeItem('rn_t'); return localStorage; } catch (_) { return sessionStorage; } })();
   function readJson(key) { try { return JSON.parse(payStore.getItem(key) || sessionStorage.getItem(key) || 'null'); } catch (_) { return null; } }
   function writeJson(key, value) { try { payStore.setItem(key, JSON.stringify(value)); } catch (_) {} }
   function removeKey(key) { try { payStore.removeItem(key); sessionStorage.removeItem(key); } catch (_) {} }
-  function isDownloadUnlocked() {
-    var receipt = readJson(PAYU_UNLOCK_KEY + tpl);
-    return !!(receipt && receipt.status === 'success' && receipt.product === tpl && receipt.transactionId);
-  }
+  function isDownloadUnlocked() { return !!verifiedUnlocks[tpl]; }
+  // Re-check saved unlock proofs with the payment server (signature check only, no charge, no PayU call).
+  (function verifySavedUnlocks() {
+    if (!PAYMENT_API) return;
+    Object.keys(PAYU_PRODUCTS).forEach(function (product) {
+      var saved = readJson(PAYU_UNLOCK_KEY + product);
+      if (!saved || !saved.unlockToken) return;
+      fetch(PAYMENT_API + '/api/unlock/verify?token=' + encodeURIComponent(saved.unlockToken), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok && res.product === product) { verifiedUnlocks[product] = res.transactionId || true; render(); }
+          else if (res && res.ok === false) removeKey(PAYU_UNLOCK_KEY + product);
+        })
+        .catch(function () {});
+    });
+  })();
   function setPaymentStatus(state, message, extra) {
     var box = $('rbPayStatus');
     box.hidden = false;
@@ -1120,7 +1168,7 @@
     $('rbPayPhone').value = $('fPhone').value.trim();
     $('rbPayStatus').hidden = true;
     $('rbPayCheck').hidden = true;
-    $('rbPayNow').disabled = false;
+    $('rbPayNow').disabled = false; $('rbPayNow').hidden = false;
     $('rbPaywall').hidden = false;
     document.body.style.overflow = 'hidden';
     $('rbPayClose').focus();
@@ -1128,6 +1176,7 @@
   }
   function closePaywall() { $('rbPaywall').hidden = true; document.body.style.overflow = ''; }
   function isPremiumTemplate() { return tpl !== 'basic'; }
+  window.addEventListener('beforeprint', function () { syncPrintLock(); });
   function syncPrintLock() { document.body.classList.toggle('rb-locked', isPremiumTemplate() && !isDownloadUnlocked()); }
   function downloadPdf() { window.rnTrack?.('resume_download', { format: 'pdf', paid: isPremiumTemplate(), template: tpl }); render(); window.print(); }
   function requestPdf() { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('pdf'); downloadPdf(); }
@@ -1172,6 +1221,7 @@
   async function checkPayment(txnid, token, productKey, format) {
     setPaymentStatus('pending', 'Verifying your payment with PayU…');
     $('rbPayCheck').hidden = true;
+    $('rbPayNow').hidden = true; // never offer a second payment while one is being confirmed
     activePayment = { txnid: txnid, token: token, product: productKey, format: format };
     try {
       var response = await fetch(PAYMENT_API + '/api/payu/status?txnid=' + encodeURIComponent(txnid) + '&token=' + encodeURIComponent(token), { cache: 'no-store' });
@@ -1184,6 +1234,7 @@
       }
       if (result.status === 'failed' || result.status === 'invalid') {
         removeKey(PAYU_RECEIPT_KEY + txnid);
+        $('rbPayNow').hidden = false; $('rbPayNow').disabled = false;
         setPaymentStatus(result.status, result.message, (result.reversalNote || '') + ' Transaction: ' + txnid);
         return;
       }
@@ -1197,7 +1248,8 @@
   }
   $('rbPayNow').addEventListener('click', beginPayment);
   function unlockPaid(result, productKey, format, extra) {
-    writeJson(PAYU_UNLOCK_KEY + productKey, { status: 'success', product: productKey, transactionId: result.transactionId, amount: result.amount });
+    if (result.unlockToken) writeJson(PAYU_UNLOCK_KEY + productKey, { product: productKey, transactionId: result.transactionId, unlockToken: result.unlockToken });
+    verifiedUnlocks[productKey] = result.transactionId || true;
     window.rnTrack?.('resume_payment_verified', { amount: Number(result.amount), provider: 'payu', template: productKey });
     setPaymentStatus('success', result.message, extra || '');
     tpl = productKey; pendingDownload = format || 'pdf';
@@ -1234,6 +1286,7 @@
     try { if (!productKey && token) productKey = JSON.parse(atob(token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).product; } catch (_) {}
     if (!token || !PAYU_PRODUCTS[productKey]) return;
     tpl = productKey; pendingDownload = saved?.format || 'pdf';
+    document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === productKey); });
     openPaywall(pendingDownload);
     history.replaceState(null, '', location.pathname + location.search);
     checkPayment(txnid, token, productKey, pendingDownload);
@@ -1258,6 +1311,7 @@
   $('rbWord').addEventListener('click', function () { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('word'); downloadWord(); });
   $('rbClear').addEventListener('click', function () {
     if (!confirm(T('confirmClear'))) return;
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
       if (x.type === 'checkbox') x.checked = (x.id === 'fRefAvail' || x.id === 'fDecl'); else x.value = '';
     });
@@ -1287,9 +1341,31 @@
     $('pinMsg').textContent = '';
     iconize(); renderSteps(); renderChips(); render(); moveSeg();
   }
+  // ----- Draft autosave: the resume is kept on this device only, so nothing is lost (e.g. while paying on PayU) -----
+  function loadDraft() {
+    var d; try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { d = null; }
+    if (!d || d.v !== 1 || !d.f) return false;
+    Object.keys(d.f).forEach(function (id) {
+      var el = $(id); if (!el || el.type === 'file') return;
+      if (el.type === 'checkbox') el.checked = !!d.f[id]; else el.value = String(d.f[id] || '');
+    });
+    Object.keys(LISTS).forEach(function (k) {
+      var items = (d.lists && Array.isArray(d.lists[k])) ? d.lists[k] : [];
+      $(LISTS[k].id).innerHTML = '';
+      items.slice(0, 30).forEach(function (item) { addEntry(k, item); });
+    });
+    skills = Array.isArray(d.skills) ? d.skills.map(String).slice(0, 60) : [];
+    if (typeof d.photo === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(d.photo)) setPhoto(d.photo);
+    if (!returningFromPayment && d.tpl && (d.tpl === 'basic' || PAYU_PRODUCTS[d.tpl])) {
+      tpl = d.tpl;
+      document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === tpl); });
+    }
+    return true;
+  }
   applyStatic();
-  addEntry('exp'); addEntry('edu');
+  if (!loadDraft()) { addEntry('exp'); addEntry('edu'); }
   attachAll();
+  draftReady = true;
   applyLang();
 })();
 </script>

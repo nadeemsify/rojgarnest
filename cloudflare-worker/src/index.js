@@ -57,11 +57,24 @@ export async function createReceiptToken(payload, secret) {
   return `${encoded}.${await hmac(encoded, secret)}`;
 }
 
+// Proof of a verified purchase, kept by the customer's browser. Only this Worker can create it (HMAC), so editing
+// browser storage cannot fake an unlock. It is distinct from an order receipt, which exists before any payment.
+const UNLOCK_TTL_MS = 365 * 86_400_000;
+export async function createUnlockToken({ txnid, product }, secret, now = Date.now()) {
+  return createReceiptToken({ kind: 'unlock', txnid, product, amount: PRODUCTS[product].amount, exp: now + UNLOCK_TTL_MS }, secret);
+}
+export async function verifyUnlockToken(token, secret, now = Date.now()) {
+  const payload = await verifyReceiptToken(token, secret, now);
+  if (payload.kind !== 'unlock') throw new Error('Invalid payment receipt');
+  return payload;
+}
+
 export async function verifyReceiptToken(token, secret, now = Date.now()) {
   const [encoded, provided = ''] = String(token || '').split('.');
   if (!encoded || !provided || !constantTimeEqual(provided, await hmac(encoded, secret))) throw new Error('Invalid payment receipt');
-  const payload = JSON.parse(fromBase64url(encoded));
-  if (!payload.txnid || !PRODUCTS[payload.product] || payload.amount !== PRODUCTS[payload.product].amount) throw new Error('Invalid payment receipt');
+  let payload;
+  try { payload = JSON.parse(fromBase64url(encoded)); } catch { throw new Error('Invalid payment receipt'); }
+  if (!payload || !payload.txnid || !PRODUCTS[payload.product] || payload.amount !== PRODUCTS[payload.product].amount) throw new Error('Invalid payment receipt');
   if (!Number.isFinite(payload.exp) || payload.exp < now) throw new Error('Payment receipt expired');
   return payload;
 }
@@ -183,7 +196,7 @@ export async function restorePurchase(input, cfg, verify = verifyWithPayU) {
   if (!item) throw notFound();
   const result = classifyTransaction(transaction, { amount: item.amount });
   if (result.status !== 'success') throw Object.assign(new Error(result.message), { status: 409 });
-  return { ...result, transactionId: txnid, product, amount: item.amount };
+  return { ...result, transactionId: txnid, product, amount: item.amount, unlockToken: await createUnlockToken({ txnid, product }, cfg.signingSecret) };
 }
 
 async function handle(request, env) {
@@ -202,8 +215,17 @@ async function handle(request, env) {
     if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);
     const token = url.searchParams.get('token'), txnid = safeText(url.searchParams.get('txnid'), 30);
     const receipt = await verifyReceiptToken(token, cfg.signingSecret);
-    if (receipt.txnid !== txnid) throw Object.assign(new Error('Payment receipt does not match transaction'), { status: 400 });
-    return json({ ...classifyTransaction(await verifyWithPayU(txnid, cfg), receipt), transactionId: txnid, product: receipt.product, amount: receipt.amount }, 200, origin, cfg);
+    if (receipt.txnid !== txnid || receipt.kind) throw Object.assign(new Error('Payment receipt does not match transaction'), { status: 400 });
+    const result = classifyTransaction(await verifyWithPayU(txnid, cfg), receipt);
+    if (result.status === 'success') result.unlockToken = await createUnlockToken({ txnid, product: receipt.product }, cfg.signingSecret);
+    return json({ ...result, transactionId: txnid, product: receipt.product, amount: receipt.amount }, 200, origin, cfg);
+  }
+  if (url.pathname === '/api/unlock/verify' && request.method === 'GET') {
+    if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);
+    try {
+      const unlock = await verifyUnlockToken(url.searchParams.get('token'), cfg.signingSecret);
+      return json({ ok: true, product: unlock.product, transactionId: unlock.txnid }, 200, origin, cfg);
+    } catch { return json({ ok: false }, 200, origin, cfg); }
   }
   if ((url.pathname === '/api/payu/callback' || url.pathname === '/api/payu/webhook') && request.method === 'POST') {
     const fields = await parseBody(request);
