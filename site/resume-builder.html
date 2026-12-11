@@ -240,6 +240,7 @@
   .rb-pay-restore-row input:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
   .rb-pay-restore-row .rb-btn{padding:10px 16px}
   #rbWord[hidden],.rb-btn[hidden]{display:none!important}
+  .rb-form[data-tpl="basic"] .rb-ai-goal,.rb-form[data-tpl="basic"] .rb-ai-row{display:none!important}
   .rb-ai-goal{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(219,39,119,.06));border:1px solid rgba(124,58,237,.22)}
   .rb-ai-goal label{display:block;font-size:.82rem;font-weight:800;color:#6d28d9;margin:0 0 6px}
   [data-theme="dark"] .rb-ai-goal label{color:#c4b5fd}
@@ -318,7 +319,7 @@
 
   <div class="rb-wrap">
     <!-- ============ FORM ============ -->
-    <section class="rb-form" id="rbForm">
+    <section class="rb-form" id="rbForm" data-tpl="basic">
 
       <!-- STEP 1 -->
       <div class="rb-stepbox" data-step="1">
@@ -371,7 +372,7 @@
             <small>AI uses this for your summary, experience points and skills. It never adds facts you did not write.</small>
           </div>
           <textarea id="fSummary" data-tp="pSummary"></textarea>
-          <div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="summary">✨ Write with AI</button><span class="rb-ai-note">Free · only this text and your job title are sent</span></div>
+          <div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="summary">✨ Write with AI</button><span class="rb-ai-note">Only this text and your job title are sent</span></div>
         </div>
       </div>
 
@@ -1186,6 +1187,7 @@
     b.addEventListener('click', function () {
       tpl = b.getAttribute('data-tpl');
       document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('rbForm').setAttribute('data-tpl', tpl);
       moveSeg();
       render();
       var p = $('rbPrint'); p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap');
@@ -1412,6 +1414,7 @@
     setPaymentStatus('success', result.message, extra || '');
     tpl = productKey; pendingDownload = format || 'pdf';
     document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === productKey); });
+    $('rbForm').setAttribute('data-tpl', tpl);
     if (typeof moveSeg === 'function') moveSeg();
     render();
     // Deliver both formats: the editable Word file downloads at once, the PDF is one tap away.
@@ -1450,6 +1453,7 @@
     if (!token || !PAYU_PRODUCTS[productKey]) return;
     tpl = productKey; pendingDownload = saved?.format || 'pdf';
     document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === productKey); });
+    $('rbForm').setAttribute('data-tpl', tpl);
     openPaywall(pendingDownload);
     history.replaceState(null, '', location.pathname + location.search);
     checkPayment(txnid, token, productKey, pendingDownload);
@@ -1522,6 +1526,7 @@
     if (!returningFromPayment && d.tpl && (d.tpl === 'basic' || PAYU_PRODUCTS[d.tpl])) {
       tpl = d.tpl;
       document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === tpl); });
+      $('rbForm').setAttribute('data-tpl', tpl);
     }
     return true;
   }
