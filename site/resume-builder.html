@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Resume Builder 2026 — ATS, Professional & International CV | RojgarNest</title>
-<meta name="description" content="Free online resume builder for Indian job seekers: ATS-friendly, professional and international CV templates with suggestions for schools, colleges and companies, live preview and PDF download. Your data never leaves your browser.">
+<title>Resume Builder 2026 — Free Basic, ATS & Professional CV | RojgarNest</title>
+<meta name="description" content="Build a basic resume free or choose paid ATS, professional and international CV templates with live preview and PDF or Word download. Your resume data stays in your browser.">
 <link rel="canonical" href="https://www.rojgarnest.in/resume-builder.html"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="https://www.rojgarnest.in/feed.xml">
-<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="Free Resume Builder — RojgarNest"><meta property="og:description" content="ATS, professional and international resume templates with live preview and PDF download."><meta property="og:url" content="https://www.rojgarnest.in/resume-builder.html"><meta property="og:image" content="https://www.rojgarnest.in/assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="Resume Builder — Free Basic & Premium Templates | RojgarNest"><meta property="og:description" content="Create a basic resume free or choose paid ATS, professional and international templates with PDF and Word download."><meta property="og:url" content="https://www.rojgarnest.in/resume-builder.html"><meta property="og:image" content="https://www.rojgarnest.in/assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -226,8 +226,8 @@
 <header class="page-hero">
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap">
-    <h1 data-title-hi="Resume Builder" data-title-en="Resume Builder">📄 Free Resume Builder</h1>
-    <p>ATS, professional and international formats — your data stays in your browser</p>
+    <h1 data-title-hi="Resume Builder" data-title-en="Resume Builder">📄 Resume Builder</h1>
+    <p>Basic resume free · ATS ₹499 · Professional ₹299 · International ₹399</p>
   </div>
 </header>
 
@@ -379,9 +379,10 @@
     <section class="rb-preview-col">
       <div class="rb-toolbar">
         <div class="rb-seg" id="rbSeg" role="tablist"><span class="rb-seg-ind"></span>
-          <button class="on" data-tpl="ats" type="button">ATS</button>
-          <button data-tpl="pro" type="button" data-t="tplPro"></button>
-          <button data-tpl="intl" type="button" data-t="tplIntl"></button>
+          <button class="on" data-tpl="basic" type="button">Basic · Free</button>
+          <button data-tpl="ats" type="button">ATS · ₹499</button>
+          <button data-tpl="pro" type="button">Professional · ₹299</button>
+          <button data-tpl="intl" type="button">International · ₹399</button>
         </div>
         <div class="rb-tools">
           <select id="rbSize" class="rb-size" data-ta="aFont"><option value="s" data-t="fontS"></option><option value="m" selected data-t="fontM"></option><option value="l" data-t="fontL"></option></select>
@@ -395,7 +396,7 @@
         <div class="rb-meter"><div class="rb-ring" id="rbRing"><b id="rbScore">0%</b></div><div><span class="lbl" data-t="score"></span><strong id="rbScoreLbl"></strong></div></div>
         <details class="rb-tips" id="rbTipsBox"><summary><em id="rbTipsN">0</em><span class="tx" id="rbTipsTop"></span></summary><ul id="rbTips"></ul></details>
       </div>
-      <div class="rb-stage"><div class="rb-preview rb-tpl-ats" id="rbPrint"></div></div>
+      <div class="rb-stage"><div class="rb-preview rb-tpl-basic" id="rbPrint"></div></div>
     </section>
   </div>
 </main>
@@ -403,12 +404,12 @@
 <div class="rb-paywall" id="rbPaywall" hidden role="dialog" aria-modal="true" aria-labelledby="rbPayTitle">
   <div class="rb-pay-card">
     <button class="rb-pay-close" id="rbPayClose" type="button" aria-label="Close payment window">×</button>
-    <h2 id="rbPayTitle">Download Resume</h2>
-    <p class="rb-pay-price">₹299 one-time payment</p>
-    <p>QR scan करें या PayU के secure checkout पर UPI से भुगतान करें।</p>
-    <img class="rb-pay-qr" src="assets/payu-resume-qr.svg" width="250" height="250" alt="Scan to open the RojgarNest Resume Builder ₹299 PayU checkout">
+    <h2 id="rbPayTitle">Premium Resume</h2>
+    <p class="rb-pay-price" id="rbPayPrice"></p>
+    <p>UPI के लिए QR scan करें। Debit/Credit Card के लिए नीचे PayU checkout खोलें।</p>
+    <img class="rb-pay-qr" id="rbPayQr" src="assets/payu-resume-professional-qr.svg" width="250" height="250" alt="RojgarNest premium resume PayU checkout QR">
     <div class="rb-pay-actions">
-      <a class="rb-btn primary" id="rbPayNow" href="https://u.payu.in/PAYUMN/uIdiw76Aqt5K" target="_blank" rel="noopener noreferrer">Pay ₹299 via UPI / PayU</a>
+      <a class="rb-btn primary" id="rbPayNow" href="https://u.payu.in/PAYUMN/uIdiw76Aqt5K" target="_blank" rel="noopener noreferrer">Pay by Debit / Credit Card</a>
       <button class="rb-btn" id="rbPaidConfirm" type="button">Payment complete — unlock download</button>
     </div>
     <p class="rb-pay-note">PayU receipt मिलने के बाद इस tab पर लौटें और unlock दबाएँ। Automatic payment verification अभी उपलब्ध नहीं है।</p>
@@ -439,7 +440,7 @@
 (function () {
   'use strict';
   var D = window.RN_RESUME_DATA || {};
-  var tpl = 'ats', step = 1, TOTAL = 5;
+  var tpl = 'basic', step = 1, TOTAL = 5;
 
   // ----- All builder text (English only: resumes are written in English) -----
   var TX = {
@@ -1028,34 +1029,51 @@
   document.querySelectorAll('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
-  var PAYU_UNLOCK_KEY = 'rn_resume_paid_v1';
+  var PAYU_PRODUCTS = {
+    ats: { name: 'ATS Resume', amount: 499, url: 'https://u.payu.in/PAYUMN/9rG7he9Mq0Ec', qr: 'assets/payu-resume-ats-qr.svg' },
+    pro: { name: 'Professional Resume', amount: 299, url: 'https://u.payu.in/PAYUMN/uIdiw76Aqt5K', qr: 'assets/payu-resume-professional-qr.svg' },
+    intl: { name: 'International Resume', amount: 399, url: 'https://u.payu.in/PAYUMN/bJrAGBbY9z3E', qr: 'assets/payu-resume-international-qr.svg' }
+  };
+  var PAYU_UNLOCK_KEY = 'rn_resume_paid_v2_';
   var pendingDownload = '';
-  function isDownloadUnlocked() { return sessionStorage.getItem(PAYU_UNLOCK_KEY) === 'yes'; }
+  function isDownloadUnlocked() { return sessionStorage.getItem(PAYU_UNLOCK_KEY + tpl) === 'yes'; }
   function openPaywall(format) {
+    var product = PAYU_PRODUCTS[tpl];
+    if (!product) return;
     pendingDownload = format;
+    $('rbPayTitle').textContent = product.name;
+    $('rbPayPrice').textContent = '₹' + product.amount + ' one-time payment';
+    $('rbPayQr').src = product.qr;
+    $('rbPayQr').alt = 'Scan to pay ₹' + product.amount + ' for RojgarNest ' + product.name;
+    $('rbPayNow').href = product.url;
     $('rbPaywall').hidden = false;
     document.body.style.overflow = 'hidden';
     $('rbPayClose').focus();
-    window.rnTrack?.('resume_payment_prompt', { format: format, amount: 299 });
+    window.rnTrack?.('resume_payment_prompt', { format: format, amount: product.amount, template: tpl });
   }
   function closePaywall() { $('rbPaywall').hidden = true; document.body.style.overflow = ''; }
-  function downloadPdf() { window.rnTrack?.('resume_download', { format: 'pdf', paid: true }); render(); window.print(); }
-  function requestPdf() { if (!isDownloadUnlocked()) return openPaywall('pdf'); downloadPdf(); }
+  function isPremiumTemplate() { return tpl !== 'basic'; }
+  function downloadPdf() { window.rnTrack?.('resume_download', { format: 'pdf', paid: isPremiumTemplate(), template: tpl }); render(); window.print(); }
+  function requestPdf() { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('pdf'); downloadPdf(); }
   $('rbPdf').addEventListener('click', requestPdf);
   $('rbPdf2').addEventListener('click', requestPdf);
   $('rbPayClose').addEventListener('click', closePaywall);
   $('rbPaywall').addEventListener('click', function (e) { if (e.target === this) closePaywall(); });
-  $('rbPayNow').addEventListener('click', function () { window.rnTrack?.('resume_payment_started', { amount: 299, provider: 'payu' }); });
+  $('rbPayNow').addEventListener('click', function () {
+    var product = PAYU_PRODUCTS[tpl];
+    window.rnTrack?.('resume_payment_started', { amount: product.amount, provider: 'payu', method: 'card', template: tpl });
+  });
   $('rbPaidConfirm').addEventListener('click', function () {
-    sessionStorage.setItem(PAYU_UNLOCK_KEY, 'yes');
+    var product = PAYU_PRODUCTS[tpl];
+    sessionStorage.setItem(PAYU_UNLOCK_KEY + tpl, 'yes');
     var format = pendingDownload || 'pdf';
     closePaywall();
-    window.rnTrack?.('resume_payment_self_confirmed', { amount: 299, provider: 'payu' });
+    window.rnTrack?.('resume_payment_self_confirmed', { amount: product.amount, provider: 'payu', template: tpl });
     if (format === 'word') downloadWord(); else downloadPdf();
   });
   // Word: HTML-based .doc file that Microsoft Word opens and lets the user edit
   function downloadWord() {
-    window.rnTrack?.('resume_download', { format: 'word', paid: true });
+    window.rnTrack?.('resume_download', { format: 'word', paid: isPremiumTemplate(), template: tpl });
     render();
     var el = $('rbPrint'), cs = window.getComputedStyle(el);
     var css = 'body{font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';line-height:1.4;color:#111}' +
@@ -1070,7 +1088,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-  $('rbWord').addEventListener('click', function () { if (!isDownloadUnlocked()) return openPaywall('word'); downloadWord(); });
+  $('rbWord').addEventListener('click', function () { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('word'); downloadWord(); });
   $('rbClear').addEventListener('click', function () {
     if (!confirm(T('confirmClear'))) return;
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
