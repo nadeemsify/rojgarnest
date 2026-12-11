@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { PRODUCTS, classifyTransaction, createReceiptToken, paymentRequestHash, verifyReceiptToken } from '../cloudflare-worker/src/index.js';
+import worker, { PRODUCTS, callbackReceipt, classifyTransaction, createReceiptToken, paymentRequestHash, responseHash, restorePurchase, verifyReceiptToken } from '../cloudflare-worker/src/index.js';
 
 const env = {
   PAYU_ENV: 'test', PAYU_MERCHANT_KEY: 'merchant-key', PAYU_MERCHANT_SALT: 'merchant-salt',
@@ -39,4 +39,44 @@ test('payment classification requires captured status and exact amount', () => {
   assert.equal(classifyTransaction({ status: 'success', unmappedstatus: 'captured', amt: '399.00' }, receipt).status, 'success');
   assert.equal(classifyTransaction({ status: 'success', unmappedstatus: 'captured', amt: '299.00' }, receipt).status, 'invalid');
   assert.equal(classifyTransaction({ status: 'failure', amt: '399.00' }, receipt).status, 'failed');
+});
+
+const cfg = { signingSecret: env.PAYMENT_SIGNING_SECRET };
+
+test('signed PayU callback returns the customer with a fresh receipt (works across tabs and UPI apps)', async () => {
+  const fields = { key: 'merchant-key', txnid: 'RNcallback12345', amount: '299.00', productinfo: 'RojgarNest Professional Resume', firstname: 'A', email: 'a@example.com', udf1: 'pro', status: 'success' };
+  fields.hash = await responseHash(fields, env.PAYU_MERCHANT_SALT);
+  const response = await worker.fetch(new Request('https://payments.example/api/payu/callback', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields) }), env);
+  assert.equal(response.status, 303);
+  const hash = new URLSearchParams(new URL(response.headers.get('location')).hash.slice(1));
+  assert.equal(hash.get('txnid'), 'RNcallback12345');
+  const receipt = await verifyReceiptToken(hash.get('token'), env.PAYMENT_SIGNING_SECRET);
+  assert.equal(receipt.product, 'pro');
+  assert.equal(receipt.amount, '299.00');
+});
+
+test('tampered callback never strands the customer and never issues a receipt', async () => {
+  const body = new URLSearchParams({ txnid: 'RNtampered12345', amount: '1.00', udf1: 'ats', status: 'success', hash: 'bad' });
+  const response = await worker.fetch(new Request('https://payments.example/api/payu/callback', { method: 'POST', body }), env);
+  assert.equal(response.status, 303);
+  const hash = new URLSearchParams(new URL(response.headers.get('location')).hash.slice(1));
+  assert.equal(hash.get('token'), null);
+  const webhook = await worker.fetch(new Request('https://payments.example/api/payu/webhook', { method: 'POST', body }), env);
+  assert.equal(webhook.status, 400);
+});
+
+test('callback receipt refuses a wrong amount for the product', async () => {
+  assert.equal((await callbackReceipt({ txnid: 'RNx1234567', udf1: 'ats', amount: '1.00' }, cfg)).token, undefined);
+});
+
+test('restore unlocks only a PayU-confirmed payment with matching email and exact price', async () => {
+  const paid = { status: 'success', unmappedstatus: 'captured', amt: '499.00', email: 'Buyer@Example.com', udf1: 'ats', mihpayid: '1' };
+  const ok = await restorePurchase({ txnid: 'RNrestore12345', email: 'buyer@example.com' }, cfg, async () => paid);
+  assert.equal(ok.status, 'success');
+  assert.equal(ok.product, 'ats');
+  await assert.rejects(() => restorePurchase({ txnid: 'RNrestore12345', email: 'other@example.com' }, cfg, async () => paid), /No successful payment/);
+  await assert.rejects(() => restorePurchase({ txnid: 'RNrestore12345', email: 'buyer@example.com' }, cfg, async () => ({ ...paid, amt: '1.00' })), /amount/);
+  await assert.rejects(() => restorePurchase({ txnid: 'RNrestore12345', email: 'buyer@example.com' }, cfg, async () => ({ ...paid, status: 'failure', unmappedstatus: 'failed' })), /failed/);
+  await assert.rejects(() => restorePurchase({ txnid: 'RNrestore12345', email: 'buyer@example.com' }, cfg, async () => null), /No successful payment/);
+  await assert.rejects(() => restorePurchase({ txnid: 'not-a-txn', email: 'buyer@example.com' }, cfg, async () => paid), /No successful payment/);
 });

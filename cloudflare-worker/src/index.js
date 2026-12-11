@@ -7,6 +7,7 @@ export const PRODUCTS = Object.freeze({
 const SUCCESS = new Set(['success', 'captured']);
 const FAILURE = new Set(['failure', 'failed', 'bounced', 'usercancelled', 'cancelled', 'dropped']);
 const encoder = new TextEncoder();
+const RECEIPT_TTL_MS = 30 * 86_400_000;
 
 function safeText(value, max = 120) {
   return String(value || '').trim().replace(/[\r\n|]/g, ' ').slice(0, max);
@@ -148,11 +149,41 @@ async function createOrder(input, cfg) {
   const phone = safeText(input.phone, 16).replace(/[^0-9+]/g, '');
   if (!firstname || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9]{10,15}$/.test(phone)) throw Object.assign(new Error('Valid name, email and mobile number are required'), { status: 400 });
   const txnid = `RN${Date.now().toString(36)}${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`.slice(0, 25);
-  const receipt = { txnid, product, amount: item.amount, exp: Date.now() + 86_400_000 };
+  const receipt = { txnid, product, amount: item.amount, exp: Date.now() + RECEIPT_TTL_MS };
   const receiptToken = await createReceiptToken(receipt, cfg.signingSecret);
   const fields = { key: cfg.key, txnid, amount: item.amount, productinfo: `RojgarNest ${item.name}`, firstname, email, phone, surl: `${cfg.apiUrl}/api/payu/callback`, furl: `${cfg.apiUrl}/api/payu/callback`, udf1: product };
   fields.hash = await paymentRequestHash(fields, cfg.salt);
   return { endpoint: cfg.paymentUrl, fields, transactionId: txnid, receiptToken };
+}
+
+// A PayU callback with a valid signature proves which order it belongs to, so it can carry a fresh receipt.
+// This keeps the unlock working when the customer returns in a different tab or app (common with UPI on phones).
+export async function callbackReceipt(fields, cfg, now = Date.now()) {
+  const txnid = safeText(fields.txnid, 30), product = safeText(fields.udf1, 12), item = PRODUCTS[product];
+  if (!txnid || !item || Number(fields.amount) !== Number(item.amount)) return { txnid };
+  return { txnid, token: await createReceiptToken({ txnid, product, amount: item.amount, exp: now + RECEIPT_TTL_MS }, cfg.signingSecret) };
+}
+
+function redirectToSite(cfg, { txnid, token }) {
+  const hash = new URLSearchParams();
+  if (txnid) hash.set('txnid', txnid);
+  if (token) hash.set('token', token);
+  return new Response(null, { status: 303, headers: { Location: `${cfg.siteUrl}/resume-builder.html#${hash}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+}
+
+// Lets a customer who paid recover the unlock on any device with the transaction ID and the checkout email.
+// PayU itself is asked; nothing unlocks unless PayU reports a successful payment of the exact price.
+export async function restorePurchase(input, cfg, verify = verifyWithPayU) {
+  const txnid = safeText(input.txnid, 30), email = safeText(input.email, 120).toLowerCase();
+  const notFound = () => Object.assign(new Error('No successful payment was found for this transaction ID and email.'), { status: 404 });
+  if (!/^RN[a-z0-9]{8,23}$/i.test(txnid) || !email.includes('@')) throw notFound();
+  const transaction = await verify(txnid, cfg);
+  if (!transaction || safeText(transaction.email, 120).toLowerCase() !== email) throw notFound();
+  const product = safeText(transaction.udf1, 12), item = PRODUCTS[product];
+  if (!item) throw notFound();
+  const result = classifyTransaction(transaction, { amount: item.amount });
+  if (result.status !== 'success') throw Object.assign(new Error(result.message), { status: 409 });
+  return { ...result, transactionId: txnid, product, amount: item.amount };
 }
 
 async function handle(request, env) {
@@ -176,10 +207,18 @@ async function handle(request, env) {
   }
   if ((url.pathname === '/api/payu/callback' || url.pathname === '/api/payu/webhook') && request.method === 'POST') {
     const fields = await parseBody(request);
-    if (!constantTimeEqual(String(fields.hash || '').toLowerCase(), await responseHash(fields, cfg.salt))) return json({ error: 'Invalid PayU response signature' }, 400, '', cfg);
-    if (url.pathname.endsWith('/webhook')) return json({ ok: true }, 200, '', cfg);
-    const location = `${cfg.siteUrl}/resume-builder.html#txnid=${encodeURIComponent(safeText(fields.txnid, 30))}`;
-    return new Response(null, { status: 303, headers: { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+    const isWebhook = url.pathname.endsWith('/webhook');
+    if (!constantTimeEqual(String(fields.hash || '').toLowerCase(), await responseHash(fields, cfg.salt))) {
+      if (isWebhook) return json({ error: 'Invalid PayU response signature' }, 400, '', cfg);
+      // Never strand the customer on an error page: send them back; the site then asks PayU directly.
+      return redirectToSite(cfg, { txnid: safeText(fields.txnid, 30) });
+    }
+    if (isWebhook) return json({ ok: true }, 200, '', cfg);
+    return redirectToSite(cfg, await callbackReceipt(fields, cfg));
+  }
+  if (url.pathname === '/api/payu/restore' && request.method === 'POST') {
+    if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);
+    return json(await restorePurchase(await parseBody(request), cfg), 200, origin, cfg);
   }
   return json({ error: 'Not found' }, 404, origin, cfg);
 }

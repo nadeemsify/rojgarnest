@@ -220,6 +220,18 @@
   [data-theme="dark"] .rb-pay-fields input{background:rgba(12,18,38,.8)!important;color:#e2e8f0;border-color:rgba(148,163,184,.3)!important}
   .rb-pay-fields input:focus{outline:none;border-color:#6366f1!important;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
   .rb-pay-status{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-size:.84rem;line-height:1.5;animation:rbRise .3s both}
+  .rb-pay-restore{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1}
+  [data-theme="dark"] .rb-pay-restore{background:rgba(15,23,42,.5);border-color:rgba(148,163,184,.3)}
+  .rb-pay-restore summary{cursor:pointer;font-size:.82rem;font-weight:700;color:#4f46e5;list-style:none}
+  .rb-pay-restore summary::-webkit-details-marker{display:none}
+  .rb-pay-restore summary::before{content:"↺ ";}
+  [data-theme="dark"] .rb-pay-restore summary{color:#a5b4fc}
+  .rb-pay-restore p{font-size:.76rem!important;margin:8px 0!important}
+  .rb-pay-restore-row{display:flex;gap:8px}
+  .rb-pay-restore-row input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid #d5dbe7;border-radius:12px;font:inherit;font-size:.9rem;background:#fff;color:#0f172a}
+  [data-theme="dark"] .rb-pay-restore-row input{background:rgba(12,18,38,.8);color:#e2e8f0;border-color:rgba(148,163,184,.3)}
+  .rb-pay-restore-row input:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
+  .rb-pay-restore-row .rb-btn{padding:10px 16px}
   .rb-pay-status[data-state="success"]{background:#dcfce7;color:#166534}.rb-pay-status[data-state="failed"],.rb-pay-status[data-state="invalid"]{background:#fee2e2;color:#991b1b}.rb-pay-status[data-state="pending"]{background:#fef3c7;color:#92400e}
   .rb-hidden{display:none!important}
   .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;background:var(--rb-field);backdrop-filter:blur(14px);border:1px solid var(--rb-line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.35);max-height:280px;overflow:auto;padding:6px;animation:rbRise .2s both}
@@ -441,8 +453,16 @@
       <button class="rb-btn primary" id="rbPayNow" type="button">Continue securely — UPI QR / Card</button>
       <button class="rb-btn" id="rbPayCheck" type="button" hidden>Check payment status</button>
     </div>
+    <details class="rb-pay-restore" id="rbRestore">
+      <summary>Already paid? Restore your purchase</summary>
+      <p>Enter the transaction ID (starts with RN, shown after payment and in your PayU receipt) and the email you paid with above.</p>
+      <div class="rb-pay-restore-row">
+        <input id="rbRestoreTxn" placeholder="RN…" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Transaction ID">
+        <button class="rb-btn" id="rbRestoreBtn" type="button">Restore</button>
+      </div>
+    </details>
     <div class="rb-pay-status" id="rbPayStatus" role="status" aria-live="polite" hidden></div>
-    <p class="rb-pay-note">A failed or cancelled payment does not unlock the resume. If money was debited for a failed payment, PayU or your bank returns it to the same account; the timing depends on your bank. Keep the transaction ID for support.</p>
+    <p class="rb-pay-note">A failed or cancelled payment is never charged as a sale. If money was debited for a failed payment, it is reversed automatically by PayU and your bank to the same source account — you do not need to request it (under RBI rules: UPI by the next working day, cards and net banking within 5 working days). Keep the transaction ID for support.</p>
   </div>
 </div>
 
@@ -1072,7 +1092,12 @@
   var PAYU_RECEIPT_KEY = 'rn_resume_receipt_v1_';
   var pendingDownload = '';
   var paymentPolls = 0;
-  function readJson(key) { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (_) { return null; } }
+  var activePayment = null;
+  // localStorage (not sessionStorage) so a paid customer keeps access after closing the tab or returning from a UPI app.
+  var payStore = (function () { try { localStorage.setItem('rn_t', '1'); localStorage.removeItem('rn_t'); return localStorage; } catch (_) { return sessionStorage; } })();
+  function readJson(key) { try { return JSON.parse(payStore.getItem(key) || sessionStorage.getItem(key) || 'null'); } catch (_) { return null; } }
+  function writeJson(key, value) { try { payStore.setItem(key, JSON.stringify(value)); } catch (_) {} }
+  function removeKey(key) { try { payStore.removeItem(key); sessionStorage.removeItem(key); } catch (_) {} }
   function isDownloadUnlocked() {
     var receipt = readJson(PAYU_UNLOCK_KEY + tpl);
     return !!(receipt && receipt.status === 'success' && receipt.product === tpl && receipt.transactionId);
@@ -1136,7 +1161,7 @@
       });
       var order = await response.json();
       if (!response.ok) throw new Error(order.error || 'Payment could not be started');
-      sessionStorage.setItem(PAYU_RECEIPT_KEY + order.transactionId, JSON.stringify({ token: order.receiptToken, product: tpl, format: pendingDownload || 'pdf' }));
+      writeJson(PAYU_RECEIPT_KEY + order.transactionId, { token: order.receiptToken, product: tpl, format: pendingDownload || 'pdf' });
       window.rnTrack?.('resume_payment_started', { amount: product.amount, provider: 'payu', method: 'hosted_checkout', template: tpl });
       submitPayU(order.endpoint, order.fields);
     } catch (error) {
@@ -1147,21 +1172,18 @@
   async function checkPayment(txnid, token, productKey, format) {
     setPaymentStatus('pending', 'Verifying your payment with PayU…');
     $('rbPayCheck').hidden = true;
+    activePayment = { txnid: txnid, token: token, product: productKey, format: format };
     try {
       var response = await fetch(PAYMENT_API + '/api/payu/status?txnid=' + encodeURIComponent(txnid) + '&token=' + encodeURIComponent(token), { cache: 'no-store' });
       var result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Payment status could not be verified');
       if (result.status === 'success') {
-        sessionStorage.setItem(PAYU_UNLOCK_KEY + productKey, JSON.stringify(result));
-        sessionStorage.removeItem(PAYU_RECEIPT_KEY + txnid);
-        window.rnTrack?.('resume_payment_verified', { amount: Number(result.amount), provider: 'payu', template: productKey });
-        setPaymentStatus('success', result.message, 'Transaction: ' + txnid);
-        tpl = productKey; pendingDownload = format || 'pdf';
-        setTimeout(function () { closePaywall(); if (pendingDownload === 'word') downloadWord(); else downloadPdf(); }, 900);
+        unlockPaid(result, productKey, format, 'Transaction: ' + txnid + ' — save this ID to restore your purchase on another device.');
+        removeKey(PAYU_RECEIPT_KEY + txnid);
         return;
       }
       if (result.status === 'failed' || result.status === 'invalid') {
-        sessionStorage.removeItem(PAYU_RECEIPT_KEY + txnid);
+        removeKey(PAYU_RECEIPT_KEY + txnid);
         setPaymentStatus(result.status, result.message, (result.reversalNote || '') + ' Transaction: ' + txnid);
         return;
       }
@@ -1169,15 +1191,38 @@
       $('rbPayCheck').hidden = false;
       if (paymentPolls++ < 10) setTimeout(function () { checkPayment(txnid, token, productKey, format); }, 3000);
     } catch (error) {
-      setPaymentStatus('pending', 'We could not verify the payment yet. Please do not pay again; check the status in a moment.', error.message || '');
+      setPaymentStatus('pending', 'We could not verify the payment yet. Please do not pay again; tap “Check payment status” in a moment.', 'Transaction: ' + txnid);
       $('rbPayCheck').hidden = false;
     }
   }
   $('rbPayNow').addEventListener('click', beginPayment);
+  function unlockPaid(result, productKey, format, extra) {
+    writeJson(PAYU_UNLOCK_KEY + productKey, { status: 'success', product: productKey, transactionId: result.transactionId, amount: result.amount });
+    window.rnTrack?.('resume_payment_verified', { amount: Number(result.amount), provider: 'payu', template: productKey });
+    setPaymentStatus('success', result.message, extra || '');
+    tpl = productKey; pendingDownload = format || 'pdf';
+    document.querySelectorAll('[data-tpl]').forEach(function (b) { b.classList.toggle('on', b.dataset.tpl === productKey); });
+    if (typeof moveSeg === 'function') moveSeg();
+    render();
+    setTimeout(function () { closePaywall(); if (pendingDownload === 'word') downloadWord(); else downloadPdf(); }, 1600);
+  }
   $('rbPayCheck').addEventListener('click', function () {
-    var hash = new URLSearchParams(location.hash.slice(1));
-    var txnid = hash.get('txnid'), saved = txnid && readJson(PAYU_RECEIPT_KEY + txnid);
-    if (saved) checkPayment(txnid, saved.token, saved.product, saved.format);
+    paymentPolls = 0;
+    if (activePayment) checkPayment(activePayment.txnid, activePayment.token, activePayment.product, activePayment.format);
+  });
+  $('rbRestoreBtn').addEventListener('click', async function () {
+    var txnid = $('rbRestoreTxn').value.trim(), email = $('rbPayEmail').value.trim();
+    if (!/^RN[a-z0-9]{8,23}$/i.test(txnid) || !/^\S+@\S+\.\S+$/.test(email)) return setPaymentStatus('failed', 'Enter the transaction ID (starts with RN) and the email you paid with.');
+    var btn = this; btn.disabled = true;
+    setPaymentStatus('pending', 'Checking your payment with PayU…');
+    try {
+      var response = await fetch(PAYMENT_API + '/api/payu/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ txnid: txnid, email: email }), cache: 'no-store' });
+      var result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Purchase could not be restored');
+      unlockPaid(result, result.product, pendingDownload || 'pdf', 'Restored: ' + PAYU_PRODUCTS[result.product].name + '.');
+    } catch (error) {
+      setPaymentStatus('failed', error.message || 'Purchase could not be restored. Please try again.');
+    } finally { btn.disabled = false; }
   });
   (function resumePaymentReturn() {
     var hash = new URLSearchParams(location.hash.slice(1));

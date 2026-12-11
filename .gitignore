@@ -7,3 +7,10 @@ TASKS.md
 SEO-OPERATIONS.md
 SOCIAL-DISTRIBUTION.md
 STUDY-MATERIAL-PLAN.md
+
+# Local secrets and Cloudflare state: never commit
+.env
+.env.*
+.dev.vars*
+.wrangler/
+*.pem
