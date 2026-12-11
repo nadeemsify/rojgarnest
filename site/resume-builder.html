@@ -1540,7 +1540,20 @@
     return true;
   }
   applyStatic();
-  if (!loadDraft()) { addEntry('exp'); addEntry('edu'); }
+  var hasDraft = false;
+  try { hasDraft = !!localStorage.getItem(DRAFT_KEY); } catch (_) {}
+  if (hasDraft && !returningFromPayment) {
+    if (confirm('You have a saved resume draft. Continue editing it?\n\nPress OK to load your draft, or Cancel to start fresh.')) {
+      loadDraft();
+    } else {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      addEntry('exp'); addEntry('edu');
+    }
+  } else if (hasDraft && returningFromPayment) {
+    loadDraft();
+  } else {
+    addEntry('exp'); addEntry('edu');
+  }
   attachAll();
   draftReady = true;
   applyLang();
