@@ -677,6 +677,8 @@
     clearTimeout(draftTimer);
     draftTimer = setTimeout(function () {
       try {
+        var hasData = !!(val('fName') || val('fTitle') || val('fEmail') || val('fSummary') || skills.length || photo);
+        if (!hasData) { localStorage.removeItem(DRAFT_KEY); return; }
         var f = {};
         document.querySelectorAll('#rbForm input[id], #rbForm textarea[id], #rbForm select[id]').forEach(function (el) {
           if (el.type === 'file' || el.closest('.rb-entry')) return;
