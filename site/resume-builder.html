@@ -3,7 +3,7 @@
 <script>try{var l=localStorage.getItem("jd-lang");if(l)document.documentElement.lang=l}catch(e){}</script>
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; connect-src 'self' https://rojgarnest-payments.nadeemsify.workers.dev https://api.postalpincode.in; form-action 'self' https://secure.payu.in https://test.payu.in https://api.payu.in https://apitest.payu.in https://*.payu.in; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; connect-src 'self' https://rojgarnest-payments.nadeemsify.workers.dev https://api.postalpincode.in https://cdnjs.cloudflare.com; form-action 'self' https://secure.payu.in https://test.payu.in https://api.payu.in https://apitest.payu.in https://*.payu.in; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Resume Builder 2026 — Free Basic, ATS & Professional CV | RojgarNest</title>
 <meta name="description" content="Build a basic resume free or choose paid ATS, professional and international CV templates with live preview and PDF or Word download. Your resume data stays in your browser.">
@@ -327,8 +327,13 @@
         <div class="rb-card rb-upload-old" id="rbUploadOld">
           <h2>📤 Upload your old &amp; boring resume</h2>
           <p class="sub">Paste your outdated resume below. Our AI rebuilds it as a modern, ATS-friendly resume that matches today's market requirements.</p>
-          <label for="fOldResume" style="font-size:.82rem;font-weight:700;margin:0 0 4px;display:block">Step 1 — Paste your old resume</label>
-          <textarea id="fOldResume" maxlength="4000" rows="5" placeholder="Paste everything from your old resume here — name, experience, education, skills. Don't worry about formatting, AI will handle it."></textarea>
+          <label style="font-size:.82rem;font-weight:700;margin:0 0 4px;display:block">Step 1 — Upload or paste your old resume</label>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <label class="rb-btn small primary rb-upload" for="fResumeFile" style="cursor:pointer;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg> Upload PDF or Word file</label>
+            <input id="fResumeFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+            <span id="rbFileName" style="font-size:.75rem;color:var(--rb-mute)"></span>
+          </div>
+          <textarea id="fOldResume" maxlength="4000" rows="5" placeholder="Or paste your old resume text here — name, experience, education, skills. Don't worry about formatting, AI will handle it."></textarea>
           <label for="fNewInfo" style="font-size:.82rem;font-weight:700;margin:12px 0 4px;display:block">Step 2 — What's new? <span style="font-weight:500;color:var(--rb-mute)">(optional)</span></label>
           <textarea id="fNewInfo" maxlength="1500" rows="3" placeholder="e.g. I recently joined TCS as Senior Developer, learned React &amp; AWS, want to target product companies in Bangalore"></textarea>
           <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -1521,6 +1526,104 @@
   $('rbClear').addEventListener('click', clearForm);
   $('rbClear2').addEventListener('click', clearForm);
   $('rbClearAll').addEventListener('click', clearForm);
+
+  // --- File upload: extract text from PDF / DOCX ---
+  var pdfJsLoaded = false;
+  function loadPdfJs() {
+    if (pdfJsLoaded) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; pdfJsLoaded = true; resolve(); };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  async function extractPdfText(buf) {
+    await loadPdfJs();
+    var doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    var text = [];
+    for (var i = 1; i <= Math.min(doc.numPages, 5); i++) {
+      var page = await doc.getPage(i);
+      var content = await page.getTextContent();
+      text.push(content.items.map(function (it) { return it.str; }).join(' '));
+    }
+    return text.join('\n').trim();
+  }
+  async function extractDocxText(buf) {
+    var blob = new Blob([buf]);
+    var zip = await (new Response(blob)).arrayBuffer();
+    var entries = await parseZipEntries(new Uint8Array(zip));
+    var docXml = entries['word/document.xml'];
+    if (!docXml) throw new Error('Could not read this Word file.');
+    var xmlText = new TextDecoder().decode(docXml);
+    return xmlText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function parseZipEntries(data) {
+    var entries = {}, view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    var eocdOff = -1;
+    for (var i = data.length - 22; i >= 0; i--) { if (view.getUint32(i, true) === 0x06054b50) { eocdOff = i; break; } }
+    if (eocdOff < 0) return Promise.reject(new Error('Not a valid zip file.'));
+    var cdOff = view.getUint32(eocdOff + 16, true), cdSize = view.getUint32(eocdOff + 12, true);
+    var pos = cdOff;
+    while (pos < cdOff + cdSize) {
+      if (view.getUint32(pos, true) !== 0x02014b50) break;
+      var nameLen = view.getUint16(pos + 28, true), extraLen = view.getUint16(pos + 30, true), commentLen = view.getUint16(pos + 32, true);
+      var localOff = view.getUint32(pos + 42, true);
+      var name = new TextDecoder().decode(data.subarray(pos + 46, pos + 46 + nameLen));
+      var localNameLen = view.getUint16(localOff + 26, true), localExtraLen = view.getUint16(localOff + 28, true);
+      var compSize = view.getUint32(pos + 20, true), uncompSize = view.getUint32(pos + 24, true), method = view.getUint16(pos + 10, true);
+      var fileStart = localOff + 30 + localNameLen + localExtraLen;
+      var raw = data.subarray(fileStart, fileStart + compSize);
+      if (method === 0) { entries[name] = raw; }
+      else if (method === 8) {
+        try { entries[name] = new Uint8Array(new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer ? [] : []); } catch (_) {}
+        entries[name] = null;
+      }
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+    var promises = [];
+    Object.keys(entries).forEach(function (n) {
+      if (entries[n] === null) {
+        var localOff2 = 0; pos = cdOff;
+        while (pos < cdOff + cdSize) {
+          if (view.getUint32(pos, true) !== 0x02014b50) break;
+          var nl = view.getUint16(pos + 28, true), el = view.getUint16(pos + 30, true), cl = view.getUint16(pos + 32, true);
+          var nn = new TextDecoder().decode(data.subarray(pos + 46, pos + 46 + nl));
+          if (nn === n) { localOff2 = view.getUint32(pos + 42, true); break; }
+          pos += 46 + nl + el + cl;
+        }
+        var lnl = view.getUint16(localOff2 + 26, true), lel = view.getUint16(localOff2 + 28, true);
+        var cs = view.getUint32(localOff2 + 18, true);
+        var fs = localOff2 + 30 + lnl + lel;
+        var compressed = data.slice(fs, fs + cs);
+        promises.push(new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function (ab) { entries[n] = new Uint8Array(ab); }));
+      }
+    });
+    return Promise.all(promises).then(function () { return entries; });
+  }
+  $('fResumeFile').addEventListener('change', async function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { $('rbFileName').textContent = 'File too large (max 5 MB)'; return; }
+    $('rbFileName').textContent = '⏳ Reading ' + file.name + '…';
+    try {
+      var buf = await file.arrayBuffer();
+      var text = '';
+      if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+        text = await extractPdfText(buf);
+      } else if (file.name.toLowerCase().match(/\.docx?$/)) {
+        text = await extractDocxText(buf);
+      } else {
+        text = new TextDecoder().decode(buf);
+      }
+      if (!text || text.length < 20) { $('rbFileName').textContent = '❌ Could not extract text. Try pasting instead.'; return; }
+      $('fOldResume').value = text.slice(0, 4000);
+      $('rbFileName').textContent = '✅ ' + file.name + ' — text extracted, review below';
+    } catch (err) {
+      $('rbFileName').textContent = '❌ Could not read file: ' + err.message;
+    }
+  });
 
   // --- Upload old resume → AI rebuilds it ---
   var parseAttempts = 0, PARSE_MAX = 5;
