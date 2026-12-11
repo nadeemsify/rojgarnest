@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://secure.payu.in https://test.payu.in; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Resume Builder 2026 — Free Basic, ATS & Professional CV | RojgarNest</title>
 <meta name="description" content="Build a basic resume free or choose paid ATS, professional and international CV templates with live preview and PDF or Word download. Your resume data stays in your browser.">
@@ -133,6 +133,8 @@
   .rb-seg button{position:relative;z-index:1;border:0;background:transparent;padding:8px 14px;border-radius:10px;font:inherit;font-size:.82rem;font-weight:700;color:var(--rb-mute);cursor:pointer;transition:color .3s;white-space:nowrap}
   .rb-seg button.on{color:#fff}
   .rb-tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+  @media (max-width:980px){.rb-wrap{grid-template-columns:minmax(0,1fr)}.rb-wrap>*{min-width:0}}
+  @media (max-width:560px){.rb-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;box-sizing:border-box;gap:4px}.rb-seg-ind{display:none}.rb-seg button{padding:10px 8px;text-align:center}.rb-seg button.on{background:linear-gradient(135deg,var(--rb-brand),var(--rb-brand2));box-shadow:0 6px 16px -6px rgba(79,70,229,.8)}}
   .rb-size{appearance:none;-webkit-appearance:none;border:1px solid var(--rb-line);background:var(--rb-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--rb-ink);border-radius:12px;padding:9px 28px 9px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
   .rb-dl{display:inline-flex;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(124,58,237,.75)}
   .rb-dl .rb-btn{border-radius:0;box-shadow:none;padding:9px 14px}
@@ -193,14 +195,32 @@
   .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:12pt;font-weight:700}
   .rb-note{font-size:.84rem;color:var(--rb-mute)}
   .rb-paywall[hidden]{display:none}
-  .rb-paywall{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.72);backdrop-filter:blur(5px)}
-  .rb-pay-card{position:relative;width:min(440px,100%);max-height:calc(100vh - 36px);overflow:auto;padding:24px;border:1px solid #dbeafe;border-radius:24px;background:var(--rb-card);color:var(--rb-ink);box-shadow:0 28px 80px rgba(15,23,42,.35);text-align:center}
-  .rb-pay-card h2{margin:0 34px 6px;font-size:1.35rem}.rb-pay-card p{margin:7px 0;color:var(--rb-mute)}
-  .rb-pay-close{position:absolute;right:14px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--rb-field);color:var(--rb-ink);font-size:1.25rem;cursor:pointer}
-  .rb-pay-qr{display:block;width:min(250px,72vw);height:auto;margin:16px auto 12px;padding:10px;border:1px solid #e2e8f0;border-radius:18px;background:#fff}
-  .rb-pay-price{font-size:1.55rem;font-weight:800;color:var(--rb-brand)}
-  .rb-pay-actions{display:grid;gap:10px;margin-top:16px}.rb-pay-actions .rb-btn{width:100%}
-  .rb-pay-note{font-size:.76rem!important;line-height:1.45}
+  .rb-paywall{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:radial-gradient(circle at 30% 20%,rgba(124,58,237,.35),transparent 55%),rgba(15,23,42,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:rbFade .25s ease}
+  @keyframes rbFade{from{opacity:0}to{opacity:1}}
+  .rb-pay-card{position:relative;width:100%;max-width:460px;box-sizing:border-box;max-height:calc(100vh - 36px);overflow:auto;padding:0 26px 24px;border:1px solid rgba(255,255,255,.6);border-radius:26px;background:#fff;color:#0f172a;box-shadow:0 40px 90px -20px rgba(15,23,42,.6);text-align:left;animation:rbRise .4s cubic-bezier(.2,.8,.2,1) both}
+  [data-theme="dark"] .rb-pay-card{background:#111a33;color:#e2e8f0;border-color:rgba(148,163,184,.2)}
+  .rb-pay-head{margin:0 -26px 18px;padding:24px 26px 20px;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777);color:#fff;border-radius:26px 26px 0 0;position:relative;overflow:hidden}
+  .rb-pay-head::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .rb-pay-card h2{margin:0 40px 4px 0;font-size:1.25rem;color:#fff}
+  .rb-pay-card p{margin:7px 0;color:#475569;line-height:1.5;font-size:.9rem}
+  [data-theme="dark"] .rb-pay-card p{color:#94a3b8}
+  .rb-pay-head .rb-pay-price{margin:2px 0 0;font-size:1.9rem;font-weight:900;color:#fff;letter-spacing:-.02em}
+  .rb-pay-head .rb-pay-price small{font-size:.8rem;font-weight:600;opacity:.85}
+  .rb-pay-trust{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+  .rb-pay-trust span{font-size:.72rem;font-weight:700;padding:5px 10px;border-radius:999px;background:#eef2ff;color:#4338ca}
+  [data-theme="dark"] .rb-pay-trust span{background:rgba(99,102,241,.18);color:#c7d2fe}
+  .rb-pay-close{position:absolute;right:14px;top:14px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:1.2rem;cursor:pointer;transition:.2s}
+  .rb-pay-close:hover{background:rgba(255,255,255,.35);transform:rotate(90deg)}
+  .rb-pay-actions{display:grid;gap:10px;margin-top:16px}.rb-pay-actions .rb-btn{width:100%;padding:14px}.rb-pay-actions [hidden]{display:none!important}
+  .rb-pay-note{font-size:.74rem!important;line-height:1.45;margin-top:12px!important}
+  .rb-pay-fields{display:grid;gap:12px;margin:14px 0}
+  .rb-pay-fields label{display:block;font-size:.78rem;font-weight:700;color:#334155}
+  [data-theme="dark"] .rb-pay-fields label{color:#cbd5e1}
+  .rb-pay-fields input{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1.5px solid #d5dbe7!important;border-radius:14px!important;background:#fff!important;color:#0f172a;font:inherit;font-size:.95rem;transition:border-color .2s,box-shadow .2s}
+  [data-theme="dark"] .rb-pay-fields input{background:rgba(12,18,38,.8)!important;color:#e2e8f0;border-color:rgba(148,163,184,.3)!important}
+  .rb-pay-fields input:focus{outline:none;border-color:#6366f1!important;box-shadow:0 0 0 4px rgba(99,102,241,.16)}
+  .rb-pay-status{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-size:.84rem;line-height:1.5;animation:rbRise .3s both}
+  .rb-pay-status[data-state="success"]{background:#dcfce7;color:#166534}.rb-pay-status[data-state="failed"],.rb-pay-status[data-state="invalid"]{background:#fee2e2;color:#991b1b}.rb-pay-status[data-state="pending"]{background:#fef3c7;color:#92400e}
   .rb-hidden{display:none!important}
   .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;background:var(--rb-field);backdrop-filter:blur(14px);border:1px solid var(--rb-line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.35);max-height:280px;overflow:auto;padding:6px;animation:rbRise .2s both}
   .rb-sug[hidden]{display:none}
@@ -218,6 +238,8 @@
     #rbPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;aspect-ratio:auto;min-height:0;padding:0;max-width:none}
     .rb-tpl-pro .rb-head{margin:0 0 16px;padding:20px 24px}
     .nav,.page-hero,#siteFooter,.rb-wrap>section:first-child,.rb-toolbar,.rb-insight,.rb-progress,.rb-note-screen{display:none!important}
+    body.rb-locked #rbPrint,body.rb-locked #rbPrint *{visibility:hidden!important}
+    body.rb-locked::after{content:"This premium template unlocks after payment at rojgarnest.in/resume-builder.html. The Basic template is free.";visibility:visible;position:fixed;left:0;right:0;top:40%;text-align:center;font:14pt Arial,sans-serif;color:#111}
   }
 </style>
 </head>
@@ -404,15 +426,23 @@
 <div class="rb-paywall" id="rbPaywall" hidden role="dialog" aria-modal="true" aria-labelledby="rbPayTitle">
   <div class="rb-pay-card">
     <button class="rb-pay-close" id="rbPayClose" type="button" aria-label="Close payment window">×</button>
-    <h2 id="rbPayTitle">Premium Resume</h2>
-    <p class="rb-pay-price" id="rbPayPrice"></p>
-    <p>UPI के लिए QR scan करें। Debit/Credit Card के लिए नीचे PayU checkout खोलें।</p>
-    <img class="rb-pay-qr" id="rbPayQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="250" height="250" alt="RojgarNest premium resume PayU checkout QR">
-    <div class="rb-pay-actions">
-      <a class="rb-btn primary" id="rbPayNow" href="https://u.payu.in/PAYUMN/uIdiw76Aqt5K" target="_blank" rel="noopener noreferrer">Pay by Debit / Credit Card</a>
-      <button class="rb-btn" id="rbPaidConfirm" type="button">Payment complete — unlock download</button>
+    <div class="rb-pay-head">
+      <h2 id="rbPayTitle">Premium Resume</h2>
+      <p class="rb-pay-price" id="rbPayPrice"></p>
     </div>
-    <p class="rb-pay-note">PayU receipt मिलने के बाद इस tab पर लौटें और unlock दबाएँ। Automatic payment verification अभी उपलब्ध नहीं है।</p>
+    <div class="rb-pay-trust"><span>🔒 Secured by PayU</span><span>UPI · Debit · Credit card</span><span>Verified before unlock</span></div>
+    <p>Pay securely on PayU with UPI, debit card or credit card. Your download unlocks only after the payment is verified with PayU.</p>
+    <div class="rb-pay-fields">
+      <label>Customer name<input id="rbPayName" autocomplete="name" maxlength="60" required></label>
+      <label>Email<input id="rbPayEmail" type="email" autocomplete="email" maxlength="120" required></label>
+      <label>Mobile number<input id="rbPayPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required></label>
+    </div>
+    <div class="rb-pay-actions">
+      <button class="rb-btn primary" id="rbPayNow" type="button">Continue securely — UPI QR / Card</button>
+      <button class="rb-btn" id="rbPayCheck" type="button" hidden>Check payment status</button>
+    </div>
+    <div class="rb-pay-status" id="rbPayStatus" role="status" aria-live="polite" hidden></div>
+    <p class="rb-pay-note">A failed or cancelled payment does not unlock the resume. If money was debited for a failed payment, PayU or your bank returns it to the same account; the timing depends on your bank. Keep the transaction ID for support.</p>
   </div>
 </div>
 
@@ -987,6 +1017,7 @@
     ring.style.setProperty('--rc', sc < 40 ? '#e11d48' : sc < 70 ? '#f59e0b' : sc < 90 ? '#10b981' : '#059669');
     $('rbScore').textContent = sc + '%';
     $('rbScoreLbl').textContent = T('lvl')[sc < 40 ? 0 : sc < 70 ? 1 : sc < 90 ? 2 : 3];
+    if (typeof syncPrintLock === 'function') syncPrintLock();
   }
 
   // ----- Stepper -----
@@ -1030,22 +1061,41 @@
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
   var PAYU_PRODUCTS = {
-    ats: { name: 'ATS Resume', amount: 499, url: 'https://u.payu.in/PAYUMN/9rG7he9Mq0Ec', qr: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4iICJodHRwOi8vd3d3LnczLm9yZy9HcmFwaGljcy9TVkcvMS4xL0RURC9zdmcxMS5kdGQiPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjM2MCIgdmlld0JveD0iMCAwIDM3IDM3IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0wIDBoMzd2MzdIMHoiLz48cGF0aCBzdHJva2U9IiMwMDAwMDAiIGQ9Ik00IDQuNWg3bTIgMGgzbTQgMGgzbTEgMGgxbTEgMGg3TTQgNS41aDFtNSAwaDFtMiAwaDNtMSAwaDFtMSAwaDJtMyAwaDFtMSAwaDFtNSAwaDFNNCA2LjVoMW0xIDBoM20xIDBoMW0xIDBoNG0yIDBoM20zIDBoMW0xIDBoMW0xIDBoM20xIDBoMU00IDcuNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTIgMGgxbTMgMGgxbTQgMGgxbTEgMGgxbTEgMGgzbTEgMGgxTTQgOC41aDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFNNCA5LjVoMW01IDBoMW0xIDBoMW0xIDBoMW0yIDBoM20xIDBoMW0yIDBoMW0xIDBoMW01IDBoMU00IDEwLjVoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN00xMiAxMS41aDJtMSAwaDNtMSAwaDFtMiAwaDFNNCAxMi41aDFtMSAwaDVtMyAwaDFtMyAwaDdtMSAwaDVNNCAxMy41aDFtMSAwaDFtMSAwaDJtMiAwaDFtMiAwaDFtNSAwaDJtMSAwaDFtMSAwaDNtMyAwaDFNNCAxNC41aDJtMSAwaDFtMSAwaDJtMSAwaDFtNiAwaDNtMiAwaDVNNSAxNS41aDFtNSAwaDVtMiAwaDJtOCAwaDJtMSAwaDFNNCAxNi41aDFtMSAwaDJtMiAwaDFtMiAwaDFtNSAwaDRtNiAwaDJNNCAxNy41aDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDNtMSAwaDJtMiAwaDFtMSAwaDNtMyAwaDFNNyAxOC41aDFtMSAwaDJtMSAwaDFtMSAwaDdtMSAwaDFtNSAwaDNNNiAxOS41aDFtMiAwaDFtMiAwaDZtMSAwaDJtNyAwaDFtMiAwaDFNNSAyMC41aDFtMiAwaDNtMiAwaDNtMiAwaDFtMiAwaDFtMiAwaDJtMSAwaDFtMSAwaDJNNCAyMS41aDNtNCAwaDJtMiAwaDFtMyAwaDJtMyAwaDVtMSAwaDFtMSAwaDFNNCAyMi41aDFtMSAwaDFtMiAwaDJtMSAwaDFtMSAwaDJtMyAwaDRtMSAwaDFtMSAwaDFtMyAwaDFNNCAyMy41aDFtMiAwaDFtNyAwaDJtMSAwaDJtMiAwaDZtMyAwaDFNNCAyNC41aDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDJtMSAwaDFtMyAwaDFtMiAwaDZtMSAwaDNNMTIgMjUuNWgybTMgMGgybTMgMGgxbTEgMGgxbTMgMGg1TTQgMjYuNWg3bTIgMGgzbTEgMGg1bTEgMGgybTEgMGgxbTEgMGgzTTQgMjcuNWgxbTUgMGgxbTEgMGgzbTIgMGgxbTEgMGgybTMgMGgxbTMgMGgxTTQgMjguNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgybTIgMGgybTEgMGgybTEgMGg1bTEgMGgxTTQgMjkuNWgxbTEgMGgzbTEgMGgxbTEgMGg0bTQgMGgxbTMgMGgxbTQgMGg0TTQgMzAuNWgxbTEgMGgzbTEgMGgxbTEgMGgzbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGg0bTEgMGg0TTQgMzEuNWgxbTUgMGgxbTIgMGgybTIgMGgzbTQgMGg2bTEgMGgxTTQgMzIuNWg3bTEgMGgybTEgMGgzbTMgMGgxbTEgMGgxbTMgMGg0Ii8+PC9zdmc+' },
-    pro: { name: 'Professional Resume', amount: 299, url: 'https://u.payu.in/PAYUMN/uIdiw76Aqt5K', qr: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4iICJodHRwOi8vd3d3LnczLm9yZy9HcmFwaGljcy9TVkcvMS4xL0RURC9zdmcxMS5kdGQiPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjM2MCIgdmlld0JveD0iMCAwIDM3IDM3IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0wIDBoMzd2MzdIMHoiLz48cGF0aCBzdHJva2U9IiMwMDAwMDAiIGQ9Ik00IDQuNWg3bTIgMGgxbTEgMGgzbTEgMGg0bTEgMGgxbTEgMGg3TTQgNS41aDFtNSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtMyAwaDFtMSAwaDFtNSAwaDFNNCA2LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0yIDBoMm0xIDBoM20zIDBoMW0xIDBoMW0xIDBoM20xIDBoMU00IDcuNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTIgMGgxbTMgMGgybTMgMGgxbTEgMGgxbTEgMGgzbTEgMGgxTTQgOC41aDFtMSAwaDNtMSAwaDFtMSAwaDJtMSAwaDFtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFNNCA5LjVoMW01IDBoMW0xIDBoMm0xIDBoNW0xIDBoMW0yIDBoMW0xIDBoMW01IDBoMU00IDEwLjVoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN00xMiAxMS41aDNtMSAwaDJtMSAwaDJtMSAwaDFNNCAxMi41aDFtMSAwaDVtMyAwaDJtMiAwaDdtMSAwaDVNNCAxMy41aDFtMSAwaDJtNiAwaDFtMSAwaDFtMyAwaDNtMSAwaDFtMSAwaDNtMyAwaDFNNCAxNC41aDNtMiAwaDJtMSAwaDJtMSAwaDJtMiAwaDNtMiAwaDVNNSAxNS41aDRtMiAwaDFtMSAwaDFtNCAwaDJtOCAwaDJtMSAwaDFNNCAxNi41aDFtNCAwaDRtMSAwaDNtMiAwaDNtNyAwaDJNNCAxNy41aDFtNiAwaDFtMyAwaDRtMSAwaDFtMyAwaDFtMSAwaDNtMyAwaDFNNCAxOC41aDJtMSAwaDdtMSAwaDZtNyAwaDNNNiAxOS41aDFtNiAwaDFtMiAwaDJtMSAwaDFtOCAwaDFtMiAwaDFNNyAyMC41aDJtMSAwaDFtMiAwaDNtMiAwaDJtNCAwaDJtMSAwaDFtMSAwaDJNNCAyMS41aDJtMSAwaDNtMSAwaDRtMSAwaDFtMiAwaDRtMSAwaDVtMSAwaDFtMSAwaDFNNCAyMi41aDFtMSAwaDJtMiAwaDJtMSAwaDJtMSAwaDFtMiAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMyAwaDFNNCAyMy41aDFtMyAwaDJtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDVtMyAwaDFNNCAyNC41aDFtMSAwaDFtMyAwaDdtMiAwaDNtMSAwaDZtMSAwaDNNMTIgMjUuNWgxbTEgMGgxbTEgMGgzbTMgMGgxbTEgMGgxbTMgMGg1TTQgMjYuNWg3bTIgMGgybTEgMGg1bTIgMGgybTEgMGgxbTEgMGgzTTQgMjcuNWgxbTUgMGgxbTEgMGgxbTEgMGg0bTIgMGgxbTEgMGgxbTEgMGgxbTMgMGgxTTQgMjguNWgxbTEgMGgzbTEgMGgxbTEgMGgybTEgMGgxbTIgMGg0bTIgMGg1bTEgMGgxTTQgMjkuNWgxbTEgMGgzbTEgMGgxbTEgMGgybTIgMGgybTMgMGgybTEgMGgxbTQgMGg0TTQgMzAuNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTUgMGgzbTEgMGg1bTEgMGg0TTQgMzEuNWgxbTUgMGgxbTIgMGgxbTEgMGgybTMgMGgxbTMgMGg2bTEgMGgxTTQgMzIuNWg3bTEgMGgxbTMgMGgybTEgMGgzbTEgMGgxbTMgMGg0Ii8+PC9zdmc+' },
-    intl: { name: 'International Resume', amount: 399, url: 'https://u.payu.in/PAYUMN/bJrAGBbY9z3E', qr: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4iICJodHRwOi8vd3d3LnczLm9yZy9HcmFwaGljcy9TVkcvMS4xL0RURC9zdmcxMS5kdGQiPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjM2MCIgdmlld0JveD0iMCAwIDM3IDM3IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0wIDBoMzd2MzdIMHoiLz48cGF0aCBzdHJva2U9IiMwMDAwMDAiIGQ9Ik00IDQuNWg3bTIgMGgxbTUgMGg0bTEgMGgxbTEgMGg3TTQgNS41aDFtNSAwaDFtMiAwaDFtNCAwaDNtMyAwaDFtMSAwaDFtNSAwaDFNNCA2LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0zIDBoMW0xIDBoMW01IDBoMW0xIDBoMW0xIDBoM20xIDBoMU00IDcuNWgxbTEgMGgzbTEgMGgxbTEgMGg0bTMgMGgybTMgMGgxbTEgMGgxbTEgMGgzbTEgMGgxTTQgOC41aDFtMSAwaDNtMSAwaDFtMSAwaDRtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFNNCA5LjVoMW01IDBoMW0xIDBoNG0xIDBoM20xIDBoMW0yIDBoMW0xIDBoMW01IDBoMU00IDEwLjVoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN00xMiAxMS41aDRtMSAwaDFtNCAwaDFNNCAxMi41aDFtMSAwaDVtMyAwaDFtMSAwaDFtMSAwaDFtMSAwaDVtMSAwaDVNNiAxMy41aDFtNyAwaDFtNSAwaDNtMSAwaDFtMSAwaDNtMyAwaDFNNCAxNC41aDFtMSAwaDFtMiAwaDJtMSAwaDJtMSAwaDFtMyAwaDNtMiAwaDVNNSAxNS41aDJtNCAwaDFtMSAwaDRtMSAwaDJtOCAwaDJtMSAwaDFNNSAxNi41aDFtMiAwaDFtMSAwaDFtMSAwaDJtNiAwaDJtNyAwaDJNNCAxNy41aDFtMyAwaDFtNSAwaDFtMiAwaDJtMyAwaDFtMSAwaDFtMSAwaDNtMyAwaDFNNCAxOC41aDVtMSAwaDJtMSAwaDJtMSAwaDdtNSAwaDNNNCAxOS41aDFtMiAwaDFtMSAwaDFtMiAwaDNtMSAwaDJtMSAwaDFtMiAwaDFtNSAwaDFtMiAwaDFNNCAyMC41aDFtNSAwaDNtMiAwaDFtMiAwaDFtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDJNNCAyMS41aDFtMSAwaDNtMiAwaDFtMSAwaDJtNCAwaDRtMSAwaDVtMSAwaDFtMSAwaDFNNCAyMi41aDFtMSAwaDFtMSAwaDNtMSAwaDRtMyAwaDFtMSAwaDJtMSAwaDFtMSAwaDFtMyAwaDFNNCAyMy41aDFtMyAwaDFtMiAwaDRtMyAwaDFtMyAwaDZtMyAwaDFNNCAyNC41aDFtNSAwaDFtMSAwaDJtNSAwaDFtMSAwaDFtMSAwaDZtMSAwaDNNMTIgMjUuNWg0bTEgMGgybTEgMGgxbTMgMGgxbTMgMGg1TTQgMjYuNWg3bTQgMGg1bTEgMGg0bTEgMGgxbTEgMGgzTTQgMjcuNWgxbTUgMGgxbTEgMGg0bTEgMGgxbTQgMGgxbTEgMGgxbTMgMGgxTTQgMjguNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgybTIgMGgybTQgMGg1bTEgMGgxTTQgMjkuNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTMgMGgybTEgMGgybTEgMGgxbTEgMGgxbTQgMGg0TTQgMzAuNWgxbTEgMGgzbTEgMGgxbTEgMGg0bTMgMGgybTEgMGg1bTEgMGg0TTQgMzEuNWgxbTUgMGgxbTIgMGgybTIgMGgxbTIgMGgxbTMgMGg2bTEgMGgxTTQgMzIuNWg3bTEgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTMgMGgxbTMgMGg0Ii8+PC9zdmc+' }
+    ats: { name: 'ATS Resume', amount: 499 },
+    pro: { name: 'Professional Resume', amount: 299 },
+    intl: { name: 'International Resume', amount: 399 }
   };
-  var PAYU_UNLOCK_KEY = 'rn_resume_paid_v2_';
+  // Set to the deployed Cloudflare Worker URL (e.g. https://rojgarnest-payments.<subdomain>.workers.dev).
+  // While empty, premium checkout shows a clear "being set up" message and nothing is charged.
+  var PAYMENT_API = (window.RN_PAYMENT_API || '').replace(/\/$/, '');
+  var PAYU_UNLOCK_KEY = 'rn_resume_verified_v3_';
+  var PAYU_RECEIPT_KEY = 'rn_resume_receipt_v1_';
   var pendingDownload = '';
-  function isDownloadUnlocked() { return sessionStorage.getItem(PAYU_UNLOCK_KEY + tpl) === 'yes'; }
+  var paymentPolls = 0;
+  function readJson(key) { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (_) { return null; } }
+  function isDownloadUnlocked() {
+    var receipt = readJson(PAYU_UNLOCK_KEY + tpl);
+    return !!(receipt && receipt.status === 'success' && receipt.product === tpl && receipt.transactionId);
+  }
+  function setPaymentStatus(state, message, extra) {
+    var box = $('rbPayStatus');
+    box.hidden = false;
+    box.dataset.state = state;
+    box.textContent = message + (extra ? ' ' + extra : '');
+  }
   function openPaywall(format) {
     var product = PAYU_PRODUCTS[tpl];
     if (!product) return;
     pendingDownload = format;
+    paymentPolls = 0;
     $('rbPayTitle').textContent = product.name;
-    $('rbPayPrice').textContent = '₹' + product.amount + ' one-time payment';
-    $('rbPayQr').src = product.qr;
-    $('rbPayQr').alt = 'Scan to pay ₹' + product.amount + ' for RojgarNest ' + product.name;
-    $('rbPayNow').href = product.url;
+    $('rbPayPrice').innerHTML = '₹' + product.amount + ' <small>one-time payment</small>';
+    $('rbPayName').value = $('fName').value.trim();
+    $('rbPayEmail').value = $('fEmail').value.trim();
+    $('rbPayPhone').value = $('fPhone').value.trim();
+    $('rbPayStatus').hidden = true;
+    $('rbPayCheck').hidden = true;
+    $('rbPayNow').disabled = false;
     $('rbPaywall').hidden = false;
     document.body.style.overflow = 'hidden';
     $('rbPayClose').focus();
@@ -1053,24 +1103,96 @@
   }
   function closePaywall() { $('rbPaywall').hidden = true; document.body.style.overflow = ''; }
   function isPremiumTemplate() { return tpl !== 'basic'; }
+  function syncPrintLock() { document.body.classList.toggle('rb-locked', isPremiumTemplate() && !isDownloadUnlocked()); }
   function downloadPdf() { window.rnTrack?.('resume_download', { format: 'pdf', paid: isPremiumTemplate(), template: tpl }); render(); window.print(); }
   function requestPdf() { if (isPremiumTemplate() && !isDownloadUnlocked()) return openPaywall('pdf'); downloadPdf(); }
   $('rbPdf').addEventListener('click', requestPdf);
   $('rbPdf2').addEventListener('click', requestPdf);
   $('rbPayClose').addEventListener('click', closePaywall);
   $('rbPaywall').addEventListener('click', function (e) { if (e.target === this) closePaywall(); });
-  $('rbPayNow').addEventListener('click', function () {
+  function submitPayU(endpoint, fields) {
+    var form = document.createElement('form');
+    form.method = 'post'; form.action = endpoint; form.hidden = true;
+    Object.keys(fields).forEach(function (key) {
+      var input = document.createElement('input'); input.name = key; input.value = fields[key]; form.appendChild(input);
+    });
+    document.body.appendChild(form); form.submit();
+  }
+  async function beginPayment() {
     var product = PAYU_PRODUCTS[tpl];
-    window.rnTrack?.('resume_payment_started', { amount: product.amount, provider: 'payu', method: 'card', template: tpl });
+    var name = $('rbPayName').value.trim(), email = $('rbPayEmail').value.trim(), phone = $('rbPayPhone').value.trim();
+    if (!name || !/^\S+@\S+\.\S+$/.test(email) || !/^\+?[0-9\s-]{10,16}$/.test(phone)) {
+      return setPaymentStatus('failed', 'Enter a valid name, email and 10-digit mobile number.');
+    }
+    if (!PAYMENT_API) {
+      return setPaymentStatus('pending', 'Online payment is being set up and will be available shortly. Nothing has been charged. The Basic template is free to download now.');
+    }
+    $('rbPayNow').disabled = true;
+    setPaymentStatus('pending', 'Opening secure PayU checkout…');
+    try {
+      var response = await fetch(PAYMENT_API + '/api/payu/order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product: tpl, firstname: name, email: email, phone: phone })
+      });
+      var order = await response.json();
+      if (!response.ok) throw new Error(order.error || 'Payment could not be started');
+      sessionStorage.setItem(PAYU_RECEIPT_KEY + order.transactionId, JSON.stringify({ token: order.receiptToken, product: tpl, format: pendingDownload || 'pdf' }));
+      window.rnTrack?.('resume_payment_started', { amount: product.amount, provider: 'payu', method: 'hosted_checkout', template: tpl });
+      submitPayU(order.endpoint, order.fields);
+    } catch (error) {
+      $('rbPayNow').disabled = false;
+      setPaymentStatus('failed', error.message || 'Payment service is temporarily unavailable. No money was taken.');
+    }
+  }
+  async function checkPayment(txnid, token, productKey, format) {
+    setPaymentStatus('pending', 'Verifying your payment with PayU…');
+    $('rbPayCheck').hidden = true;
+    try {
+      var response = await fetch(PAYMENT_API + '/api/payu/status?txnid=' + encodeURIComponent(txnid) + '&token=' + encodeURIComponent(token), { cache: 'no-store' });
+      var result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Payment status could not be verified');
+      if (result.status === 'success') {
+        sessionStorage.setItem(PAYU_UNLOCK_KEY + productKey, JSON.stringify(result));
+        sessionStorage.removeItem(PAYU_RECEIPT_KEY + txnid);
+        window.rnTrack?.('resume_payment_verified', { amount: Number(result.amount), provider: 'payu', template: productKey });
+        setPaymentStatus('success', result.message, 'Transaction: ' + txnid);
+        tpl = productKey; pendingDownload = format || 'pdf';
+        setTimeout(function () { closePaywall(); if (pendingDownload === 'word') downloadWord(); else downloadPdf(); }, 900);
+        return;
+      }
+      if (result.status === 'failed' || result.status === 'invalid') {
+        sessionStorage.removeItem(PAYU_RECEIPT_KEY + txnid);
+        setPaymentStatus(result.status, result.message, (result.reversalNote || '') + ' Transaction: ' + txnid);
+        return;
+      }
+      setPaymentStatus('pending', result.message, 'Transaction: ' + txnid);
+      $('rbPayCheck').hidden = false;
+      if (paymentPolls++ < 10) setTimeout(function () { checkPayment(txnid, token, productKey, format); }, 3000);
+    } catch (error) {
+      setPaymentStatus('pending', 'We could not verify the payment yet. Please do not pay again; check the status in a moment.', error.message || '');
+      $('rbPayCheck').hidden = false;
+    }
+  }
+  $('rbPayNow').addEventListener('click', beginPayment);
+  $('rbPayCheck').addEventListener('click', function () {
+    var hash = new URLSearchParams(location.hash.slice(1));
+    var txnid = hash.get('txnid'), saved = txnid && readJson(PAYU_RECEIPT_KEY + txnid);
+    if (saved) checkPayment(txnid, saved.token, saved.product, saved.format);
   });
-  $('rbPaidConfirm').addEventListener('click', function () {
-    var product = PAYU_PRODUCTS[tpl];
-    sessionStorage.setItem(PAYU_UNLOCK_KEY + tpl, 'yes');
-    var format = pendingDownload || 'pdf';
-    closePaywall();
-    window.rnTrack?.('resume_payment_self_confirmed', { amount: product.amount, provider: 'payu', template: tpl });
-    if (format === 'word') downloadWord(); else downloadPdf();
-  });
+  (function resumePaymentReturn() {
+    var hash = new URLSearchParams(location.hash.slice(1));
+    var txnid = hash.get('txnid');
+    if (!txnid || !PAYMENT_API) return;
+    var saved = readJson(PAYU_RECEIPT_KEY + txnid);
+    var token = hash.get('token') || saved?.token;
+    var productKey = saved?.product;
+    try { if (!productKey && token) productKey = JSON.parse(atob(token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).product; } catch (_) {}
+    if (!token || !PAYU_PRODUCTS[productKey]) return;
+    tpl = productKey; pendingDownload = saved?.format || 'pdf';
+    openPaywall(pendingDownload);
+    history.replaceState(null, '', location.pathname + location.search);
+    checkPayment(txnid, token, productKey, pendingDownload);
+  })();
   // Word: HTML-based .doc file that Microsoft Word opens and lets the user edit
   function downloadWord() {
     window.rnTrack?.('resume_download', { format: 'word', paid: isPremiumTemplate(), template: tpl });

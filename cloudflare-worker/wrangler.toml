@@ -1,0 +1,9 @@
+name = "rojgarnest-payments"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+PAYU_ENV = "production"
+PUBLIC_SITE_URL = "https://www.rojgarnest.in"
+CORS_ORIGINS = "https://www.rojgarnest.in,https://rojgarnest.in"

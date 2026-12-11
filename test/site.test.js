@@ -497,18 +497,20 @@ test('flight route check accepts aircraft on the route line and rejects off-rout
   assert.ok(!onLeg({ la: 19.1, lo: 72.9 }, del, pat).ok); // Mumbai ke upar = Delhi–Patna route nahi
 });
 
-test('basic resume stays free while each premium template uses its priced PayU QR checkout', () => {
+test('basic resume stays free while premium downloads require server-verified PayU checkout', () => {
   const html = read('resume-builder.html');
   assert.match(html, /data-tpl="basic"[^>]*>Basic · Free/);
   assert.match(html, /data-tpl="ats"[^>]*>ATS · ₹499/);
   assert.match(html, /data-tpl="pro"[^>]*>Professional · ₹299/);
   assert.match(html, /data-tpl="intl"[^>]*>International · ₹399/);
-  assert.match(html, /https:\/\/u\.payu\.in\/PAYUMN\/uIdiw76Aqt5K/);
-  assert.match(html, /https:\/\/u\.payu\.in\/PAYUMN\/9rG7he9Mq0Ec/);
-  assert.match(html, /https:\/\/u\.payu\.in\/PAYUMN\/bJrAGBbY9z3E/);
   assert.match(html, /id="rbPaywall"[^>]+role="dialog"/);
   assert.match(html, /PAYU_UNLOCK_KEY/);
+  assert.match(html, /\/api\/payu\/order/);
+  assert.match(html, /\/api\/payu\/status\?txnid=/);
+  assert.match(html, /resume_payment_verified/);
+  assert.match(html, /form-action 'self' https:\/\/secure\.payu\.in https:\/\/test\.payu\.in/);
   assert.match(html, /isPremiumTemplate\(\) && !isDownloadUnlocked\(\)/);
-  assert.match(html, /Automatic payment verification अभी उपलब्ध नहीं है/);
-  assert.equal((html.match(/data:image\/svg\+xml;base64,/g) || []).length, 3);
+  assert.doesNotMatch(html, /id="rbPaidConfirm"/);
+  assert.doesNotMatch(html, /resume_payment_self_confirmed/);
+  assert.doesNotMatch(html, /Automatic payment verification अभी उपलब्ध नहीं है/);
 });
