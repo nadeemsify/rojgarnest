@@ -192,6 +192,15 @@
   .rb-tpl-intl .rb-name{font-size:20pt;letter-spacing:0}
   .rb-tpl-intl h3{font-variant:small-caps;letter-spacing:.04em;font-size:12pt;font-weight:700}
   .rb-note{font-size:.84rem;color:var(--rb-mute)}
+  .rb-paywall[hidden]{display:none}
+  .rb-paywall{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.72);backdrop-filter:blur(5px)}
+  .rb-pay-card{position:relative;width:min(440px,100%);max-height:calc(100vh - 36px);overflow:auto;padding:24px;border:1px solid #dbeafe;border-radius:24px;background:var(--rb-card);color:var(--rb-ink);box-shadow:0 28px 80px rgba(15,23,42,.35);text-align:center}
+  .rb-pay-card h2{margin:0 34px 6px;font-size:1.35rem}.rb-pay-card p{margin:7px 0;color:var(--rb-mute)}
+  .rb-pay-close{position:absolute;right:14px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--rb-field);color:var(--rb-ink);font-size:1.25rem;cursor:pointer}
+  .rb-pay-qr{display:block;width:min(250px,72vw);height:auto;margin:16px auto 12px;padding:10px;border:1px solid #e2e8f0;border-radius:18px;background:#fff}
+  .rb-pay-price{font-size:1.55rem;font-weight:800;color:var(--rb-brand)}
+  .rb-pay-actions{display:grid;gap:10px;margin-top:16px}.rb-pay-actions .rb-btn{width:100%}
+  .rb-pay-note{font-size:.76rem!important;line-height:1.45}
   .rb-hidden{display:none!important}
   .rb-sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;background:var(--rb-field);backdrop-filter:blur(14px);border:1px solid var(--rb-line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.35);max-height:280px;overflow:auto;padding:6px;animation:rbRise .2s both}
   .rb-sug[hidden]{display:none}
@@ -390,6 +399,21 @@
     </section>
   </div>
 </main>
+
+<div class="rb-paywall" id="rbPaywall" hidden role="dialog" aria-modal="true" aria-labelledby="rbPayTitle">
+  <div class="rb-pay-card">
+    <button class="rb-pay-close" id="rbPayClose" type="button" aria-label="Close payment window">×</button>
+    <h2 id="rbPayTitle">Download Resume</h2>
+    <p class="rb-pay-price">₹299 one-time payment</p>
+    <p>QR scan करें या PayU के secure checkout पर UPI से भुगतान करें।</p>
+    <img class="rb-pay-qr" src="assets/payu-resume-qr.svg" width="250" height="250" alt="Scan to open the RojgarNest Resume Builder ₹299 PayU checkout">
+    <div class="rb-pay-actions">
+      <a class="rb-btn primary" id="rbPayNow" href="https://u.payu.in/PAYUMN/uIdiw76Aqt5K" target="_blank" rel="noopener noreferrer">Pay ₹299 via UPI / PayU</a>
+      <button class="rb-btn" id="rbPaidConfirm" type="button">Payment complete — unlock download</button>
+    </div>
+    <p class="rb-pay-note">PayU receipt मिलने के बाद इस tab पर लौटें और unlock दबाएँ। Automatic payment verification अभी उपलब्ध नहीं है।</p>
+  </div>
+</div>
 
 <!-- Suggestion lists (users can also type anything) -->
 <datalist id="dlBoards"></datalist>
@@ -1004,11 +1028,34 @@
   document.querySelectorAll('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () { addEntry(b.getAttribute('data-add')); });
   });
-  $('rbPdf').addEventListener('click', function () { window.rnTrack?.('resume_download', { format: 'pdf' }); render(); window.print(); });
-  $('rbPdf2').addEventListener('click', function () { window.rnTrack?.('resume_download', { format: 'pdf' }); render(); window.print(); });
+  var PAYU_UNLOCK_KEY = 'rn_resume_paid_v1';
+  var pendingDownload = '';
+  function isDownloadUnlocked() { return sessionStorage.getItem(PAYU_UNLOCK_KEY) === 'yes'; }
+  function openPaywall(format) {
+    pendingDownload = format;
+    $('rbPaywall').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('rbPayClose').focus();
+    window.rnTrack?.('resume_payment_prompt', { format: format, amount: 299 });
+  }
+  function closePaywall() { $('rbPaywall').hidden = true; document.body.style.overflow = ''; }
+  function downloadPdf() { window.rnTrack?.('resume_download', { format: 'pdf', paid: true }); render(); window.print(); }
+  function requestPdf() { if (!isDownloadUnlocked()) return openPaywall('pdf'); downloadPdf(); }
+  $('rbPdf').addEventListener('click', requestPdf);
+  $('rbPdf2').addEventListener('click', requestPdf);
+  $('rbPayClose').addEventListener('click', closePaywall);
+  $('rbPaywall').addEventListener('click', function (e) { if (e.target === this) closePaywall(); });
+  $('rbPayNow').addEventListener('click', function () { window.rnTrack?.('resume_payment_started', { amount: 299, provider: 'payu' }); });
+  $('rbPaidConfirm').addEventListener('click', function () {
+    sessionStorage.setItem(PAYU_UNLOCK_KEY, 'yes');
+    var format = pendingDownload || 'pdf';
+    closePaywall();
+    window.rnTrack?.('resume_payment_self_confirmed', { amount: 299, provider: 'payu' });
+    if (format === 'word') downloadWord(); else downloadPdf();
+  });
   // Word: HTML-based .doc file that Microsoft Word opens and lets the user edit
-  $('rbWord').addEventListener('click', function () {
-    window.rnTrack?.('resume_download', { format: 'word' });
+  function downloadWord() {
+    window.rnTrack?.('resume_download', { format: 'word', paid: true });
     render();
     var el = $('rbPrint'), cs = window.getComputedStyle(el);
     var css = 'body{font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';line-height:1.4;color:#111}' +
@@ -1022,7 +1069,8 @@
     a.download = (data().name || 'resume').replace(/[^a-z0-9]+/gi, '_') + '_resume.doc';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  });
+  }
+  $('rbWord').addEventListener('click', function () { if (!isDownloadUnlocked()) return openPaywall('word'); downloadWord(); });
   $('rbClear').addEventListener('click', function () {
     if (!confirm(T('confirmClear'))) return;
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {

@@ -496,3 +496,14 @@ test('flight route check accepts aircraft on the route line and rejects off-rout
   assert.ok(mid.ok); assert.ok(mid.along > 300 && mid.along < 600);
   assert.ok(!onLeg({ la: 19.1, lo: 72.9 }, del, pat).ok); // Mumbai ke upar = Delhi–Patna route nahi
 });
+
+test('resume downloads are wired to the ₹299 PayU QR checkout', () => {
+  const html = read('resume-builder.html');
+  const qr = fs.readFileSync(path.join(site, 'assets', 'payu-resume-qr.svg'), 'utf8');
+  assert.match(html, /₹299 one-time payment/);
+  assert.match(html, /https:\/\/u\.payu\.in\/PAYUMN\/uIdiw76Aqt5K/);
+  assert.match(html, /id="rbPaywall"[^>]+role="dialog"/);
+  assert.match(html, /PAYU_UNLOCK_KEY/);
+  assert.match(html, /Automatic payment verification अभी उपलब्ध नहीं है/);
+  assert.match(qr, /<svg[^>]+viewBox=/);
+});
