@@ -510,8 +510,5 @@ test('basic resume stays free while each premium template uses its priced PayU Q
   assert.match(html, /PAYU_UNLOCK_KEY/);
   assert.match(html, /isPremiumTemplate\(\) && !isDownloadUnlocked\(\)/);
   assert.match(html, /Automatic payment verification अभी उपलब्ध नहीं है/);
-  for (const file of ['payu-resume-professional-qr.png', 'payu-resume-international-qr.png', 'payu-resume-ats-qr.png']) {
-    const qr = fs.readFileSync(path.join(site, 'assets', file));
-    assert.equal(qr.subarray(1, 4).toString('ascii'), 'PNG');
-  }
+  assert.equal((html.match(/data:image\/svg\+xml;base64,/g) || []).length, 3);
 });
