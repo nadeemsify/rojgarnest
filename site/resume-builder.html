@@ -463,6 +463,7 @@
       <div class="rb-nav" id="rbNav">
         <button class="rb-btn" id="rbPrev" type="button" data-t="bBack"></button>
         <button class="rb-btn primary" id="rbNext" type="button"></button>
+        <button class="rb-btn ghost small" id="rbClear2" type="button" style="margin-left:auto;font-size:.78rem;opacity:.7">🗑️ Reset</button>
       </div>
     </section>
 
@@ -1482,7 +1483,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
   $('rbWord').addEventListener('click', requestPdf);
-  $('rbClear').addEventListener('click', function () {
+  function clearForm() {
     if (!confirm(T('confirmClear'))) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
@@ -1492,7 +1493,9 @@
     skills = []; renderChips(); setPhoto('');
     addEntry('exp'); addEntry('edu');
     go(1);
-  });
+  }
+  $('rbClear').addEventListener('click', clearForm);
+  $('rbClear2').addEventListener('click', clearForm);
   $('rbForm').addEventListener('input', render);
   $('rbForm').addEventListener('change', render);
 
