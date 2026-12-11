@@ -1201,7 +1201,7 @@
     $('rbNext').classList.toggle('rb-hidden', step === TOTAL);
     $('rbNext').textContent = step === TOTAL - 1 ? T('bReview') : T('bNext');
   }
-  function go(n) { step = Math.max(1, Math.min(TOTAL, n)); renderSteps(); document.querySelector('.rb-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function go(n) { step = Math.max(1, Math.min(TOTAL, n)); renderSteps(); document.querySelector('.rb-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); window.rnTrack?.('resume_step', { step: step, template: tpl }); }
   $('rbSteps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (b) go(+b.getAttribute('data-go'));
   });
@@ -1221,6 +1221,7 @@
       $('rbForm').setAttribute('data-tpl', tpl);
       moveSeg();
       render();
+      window.rnTrack?.('resume_template_select', { template: tpl });
       var p = $('rbPrint'); p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap');
     });
   });
@@ -1368,7 +1369,7 @@
     $('rbPayClose').focus();
     window.rnTrack?.('resume_payment_prompt', { format: format, amount: product.amount, template: tpl });
   }
-  function closePaywall() { $('rbPaywall').hidden = true; document.body.style.overflow = ''; }
+  function closePaywall() { $('rbPaywall').hidden = true; document.body.style.overflow = ''; window.rnTrack?.('resume_payment_abandoned', { template: tpl }); }
   function isPremiumTemplate() { return tpl !== 'basic'; }
   window.addEventListener('beforeprint', function () { syncPrintLock(); });
   function syncPrintLock() { document.body.classList.toggle('rb-locked', isPremiumTemplate() && !isDownloadUnlocked()); }
@@ -1514,6 +1515,7 @@
   $('rbWord').addEventListener('click', requestPdf);
   function clearForm() {
     if (!confirm(T('confirmClear'))) return;
+    window.rnTrack?.('resume_clear', { template: tpl });
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
     document.querySelectorAll('.rb-form input, .rb-form textarea').forEach(function (x) {
       if (x.type === 'checkbox') x.checked = (x.id === 'fRefAvail' || x.id === 'fDecl'); else x.value = '';
@@ -1620,6 +1622,7 @@
       if (!text || text.length < 20) { $('rbFileName').textContent = '❌ Could not extract text. Try pasting instead.'; return; }
       $('fOldResume').value = text.slice(0, 4000);
       $('rbFileName').textContent = '✅ ' + file.name + ' — text extracted, review below';
+      window.rnTrack?.('resume_file_upload', { file_type: file.name.split('.').pop().toLowerCase() });
     } catch (err) {
       $('rbFileName').textContent = '❌ Could not read file: ' + err.message;
     }
@@ -1683,6 +1686,7 @@
       parseAttempts = 1;
       await doParse('');
       $('rbParseStatus').innerHTML = '<span style="color:var(--rb-ok)">✅ Your new resume is ready! Review the preview, then download as PDF.</span>';
+      window.rnTrack?.('resume_ai_parse', { attempt: parseAttempts, template: tpl });
       $('rbRetryBox').hidden = false;
       $('rbRetryBuild').disabled = false; $('rbRetryBuild').textContent = '✨ Rebuild resume';
       updateRetryCount();
@@ -1703,6 +1707,7 @@
       parseAttempts++;
       await doParse(feedback);
       $('rbParseStatus').innerHTML = '<span style="color:var(--rb-ok)">✅ Resume rebuilt! Check the preview.</span>';
+      window.rnTrack?.('resume_ai_rebuild', { attempt: parseAttempts, template: tpl });
       $('fRetryFeedback').value = '';
       updateRetryCount();
       go(5);
@@ -1712,7 +1717,8 @@
     }
     btn.disabled = false; btn.textContent = '✨ Rebuild resume';
   });
-  $('rbForm').addEventListener('input', render);
+  var formStarted = false;
+  $('rbForm').addEventListener('input', function () { render(); if (!formStarted) { formStarted = true; window.rnTrack?.('resume_form_started', { template: tpl }); } });
   $('rbForm').addEventListener('change', render);
 
   $('rbSize').addEventListener('change', function () { sizeChoice = this.value; render(); });
@@ -1766,9 +1772,11 @@
   if (hasDraft && !returningFromPayment) {
     if (confirm('You have a saved resume draft. Continue editing it?\n\nPress OK to load your draft, or Cancel to start fresh.')) {
       loadDraft();
+      window.rnTrack?.('resume_draft_restored');
     } else {
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       addEntry('exp'); addEntry('edu');
+      window.rnTrack?.('resume_draft_discarded');
     }
   } else if (hasDraft && returningFromPayment) {
     loadDraft();
