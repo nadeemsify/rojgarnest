@@ -260,6 +260,7 @@
   [data-theme="dark"] .rb-ai-out .rb-ai-chip{background:rgba(15,23,42,.6);color:#ddd6fe}
   .rb-ai-out .rb-ai-chip.added{opacity:.45;cursor:default}
   .rb-ai-out.err{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+  [data-theme="dark"] .rb-ai-out.err{border-color:#7f1d1d;background:rgba(127,29,29,.18);color:#fca5a5}
   .rb-pay-card.is-done>:not(.rb-pay-head):not(.rb-pay-close):not(.rb-pay-done):not(.rb-pay-status){display:none!important}
   .rb-pay-done{text-align:center;padding:6px 0 4px;animation:rbRise .4s both}
   .rb-pay-done-tick{width:58px;height:58px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 12px 26px -10px rgba(22,163,74,.7)}
@@ -1212,7 +1213,10 @@
     return parts.join('. ').slice(0, 1400);
   }
   async function callAi(task, title, text, variant) {
-    var r = await fetch(AI_API + '/api/ai/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: task, title: title, text: text, goal: ($('aiGoal').value || '').trim(), variant: variant || 0 }), cache: 'no-store' });
+    var r;
+    try {
+      r = await fetch(AI_API + '/api/ai/assist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: task, title: title, text: text, goal: ($('aiGoal').value || '').trim(), variant: variant || 0 }), cache: 'no-store' });
+    } catch (_) { throw new Error('Could not reach the AI assistant. Please check your internet connection and try again.'); }
     var j = await r.json().catch(function () { return {}; });
     if (!r.ok) throw new Error(j.error || 'The AI assistant is not available right now.');
     return j;
@@ -1238,14 +1242,19 @@
       if (task === 'summary' || task === 'bullets') {
         var newText = task === 'summary' ? res.text : res.bullets.join('\n');
         box.insertAdjacentHTML('beforeend', task === 'summary' ? '<p>' + esc(res.text) + '</p>' : '<ul>' + res.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>');
-        box.insertAdjacentHTML('beforeend', '<div class="rb-ai-acts"><button class="rb-btn small primary" type="button" data-use>Use this</button><button class="rb-btn small" type="button" data-again>↻ Try again</button><button class="rb-btn small" type="button" data-skip>Dismiss</button></div>');
+        var actsHtml = '<div class="rb-ai-acts"><button class="rb-btn small primary" type="button" data-use>Use this</button>';
+        if (task === 'bullets' && target.value.trim()) actsHtml += '<button class="rb-btn small" type="button" data-append>Add to existing</button>';
+        actsHtml += '<button class="rb-btn small" type="button" data-again>↻ Try again</button><button class="rb-btn small" type="button" data-skip>Dismiss</button></div>';
+        box.insertAdjacentHTML('beforeend', actsHtml);
         box.querySelector('[data-use]').addEventListener('click', function () { target.value = newText; target.dispatchEvent(new Event('input', { bubbles: true })); box.remove(); });
+        if (box.querySelector('[data-append]')) box.querySelector('[data-append]').addEventListener('click', function () { target.value = (target.value.trim() + '\n' + newText).trim(); target.dispatchEvent(new Event('input', { bubbles: true })); box.remove(); });
       } else {
         var acts = document.createElement('div'); acts.className = 'rb-ai-acts';
         res.skills.forEach(function (sk) {
           var c = document.createElement('button'); c.type = 'button'; c.className = 'rb-ai-chip'; c.textContent = '+ ' + sk;
-          if (skills.indexOf(sk) >= 0) c.classList.add('added');
-          c.addEventListener('click', function () { if (skills.indexOf(sk) < 0) { skills.push(sk); renderChips(); render(); } c.classList.add('added'); });
+          var skLow = sk.toLowerCase();
+          if (skills.some(function(s){ return s.toLowerCase() === skLow; })) c.classList.add('added');
+          c.addEventListener('click', function () { if (!skills.some(function(s){ return s.toLowerCase() === skLow; })) { skills.push(sk); renderChips(); render(); } c.classList.add('added'); });
           acts.appendChild(c);
         });
         box.appendChild(acts);

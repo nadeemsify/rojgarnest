@@ -5,7 +5,7 @@
 // Privacy: the browser sends only the text to improve plus a job title. Name, email, phone and address are
 // never requested, and obvious contact details in the text are masked before anything leaves this Worker.
 
-const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
 const LIMITS = { title: 80, text: 1500, goal: 1500 };
 
 const TASKS = {
@@ -98,6 +98,11 @@ Give a fresh alternative version (#${variant + 1}), different from earlier ones.
     })
   });
   if (response.status === 429) throw aiError('Today’s free AI limit has been reached. Please try again tomorrow — you can keep writing on your own meanwhile.', 429);
-  if (!response.ok) throw aiError('The AI assistant is busy. Please try again in a moment.', 502);
+  if (!response.ok) {
+    // Log only Google's status and error message (no key, no user text) to diagnose setup problems.
+    let reason = ''; try { reason = (await response.json())?.error?.message || ''; } catch {}
+    console.error('gemini_error', response.status, String(reason).slice(0, 300));
+    throw aiError('The AI assistant is busy. Please try again in a moment.', 502);
+  }
   return parseAiOutput(task, await response.json());
 }
