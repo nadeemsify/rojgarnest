@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/resumeToolbar" android:layout_width="match_parent" android:layout_height="64dp" app:navigationIcon="@drawable/ic_back" app:title="@string/free_resume_builder" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/resume_intro" android:textColor="@color/text_secondary" android:textSize="14sp" />
+            <com.google.android.material.textfield.TextInputLayout style="@style/ResumeField" android:hint="@string/full_name"><com.google.android.material.textfield.TextInputEditText android:id="@+id/resumeName" style="@style/ResumeInput" android:inputType="textPersonName" /></com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout style="@style/ResumeField" android:hint="@string/contact_details"><com.google.android.material.textfield.TextInputEditText android:id="@+id/resumeContact" style="@style/ResumeInput" android:inputType="textEmailAddress" /></com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout style="@style/ResumeField" android:hint="@string/professional_summary"><com.google.android.material.textfield.TextInputEditText android:id="@+id/resumeSummary" style="@style/ResumeInputMulti" /></com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout style="@style/ResumeField" android:hint="@string/skills"><com.google.android.material.textfield.TextInputEditText android:id="@+id/resumeSkills" style="@style/ResumeInputMulti" /></com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout style="@style/ResumeField" android:hint="@string/experience"><com.google.android.material.textfield.TextInputEditText android:id="@+id/resumeExperience" style="@style/ResumeInputMulti" /></com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout style="@style/ResumeField" android:hint="@string/education"><com.google.android.material.textfield.TextInputEditText android:id="@+id/resumeEducation" style="@style/ResumeInputMulti" /></com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/createResume" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/create_free_pdf" app:cornerRadius="16dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

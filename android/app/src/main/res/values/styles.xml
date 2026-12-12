@@ -1,0 +1,45 @@
+<resources>
+    <style name="Theme.RojgarNest" parent="Theme.Material3.Light.NoActionBar">
+        <item name="fontFamily">sans</item>
+        <item name="colorPrimary">@color/brand_blue</item>
+        <item name="colorSecondary">@color/brand_green</item>
+        <item name="colorSurface">@color/surface_elevated</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/surface_elevated</item>
+        <item name="android:navigationBarColor">@color/surface_elevated</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">@color/brand_blue</item>
+    </style>
+
+    <style name="Widget.RojgarNest.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#DDEAFF</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.RojgarNest.Pill</item>
+    </style>
+
+    <style name="ShapeAppearance.RojgarNest.Pill" parent="ShapeAppearance.Material3.Corner.Full" />
+
+    <style name="Widget.RojgarNest.FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="chipCornerRadius">14dp</item>
+        <item name="chipMinHeight">42dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="DetailText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="ResumeField" parent="Widget.Material3.TextInputLayout.OutlinedBox"><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">14dp</item></style>
+    <style name="ResumeInput"><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item></style>
+    <style name="ResumeInputMulti" parent="ResumeInput"><item name="android:minLines">3</item><item name="android:gravity">top</item><item name="android:inputType">textMultiLine|textCapSentences</item></style>
+
+    <style name="RojgarNest.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupMenuStyle">@style/Widget.Material3.PopupMenu</item>
+    </style>
+</resources>
