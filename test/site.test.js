@@ -173,7 +173,7 @@ test('canonical homepage refreshes through a root-scope worker without changing 
   assert.match(home, /<link rel="canonical" href="https:\/\/www\.rojgarnest\.in\/">/);
   assert.match(home, /serviceWorker\.register\('\/sw\.js', \{ scope: '\/'/);
   assert.match(home, /updateViaCache: 'none'/);
-  assert.match(worker, /request\.mode !== 'navigate'/);
+  assert.match(worker, /request\.mode === 'navigate'/);
   assert.match(worker, /url\.searchParams\.set\(NAVIGATION_CACHE_BUSTER/);
   assert.match(worker, /cache: 'no-store'/);
   assert.doesNotMatch(home, /[?&]__rn_fresh=/);

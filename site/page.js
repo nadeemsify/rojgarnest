@@ -37,4 +37,11 @@
   setLang(localStorage.getItem('jd-lang') || 'hi');
   // #fraud jaise link par seedha us hisse tak
   if (/^#[\w-]+$/.test(location.hash)) requestAnimationFrame(() => (document.querySelector(`.only-${root.lang} ${location.hash}`) || document.querySelector(location.hash))?.scrollIntoView({ block: 'start' }));
+
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = 'manifest.json'; document.head.appendChild(ml);
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(?:localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+  }
 })();
