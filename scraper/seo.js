@@ -159,6 +159,17 @@ function jobPageHtml(it, orgs) {
         { '@type': 'ListItem', position: 2, name: 'Jobs', item: `${BASE}naukri/latest-govt-jobs.html` },
         { '@type': 'ListItem', position: 3, name: it.title, item: url },
       ] },
+      ...(() => {
+        const faq = [
+          { q: `How to apply for ${it.title}?`, a: it.apply ? `Visit the official application portal at ${it.apply} to apply. ${mode !== 'See official notification' ? `Application mode: ${mode}.` : ''} Always verify details from the official notification before applying.` : `Check the official notification for application details. Visit ${officialSite} for more information.` },
+          validThrough ? { q: `What is the last date to apply for ${it.title}?`, a: `The last date to apply is ${fmt(validThrough)}. Dates may be extended — check the official website for updates.` } : null,
+          (it.qual || it.pdfInfo?.qual) ? { q: `What is the qualification required for ${it.title}?`, a: `The required qualification is: ${it.qual || it.pdfInfo?.qual}. Check the official notification for complete eligibility criteria.` } : null,
+          it.vacancies ? { q: `How many vacancies are there in ${it.title}?`, a: `Total vacancies: ${it.vacancies}. ${Object.entries(categories).map(([k, v]) => `${k}: ${v}`).join(', ') || 'Check the official notification for category-wise breakdown.'}` } : null,
+          it.salary ? { q: `What is the salary for ${it.title}?`, a: `Salary / pay: ${it.salary}. This is as stated in the official notification.` } : null,
+        ].filter(Boolean);
+        if (faq.length < 2) return [];
+        return [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+      })(),
     ],
   };
   const pageTitle = `${it.title} | ${org} | RojgarNest`;
