@@ -62,3 +62,10 @@ Build a real Android app for RojgarNest, package `in.rojgarnest.app`, without lo
 - Accessibility/rotation/offline/back/device regression, signed release key, store assets, Play data safety and owner-approved Play release.
 
 Never mark these complete without real device/backend evidence.
+
+## 2026-12-13 checkpoint
+
+- Google Play Console store settings saved: category `Education`, tags `Job interview`, `Job seeking`, `Mathematics`, `Resume`, `Test preparation`, and website `https://www.rojgarnest.in/`.
+- Play dashboard showed 11 of 12 setup tasks complete; the remaining item is the main store listing upload/save flow. The app remains a Play Console draft until a signed AAB is uploaded and a release is created.
+- Website latest-item badges now read `LATEST / CURRENT` in English and `नवीनतम / Current` in Hindi. The label uses the existing three-day freshness check (`isNew`).
+- Do not claim Play publication until the signed AAB is uploaded and the Console release status is visibly verified.
