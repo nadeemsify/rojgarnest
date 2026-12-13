@@ -4,6 +4,7 @@
 DEPTS.health = { en: 'Hospital / Health', hi: 'अस्पताल / स्वास्थ्य' };
 DEPTS.hospitality = { en: 'Hotel / Hospitality', hi: 'होटल / हॉस्पिटैलिटी' };
 DEPTS.exchange = { en: 'Employment Exchange / Rozgar', hi: 'रोज़गार कार्यालय' };
+DEPTS.aviation = { en: 'Airport / Airline', hi: 'एयरपोर्ट / एयरलाइन' };
 
 // Rajyon ke rozgar / employment exchange portals (district-wise registration aur vacancy)
 PORTALS.push(

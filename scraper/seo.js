@@ -282,6 +282,15 @@ export function buildSeo(data) {
     items: items.filter(i => i.kind === 'job' && i.level === 'private'),
   });
   pages.push({
+    file: 'aviation-jobs.html', group: 'special', label: 'Airport & Airline Jobs (एयरपोर्ट / एयरलाइन)',
+    title: `Airport & Airline Jobs ${YR} — Cabin Crew, Ground Staff & AAI Vacancies | RojgarNest`,
+    h1: `Airport & Airline Jobs ${YR} — एयरपोर्ट, एयरलाइन और AAI भर्तियाँ`,
+    desc: `Official airport and airline jobs in India ${YR}: AAI, cabin crew, ground staff, airport operations, pilots and airline careers with verified employer links and current dates.`,
+    keywords: `airport jobs %Y%, airline jobs India, cabin crew jobs, ground staff vacancy, AAI recruitment %Y%, airport operations jobs, aviation careers India, एयरपोर्ट नौकरी, एयरलाइन भर्ती`,
+    intro: 'AAI और airline के official career portals से airport operations, cabin crew, ground staff और अन्य aviation vacancies — आवेदन से पहले official notice और अंतिम तारीख अवश्य जाँचें।',
+    items: items.filter(i => i.kind === 'job' && i.dept === 'aviation'),
+  });
+  pages.push({
     file: 'deputation-jobs.html', group: 'special', label: 'Deputation Jobs (प्रतिनियुक्ति)',
     title: `Deputation Jobs ${YR} — Central & State Government Vacancies | RojgarNest`,
     h1: `Government Deputation Jobs ${YR} — प्रतिनियुक्ति रिक्तियाँ`,
