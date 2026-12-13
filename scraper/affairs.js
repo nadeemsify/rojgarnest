@@ -98,7 +98,8 @@ async function feedHeadlines(f) {
     const t = load($i.find('title').first().text(), null, false).text().replace(/\s+/g, ' ').trim();
     const u = safeHttp($i.find('link').first().text().trim() || $i.find('guid').first().text().trim());
     const at = new Date($i.find('pubDate').first().text().trim() || Date.now());
-    return { t, u, at: isNaN(at) ? null : at.toISOString() };
+    const img = safeHttp($i.find('media\\:content, media\\:thumbnail').first().attr('url') || $i.find('enclosure[type^="image"]').first().attr('url') || '') || null;
+    return { t, u, at: isNaN(at) ? null : at.toISOString(), img };
   }).get()
     .filter(h => h.t.length > 20 && h.u && !NOT_CA.test(h.t) && (!h.at || Date.parse(h.at) >= cutoff))
     .slice(0, PER_FEED)
