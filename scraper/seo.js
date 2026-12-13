@@ -191,7 +191,7 @@ function jobPageHtml(it, orgs) {
 
 // Collection pages roz regenerate hote hain, isliye title mein current month dikhta hai (freshness signal)
 const UPDATED_LABEL = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
-function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases = [] }) {
+function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases = [], careerGuide = false }) {
   const url = file === 'index.html' ? BASE + 'naukri/' : BASE + 'naukri/' + file;
   const list = items.slice(0, 120);
   const ld = {
@@ -208,7 +208,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="${BASE}feed.xml">
-<meta name="robots" content="${list.length || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
+<meta name="robots" content="${list.length || careerGuide || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta property="og:locale" content="hi_IN">
@@ -228,6 +228,10 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases
     ${list.length ? `<ul class="seo-list">${list.map(i => itemHtml(i, orgs)).join('\n')}</ul>` : '<p>Abhi koi update nahi — jald hi nayi jaankari aayegi.</p>'}
     <p class="seo-note">ℹ️ RojgarNest केवल मुफ़्त जानकारी देता है — हम नौकरी की गारंटी नहीं देते, किसी भर्ती/परीक्षा में हमारी कोई भूमिका नहीं है और हम कोई शुल्क नहीं लेते। आवेदन से पहले आधिकारिक नोटिफ़िकेशन ज़रूर पढ़ें।</p>
   </article>
+  ${careerGuide ? `<section class="page-card"><h2>Official airline career portals</h2>
+    <ul><li><a href="https://careers.airindia.com/">Air India Careers</a> — search by city or browse cabin crew, ground services, engineering and flight operations.</li>
+    <li><a href="https://www.etihad.com/en-in/about-us/careers">Etihad Careers</a> — open the airline’s careers portal and check the job location and work eligibility before applying.</li></ul>
+    <p>Ground staff roles can cover passenger check-in, baggage handling or ramp operations. Cabin crew roles are onboard. Check the individual posting for the duty station, shift requirements and closing date. These portal links are resources, separate from the vacancy count above.</p></section>` : ''}
   <nav class="page-card seo-more" aria-label="More pages"><h2>और देखें / More</h2>__MORE__</nav>
 </main>
 <footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <span><a href="../contact.html">Contact</a></span><div class="visits" data-visits hidden></div></div></footer><script src="../counter.js?v=2026120416"></script>
@@ -283,11 +287,12 @@ export function buildSeo(data) {
   });
   pages.push({
     file: 'aviation-jobs.html', group: 'special', label: 'Airport & Airline Jobs (एयरपोर्ट / एयरलाइन)',
-    title: `Airport & Airline Jobs ${YR} — Cabin Crew, Ground Staff & AAI Vacancies | RojgarNest`,
-    h1: `Airport & Airline Jobs ${YR} — एयरपोर्ट, एयरलाइन और AAI भर्तियाँ`,
-    desc: `Official airport and airline jobs in India ${YR}: AAI, cabin crew, ground staff, airport operations, pilots and airline careers with verified employer links and current dates.`,
+    careerGuide: true,
+    title: `Airport & Airline Jobs ${YR} — Cabin Crew & Ground Staff | RojgarNest`,
+    h1: `Airport & Airline Jobs ${YR} — एयरपोर्ट और एयरलाइन भर्तियाँ`,
+    desc: `Find official airline career portals and browse airport operations, ground staff, cabin crew and engineering roles in India.`,
     keywords: `airport jobs %Y%, airline jobs India, cabin crew jobs, ground staff vacancy, AAI recruitment %Y%, airport operations jobs, aviation careers India, एयरपोर्ट नौकरी, एयरलाइन भर्ती`,
-    intro: 'AAI और airline के official career portals से airport operations, cabin crew, ground staff और अन्य aviation vacancies — आवेदन से पहले official notice और अंतिम तारीख अवश्य जाँचें।',
+    intro: 'Airport operations, cabin crew और ground staff के लिए airline career portals देखें। आवेदन से पहले official posting में eligibility, location और अंतिम तारीख जाँचें।',
     items: items.filter(i => i.kind === 'job' && i.dept === 'aviation'),
   });
   pages.push({
@@ -328,7 +333,7 @@ export function buildSeo(data) {
   const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'iq-quiz.html', 'typing-test.html', 'study-material.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/'];
   const pageUrls = [...staticPages.map(u => ({ loc: BASE + u, lastmod: u === '' ? latestDate(items, today) : fileDate(u, today), changefreq: u === '' ? 'hourly' : 'monthly', priority: u === '' ? '1.0' : '0.5' })),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
-    ...pages.filter(p => p.items.length).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: latestDate(p.items, today), changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
+    ...pages.filter(p => p.items.length || p.careerGuide).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: p.items.length ? latestDate(p.items, today) : undefined, changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
   const richJobItems = jobItems.filter(i => richJobEligible(i, orgs[i.source]?.org?.en || i.company || i.source));
   const jobUrls = richJobItems.map(i => ({ loc: `${BASE}jobs/${encodeURIComponent(i.id)}.html`, lastmod: isoDate(i.firstSeen) || isoDate(i.date) || today, changefreq: 'daily', priority: '0.7' }));
   fs.writeFileSync(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
