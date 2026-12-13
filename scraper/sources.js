@@ -339,6 +339,12 @@ export const SOURCES = [
   { id: 'hero-motocorp', type: 'successFactors', max: 150, level: 'private', dept: 'auto', clearOnEmpty: true,
     org: { en: 'Hero MotoCorp', hi: 'Hero MotoCorp' }, site: 'https://jobs.heromotocorp.com/search/', apply: 'https://jobs.heromotocorp.com/search/',
     url: 'https://jobs.heromotocorp.com/search/?q=&locationsearch=India' },
+  { id: 'tcs-careers', type: 'html', level: 'private', dept: 'it', locFromTitle: true, clearOnEmpty: true,
+    org: { en: 'Tata Consultancy Services (TCS)', hi: 'टाटा कंसल्टेंसी सर्विसेज (TCS)' }, site: 'https://www.tcs.com/careers', apply: 'https://www.tcs.com/careers',
+    url: 'https://www.tcs.com/careers', include: /career|job|hiring|engineer|developer|analyst|vacanc|recruit/i, exclude: NOISE, limit: 100 },
+  { id: 'tata-steel-careers', type: 'html', level: 'private', dept: 'psu', locFromTitle: true, clearOnEmpty: true,
+    org: { en: 'Tata Steel', hi: 'टाटा स्टील' }, site: 'https://www.tatasteel.com/careers/', apply: 'https://www.tatasteel.com/careers/',
+    url: 'https://www.tatasteel.com/careers/', include: /career|job|hiring|engineer|operator|apprentice|vacanc|recruit/i, exclude: NOISE, limit: 100 },
   // ---- Aviation: official airport and airline career postings ----
   { id: 'aai-careers', type: 'html', level: 'central', dept: 'aviation', locFromTitle: true, clearOnEmpty: true,
     org: { en: 'Airports Authority of India (AAI)', hi: 'भारतीय विमानपत्तन प्राधिकरण (AAI)' }, site: 'https://www.aai.aero/en/careers/recruitment', apply: 'https://www.aai.aero/en/careers/recruitment',
