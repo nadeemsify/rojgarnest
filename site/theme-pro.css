@@ -5,7 +5,7 @@
    styles.css ke baad load hota hai aur uske upar likhta hai.
    ============================================================ */
 :root {
-  --bg: #f5f3ee; --surface: #ffffff; --surface-2: #faf8f3; --text: #1b2333; --muted: #5f6675; --line: #e2ddd2;
+  --bg: #f5f3ee; --surface: #ffffff; --surface-2: #faf8f3; --text: #1b2333; --muted: #5f6675; --line: #9e9789;
   --brand: #14305c; --brand-2: #14305c; --accent: #c2621a; --ok: #1f7a4d; --danger: #b42318;
   --state: #1f7a4d; --central: #14305c; --private: #8a5a12;
   --shadow: none; --shadow-lg: 0 1px 2px rgba(20,30,50,.06);

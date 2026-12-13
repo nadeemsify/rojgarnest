@@ -14,7 +14,7 @@
   --state: #059669; --central: #6d28d9; --private: #d97706;
   --glass: rgba(255,255,255,.62); --glass-strong: rgba(255,255,255,.80); --glass-soft: rgba(255,255,255,.42);
   --glass-line: rgba(255,255,255,.75); --glass-edge: rgba(99,102,241,.16);
-  --surface: var(--glass-strong); --surface-2: rgba(255,255,255,.55); --line: rgba(99,102,241,.16);
+  --surface: var(--glass-strong); --surface-2: rgba(255,255,255,.55); --line: rgba(99,102,241,.45);
   --shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 8px 28px -14px rgba(30,41,99,.28);
   --shadow-lg: 0 1px 0 rgba(255,255,255,.8) inset, 0 22px 50px -20px rgba(30,41,99,.42);
   --glow: 0 0 0 1px rgba(99,102,241,.35), 0 12px 34px -12px rgba(79,70,229,.55);
@@ -29,7 +29,7 @@
   --brand: #8b9cff; --brand-2: #2dd4bf; --accent: #fb923c;
   --glass: rgba(22,30,58,.55); --glass-strong: rgba(24,32,62,.72); --glass-soft: rgba(22,30,58,.38);
   --glass-line: rgba(148,163,255,.18); --glass-edge: rgba(148,163,255,.14);
-  --surface: var(--glass-strong); --surface-2: rgba(255,255,255,.05); --line: rgba(148,163,255,.16);
+  --surface: var(--glass-strong); --surface-2: rgba(255,255,255,.05); --line: rgba(148,163,255,.40);
   --shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 10px 30px -14px rgba(0,0,0,.7);
   --shadow-lg: 0 1px 0 rgba(255,255,255,.08) inset, 0 24px 60px -22px rgba(0,0,0,.85);
   --glow: 0 0 0 1px rgba(139,156,255,.45), 0 12px 38px -12px rgba(99,102,241,.7);
