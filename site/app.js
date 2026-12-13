@@ -125,6 +125,8 @@ const isNew = it => {
   if (it.date) return daysFrom(it.date) !== null && daysFrom(it.date) >= -3;
   return it.firstSeen !== DATA.firstRun && daysFrom(it.firstSeen) !== null && daysFrom(it.firstSeen) >= -3;
 };
+// Freshly published records always lead; older records follow by publication date.
+const freshSort = (a, b) => Number(isNew(b)) - Number(isNew(a)) || sortKey(b).localeCompare(sortKey(a));
 const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('')).slice(0, 3).toUpperCase() || '★';
 
 // ---------------- Filtering ----------------
@@ -322,7 +324,7 @@ function renderCoverage() {
     ['📍', districtRows.length, S.lang === 'hi' ? 'जिलों में openings' : 'Districts with openings', 'district']
   ];
   // State coverage cards: pehle rajya/kendra sarkari jobs, phir private jobs.
-  const sorted = [...pool].sort((a, b) => (a.level === 'private') - (b.level === 'private') || sortKey(b).localeCompare(sortKey(a)));
+  const sorted = [...pool].sort((a, b) => (a.level === 'private') - (b.level === 'private') || freshSort(a, b));
   const openingCards = sorted.slice(0, 12);
   el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज की current openings' : 'today’s current openings'}</h3><p>${S.lang === 'hi' ? 'Official state/district portals और verified company career feeds से fetched records' : 'Fetched from official state/district portals and verified company career feeds'}</p></div></div>
     <div class="coverage-stat-grid">${stateCards.map(([icon, n, label]) => `<div class="coverage-stat-card"><span>${icon}</span><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
@@ -590,7 +592,7 @@ const searchMode = () => S.searchAll && !!S.q.trim();
 // Poori site mein search: har section ke results alag-alag
 function renderSearch() {
   const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', material: '📚', railway: '🚆', travel: '✈️', notice: '📢', portals: '🏛️', fair: '🤝' };
-  const by = (a, b) => sortKey(b).localeCompare(sortKey(a));
+  const by = freshSort;
   const sections = [];
   for (const k of KINDS) {
     const list = filtered(k).sort(by);
@@ -616,7 +618,7 @@ function render() {
   renderOrgSelect(); renderDistSelect(); renderCoverage(); renderTagRows();
   if (S.tab === 'material') return renderSpecial(STUDY_LINKS, t('studyFree'), t('studyPapers'), '', true);
   const isPortal = S.tab === 'portals';
-  const list = isPortal ? portalList() : filtered().sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const list = isPortal ? portalList() : filtered().sort(freshSort);
   $('resultLine').textContent = t('found')(list.length);
   // Source-health telemetry is monitored internally; job seekers only need
   // the useful result count and cards.
@@ -648,7 +650,7 @@ function render() {
 // Railway / Study: upar official links, neeche scraper ka data
 function renderSpecial(links, linksTitle, listTitle, emptyMsg, study) {
   links = links.filter(linkMatch);
-  const list = filtered().sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const list = filtered().sort(freshSort);
   $('resultLine').textContent = t('found')(list.length + links.length);
   $('sourceLine').textContent = '';
   const shown = S.shown.special || PAGE;
@@ -828,7 +830,7 @@ function toast(msg, btn, fn) {
 // ---------------- Latest updates marquee (right → left) ----------------
 function renderTicker() {
   const icons = { job: '💼', admit: '🎫', result: '🏆', answerkey: '🔑', notice: '📢', fair: '🤝', material: '📚' };
-  const items = DATA.items.filter(i => i.level !== 'private').sort((a, b) => sortKey(b).localeCompare(sortKey(a))).slice(0, 25);
+  const items = DATA.items.filter(i => i.level !== 'private').sort(freshSort).slice(0, 25);
   if (!items.length) { $('ticker').style.display = 'none'; return; }
   const html = items.map(i => `<a data-open="${i.id}"><span class="tk ${i.kind}">${icons[i.kind]} ${esc(t('kind')[i.kind])}</span>${esc(i.title.slice(0, 110))}</a>`).join('');
   $('tickerMove').innerHTML = html + html; // do baar — taaki loop bina jhatke chale
