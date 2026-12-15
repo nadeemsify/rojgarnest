@@ -124,15 +124,24 @@ function jobPageHtml(it, orgs) {
   const sector = it.level === 'private' ? 'Corporate / Private' : it.level === 'state' ? 'State Government' : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : 'Central Government';
   const mode = it.pdfInfo?.mode === 'offline' ? 'Offline / By post' : it.pdfInfo?.mode === 'walkin' ? 'Walk-in interview' : it.pdfInfo?.mode === 'online' ? 'Online' : 'See official notification';
   const employmentType = /contract|deputation|consultant/i.test(it.title) ? 'CONTRACTOR' : /temporary|fixed.?term/i.test(it.title) ? 'TEMPORARY' : /part.?time/i.test(it.title) ? 'PART_TIME' : /full.?time/i.test(it.title) ? 'FULL_TIME' : '';
-  const na = 'Not stated in the official notice';
-  const row = (name, value) => `<tr><th>${esc(name)}</th><td>${esc(value || na)}</td></tr>`;
+  const applicationLink = it.apply && it.apply.replace(/\/$/, '') !== officialSite.replace(/\/$/, '') ? it.apply : '';
+  const row = (name, value) => value == null || value === '' ? '' : `<tr><th>${esc(name)}</th><td>${esc(value)}</td></tr>`;
   const fees = it.fees || it.pdfInfo?.fees || {};
   const categories = it.categories || it.pdfInfo?.categories || {};
   const feeRows = [it.pdfInfo?.fee && row('Application Fee (official text)', it.pdfInfo.fee),
-    ...Object.entries(fees).map(([name, value]) => row(`${name} Fee`, value))].filter(Boolean).join('') || row('Application Fee', na);
+    ...Object.entries(fees).map(([name, value]) => row(`${name} Fee`, value))].filter(Boolean).join('');
   const categoryHeaders = Object.keys(categories);
-  const postHeaders = ['Post Name', 'Total Posts', ...categoryHeaders, 'Age Limit', 'Required Qualification'];
-  const postValues = [it.title, it.vacancies, ...categoryHeaders.map(name => categories[name]), it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–'), it.qual || it.pdfInfo?.qual];
+  const postFields = [
+    ['Total Posts', it.vacancies],
+    ...categoryHeaders.map(name => [name, categories[name]]),
+    ['Age Limit', it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–')],
+    ['Required Qualification', it.qual || it.pdfInfo?.qual],
+  ].map(([label, value]) => row(label, value)).join('');
+  const dates = row('Notification Date', posted ? fmt(posted) : '')
+    + row('Start Date', it.pdfInfo?.startDate ? fmt(it.pdfInfo.startDate) : '')
+    + row('Last Date to Apply', validThrough ? fmt(validThrough) : '')
+    + row('Fee Last Date', it.pdfInfo?.feeLastDate ? fmt(it.pdfInfo.feeLastDate) : '')
+    + row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '') + feeRows;
   const eligible = richJobEligible(it, org);
   const jobDescription = `<p>${esc(it.title)} at ${esc(org)}.</p><ul>${[
     it.vacancies ? `<li>Total vacancies: ${esc(it.vacancies)}</li>` : '',
@@ -182,9 +191,10 @@ function jobPageHtml(it, orgs) {
 <body><nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=8" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=8" width="256" height="256" alt="RojgarNest"></span></a><div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
 <main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/latest-govt-jobs.html">Jobs</a></nav><h1>${esc(it.title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}</p>
 <h2>Overview &amp; Sector Details</h2><div class="table-scroll"><table class="adv-table"><tbody>${row('Department / Company Name', org)}${row('Sector / Type', sector)}${row('State / District Location', location)}${row('Total Vacancies', it.vacancies)}${row('Application Mode', mode)}</tbody></table></div>
-<h2>Important Dates &amp; Application Fees</h2><div class="table-scroll"><table class="adv-table"><tbody>${row('Notification Date', posted ? fmt(posted) : '')}${row('Start Date', it.pdfInfo?.startDate ? fmt(it.pdfInfo.startDate) : '')}${row('Last Date to Apply', validThrough ? fmt(validThrough) : '')}${row('Fee Last Date', it.pdfInfo?.feeLastDate ? fmt(it.pdfInfo.feeLastDate) : '')}${row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '')}${feeRows}</tbody></table></div>
-<h2>Post, Vacancy, Age &amp; Qualification</h2><div class="table-scroll"><table class="adv-table"><thead><tr>${postHeaders.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody><tr>${postValues.map(value => `<td>${esc(value || na)}</td>`).join('')}</tr></tbody></table></div>
-<h2>Official Action Links</h2><div class="table-scroll"><table class="adv-table"><tbody><tr><th>Apply Online</th><td>${it.apply ? `<a href="${esc(it.apply)}" target="_blank" rel="noopener noreferrer nofollow">Open official application portal</a>` : esc(na)}</td></tr><tr><th>Download Offline Application Form</th><td>${it.pdfInfo?.mode === 'offline' && it.pdf ? `<a href="${esc(it.pdf)}" target="_blank" rel="noopener noreferrer nofollow">Download official form</a>` : esc(na)}</td></tr><tr><th>Download Official Notification</th><td><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Open official notification</a></td></tr><tr><th>Official Website</th><td><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Visit organisation website</a></td></tr></tbody></table></div>
+${dates ? `<h2>Important Dates &amp; Application Fees</h2><div class="table-scroll"><table class="adv-table"><tbody>${dates}</tbody></table></div>` : ''}
+${postFields ? `<h2>Vacancies &amp; Eligibility</h2><div class="table-scroll"><table class="adv-table"><tbody>${postFields}</tbody></table></div>` : ''}
+${it.pdfInfo?.selection ? `<h2>Selection Process</h2><p>${esc(it.pdfInfo.selection)}</p>` : ''}
+<h2>Official Action Links</h2><div class="table-scroll"><table class="adv-table"><tbody>${applicationLink ? `<tr><th>Application portal</th><td><a href="${esc(applicationLink)}" target="_blank" rel="noopener noreferrer nofollow">Open application portal</a></td></tr>` : ''}<tr><th>Official source</th><td><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Read vacancy details and application instructions</a></td></tr><tr><th>Official Website</th><td><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Visit organisation website</a></td></tr></tbody></table></div>
 <p class="seo-note">RojgarNest provides free information only. Fields are shown only when stated in the official source; confirm eligibility, category reservations, fees, dates and application instructions there before applying.</p></article></main>
 <footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }

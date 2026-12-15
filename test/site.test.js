@@ -195,7 +195,9 @@ test('job pages expose only complete, current vacancies as JobPosting rich resul
   const files = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html'));
   for (const file of files) {
     const html = read(path.join('jobs', file));
-    assert.equal((html.match(/<table class="adv-table">/g) || []).length, 4, file);
+    assert.match(html, /<h2>Overview &amp; Sector Details<\/h2>/, file);
+    assert.match(html, /<h2>Official Action Links<\/h2>/, file);
+    assert.doesNotMatch(html, /<tbody>\s*<\/tbody>/, file);
     assert.match(html, /<link rel="canonical" href="https:\/\/www\.rojgarnest\.in\/jobs\//, file);
     const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
     assert.ok(raw, file);
@@ -411,8 +413,15 @@ test('AdSense deployment keeps publisher data out of source and injects only the
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'index.html'), '<html><head><title>x</title></head><body></body></html>');
   fs.writeFileSync(path.join(dir, 'google-verification.html'), 'google-site-verification: token');
+  fs.mkdirSync(path.join(dir, 'jobs'));
+  const vacancyFile = path.join(dir, 'jobs', 'vacancy.html');
+  const excludedFile = path.join(dir, 'empty.html');
+  fs.writeFileSync(vacancyFile, '<html><head><title>Vacancy</title></head></html>');
+  fs.writeFileSync(excludedFile, '<html><head><meta name="robots" content="noindex, follow"></head></html>');
   const code = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" crossorigin="anonymous"></script>';
   assert.equal(injectAdsense(dir, code), 1);
+  assert.doesNotMatch(fs.readFileSync(vacancyFile, 'utf8'), /adsbygoogle\.js/);
+  assert.doesNotMatch(fs.readFileSync(excludedFile, 'utf8'), /adsbygoogle\.js/);
   assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /adsbygoogle\.js/);
   assert.equal(fs.readFileSync(path.join(dir, 'google-verification.html'), 'utf8'), 'google-site-verification: token');
   assert.match(fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8'), /^google\.com, pub-\d{16}, DIRECT/);

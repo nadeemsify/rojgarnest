@@ -21,6 +21,9 @@ export function injectAdsense(root, code) {
     // HTML documents. Keep them byte-for-byte intact instead of treating them
     // as broken pages.
     if (!html.includes('</head>')) continue;
+    // Generated vacancy records and crawl exclusions stay outside ad inventory.
+    const [section] = path.relative(root, file).split(path.sep);
+    if (section === 'jobs' || /<meta\s+name=["']robots["']\s+content=["'][^"']*\bnoindex\b/i.test(html)) continue;
     fs.writeFileSync(file, html.replace('</head>', `${snippet}\n</head>`));
     changed++;
   }
