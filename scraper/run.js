@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
+import { dedupeListings } from './dedupe.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
 import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly, titleDeadline } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
@@ -576,18 +577,7 @@ let items = [...fresh, ...carried].map(withTitleDates).filter(keep);
 items = items.map(it => ({ ...it, title: displayTitle(it.title) || it.title }))
   .filter(it => !isAttachmentOnly(it.title));
 
-// Cross-source semantic deduplication. IDs stay stable for existing links, while
-// equivalent listings from mirrors collapse by title + organisation + last date.
-// Saaf title ke baad BECIL jaise "date | size | title" aur "title" wale do card ek ho jaate hain.
-const semanticSeen = new Set();
-items = items.filter(it => {
-  const src = SRC.get(it.source);
-  const org = src?.org?.en || it.company || it.source;
-  const key = [it.title, org, it.lastDate || ''].map(v => String(v).toLowerCase().replace(/\s+/g, ' ').trim()).join('|');
-  if (semanticSeen.has(key)) return false;
-  semanticSeen.add(key);
-  return true;
-});
+items = dedupeListings(items, SRC);
 
 // Public cards must never retain a source page's accidental localhost URL or
 // an insecure HTTP variant. Invalid primary destinations are removed instead
