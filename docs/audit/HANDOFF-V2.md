@@ -1,0 +1,21 @@
+# RojgarNest V2 handoff
+
+## Owner request
+
+Apply the attached V2 master plan and the AdSense improvement checklist. Audit existing functionality, implement demonstrated gaps, keep evidence and update this handoff. Production deployment requires approval under the V2 plan.
+
+## Completed on the audit branch
+
+- `02345564`: documented the baseline and preserved distinct notices in deduplication.
+- `f2cd10a7`: bounded source fetches to eight and isolated incomplete source processing from the fresh feed.
+- `0a4570e4`: added `node scripts/source-audit.js` for per-source quality counts. The feed snapshot reported 143 successful and 84 failed sources.
+- Added a bilingual cutoff-date age calculator on the homepage. It calculates completed years against user-entered limits without storing the date of birth. Tested birthdays, leap dates and reversed dates. Full suite passed 63 tests. Mobile interaction and staging deployment still need verification.
+
+## Open work
+
+- Connector recovery: the BMRCL official career route responds but is a JavaScript shell. UPMRC's official host responds with a browser app shell. Singapore Airlines' India results view responds but no job cards were extracted in the probe. Identify supported listing endpoints and verify real/explicit-empty results before changing production sources.
+- Eligibility checker needs source-backed qualification and exemption rules. The age calculation is only one input. Dedicated exam calendar and deadline tracker still need implementation and verification.
+- Complete data, duplicate, broken-link and stale-job reviews, then validate search, alerts, policies, resume exports and other journeys on desktop, mobile and Android.
+- Complete source-by-source verification, accessibility/performance, Google indexing, AdSense readiness, staging restore and rollout gates in the baseline acceptance matrix.
+
+No production deploy, AdSense submission or account changes were made for this batch.
