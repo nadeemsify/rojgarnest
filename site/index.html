@@ -109,6 +109,16 @@ if (location.pathname.endsWith('/index.html')) {
 <section class="wrap why" id="why"></section>
 <section class="wrap browse" id="browse"></section>
 <section class="wrap seo-guide" aria-labelledby="seo-guide-title">
+  <details id="job-deadlines">
+    <summary>Application deadlines / आवेदन की अंतिम तिथियाँ</summary>
+    <p>Dates recorded in the vacancy feed. Check the official notice for extensions and corrections.</p>
+    <label>State / राज्य <select disabled><option value="">All states / सभी राज्य</option></select></label>
+    <p role="status"></p>
+    <ul></ul>
+    <button class="chip-clear" type="button" data-more hidden>Show more / और देखें</button>
+    <button class="chip-clear" type="button" data-retry hidden>Try again / फिर कोशिश करें</button>
+  </details>
+  <script type="module" src="/deadline-tracker.js"></script>
   <details id="age-limit">
     <summary>Recruitment age calculator / भर्ती आयु कैलकुलेटर</summary>
     <p>Use the cutoff and age limits in your notice. Enter any officially applicable relaxation in the limit yourself. This tool uses March 1 for leap-day birthdays in non-leap years. If the notice gives a birth-date range or a different rule, use that rule.</p>
