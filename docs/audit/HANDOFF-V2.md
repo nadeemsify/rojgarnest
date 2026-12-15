@@ -10,12 +10,12 @@ Apply the attached V2 master plan and the AdSense improvement checklist. Audit e
 - `f2cd10a7`: bounded source fetches to eight and isolated incomplete source processing from the fresh feed.
 - `0a4570e4`: added `node scripts/source-audit.js` for per-source quality counts. The feed snapshot reported 143 successful and 84 failed sources.
 - Added a bilingual cutoff-date age calculator on the homepage. It calculates completed years against user-entered limits without storing the date of birth. Tested birthdays, leap dates and reversed dates. Full suite passed 63 tests. Mobile interaction and staging deployment still need verification.
-- Added a homepage deadline tracker with state filtering, paging and retry. It uses the live jobs feed and IST date boundaries. On the 2026-12-15 local feed snapshot, it found 154 upcoming job deadlines and all 154 detail pages existed. Full suite passed 64 tests.
+- Added a homepage deadline tracker with state filtering, paging and retry. It uses the live jobs feed and IST date boundaries. On the 2026-12-15 local feed snapshot, it found 154 upcoming job deadlines and all 154 detail pages existed. Full suite passed 64 tests. Local browser acceptance passed for both tools, including 375px layout, empty filter, and simulated feed failure followed by successful retry.
 
 ## Open work
 
 - Connector recovery: the BMRCL official career route responds but is a JavaScript shell. UPMRC's official host responds with a browser app shell. Singapore Airlines' India results view responds but no job cards were extracted in the probe. Identify supported listing endpoints and verify real/explicit-empty results before changing production sources.
-- Eligibility checker needs source-backed qualification and exemption rules. The age calculation is only one input. A dedicated exam calendar still needs implementation. The deadline tracker still needs a browser walkthrough and staging verification.
+- Eligibility checker needs source-backed qualification and exemption rules. The age calculation is only one input. A dedicated exam calendar still needs implementation. Staging verification is tracked under release gates.
 - Complete data, duplicate, broken-link and stale-job reviews, then validate search, alerts, policies, resume exports and other journeys on desktop, mobile and Android.
 - Complete source-by-source verification, accessibility/performance, Google indexing, AdSense readiness, staging restore and rollout gates in the baseline acceptance matrix.
 
