@@ -41,7 +41,9 @@ const OUT = path.join(ROOT, 'site', 'data', 'jobs.json');
 const today = new Date().toISOString().slice(0, 10);
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const daysAhead = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-const only = process.argv.slice(2);
+const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+const only = args.filter(arg => arg !== '--dry-run');
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 const securePublicUrl = value => {
   if (!value) return null;
@@ -485,6 +487,8 @@ const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { i
 const prevById = new Map(prev.items.map(i => [i.id, i]));
 const sources = only.length ? SOURCES.filter(s => only.includes(s.id)) : SOURCES;
 const SRC = new Map(SOURCES.map(s => [s.id, s]));
+const unknownSources = only.filter(id => id !== 'flights' && !SRC.has(id));
+if (unknownSources.length) throw new Error(`Unknown source IDs: ${unknownSources.join(', ')}`);
 
 const status = [];
 const fresh = [];
@@ -630,10 +634,12 @@ const actionRecord = it => {
   }
   return true;
 };
+let movedToNotices = 0;
 for (const item of items) {
   if (item.kind === 'job' && isRecruitmentUpdate(item.title)) {
     item.kind = 'notice';
     item.apply = null;
+    movedToNotices++;
   }
 }
 items = items.filter(actionRecord);
@@ -644,7 +650,22 @@ items.sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
 const perSrc = {};
 items = items.filter(i => { perSrc[i.source] = (perSrc[i.source] || 0) + 1; if (perSrc[i.source] > (SRC.get(i.source).max || RULES.maxPerSource)) { removed.cap++; return false; } return true; });
 
+if (dryRun) {
+  const previousIds = new Set(prev.items.map(item => item.id));
+  const proposedIds = new Set(items.map(item => item.id));
+  console.log(JSON.stringify({
+    before: prev.items.length, proposed: items.length,
+    added: items.filter(item => !previousIds.has(item.id)).length,
+    removed: prev.items.filter(item => !proposedIds.has(item.id)).length,
+    movedToNotices, removals: removed,
+    sources: status.map(({ id, ok, count }) => ({ id, ok, count })),
+    excludedStages: ['PDF enrichment', 'SEO generation', 'travel and admissions refresh'],
+  }, null, 2));
+  if (status.some(source => !source.ok)) process.exitCode = 1;
+}
+
 // Notification PDF se poori jaankari (pad, tareekh, umar, fees, yogyata, vetan) — cache ke saath
+if (!dryRun) {
 try { await enrichWithPdf(items); } catch (e) { console.log('✘ pdf', e.message); }
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
@@ -681,4 +702,5 @@ if (!only.length || only.includes('flights')) {
   try { await scrapeFlights(); } catch (e) { console.log('✘ flights', e.message); }
   try { await scrapeAffairs(); } catch (e) { console.log('✘ affairs', e.message); }
   try { await scrapeAdmissions(); } catch (e) { console.log('✘ admissions', e.message); }
+}
 }
