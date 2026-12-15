@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
+import { scrapeUpmrc } from './upmrc.js';
 import { runSourceBatch } from './source-batch.js';
 import { dedupeListings } from './dedupe.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
@@ -64,6 +65,7 @@ const allListingDates = value => {
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
+  upmrc: scrapeUpmrc,
   hprca: scrapeHprca,
   opsc: scrapeOpsc,
   successFactors: scrapeSuccessFactors,
