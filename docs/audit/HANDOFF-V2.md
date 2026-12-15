@@ -14,7 +14,7 @@ Apply the attached V2 master plan and the AdSense improvement checklist. Audit e
 
 ## Open work
 
-- Connector recovery: the BMRCL official career route responds but is a JavaScript shell. UPMRC's official host responds with a browser app shell. Singapore Airlines' India results view responds but no job cards were extracted in the probe. Identify supported listing endpoints and verify real/explicit-empty results before changing production sources.
+- Connector recovery: Singapore Airlines now uses the official India careers search. A real parser run returned zero and the portal explicitly confirmed no matching positions. The connector rejects an unexpected empty response. BMRCL and UPMRC still need a supported listing endpoint. BMRCL's browser shell uses a credentialed listing service, so no credential extraction or reuse is part of the connector.
 - Eligibility checker needs source-backed qualification and exemption rules. The age calculation is only one input. A dedicated exam calendar still needs implementation. Staging verification is tracked under release gates.
 - Complete data, duplicate, broken-link and stale-job reviews, then validate search, alerts, policies, resume exports and other journeys on desktop, mobile and Android.
 - Complete source-by-source verification, accessibility/performance, Google indexing, AdSense readiness, staging restore and rollout gates in the baseline acceptance matrix.
