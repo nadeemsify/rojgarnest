@@ -16,6 +16,8 @@ Apply the attached V2 master plan and the AdSense improvement checklist. Audit e
 
 ## Open work
 
+- Fixed a lifecycle bug: PDF enrichment previously discarded past deadlines. It now preserves extracted closing dates and the scraper filters expired records again after enrichment, using the India calendar day. Syntax check and all 67 tests passed. A full enriched staging run remains required before publishing scraper changes.
+
 - Read-only rehearsal: `node scraper/run.js --dry-run upmrc singapore-airlines-careers` passed. Existing feed 3,315, proposal 3,320, five additions, zero removals and 31 jobs reclassified as notices. The existing feed SHA-256 was unchanged. PDF enrichment, SEO generation and auxiliary refreshes are outside the dry run.
 
 - Recruitment classification repair: a dry run against the existing feed found 31 `job` records matching recruitment-update patterns. The ingestion pass now classifies those as notices and removes their Apply action. Tests cover CBT handouts, physical measurement tests, recommendations, deadline extensions, and genuine applications. The production feed has not been regenerated under this rule.

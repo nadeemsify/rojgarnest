@@ -38,7 +38,7 @@ const RULES = {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site', 'data', 'jobs.json');
-const today = new Date().toISOString().slice(0, 10);
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const daysAhead = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const args = process.argv.slice(2);
@@ -667,6 +667,12 @@ if (dryRun) {
 // Notification PDF se poori jaankari (pad, tareekh, umar, fees, yogyata, vetan) — cache ke saath
 if (!dryRun) {
 try { await enrichWithPdf(items); } catch (e) { console.log('✘ pdf', e.message); }
+// A closing date discovered in a PDF must also pass the publication cutoff.
+items = items.filter(item => {
+  if (!item.lastDate || item.lastDate >= today) return true;
+  removed.expired++;
+  return false;
+});
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
 for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (!i.tags.length) delete i.tags; }

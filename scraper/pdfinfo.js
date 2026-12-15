@@ -181,7 +181,7 @@ export async function enrichWithPdf(items) {
     const info = { ...c }; delete info.at; delete info.pages; delete info.parserVersion;
     if (Object.keys(info).length) it.pdfInfo = info;
     if (!it.vacancies && c.posts) it.vacancies = c.posts;
-    if (!it.lastDate && c.lastDate && c.lastDate >= new Date().toISOString().slice(0, 10)) it.lastDate = c.lastDate;
+    if (!it.lastDate && c.lastDate) it.lastDate = c.lastDate;
     if (!it.qual && c.qual) it.qual = c.qual;
     if (!it.salary && c.pay) it.salary = c.pay;
     if (!it.fees && c.fees) it.fees = c.fees;
