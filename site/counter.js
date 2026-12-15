@@ -21,6 +21,7 @@
   const TOTAL_KEY = 'rn_verified_visitor_total';
   // Preserve the recorded visits from the previous hosting provider.
   const BASE = 5000;
+  const RESTORED_TOTAL = 5404;
   let seen = false;
   try { seen = localStorage.getItem(KEY) === today; } catch (e) {}
   const op = seen ? 'get' : 'hit';
@@ -81,13 +82,16 @@
     const els = document.querySelectorAll('[data-visits]');
     if (!els.length) return;
     const [day, total] = await Promise.all([num('d' + today), num('total')]);
-    let displayTotal = total == null ? null : total + BASE;
+    const liveTotal = total == null ? null : total + BASE;
+    let displayTotal = Math.max(liveTotal ?? 0, RESTORED_TOTAL);
     try {
       const stored = localStorage.getItem(TOTAL_KEY);
       if (stored !== null && /^\d+$/.test(stored) && Number.isSafeInteger(Number(stored))) {
         displayTotal = Math.max(displayTotal ?? 0, Number(stored));
       }
-      if (displayTotal !== null) localStorage.setItem(TOTAL_KEY, String(displayTotal));
+      if (displayTotal > RESTORED_TOTAL || liveTotal === RESTORED_TOTAL) {
+        localStorage.setItem(TOTAL_KEY, String(displayTotal));
+      }
       if (!seen && day != null) localStorage.setItem(KEY, today);
     } catch (e) { /* Storage can be unavailable in private browsing. */ }
     // Thoda ruk kar ghumao taaki animation dikhe
@@ -96,8 +100,8 @@
       setDigits(el.querySelector('[data-k="day"]'), day, 4);
       const totalBox = el.querySelector('[data-k="total"]');
       setDigits(totalBox, displayTotal, 7);
-      if (displayTotal !== null && (total === null || displayTotal !== total + BASE)) {
-        totalBox.title = 'Last verified total';
+      if (displayTotal !== liveTotal) {
+        totalBox.title = displayTotal === RESTORED_TOTAL ? 'Restored visitor total' : 'Last verified total';
       }
     }), 120));
   }
