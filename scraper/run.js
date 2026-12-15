@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
+import { hasExpired } from './deadlines.js';
 import { scrapeUpmrc } from './upmrc.js';
 import { isRecruitmentUpdate } from './parse.js';
 import { runSourceBatch } from './source-batch.js';
@@ -558,7 +559,7 @@ const withTitleDates = it => {
 const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
-  if (it.lastDate && it.lastDate < today) { removed.expired++; return false; }
+  if (hasExpired(it, today)) { removed.expired++; return false; }
   // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
   if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
@@ -669,7 +670,7 @@ if (!dryRun) {
 try { await enrichWithPdf(items); } catch (e) { console.log('✘ pdf', e.message); }
 // A closing date discovered in a PDF must also pass the publication cutoff.
 items = items.filter(item => {
-  if (!item.lastDate || item.lastDate >= today) return true;
+  if (!hasExpired(item, today)) return true;
   removed.expired++;
   return false;
 });

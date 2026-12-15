@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UA } from './fetch.js';
+import { applyPdfDeadline } from './deadlines.js';
 import { findDate } from './parse.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,7 +13,7 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
 const MAX_NEW_PER_RUN = 80;           // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 2;             // badalne par purani cache dobara parse hogi
+const PARSER_VERSION = 3;             // Reparse cached notices with corrected date matching.
 
 let pdfjs;
 async function pdfText(buf) {
@@ -40,7 +41,7 @@ const flat = s => s.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n');
 // Page number / "Contd." jaise kachre hatakar chhota tukda
 const snip = (s, n = 260) => s.replace(/\bPage\s*\d+(\s*of\s*\d+)?\b|\(?contd\.?\)?/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, n).replace(/\s\S*$/, '') + (s.length > n ? '…' : '');
 function dateAfter(t, re) {
-  const m = t.match(new RegExp(re.source + String.raw`[^\n\d]{0,80}?` + DATE, 'i'));
+  const m = t.match(new RegExp(`(?:${re.source})` + String.raw`[^\n\d]{0,80}?` + DATE, 'i'));
   return m ? findDate(m[m.length - 1]) : null;
 }
 // Heading ke har maukе ko dekho; pehla woh lo jo `ok()` ko pass kare.
@@ -181,7 +182,7 @@ export async function enrichWithPdf(items) {
     const info = { ...c }; delete info.at; delete info.pages; delete info.parserVersion;
     if (Object.keys(info).length) it.pdfInfo = info;
     if (!it.vacancies && c.posts) it.vacancies = c.posts;
-    if (!it.lastDate && c.lastDate) it.lastDate = c.lastDate;
+    applyPdfDeadline(it, c);
     if (!it.qual && c.qual) it.qual = c.qual;
     if (!it.salary && c.pay) it.salary = c.pay;
     if (!it.fees && c.fees) it.fees = c.fees;
