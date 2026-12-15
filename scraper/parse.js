@@ -111,6 +111,8 @@ export function cleanTitle(t) {
     .trim();
   // Kuch sarkari CMS ek hi heading ko link aur card dono mein jod dete hain,
   // jisse title bilkul do baar aa jata hai. Sirf exact consecutive repeat hatao.
+  // No repeat can turn more than 800 characters into a valid 400-character title.
+  if (clean.length > 800) return clean;
   const words = clean.split(' ');
   for (let n = Math.floor(words.length / 2); n >= 5; n--) {
     if (words.slice(0, n).join(' ') === words.slice(n, n * 2).join(' ')) {
