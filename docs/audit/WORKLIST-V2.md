@@ -1,0 +1,16 @@
+# RojgarNest V2 ordered worklist
+
+Work on the first open item. Add test evidence and a commit reference before marking an item verified. If an external dependency blocks it, record the exact failure, isolate it and continue with the next independent item. Keep the handoff as a backup record.
+
+| Order | Work | Completion evidence | State |
+|---|---|---|---|
+| 1 | Age calculator and deadline tracker acceptance | Browser walkthrough of valid and invalid inputs, state filter, no results, retry, mobile layout and official detail links | Active. Both implemented; 64 tests pass; 154 local deadline links resolved. |
+| 2 | Job source recovery | Classify every failed connector, repair reproducible failures, verify representative live extraction and explicit empty cases, record remaining upstream errors | Open. Source batching and audit script verified; live recovery pending. |
+| 3 | Recruitment data and expired jobs | Audit duplicates, classification, deadlines, corrections and broken links; review ambiguous records before merging; verify regenerated cards and old URLs | Open. Deduplication guard tested. |
+| 4 | Vacancy descriptions and official actions | Verify eligibility, age, selection, exam pattern and application instructions per source sample; show unknown fields accurately; verify employer and application links | Open. Empty fields and generic apply labels previously improved. |
+| 5 | Eligibility checker and exam calendar | Test source-backed eligibility criteria and dates, limitations, boundary cases and end-to-end journeys | Open. Age calculator covers age only. |
+| 6 | Existing services | Verify state/qualification filters, study material, papers, resume and job alerts; fix reproduced defects | Open. |
+| 7 | Trust, privacy, editorial and AdSense | Verify policy/ownership pages, correction flow, content and ad placement; document Google review status | Open. Policy routes previously returned HTTP 200. |
+| 8 | Mobile, accessibility and SEO | Run five viewport checks, keyboard and accessibility tests, measure performance, crawl sitemap and inspect indexing | Open. |
+| 9 | Admin, Android and release | Verify active deployments, admin roles, data/backup restore, Android contracts and rollback in staging; obtain owner approval for production | Open. |
+| 10 | Production verification and monitoring | After approved release, verify exact revision, journeys, feed and rollback signals; record monitoring checkpoints | Waiting on release gate. |
