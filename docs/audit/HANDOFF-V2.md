@@ -16,6 +16,8 @@ Apply the attached V2 master plan and the AdSense improvement checklist. Audit e
 
 ## Open work
 
+- BMRCL: corrected the obsolete URL to the official career page. The live isolated run fetched the page but found no parseable recruitment notices and correctly exited 1 with no proposed additions or removals. Full vacancy sync remains blocked. EdCIL's alternate official careers URL reproduced the TLS/HTTP 400 error; its separate application portal loaded with zero vacancy document links in the initial HTML. Keep both connectors unresolved.
+
 - PDF date regression reproduced and repaired: alternative headings in the date matcher could bypass date capture. The focused test now verifies a parsed closing date, expiry, unknown deadlines and preservation of a source extension. The 3,315-record snapshot contained one previously undated vacancy with a past date in the PDF cache (AIIMS Bhopal, c5c592d0adc1, 2026-09-30). This was a read-only candidate check, not a feed write.
 
 - Fixed a lifecycle bug: PDF enrichment previously discarded past deadlines. It now preserves extracted closing dates and the scraper filters expired records again after enrichment, using the India calendar day. Syntax check and all 67 tests passed. A full enriched staging run remains required before publishing scraper changes.

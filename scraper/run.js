@@ -265,7 +265,9 @@ const PARSERS = {
 
   async html(src) {
     const html = await fetchText(src.url, { timeout: src.timeout || 30000 });
-    return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
+    const rows = extractLinks(html, src);
+    if (src.requireListings && !rows.length) throw new Error('Public career page contains no parseable recruitment notices');
+    return rows.map(x => ({ ...x, kind: src.kind || classify(x.title) }));
   },
 
   // IDBI keeps each recruitment heading in an accordion and labels the useful
