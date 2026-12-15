@@ -559,18 +559,31 @@ function card(it) {
 }
 // Card par seedhe links: notification (PDF/page) aur apply
 function quickLinks(it) {
-  const a = (href, cls, label) => `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  if (it.level === 'private') return a(it.apply || it.url, 'apply', t('qApply'));
+  const a = (href, cls, label) => safeUrl(href) === '#' ? '' : `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  if (it.level === 'private' && it.kind === 'job') {
+    return applicationUrl(it) ? a(applicationUrl(it), 'apply', t('qApply')) : a(it.url, '', t('qOfficial'));
+  }
   if (it.kind === 'admit') {
     const direct = it.apply && it.apply !== it.url && it.apply !== it.site ? it.apply : it.url;
     return a(direct, 'apply', t('qAdmit'));
   }
   if (it.kind === 'result') return a(it.url, 'apply', t('qResult'));
   if (it.kind === 'answerkey') return a(it.url, 'apply', t('qAnswer'));
-  const notice = a(it.url, '', it.kind === 'admit' ? t('qNotice') : (it.isPdf ? t('qNotice') : t('qOfficial')));
-  if (it.kind === 'job') return notice + a(it.apply, 'apply', t('qApply'));
-  if (it.kind === 'admit' && it.apply && it.apply !== it.url && it.apply !== it.site) return notice + a(it.apply, 'apply', t('qAdmit'));
+  const notice = a(it.url, '', it.isPdf ? t('qNotice') : t('qOfficial'));
+  if (it.kind === 'job' && applicationUrl(it) !== it.url) return notice + a(applicationUrl(it), 'apply', t('qApply'));
   return notice;
+}
+function applicationUrl(item) {
+  const url = safeUrl(item.apply);
+  if (url === '#' || item.pdfInfo?.mode === 'offline' || item.pdfInfo?.mode === 'walkin') return '';
+  try {
+    const destination = new URL(url);
+    const site = item.site ? new URL(item.site) : null;
+    if (destination.pathname === '/' && !destination.search) return '';
+    if (site && destination.origin === site.origin && destination.pathname.replace(/\/$/, '') === site.pathname.replace(/\/$/, '') && destination.search === site.search) return '';
+    if (/\.pdf$/i.test(destination.pathname) || /admitcard|callletter/i.test(destination.pathname)) return '';
+    return url;
+  } catch { return ''; }
 }
 function portalCard(p) {
   return `<article class="card portal ${p.level}">
@@ -692,11 +705,11 @@ function jobDetailTables(it, where) {
   const postHeaders = ['Post Name', 'Total', ...categoryHeaders, 'Age Limit', 'Qualification'];
   const postValues = [it.title, it.vacancies, ...categoryHeaders.map(name => categories[name]), p.age || [it.minAge, it.maxAge].filter(Boolean).join('–'), it.qual || p.qual];
   const officialSite = it.site || it.apply || it.url;
-  const actionRow = (k, href, label) => `<tr><th>${esc(k)}</th><td>${href ? `<a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer nofollow">${esc(label)}</a>` : esc(na)}</td></tr>`;
+  const actionRow = (k, href, label) => safeUrl(href) === '#' ? '' : `<tr><th>${esc(k)}</th><td><a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer nofollow">${esc(label)}</a></td></tr>`;
   return `<h3>${S.lang === 'hi' ? '1. विवरण और सेक्टर' : '1. Overview & Sector Details'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'विभाग / कंपनी' : 'Department / Company Name', orgName(it))}${row(S.lang === 'hi' ? 'सेक्टर / प्रकार' : 'Sector / Type', sector)}${row(S.lang === 'hi' ? 'राज्य / ज़िला' : 'State / District Location', [it.district, where].filter(Boolean).join(', '))}${row(S.lang === 'hi' ? 'कुल पद' : 'Total Vacancies', it.vacancies)}${row(S.lang === 'hi' ? 'आवेदन का तरीका' : 'Application Mode', mode)}</tbody></table></div>
   <h3>${S.lang === 'hi' ? '2. महत्वपूर्ण तिथियाँ और शुल्क' : '2. Important Dates & Application Fees'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'नोटिफ़िकेशन तिथि' : 'Notification Date', it.date ? fmtDate(it.date) : '')}${row(t('fStart'), p.startDate ? fmtDate(p.startDate) : '')}${row(t('lastDate'), it.lastDate ? fmtDate(it.lastDate) : '')}${row(S.lang === 'hi' ? 'फ़ीस अंतिम तिथि' : 'Fee Last Date', p.feeLastDate ? fmtDate(p.feeLastDate) : '')}${row(t('fExam'), p.examDate ? fmtDate(p.examDate) : '')}${feeRows}</tbody></table></div>
   <h3>${S.lang === 'hi' ? '3. पद, श्रेणी, आयु और योग्यता' : '3. Post, Vacancy, Age & Qualification'}</h3><div class="table-scroll"><table class="adv-table"><thead><tr>${postHeaders.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody><tr>${postValues.map(value => `<td>${esc(val(value))}</td>`).join('')}</tr></tbody></table></div>
-  <h3>${S.lang === 'hi' ? '4. आधिकारिक लिंक' : '4. Official Action Links'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${actionRow('Apply Online', it.apply, 'Open official application portal')}${actionRow('Download Offline Application Form', p.mode === 'offline' ? it.pdf : '', 'Download official form')}${actionRow('Download Official Notification', it.url, 'Open official notification')}${actionRow('Official Website', officialSite, 'Visit organisation website')}</tbody></table></div>`;
+  <h3>${S.lang === 'hi' ? '4. आधिकारिक लिंक' : '4. Official Action Links'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${actionRow('Application portal', applicationUrl(it), 'Open official application portal')}${actionRow('Official vacancy source', it.url, 'Read vacancy details and application instructions')}${actionRow('Official Website', officialSite, 'Visit organisation website')}</tbody></table></div>`;
 }
 
 function openItem(id) {
@@ -705,6 +718,7 @@ function openItem(id) {
   const shareText = `${it.title} — ${orgName(it)}`;
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
   const admitDirect = it.kind === 'admit' && it.apply && it.apply !== it.url && it.apply !== it.site;
+  const jobApply = it.kind === 'job' ? applicationUrl(it) : '';
   const where = it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
   const m = $('modal');
   m.style.setProperty('--c', `var(--${it.level})`);
@@ -723,8 +737,8 @@ function openItem(id) {
       ${pdfBlock(it)}
       ${it.kind === 'result' && it.isPdf ? `<div class="pdf-box"><b>📄 ${S.lang === 'hi' ? 'रिजल्ट PDF' : 'Result PDF'}</b><iframe title="${esc(it.title)}" src="${esc(safeUrl(it.url))}" loading="lazy" style="width:100%;height:480px;border:1px solid var(--line);border-radius:10px;margin-top:10px"></iframe><p><a class="btn primary" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" download>${S.lang === 'hi' ? 'रिजल्ट PDF डाउनलोड करें' : 'Download Result PDF'}</a></p></div>` : ''}
       <div class="actions">
-        ${it.level !== 'private' ? `<a class="btn ${it.kind === 'job' || admitDirect ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? (admitDirect ? t('qNotice') : t('qAdmit')) : it.kind === 'result' ? t('qResult') : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
-        ${it.apply && it.apply !== it.url && (it.kind !== 'admit' || it.apply !== it.site) ? `<a class="btn ${it.kind === 'job' || it.level === 'private' ? 'primary' : ''}" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
+        ${safeUrl(it.url) !== '#' && it.url !== jobApply ? `<a class="btn ${it.kind === 'job' || admitDirect ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? (admitDirect ? t('qNotice') : t('qAdmit')) : it.kind === 'result' ? t('qResult') : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
+        ${jobApply || admitDirect ? `<a class="btn primary" href="${esc(safeUrl(jobApply || it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
         ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
         <button class="btn" data-share="${it.id}">${t('share')}</button>
         <a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a>
