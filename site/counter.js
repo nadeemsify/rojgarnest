@@ -1,5 +1,5 @@
 // Digital visitor counter: aaj ke aur kul visitors footer mein (odometer jaise ghoomte digits).
-// Free counter service: Abacus (https://abacus.jasoncameron.dev). Isme signup nahi chahiye aur ye koi cookie nahi lagata.
+// A first-party Cloudflare Worker records one visit per browser per India calendar day.
 // Ek browser ko din mein sirf ek baar gina jata hai (localStorage mein aaj ki tareekh rakhte hain),
 // isliye page refresh karne se ginti nahi badhti.
 // Clickjacking se bachaav: koi doosri site RojgarNest ko iframe mein chhupa kar na dikhaye.
@@ -13,18 +13,12 @@
 })();
 
 (function () {
-  const API = 'https://abacus.jasoncameron.dev';
-  const NS = 'rojgarnest-in';
+  const TODAY_API = 'https://rojgarnest-visitors.nadeemsify.workers.dev/counts';
   // Bharat ka din (IST): raat 12 baje naya din shuru
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
-  const KEY = 'rn_visit_day';
+  const TODAY_KEY = 'rn_daily_visitor';
   const TOTAL_KEY = 'rn_verified_visitor_total';
-  // Preserve the recorded visits from the previous hosting provider.
-  const BASE = 5000;
   const RESTORED_TOTAL = 5404;
-  let seen = false;
-  try { seen = localStorage.getItem(KEY) === today; } catch (e) {}
-  const op = seen ? 'get' : 'hit';
 
   // Digital font sirf counter ke liye
   if (!document.querySelector('link[data-vc-font]')) {
@@ -34,17 +28,35 @@
     document.head.appendChild(l);
   }
 
-  const num = async (key) => {
+  function dailyVisitorId() {
+    const prefix = today + ':';
+    const saved = localStorage.getItem(TODAY_KEY);
+    if (saved?.startsWith(prefix)) return saved.slice(prefix.length);
+    const id = crypto.randomUUID();
+    localStorage.setItem(TODAY_KEY, prefix + id);
+    return id;
+  }
+
+  async function readCounts() {
+    let visitor;
     try {
-      const r = await fetch(`${API}/${op}/${NS}/${key}`, {
+      visitor = navigator.locks
+        ? await navigator.locks.request(TODAY_KEY, dailyVisitorId)
+        : dailyVisitorId();
+    } catch { /* Read the count if this browser cannot persist a daily ID. */ }
+    try {
+      const r = await fetch(TODAY_API, {
+        method: visitor ? 'POST' : 'GET',
+        body: visitor,
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
       });
       if (!r.ok) return null;
-      const j = await r.json();
-      return Number.isSafeInteger(j.value) && j.value >= (op === 'hit' ? 1 : 0) ? j.value : null;
-    } catch (e) { return null; }
-  };
+      const data = await r.json();
+      return Number.isSafeInteger(data.count) && data.count >= 0 &&
+        Number.isSafeInteger(data.total) && data.total >= RESTORED_TOTAL ? data : null;
+    } catch { return null; }
+  }
 
   // Ek digit = 0-9 ki khadi patti, jo sahi number tak ghoomti hai
   const reel = () => `<span class="vc-d"><span class="vc-reel">${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}</span></span>`;
@@ -81,23 +93,20 @@
   async function run() {
     const els = document.querySelectorAll('[data-visits]');
     if (!els.length) return;
-    const [day, total] = await Promise.all([num('d' + today), num('total')]);
-    const liveTotal = total == null ? null : total + BASE;
-    let displayTotal = Math.max(liveTotal ?? 0, RESTORED_TOTAL);
+    const counts = await readCounts();
+    const liveTotal = counts?.total ?? null;
+    let displayTotal = liveTotal ?? RESTORED_TOTAL;
     try {
       const stored = localStorage.getItem(TOTAL_KEY);
-      if (stored !== null && /^\d+$/.test(stored) && Number.isSafeInteger(Number(stored))) {
-        displayTotal = Math.max(displayTotal ?? 0, Number(stored));
+      if (liveTotal === null && stored !== null && /^\d+$/.test(stored) && Number.isSafeInteger(Number(stored))) {
+        displayTotal = Math.max(displayTotal, Number(stored));
       }
-      if (displayTotal > RESTORED_TOTAL || liveTotal === RESTORED_TOTAL) {
-        localStorage.setItem(TOTAL_KEY, String(displayTotal));
-      }
-      if (!seen && day != null) localStorage.setItem(KEY, today);
+      if (liveTotal !== null) localStorage.setItem(TOTAL_KEY, String(liveTotal));
     } catch (e) { /* Storage can be unavailable in private browsing. */ }
     // Thoda ruk kar ghumao taaki animation dikhe
     requestAnimationFrame(() => setTimeout(() => els.forEach(el => {
       shell(el);
-      setDigits(el.querySelector('[data-k="day"]'), day, 4);
+      setDigits(el.querySelector('[data-k="day"]'), counts?.count, 4);
       const totalBox = el.querySelector('[data-k="total"]');
       setDigits(totalBox, displayTotal, 7);
       if (displayTotal !== liveTotal) {

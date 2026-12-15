@@ -31,6 +31,8 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Let the browser revalidate the shared counter script across all pages.
+  if (url.pathname === '/counter.js') return;
 
   if (request.mode === 'navigate') {
     url.searchParams.set(NAVIGATION_CACHE_BUSTER, Date.now().toString());
