@@ -3,7 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 const origin = 'https://www.rojgarnest.in';
 const dayMs = 86_400_000;
 const indiaOffset = 330 * 60_000;
-const restoredTotal = 5404;
+const restoredTotal = 5504;
 const visitorId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function send(data, status = 200) {

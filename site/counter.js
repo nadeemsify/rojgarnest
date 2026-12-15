@@ -18,7 +18,7 @@
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const TODAY_KEY = 'rn_daily_visitor';
   const TOTAL_KEY = 'rn_verified_visitor_total';
-  const RESTORED_TOTAL = 5404;
+  const RESTORED_TOTAL = 5504;
 
   // Digital font sirf counter ke liye
   if (!document.querySelector('link[data-vc-font]')) {
