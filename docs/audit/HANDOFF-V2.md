@@ -6,6 +6,8 @@ Apply the attached V2 master plan and the AdSense improvement checklist. Audit e
 
 ## Completed on the audit branch
 
+- Production release `272f038c` includes the age calculator, deadline tracker and corrected Apply actions. The release suite passed 62 tests. The live revision, homepage script references, both tool modules (HTTP 200) and updated Apply script were verified. Ingestion changes remain on the audit branch.
+
 - `02345564`: documented the baseline and preserved distinct notices in deduplication.
 - `f2cd10a7`: bounded source fetches to eight and isolated incomplete source processing from the fresh feed.
 - `0a4570e4`: added `node scripts/source-audit.js` for per-source quality counts. The feed snapshot reported 143 successful and 84 failed sources.
