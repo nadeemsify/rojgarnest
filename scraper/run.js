@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
+import { runSourceBatch } from './source-batch.js';
 import { dedupeListings } from './dedupe.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
 import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly, titleDeadline } from './parse.js';
@@ -484,17 +485,18 @@ const SRC = new Map(SOURCES.map(s => [s.id, s]));
 
 const status = [];
 const fresh = [];
-await Promise.all(sources.map(async src => {
+await runSourceBatch(sources, async src => {
   const t0 = Date.now();
   try {
     const raw = await PARSERS[src.type](src);
+    const sourceItems = [];
     const seen = new Set();
     for (const r of raw) {
       const id = hash(src.id + '|' + r.url + '|' + r.title);
       if (seen.has(id)) continue; seen.add(id);
       const old = prevById.get(id);
       const place = placeOf(src, r);
-      fresh.push({
+      sourceItems.push({
         // Parser khud level/state bata sakta hai (jaise HREX mein kendra + rajya dono jobs)
         id, source: src.id, level: place.level, dept: src.dept,
         state: place.state, states: place.states,
@@ -511,13 +513,14 @@ await Promise.all(sources.map(async src => {
         firstSeen: old?.firstSeen || today, lastSeen: today,
       });
     }
+    fresh.push(...sourceItems);
     status.push({ id: src.id, ok: true, count: seen.size, ms: Date.now() - t0 });
     console.log(`✔ ${src.id.padEnd(14)} ${String(seen.size).padStart(4)} items`);
   } catch (e) {
     status.push({ id: src.id, ok: false, error: String(e.message).slice(0, 200) });
     console.log(`✘ ${src.id.padEnd(14)} ${e.message.slice(0, 120)}`);
   }
-}));
+});
 
 // ---------------- Safai: expired / band / purani jobs hatao ----------------
 const freshIds = new Set(fresh.map(i => i.id));
