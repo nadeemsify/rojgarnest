@@ -1,9 +1,14 @@
 import { load } from 'cheerio';
 
+export function isRecruitmentUpdate(text) {
+  return /\b(?:information handout|physical measurement test|recommendation for appointment|program(?:me)? of (?:the )?(?:(?:final|main) )?written exam|extension of (?:the )?last date|corrigendum)\b/i.test(text || '');
+}
+
 // ---------- Notice ka prakar (kind) pehchanna ----------
 // job = nayi bharti / vacancy, admit = admit card, result, answerkey, notice = baaki suchnayein
 export function classify(text) {
   const t = text.toLowerCase();
+  if (isRecruitmentUpdate(t)) return 'notice';
   if (/answer ?key|key answer|उत्तर कुंजी|response sheet|submit objection|objection form|ಕೀ ಉತ್ತರ/.test(t)) return 'answerkey';
   // Padhai ki samagri: syllabus, purane question papers, exam plan
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';

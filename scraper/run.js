@@ -8,6 +8,7 @@ import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { scrapeUpmrc } from './upmrc.js';
+import { isRecruitmentUpdate } from './parse.js';
 import { runSourceBatch } from './source-batch.js';
 import { dedupeListings } from './dedupe.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
@@ -629,6 +630,12 @@ const actionRecord = it => {
   }
   return true;
 };
+for (const item of items) {
+  if (item.kind === 'job' && isRecruitmentUpdate(item.title)) {
+    item.kind = 'notice';
+    item.apply = null;
+  }
+}
 items = items.filter(actionRecord);
 
 // 5) Har source se sirf sabse naye N items
