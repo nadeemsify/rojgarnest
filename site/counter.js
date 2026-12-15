@@ -18,7 +18,8 @@
   // Bharat ka din (IST): raat 12 baje naya din shuru
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const KEY = 'rn_visit_day';
-  // Purane hosting ke recorded visits (owner ke mutabik). Total mein jodte hain aur label mein saaf likha hai.
+  const TOTAL_KEY = 'rn_verified_visitor_total';
+  // Preserve the recorded visits from the previous hosting provider.
   const BASE = 5000;
   let seen = false;
   try { seen = localStorage.getItem(KEY) === today; } catch (e) {}
@@ -34,10 +35,13 @@
 
   const num = async (key) => {
     try {
-      const r = await fetch(`${API}/${op}/${NS}/${key}`, { cache: 'no-store' });
-      if (!r.ok) return 0;
+      const r = await fetch(`${API}/${op}/${NS}/${key}`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!r.ok) return null;
       const j = await r.json();
-      return j.value > 0 ? j.value : 0;
+      return Number.isSafeInteger(j.value) && j.value >= (op === 'hit' ? 1 : 0) ? j.value : null;
     } catch (e) { return null; }
   };
 
@@ -46,6 +50,11 @@
   const digitsHtml = (len) => Array.from({ length: len }, reel).join('');
 
   function setDigits(box, value, minLen) {
+    if (value == null) {
+      box.textContent = '—';
+      box.setAttribute('aria-label', 'Visitor count unavailable');
+      return;
+    }
     const s = value == null ? '' : String(value).padStart(minLen, '0');
     const len = Math.max(minLen, s.length);
     if (box.children.length !== len) box.innerHTML = digitsHtml(len);
@@ -56,7 +65,6 @@
       reelEl.style.transform = `translateY(-${n * 10}%)`;
       d.classList.toggle('lead', !!s && i < len - String(value).length); // aage ke faltu zero halke
     });
-    if (value == null) box.closest('.vc-box').classList.add('vc-off');
   }
 
   function shell(el) {
@@ -71,13 +79,26 @@
 
   async function run() {
     const els = document.querySelectorAll('[data-visits]');
-    els.forEach(shell);
+    if (!els.length) return;
     const [day, total] = await Promise.all([num('d' + today), num('total')]);
-    if (!seen && day != null) { try { localStorage.setItem(KEY, today); } catch (e) {} }
+    let displayTotal = total == null ? null : total + BASE;
+    try {
+      const stored = localStorage.getItem(TOTAL_KEY);
+      if (stored !== null && /^\d+$/.test(stored) && Number.isSafeInteger(Number(stored))) {
+        displayTotal = Math.max(displayTotal ?? 0, Number(stored));
+      }
+      if (displayTotal !== null) localStorage.setItem(TOTAL_KEY, String(displayTotal));
+      if (!seen && day != null) localStorage.setItem(KEY, today);
+    } catch (e) { /* Storage can be unavailable in private browsing. */ }
     // Thoda ruk kar ghumao taaki animation dikhe
     requestAnimationFrame(() => setTimeout(() => els.forEach(el => {
+      shell(el);
       setDigits(el.querySelector('[data-k="day"]'), day, 4);
-      setDigits(el.querySelector('[data-k="total"]'), total == null ? null : total + BASE, 7);
+      const totalBox = el.querySelector('[data-k="total"]');
+      setDigits(totalBox, displayTotal, 7);
+      if (displayTotal !== null && (total === null || displayTotal !== total + BASE)) {
+        totalBox.title = 'Last verified total';
+      }
     }), 120));
   }
 
