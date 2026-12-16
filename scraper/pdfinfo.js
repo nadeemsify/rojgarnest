@@ -151,6 +151,9 @@ export function extractInfo(raw) {
 
 // ---------- Cache ke saath sab items ke liye ----------
 export function verifiedPayText(value) {
+  if (value && (/(?:per|as per|of the pay|consolidated|against\s*\d+%|[,;:])\s*$/i.test(value)
+      || /[{}<>]|\d--\d|[a-z']\d,\d{3}|\d,\s+\d/i.test(value)
+      || value.split('(').length !== value.split(')').length)) return null;
   if (/(?:rs\.?|₹)\s*\d{1,3}\s*$/i.test(value)) return null;
   if (!value || /\d\s+\d|\d[.,]\d*[a-z]\d|(?:rs\.?|₹|[-+–]|with|to)\s*$/i.test(value)) return null;
   return value;

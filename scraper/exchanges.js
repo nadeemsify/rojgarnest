@@ -226,7 +226,8 @@ export async function punjabRozgar(src) {
       url: 'https://punjabrozgar.punjab.gov.in/search-results/', apply: 'https://punjabrozgar.punjab.gov.in/',
       company: clean(j.org_name), vacancies: parseInt(j.vacancies, 10) || null, salary: sal,
       exp: j.min_exp != null ? +j.min_exp : null, qual: clean(j.education_level || '') || null, desc: clean(j.description || '').slice(0, 600) || null,
-      lastDate: findDate(j.expiring_on || ''), date: (j.created_at || '').slice(0, 10) || null, maxAge: j.age_preference || j.max_age || null,
+      lastDate: findDate(j.expiring_on || ''), date: (j.created_at || '').slice(0, 10) || null,
+      agePreference: j.age_preference || null, maxAge: j.max_age || null, minAge: j.min_age || null,
     });
   }
   for (const j of await post({ job_type: '2' })) { // sarkari

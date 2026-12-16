@@ -540,6 +540,7 @@ await runSourceBatch(sources, async src => {
         exp: r.exp ?? null, qual: r.qual || null, maxAge: r.maxAge || null, minAge: r.minAge || null, desc: r.desc || null, venue: r.venue || null, pdf: r.pdf || null,
         // Private job jiski location "India"/remote/kai shehar ho — wo har state mein dikhegi
         panIndia: src.level === 'private' && !r.state && (!r.location || /^\s*india\s*$|remote|virtual|multiple|anywhere|pan.?india/i.test(r.location)) || undefined,
+        agePreference: r.agePreference || null,
         firstSeen: old?.firstSeen || today, lastSeen: today,
       });
     }

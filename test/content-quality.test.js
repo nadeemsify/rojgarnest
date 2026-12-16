@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { injectAdsense } from '../scraper/adsense-deploy.js';
+import { verifiedPayText } from '../scraper/pdfinfo.js';
+
+const site = new URL('../site/', import.meta.url);
+const read = file => fs.readFileSync(new URL(file, site), 'utf8');
+const items = new Map(JSON.parse(read('data/jobs.json')).items.map(i => [i.id, i]));
+
+test('collection headlines have working job pages or valid feed entries and correct sectors', () => {
+  for (const file of fs.readdirSync(new URL('naukri/', site))) {
+    const html = read('naukri/' + file);
+    for (const [, route, id] of html.matchAll(/<h3><a href="\.\.\/(jobs\/|#job=)([a-f0-9]+)/g)) {
+      const item = items.get(id);
+      assert.ok(item, file + ' ' + id);
+      assert.equal(route === 'jobs/', item.kind === 'job', id);
+      if (item.kind === 'job') assert.ok(fs.existsSync(new URL('jobs/' + id + '.html', site)), id);
+      if (file === 'latest-govt-jobs.html') assert.notEqual(item.level, 'private');
+      if (file === 'private-jobs.html') assert.equal(item.level, 'private');
+    }
+  }
+});
+
+test('a vacancy identifies its correction request and does not publish broken OCR pay', () => {
+  for (const item of items.values()) {
+    if (item.kind !== 'job') continue;
+    const page = read('jobs/' + item.id + '.html');
+    assert.ok(page.includes('subject=Correction+' + item.id), item.id);
+    if (item.pdfInfo?.pay) assert.ok(verifiedPayText(item.pdfInfo.pay), item.id);
+    if (item.level === 'private') assert.ok(page.includes('../naukri/private-jobs.html'));
+  }
+  assert.equal(verifiedPayText('Pay Band-z ({9,300-t34,800/-)'), null);
+  assert.equal(verifiedPayText('Consolidated Remuneration Rs.2,00,000/- per'), null);
+});
+
+test('auto ad inventory excludes utility pages, directories and excluded home pages', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rn-ad-check-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const code = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-' + '0'.repeat(16) + '"></script>';
+  fs.mkdirSync(path.join(dir, 'naukri'));
+  for (const page of ['index.html', 'contact.html', 'resume-builder.html', 'privacy.html', 'naukri/index.html']) {
+    fs.writeFileSync(path.join(dir, page), read(page));
+  }
+  assert.equal(injectAdsense(dir, code), 1);
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /adsbygoogle\.js/);
+  fs.writeFileSync(path.join(dir, 'index.html'), '<head><meta content="noindex" name="robots"></head>');
+  assert.equal(injectAdsense(dir, code), 0);
+});
