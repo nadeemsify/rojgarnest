@@ -431,6 +431,12 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 /* ---------- Job detail facts ---------- */
 .card-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 700; color: var(--text); }
 .card-facts span { display: inline-flex; align-items: center; gap: 4px; }
+.job-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; margin:0; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.job-facts dt,.job-fees small { display:block; color:var(--muted); font-size:11.5px; }
+.job-facts dd { margin:0; font-weight:600; }
+.job-fees:has(.fee-line) { grid-column:1/-1; }
+.fee-line { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed var(--line); padding:3px 0; }
+.fee-line b { flex-shrink:0; }
 .detail-block { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }
 .detail-block small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; font-weight: 700; }
 .detail-block p { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line; }

@@ -538,9 +538,29 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 
+function jobFacts(it) {
+  const p = it.pdfInfo || {};
+  const hi = S.lang === 'hi';
+  const groups = new Map();
+  for (const [category, amount] of Object.entries(it.fees || p.fees || {})) {
+    if (amount == null || amount === '') continue;
+    if (!groups.has(amount)) groups.set(amount, []);
+    groups.get(amount).push(category);
+  }
+  const fact = (key,value) => `<div><dt>${esc(key)}</dt><dd>${esc(value || '-')}</dd></div>`;
+  const fees = [...groups].map(([amount,names]) =>
+    `<div class="fee-line"><span>${esc(names.join(' · '))}</span><b>${esc(amount === 'Exempt / Nil' && hi ? 'छूट' : amount)}</b></div>`).join('');
+  const age = p.age || [it.minAge && (hi ? 'न्यूनतम ' : 'Min ') + it.minAge, it.maxAge && (hi ? 'अधिकतम ' : 'Max ') + it.maxAge].filter(Boolean).join(' · ');
+  return `<dl class="job-facts">
+    ${fact(hi ? 'प्रकाशन तिथि' : 'Posting date', validDate(it.date) && fmtDate(it.date))}
+    ${fact(t('lastDate'), validDate(it.lastDate) && fmtDate(it.lastDate))}
+    ${fact(t('fAge'),age)}
+    <div class="job-fees"><dt>${hi ? 'आवेदन शुल्क' : 'Application fee'}</dt><dd>${fees || esc(p.fee || '-')}${p.feeNote ? `<small>${esc(p.feeNote)}</small>` : ''}</dd></div>
+  </dl>`;
+}
 function card(it) {
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
-  const where = it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : t('lv').central;
+  const where = it.kind === 'job' && !it.location && !it.state && !it.district && !it.panIndia ? '-' : it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : it.kind === 'job' ? it.location || stName(it.state) || '-' : t('lv').central;
   return `<article class="card ${it.level}" data-id="${it.id}" tabindex="0">
     ${isNew(it) ? `<span class="new-badge">${t('newB')}</span>` : ''}
     <div class="org"><span class="avatar">${esc(initials(it.org?.en || it.source))}</span><span>${esc(orgName(it))}</span></div>
@@ -552,9 +572,10 @@ function card(it) {
       ${(it.tags || []).filter(x => TAGS.qual[x]).slice(0, 3).map(x => `<span class="tag q">🎓 ${esc(TAGS.qual[x][S.lang])}</span>`).join('')}
       ${dl !== null ? `<span class="tag last">⏳ ${esc(dl >= 0 ? t('daysLeft')(dl) : t('closed'))}</span>` : ''}
     </div>
-    ${it.vacancies || it.salary || it.pdfInfo?.age || it.pdfInfo?.mode ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.age ? `<span>${esc(t('fAge'))} ${esc(it.pdfInfo.age)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
+    ${it.vacancies || it.salary || it.pdfInfo?.mode ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
+    ${it.kind === 'job' ? jobFacts(it) : ''}
     <div class="quick">${quickLinks(it)}</div>
-    <div class="card-foot"><span>🗓️ ${esc(fmtDate(when(it)))}</span><span class="cta">${t('view')} →</span></div>
+    <div class="card-foot"><span>${it.kind === 'job' ? '' : '🗓️ ' + esc(fmtDate(when(it)))}</span><span class="cta">${t('view')} →</span></div>
   </article>`;
 }
 // Card par seedhe links: notification (PDF/page) aur apply
@@ -691,7 +712,7 @@ function reveal() {
 // ---------------- Detail modal ----------------
 function jobDetailTables(it, where) {
   const p = it.pdfInfo || {};
-  const na = S.lang === 'hi' ? 'स्रोत में जाँचें' : 'Check the source notice';
+  const na = '-';
   const val = v => v === 0 ? 0 : v || na;
   const row = (k, v) => v == null || v === "" || v === na ? "" : `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
   const sector = it.source === 'hrex' ? (S.lang === 'hi' ? 'रोज़गार पोर्टल की सूची' : 'Employment exchange listing') : it.level === 'private' ? (S.lang === 'hi' ? 'प्राइवेट / कॉर्पोरेट' : 'Private / Corporate') : it.level === 'state' ? (S.lang === 'hi' ? 'राज्य सरकार' : 'State Government') : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : (S.lang === 'hi' ? 'केंद्र सरकार' : 'Central Government');
@@ -699,17 +720,17 @@ function jobDetailTables(it, where) {
   const fees = it.fees || p.fees || {};
   const categories = it.categories || p.categories || {};
   const feeRows = [p.fee && row(S.lang === 'hi' ? 'आवेदन शुल्क (आधिकारिक विवरण)' : 'Application Fee (official text)', p.fee),
-    ...Object.entries(fees).map(([name, value]) => row(`${name} ${t('fFee')}`, value))].filter(Boolean).join('');
+    ...Object.entries(fees).map(([name, value]) => row(`${name} ${t('fFee')}`, value)), p.feeNote && row(t('fFee'),p.feeNote)].filter(Boolean).join('');
   const categoryHeaders = Object.keys(categories);
   const age = p.age || [it.minAge && 'Min ' + it.minAge, it.maxAge && 'Max ' + it.maxAge].filter(Boolean).join(', ');
   const postHeaders = ['Post Name', 'Total', ...categoryHeaders, age ? 'Age Limit' : it.agePreference ? 'Age preference' : 'Age Limit', 'Qualification'];
   const postValues = [it.title, it.vacancies, ...categoryHeaders.map(name => categories[name]), age || it.agePreference, it.qual || p.qual];
-  const actionSource = `<a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${esc(na)}</a>`;
+
   const officialSite = it.site || it.apply || it.url;
   const actionRow = (k, href, label) => safeUrl(href) === '#' ? '' : `<tr><th>${esc(k)}</th><td><a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer nofollow">${esc(label)}</a></td></tr>`;
   return `<h3>${S.lang === 'hi' ? '1. विवरण और सेक्टर' : '1. Overview & Sector Details'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'विभाग / कंपनी' : 'Department / Company Name', orgName(it))}${row(S.lang === 'hi' ? 'सेक्टर / प्रकार' : 'Sector / Type', sector)}${row(S.lang === 'hi' ? 'राज्य / ज़िला' : 'State / District Location', [it.district, where].filter(Boolean).join(', '))}${row(S.lang === 'hi' ? 'कुल पद' : 'Total Vacancies', it.vacancies)}${it.salary ? row(t('fPay'), it.salary) : ''}${it.exp != null ? row(S.lang === 'hi' ? 'अनुभव' : 'Experience as listed', it.exp) : ''}${it.agePreference && age ? row(S.lang === 'hi' ? 'आयु वरीयता' : 'Age preference', it.agePreference) : ''}${row(S.lang === 'hi' ? 'आवेदन का तरीका' : 'Application Mode', mode)}</tbody></table></div>
   ${it.date || it.lastDate || p.startDate || p.feeLastDate || p.examDate || feeRows ? `<h3>${S.lang === 'hi' ? '2. महत्वपूर्ण तिथियाँ और शुल्क' : '2. Important Dates & Application Fees'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${row(S.lang === 'hi' ? 'नोटिफ़िकेशन तिथि' : 'Notification Date', it.date ? fmtDate(it.date) : '')}${row(t('fStart'), p.startDate ? fmtDate(p.startDate) : '')}${row(t('lastDate'), it.lastDate ? fmtDate(it.lastDate) : '')}${row(S.lang === 'hi' ? 'फ़ीस अंतिम तिथि' : 'Fee Last Date', p.feeLastDate ? fmtDate(p.feeLastDate) : '')}${row(t('fExam'), p.examDate ? fmtDate(p.examDate) : '')}${feeRows}</tbody></table></div>` : ''}
-  <h3>${S.lang === 'hi' ? '3. पद, श्रेणी, आयु और योग्यता' : '3. Post, Vacancy, Age & Qualification'}</h3><div class="table-scroll"><table class="adv-table"><thead><tr>${postHeaders.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody><tr>${postValues.map(value => `<td>${val(value) === na ? actionSource : esc(value)}</td>`).join('')}</tr></tbody></table></div>
+  <h3>${S.lang === 'hi' ? '3. पद, श्रेणी, आयु और योग्यता' : '3. Post, Vacancy, Age & Qualification'}</h3><div class="table-scroll"><table class="adv-table"><thead><tr>${postHeaders.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody><tr>${postValues.map(value => `<td>${esc(val(value))}</td>`).join('')}</tr></tbody></table></div>
   <h3>${S.lang === 'hi' ? '4. आधिकारिक लिंक' : '4. Official Action Links'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${actionRow('Application portal', applicationUrl(it), 'Open official application portal')}${actionRow('Official vacancy source', it.url, 'Read vacancy details and application instructions')}${actionRow('Source website', officialSite, 'Visit source website')}</tbody></table></div>`;
 }
 
@@ -720,7 +741,7 @@ function openItem(id) {
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
   const admitDirect = it.kind === 'admit' && it.apply && it.apply !== it.url && it.apply !== it.site;
   const jobApply = it.kind === 'job' ? applicationUrl(it) : '';
-  const where = it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
+  const where = it.kind === 'job' ? it.location || stName(it.state) || (it.panIndia ? t('panIndia') : '-') : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
   const m = $('modal');
   m.style.setProperty('--c', `var(--${it.level})`);
   m.innerHTML = `
@@ -761,7 +782,7 @@ function pdfBlock(it) {
     p.startDate && [t('fStart'), fmtDate(p.startDate)],
     p.lastDate && p.lastDate >= today && [t('lastDate'), '⏳ ' + fmtDate(p.lastDate)],
     p.examDate && p.examDate >= today && [t('fExam'), '📝 ' + fmtDate(p.examDate)],
-    p.age && [t('fAge'), p.age + (S.lang === 'hi' ? ' वर्ष' : ' yrs')],
+    p.age && [t('fAge'), p.age.replace(/^(.*?\d)(?= \(|$)/, S.lang === 'hi' ? '$1 वर्ष' : '$1 yrs')],
     p.mode && [t('fMode'), t('modes')[p.mode]],
   ].filter(Boolean);
   const blocks = [

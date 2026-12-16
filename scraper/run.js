@@ -715,11 +715,13 @@ items = items.filter(item => {
   return false;
 });
 
-const candidates = reviewCandidates(items, SRC);
+const candidates = reviewCandidates(items.filter(i => attempted.has(i.source)), SRC);
 const links = await inspectLinks(candidates);
 console.log('Link checks', [...links.values()].reduce((m,v) => (m[v]=(m[v]||0)+1,m),{}));
 const beforeReview = items.length;
-items = reviewedRecords(items, SRC, links, new Date().toISOString());
+// Scoped refreshes must not renew timestamps for untouched sources.
+const reviewed = new Set(reviewedRecords(items.filter(i => attempted.has(i.source)), SRC, links, new Date().toISOString()));
+items = items.filter(i => !attempted.has(i.source) || reviewed.has(i));
 removed.unverified += beforeReview - items.length;
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho

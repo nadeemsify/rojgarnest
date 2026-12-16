@@ -97,14 +97,18 @@ function itemHtml(it, orgs) {
   const portal = officialApplication(it, orgs[it.source]?.site || it.apply || it.url);
   const org = it.company || orgs[it.source]?.org?.en || '';
   const detail = it.kind === 'job' ? `../jobs/${encodeURIComponent(it.id)}.html` : `../#job=${encodeURIComponent(it.id)}`;
+  const age = it.pdfInfo?.age || [it.minAge && 'Min ' + it.minAge, it.maxAge && 'Max ' + it.maxAge].filter(Boolean).join(', ');
+  const fees = Object.entries(it.fees || it.pdfInfo?.fees || {}).map(([name,value]) => name + ' ' + value).join(' · ');
   const facts = [
     KIND_LABEL[it.kind], it.district ? `📍 ${it.district}` : (it.state ? `📍 ${it.state}` : ''),
     it.vacancies ? `👥 ${it.vacancies} posts` : '', it.lastDate ? `⏳ Last date: ${fmt(it.lastDate)}` : '',
     it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
+    ...(it.kind === 'job' ? [!it.lastDate && 'Last date: -', 'Age limit: ' + (age || '-'),
+      'Application fee: ' + (fees || it.pdfInfo?.fee || '-'), it.pdfInfo?.feeNote] : []),
   ].filter(Boolean);
   return `<li class="seo-item">
   <h3><a href="${detail}">${esc(it.title)}</a></h3>
-  <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${esc(fmt(sortKey(it)))}</p>
+  <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${it.kind === 'job' ? 'Posting date: ' + esc(isoDate(it.date) ? fmt(it.date) : '-') : esc(fmt(sortKey(it)))}</p>
   ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
   <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Source notice</a>${portal && portal !== it.url ? ` · <a href="${esc(portal)}" rel="nofollow noopener" target="_blank">Application portal</a>` : ''}</p>
 </li>`;
@@ -135,7 +139,7 @@ function jobPageHtml(it, orgs) {
   const fees = it.fees || it.pdfInfo?.fees || {};
   const categories = it.categories || it.pdfInfo?.categories || {};
   const feeRows = [it.pdfInfo?.fee && row('Application Fee (official text)', it.pdfInfo.fee),
-    ...Object.entries(fees).map(([name, value]) => row(`${name} Fee`, value))].filter(Boolean).join('');
+    ...Object.entries(fees).map(([name, value]) => row(`${name} Fee`, value)), it.pdfInfo?.feeNote && row('Fee note', it.pdfInfo.feeNote)].filter(Boolean).join('');
   const categoryHeaders = Object.keys(categories);
   const postFields = [
     ['Total Posts', it.vacancies],

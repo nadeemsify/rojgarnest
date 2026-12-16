@@ -2,6 +2,7 @@
 // kul pad, aavedan shuru / antim tithi, umar seema, fees, yogyata, vetan / pay level, chayan prakriya.
 // Jaankari apne aap nikaali jaati hai — website par saaf likha hota hai ki official PDF se milaan karein.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UA } from './fetch.js';
@@ -13,7 +14,31 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
 const MAX_NEW_PER_RUN = 80;           // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 3;             // Reparse cached notices with corrected date matching.
+const PARSER_VERSION = 4;
+
+// OCR confuses category labels and currency in these tables. Use the reviewed
+// transcription only for an exact byte match, never by employer or filename.
+const reviewed = {
+  // IPPB/CO/HR/RECT/2026-27/02, pages 1, 2 and 6.
+  '33f8d6bd84a24b2cdaa76cb97f66a42c12c6bf0dabf87b622785cb8bb7368060': {
+    date:'2026-12-01', startDate:'2026-12-05', lastDate:'2026-12-25', age:'25–45 (01 Oct 2026)',
+    location:'New Delhi (transferable across India)', mode:'online',
+    categories:{UR:5,OBC:1,EWS:0,SC:1,ST:0},
+    fees:{'General / UR':'₹1,000',OBC:'₹1,000',EWS:'₹1,000',SC:'₹250',ST:'₹250'},
+    feeNote:'GST extra'
+  },
+  // NH/Talent Acquisition/07/2026, pages 1–2. The service bond is separate.
+  '1e6a2624eb6488cb97f2aafc138a1dd52b04816027d122c9b40945fc8fc23a14': {
+    date:'2026-11-24', startDate:'2026-11-27', lastDate:'2026-12-26', age:'≤ 30 (26 Dec 2026)',
+    location:'India or abroad', mode:'online', categories:{UR:89,OBC:41,EWS:44,SC:20,ST:11},
+    fees:{'General / UR':'₹708','OBC (NCL)':'₹708',EWS:'₹708',SC:'Exempt / Nil',ST:'Exempt / Nil',PwBD:'Exempt / Nil',Female:'Exempt / Nil','Ex-servicemen':'Exempt / Nil'},
+    feeNote:'Tax included. Bank or processing charges extra'
+  }
+};
+
+export function reviewedNotice(buf) {
+  return reviewed[createHash('sha256').update(buf).digest('hex')];
+}
 
 let pdfjs;
 async function pdfText(buf) {
@@ -67,6 +92,7 @@ const categoryAliases = {
   ST: String.raw`(?:\bST\b|scheduled\s+tribe)`,
   'PwD (Divyang)': String.raw`(?:\bPwB?D\b|persons?\s+with\s+(?:benchmark\s+)?disabilit(?:y|ies)|divyang)`,
   Female: String.raw`(?:female|women\s+candidates?)`,
+  'Ex-servicemen': /ex[- ]?(?:servicemen|sm)\b/i.source,
 };
 
 function cleanAmount(value) {
@@ -77,12 +103,23 @@ function cleanAmount(value) {
 
 function extractFees(t) {
   const result = {};
-  for (const [name, alias] of Object.entries(categoryAliases)) {
-    const after = t.match(new RegExp(`${alias}[^\n;]{0,90}?(${amount})`, 'i'));
-    const before = t.match(new RegExp(`(${amount})[^\n;]{0,90}?${alias}`, 'i'));
-    const match = after || before;
-    if (match) result[name] = cleanAmount(match[1]);
+  const conflicts = new Set();
+  for (const section of t.matchAll(/(?:application|registration|examination|exam|processing)\s*fees?\b|आवेदन\s*शुल्क|परीक्षा\s*शुल्क/gi)) {
+    const block = t.slice(section.index + section[0].length, section.index + 500)
+      .split(/\b(?:bond|pay scale|salary|remuneration|selection|security deposit|refund policy)\b/i)[0];
+    for (const line of block.split('\n').slice(0,9).join(';').split(';')) {
+      const hits = [...line.matchAll(new RegExp(amount,'gi'))];
+      if (hits.length !== 1 || /not exempt|except|excluding|plus tax|plus applicable|relaxation/i.test(line)) continue;
+      const value = cleanAmount(hits[0][0]);
+      if (value !== 'Exempt / Nil' && !/^₹\s*(?:\d{1,4}|\d,\d{3})(?:\.00)?$/.test(value)) continue;
+      for (const [name,alias] of Object.entries(categoryAliases)) {
+        if (!new RegExp(alias,'i').test(line)) continue;
+        if (result[name] && result[name] !== value) conflicts.add(name);
+        result[name] = value;
+      }
+    }
   }
+  for (const name of conflicts) delete result[name];
   return result;
 }
 
@@ -124,7 +161,7 @@ export function extractInfo(raw) {
   // Fees: rakam (Rs/₹/Nil/exempt) shuru ke hisse mein honi chahiye
   const fee = section(t, /(?:application|examination|exam)\s*fee[s]?(?:\s*\/\s*intimation charges)?|आवेदन\s*शुल्क|परीक्षा\s*शुल्क/i, 200,
     s => /(rs\.?|₹|inr)\s*\d|\d{2,4}\s*\/-|\bnil\b|exempt|no fee|free of cost|निःशुल्क|शून्य|छूट/i.test(s.slice(0, 140)));
-  if (fee) info.fee = fee;
+  if (fee && !/bond|salary|remuneration|pay scale/i.test(fee)) info.fee = fee;
   const fees = extractFees(t);
   if (Object.keys(fees).length) info.fees = fees;
   // Yogyata: degree/class jaise shabd shuru mein hone chahiye ("eligibility criteria" wale aam vaakya nahi)
@@ -163,7 +200,8 @@ export async function enrichWithPdf(items) {
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { /* pehli baar */ }
   const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind) && i.level !== 'private');
-  const todo = want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION).slice(0, MAX_NEW_PER_RUN);
+  const todo = want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION || cache[i.url].error || Date.now()-cache[i.url].at>86400000)
+    .sort((a,b)=> (cache[a.url]?.at || 0)-(cache[b.url]?.at || 0)).slice(0, MAX_NEW_PER_RUN);
   let ok = 0, scanned = 0, failed = 0;
   const work = async it => {
     try {
@@ -175,7 +213,7 @@ export async function enrichWithPdf(items) {
       if (buf.length > MAX_BYTES || buf.slice(0, 5).toString() !== '%PDF-') throw new Error('not pdf');
       const { text, pages } = await pdfText(buf);
       if (text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return; }
-      cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ...extractInfo(text) }; ok++;
+      cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ...extractInfo(text), ...reviewedNotice(buf) }; ok++;
     } catch (e) {
       cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, error: String(e.message).slice(0, 80) }; failed++;
     }
@@ -186,7 +224,12 @@ export async function enrichWithPdf(items) {
   // Items mein jodo; jo jaankari source ne pehle se di hai wo nahi badlo
   const live = new Set(items.map(i => i.url));
   for (const it of want) {
-    const c = cache[it.url]; if (!c || c.error) continue;
+    const c = cache[it.url];
+    delete it.fees;
+    if (it.pdfInfo) { delete it.pdfInfo.fees; delete it.pdfInfo.fee; delete it.pdfInfo.feeNote; }
+    if (!c || c.error || c.parserVersion !== PARSER_VERSION) continue;
+    if (c.date) it.date = c.date;
+    if (c.location) it.location = c.location;
     if (c.scanned) { it.pdfScanned = true; continue; }
     const info = { ...c }; delete info.at; delete info.pages; delete info.parserVersion;
     if (info.pay && !verifiedPayText(info.pay)) {
