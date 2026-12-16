@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.rojgarnest.app",
+      "sha256_cert_fingerprints": [
+        "67:E3:2B:B9:18:79:AE:32:E7:61:44:BD:51:AF:A7:16:DC:6D:92:FB:60:19:0E:D2:0D:3E:5B:58:71:A2:16:AA",
+        "57:BF:56:4B:04:73:13:BA:C9:CE:2A:4B:4C:A0:A9:78:F6:37:7E:67:3F:62:F4:83:F1:0D:29:A3:01:39:4A:C3",
+        "03:F9:05:E2:B0:95:A6:40:6E:80:E5:AA:92:78:55:59:8A:BD:69:31:FA:78:D5:6A:51:6C:7D:74:81:12:B6:D4"
+      ]
+    }
+  }
+]
