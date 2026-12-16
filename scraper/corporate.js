@@ -34,7 +34,11 @@ export async function scrapeSuccessFactors(src) {
   for (let start = 0; start < (src.max || 150); start += 25) {
     const separator = src.url.includes('?') ? '&' : '?';
     const url = `${src.url}${separator}startrow=${start}`;
-    const page = parseSuccessFactorsPage(await fetchText(url, { timeout: 90000 }), url);
+    const html = await fetchText(url, { timeout: 90000 });
+    const page = parseSuccessFactorsPage(html, url);
+    if (start === 0 && !page.length && src.expectedEmpty && !src.expectedEmpty.test(load(html)('body').text())) {
+      throw new Error('Career portal returned no parseable listings or explicit empty result');
+    }
     const before = uniqueByUrl(items).length;
     items.push(...page);
     if (!page.length || uniqueByUrl(items).length === before) break;
