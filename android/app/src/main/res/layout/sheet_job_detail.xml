@@ -18,5 +18,6 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/notificationButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/official_notification" app:cornerRadius="16dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/downloadButton" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/download_notification" app:cornerRadius="16dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/applyButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/apply_official" app:cornerRadius="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/disclaimer_govt_source" android:textColor="@color/text_secondary" android:textSize="11sp" android:gravity="center" />
     </LinearLayout>
 </ScrollView>

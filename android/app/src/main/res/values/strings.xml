@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">RojgarNest</string>
-    <string name="app_subtitle">Sarkari + Private Jobs</string>
+    <string name="app_subtitle">Government &amp; Private Jobs</string>
     <string name="offline_message">Internet connection उपलब्ध नहीं है। Connection check करके दोबारा कोशिश करें।</string>
     <string name="page_error">Page load नहीं हो सका। Internet connection check करके retry करें।</string>
     <string name="retry">Retry</string>
@@ -14,7 +14,7 @@
     <string name="refresh">Refresh</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_title">Privacy &amp; data use</string>
-    <string name="privacy_summary">RojgarNest ek independent information app hai; kisi government department, recruitment board ya company ka official app nahi hai. Login ki zarurat nahi hai. App current job listings download karke device par offline cache rakhti hai. Hum contacts, photos, precise location ya SMS collect nahi karte. Contact form use karne par aapka email app aapki di hui enquiry RojgarNest ko bhejta hai. Official notification aur apply buttons sambandhit organisation ki website kholte hain; apply karne se pehle official notice verify karein.</string>
+    <string name="privacy_summary">RojgarNest is an independent information aggregator app. It is NOT affiliated with, endorsed by, or associated with any government department, ministry, recruitment board, public sector undertaking, or official agency. No login is required. The app downloads current job listings and caches them on your device for offline access. We do not collect contacts, photos, precise location, or SMS. The contact form opens your email app to send your enquiry to RojgarNest. Official notification and apply buttons open the respective organisation\'s official website in your browser. Always verify details from the official notice before applying.</string>
     <string name="close">Close</string>
     <string name="current_affairs">Current Affairs</string>
     <string name="mock_tests">Mock Tests</string>
@@ -76,6 +76,12 @@
     <string name="description_label">Details: %1$s</string>
     <plurals name="jobs_found"><item quantity="one">%d current opening</item><item quantity="other">%d current openings</item></plurals>
 
+    <!-- Disclaimer -->
+    <string name="disclaimer_banner">This app is NOT affiliated with any government body. All information is sourced from official websites. Verify details before applying.</string>
+    <string name="disclaimer_govt_source">Source: Official government website. RojgarNest is not affiliated with this organisation.</string>
+    <string name="disclaimer_travel">These links open official government and third-party websites. RojgarNest is not affiliated with Indian Railways, IRCTC, DGCA, AAI, or any airline.</string>
+    <string name="disclaimer_study">These links open official educational portals. RojgarNest is not affiliated with NCERT, CBSE, CISCE, NIOS, SWAYAM, NPTEL, or any government educational institution.</string>
+
     <!-- Feed -->
     <string name="read_more">Read</string>
     <string name="read_full_source">Read full article at source</string>
@@ -132,25 +138,25 @@
     <string name="railway_enquiry">Railway Enquiry</string>
     <string name="flight_enquiry">Flight Enquiry</string>
     <string name="pnr_status">PNR Status</string>
-    <string name="pnr_status_desc">PNR number se apni ticket ka status check karein — official Indian Railways portal.</string>
+    <string name="pnr_status_desc">Check your ticket status using PNR number — opens the official Indian Railways portal (indianrail.gov.in).</string>
     <string name="live_train">Live Train Status</string>
-    <string name="live_train_desc">Running train ka real-time location aur expected arrival check karein.</string>
+    <string name="live_train_desc">Check real-time location and expected arrival of a running train — opens the official NTES portal (enquiry.indianrail.gov.in).</string>
     <string name="seat_availability">Seat Availability</string>
-    <string name="seat_availability_desc">Kisi bhi train mein seat ki availability check karein — class aur date ke hisaab se.</string>
+    <string name="seat_availability_desc">Check seat availability in any train by class and date — opens the official Indian Railways portal (indianrail.gov.in).</string>
     <string name="train_schedule">Train Schedule</string>
-    <string name="train_schedule_desc">Kisi bhi train ka time-table, route aur sabhi station ka schedule dekhein.</string>
+    <string name="train_schedule_desc">View timetable, route and all station schedules for any train — opens the official NTES portal (enquiry.indianrail.gov.in).</string>
     <string name="irctc_booking">IRCTC Ticket Booking</string>
-    <string name="irctc_booking_desc">Official IRCTC portal se train ticket book karein.</string>
+    <string name="irctc_booking_desc">Book train tickets from the official IRCTC portal (irctc.co.in). RojgarNest is not affiliated with IRCTC.</string>
     <string name="fare_enquiry">Fare Enquiry</string>
-    <string name="fare_enquiry_desc">Kisi bhi train ka kiraya check karein — class aur quota ke hisaab se.</string>
+    <string name="fare_enquiry_desc">Check train fare by class and quota — opens the official Indian Railways portal (indianrail.gov.in).</string>
     <string name="flight_status">Live Flight Status</string>
-    <string name="flight_status_desc">Real-time mein kisi bhi flight ka status track karein.</string>
+    <string name="flight_status_desc">Track any flight in real-time — opens Flightradar24 (flightradar24.com).</string>
     <string name="airport_info">Airport Information</string>
-    <string name="airport_info_desc">AAI ke sabhi airports ki jaankari — facilities, contact aur location.</string>
+    <string name="airport_info_desc">Information about AAI airports — facilities, contact and location. Opens the official AAI website (aai.aero).</string>
     <string name="dgca_portal">DGCA Portal</string>
-    <string name="dgca_portal_desc">Directorate General of Civil Aviation — aviation rules, complaints aur airline info.</string>
+    <string name="dgca_portal_desc">Directorate General of Civil Aviation — aviation rules, complaints and airline info. Opens the official DGCA website (dgca.gov.in).</string>
     <string name="air_india">Air India</string>
-    <string name="air_india_desc">Air India ki official website — booking, web check-in aur flight schedule.</string>
+    <string name="air_india_desc">Air India official website — booking, web check-in and flight schedule. Opens airindia.com.</string>
     <string name="indigo_flights">IndiGo Flights</string>
-    <string name="indigo_desc">IndiGo ki official website — sasti flights book karein aur schedule dekhein.</string>
+    <string name="indigo_desc">IndiGo official website — book flights and view schedule. Opens goindigo.in.</string>
 </resources>

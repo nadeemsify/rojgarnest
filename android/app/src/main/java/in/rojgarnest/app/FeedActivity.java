@@ -50,6 +50,11 @@ public final class FeedActivity extends AppCompatActivity {
         toolbar.setTitle(titleFor(currentMode));
         container = findViewById(R.id.feedContainer);
         progress = findViewById(R.id.feedProgress);
+        TextView disclaimer = findViewById(R.id.feedDisclaimer);
+        if (currentMode.equals("study")) {
+            disclaimer.setText(R.string.disclaimer_study);
+            disclaimer.setVisibility(View.VISIBLE);
+        }
         load(currentMode);
     }
 

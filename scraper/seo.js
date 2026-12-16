@@ -195,8 +195,8 @@ ${dates ? `<h2>Important Dates &amp; Application Fees</h2><div class="table-scro
 ${postFields ? `<h2>Vacancies &amp; Eligibility</h2><div class="table-scroll"><table class="adv-table"><tbody>${postFields}</tbody></table></div>` : ''}
 ${it.pdfInfo?.selection ? `<h2>Selection Process</h2><p>${esc(it.pdfInfo.selection)}</p>` : ''}
 <h2>Official Action Links</h2><div class="table-scroll"><table class="adv-table"><tbody>${applicationLink ? `<tr><th>Application portal</th><td><a href="${esc(applicationLink)}" target="_blank" rel="noopener noreferrer nofollow">Open application portal</a></td></tr>` : ''}<tr><th>Official source</th><td><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Read vacancy details and application instructions</a></td></tr><tr><th>Official Website</th><td><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Visit organisation website</a></td></tr></tbody></table></div>
-<p class="seo-note">RojgarNest provides free information only. Fields are shown only when stated in the official source; confirm eligibility, category reservations, fees, dates and application instructions there before applying.</p></article></main>
-<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
+<p class="seo-note">RojgarNest is an independent information aggregator and is NOT affiliated with any government department, recruitment board, commission or company mentioned on this page. Fields are shown only when stated in the official source; confirm eligibility, category reservations, fees, dates and application instructions from the official notification before applying.</p></article></main>
+<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }
 
 // Collection pages roz regenerate hote hain, isliye title mein current month dikhta hai (freshness signal)

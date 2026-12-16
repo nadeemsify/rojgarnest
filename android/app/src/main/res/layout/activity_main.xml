@@ -34,6 +34,18 @@
         android:layout_below="@id/progressBar"
         android:orientation="vertical">
 
+        <TextView
+            android:id="@+id/disclaimerBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/disclaimer_bg"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp"
+            android:text="@string/disclaimer_banner"
+            android:textColor="@color/disclaimer_text"
+            android:textSize="11sp" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/searchBar"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
