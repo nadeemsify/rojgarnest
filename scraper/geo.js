@@ -19,7 +19,7 @@ const CITIES = {
   'Chhattisgarh': 'raipur bhilai bilaspur korba durg rajnandgaon chhattisgarh',
   'Delhi': 'new delhi delhi',
   'Goa': 'panaji panjim margao vasco goa',
-  'Gujarat': 'ahmedabad gandhinagar surat vadodara baroda rajkot bhavnagar jamnagar junagadh anand bharuch vapi sanand mehsana morbi gujarat',
+  'Gujarat': 'ahmedabad gandhinagar surat vadodara baroda rajkot bhavnagar jamnagar junagadh anand bharuch vapi sanand mehsana morbi gujarat halol mundra bhuj',
   'Haryana': 'gurugram gurgaon faridabad panipat ambala karnal hisar rohtak sonipat yamunanagar panchkula kurukshetra sonepat kundli manesar bahadurgarh rewari haryana',
   'Himachal Pradesh': 'shimla solan baddi dharamshala mandi kullu himachal',
   'Jharkhand': 'ranchi jamshedpur dhanbad bokaro deoghar hazaribagh giridih jharkhand',

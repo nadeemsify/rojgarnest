@@ -276,7 +276,7 @@ function indiaDay() {
 
 export function buildSeo(data) {
   const today = indiaDay();
-  const items = data.items.filter(i => i.kind !== 'job' || !isoDate(i.lastDate) || isoDate(i.lastDate) >= today)
+  const items = data.items.filter(i => i.kind !== 'job' || (Date.parse(i.checkedAt) >= Date.now() - 86400000 && (!i.lastDate || isoDate(i.lastDate) >= today)))
     .sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
   const orgs = data.orgs || {};
   const dir = path.join(SITE, 'naukri');

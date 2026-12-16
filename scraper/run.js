@@ -8,6 +8,7 @@ import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { hasExpired } from './deadlines.js';
+import { publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords } from './job-status.js';
 import { scrapeUpmrc } from './upmrc.js';
 import { parseUpsc } from './upsc.js';
 import { parseRoorkee } from './roorkee.js';
@@ -517,7 +518,15 @@ const fresh = [];
 await runSourceBatch(sources, async src => {
   const t0 = Date.now();
   try {
-    const raw = await PARSERS[src.type](src);
+    let raw = await PARSERS[src.type](src);
+    if (['successFactors','successFactorsApi'].includes(src.type) && raw.length) {
+      const checks = await verifyDetails(raw, src);
+      raw = checks.filter(check => check.status === 'active').map(check => check.row);
+      const counts = {};
+      for (const {status} of checks) counts[status] = (counts[status] || 0) + 1;
+      console.log('Detail checks', src.id, counts);
+      if (!raw.length && checks.some(c => c.status !== 'closed')) throw new Error('No verifiable job detail pages');
+    }
     const sourceItems = [];
     const seen = new Set();
     for (const r of raw) {
@@ -565,9 +574,12 @@ const removed = { expired: 0, closed: 0, old: 0, gone: 0, refreshed: 0, cap: 0 }
 // clearOnEmpty sirf un official listings ke liye hai jahan blank ka matlab sach mein
 // koi current vacancy nahi hai (aur purana/junk card carry nahi hona chahiye).
 const attempted = new Set(status.map(s => s.id));
+const checks = new Map([...(prev.sources || []), ...status].map(s => [s.id, s]));
+removed.unverified = 0;
 const refreshed = new Set(status.filter(s => s.ok && (s.count > 0 || SRC.get(s.id)?.clearOnEmpty)).map(s => s.id));
 const carried = prev.items.filter(i => {
   if (freshIds.has(i.id) || !SRC.has(i.source)) return false;
+  if (i.kind === 'job' && (attempted.has(i.source) || !(Date.parse(i.checkedAt) >= Date.now()-86400000))) { removed.unverified++; return false; }
   if (refreshed.has(i.source)) { removed.refreshed++; return false; }
   return true;
 });
@@ -587,6 +599,7 @@ const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (hasExpired(it, today)) { removed.expired++; return false; }
+  if (publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
   // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
   if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
@@ -701,6 +714,13 @@ items = items.filter(item => {
   removed.expired++;
   return false;
 });
+
+const candidates = reviewCandidates(items, SRC);
+const links = await inspectLinks(candidates);
+console.log('Link checks', [...links.values()].reduce((m,v) => (m[v]=(m[v]||0)+1,m),{}));
+const beforeReview = items.length;
+items = reviewedRecords(items, SRC, links, new Date().toISOString());
+removed.unverified += beforeReview - items.length;
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
 for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (!i.tags.length) delete i.tags; }

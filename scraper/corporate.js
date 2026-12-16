@@ -103,7 +103,8 @@ export async function scrapeJio(src) {
 export function parseOracleJobs(payload, site, publicBase) {
   const rows = payload?.items?.[0]?.requisitionList || [];
   return rows.filter(job => job.PrimaryLocationCountry === 'IN').map(job => {
-    const url = `${publicBase}#en/sites/${site}/requisitions/job/${encodeURIComponent(job.Id)}`;
+    const route = publicBase.endsWith('/CandidateExperience/') ? 'en/sites/' + site + '/job/' : '#en/sites/' + site + '/requisitions/job/';
+    const url = publicBase + route + encodeURIComponent(job.Id);
     return { title: job.Title, url, apply: url, kind: 'job', date: job.PostedDate || null, lastDate: job.PostingEndDate || null,
       location: job.PrimaryLocation || '', state: stateFromLocation(job.PrimaryLocation || ''), team: job.Organization || job.JobFunction || '', desc: job.ShortDescriptionStr || '' };
   });

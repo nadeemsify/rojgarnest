@@ -961,7 +961,9 @@ async function init() {
     DATA.items.forEach(i => { const o = DATA.orgs[i.source] || {}; i.org = o.org; i.site = o.site; });
     // Antim tithi nikal gayi to agle update ka intezaar kiye bina turant chhupao (IST ke hisaab se)
     const todayIST = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-    DATA.items = DATA.items.filter(i => !i.lastDate || i.lastDate >= todayIST);
+    const freshSince = Date.now() - 24 * 3600e3;
+    DATA.items = DATA.items.filter(i => (!i.lastDate || i.lastDate >= todayIST)
+      && (i.kind !== 'job' || Date.parse(i.checkedAt) >= freshSince));
   } catch (e) {
     console.error(e);
   }

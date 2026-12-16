@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {detailStatus, publicationIssue, verifyDetails, inspectLink, reviewedRecords} from '../scraper/job-status.js';
+
+const url = 'https://jobs.mahindracareers.com/job/Chennai-Senior-Engineer-Chen/1412723100/';
+const title = 'Senior Engineer';
+const body = '<h1>Senior Engineer</h1><div class="jobdescription">Engineering</div><a>Apply now</a>';
+test('publish only working destinations and keep undated public notices outside vacancies', async () => {
+  assert.equal(await inspectLink(url,async()=>new Response('Sorry, this job has been filled.')), 'closed');
+  assert.equal(await inspectLink(url+'.pdf',async()=>new Response('<html>Access denied</html>')), 'closed');
+  assert.equal(await inspectLink(url,async()=>new Response('%PDF-1.7')), 'pdf');
+  assert.equal(await inspectLink(url,async()=>new Response(null,{status:302,headers:{location:'/'}})), 'redirected');
+  const job={title,url,kind:'job',apply:url+'/apply',lastDate:'2026-12-31'};
+  const rows=reviewedRecords([job,{...job,url:url+'invalid'},{...job,lastDate:null}],new Map(),new Map([[url,'html']]),'2026-12-16');
+  assert.deepEqual(rows.map(i=>i.kind),['job','notice']);
+  assert.ok(rows.every(i=>!i.apply));
+});
+test('only extract clear employer-supplied conditions',()=>{
+  const row={};
+  detailStatus(body.replace('Engineering','<h2>Qualifications</h2><p>Engineering degree</p><h2>Experience</h2><p>2 years</p>'),url,url,title,row);
+  assert.deepEqual(row,{qual:'Engineering degree',exp:'2 years'});
+});
+test('a filled HTTP 200 vacancy and generic redirected job search both fail closed', () => {
+  assert.equal(detailStatus(body, url, url, title), 'active');
+  assert.equal(detailStatus(body + '<p>This position has been filled.</p>', url, url, title), 'closed');
+  assert.equal(detailStatus(body, url, new URL('/search/',url).href, title), 'redirected');
+  assert.equal(detailStatus(body.replace('Apply now',''), url, url, title), 'no-application');
+  assert.equal(detailStatus(body, url, url, 'Other role'), 'unmatched');
+});
+test('unreachable details cannot be republished as active jobs', async () => {
+  const results = await verifyDetails([{url, title}], {url}, async () => {throw new Error('offline')});
+  assert.equal(results[0].status, 'unreachable');
+});
+test('retire expired, absent, failed and stale vacancies while keeping the closing day inclusive', () => {
+  const today = '2026-12-16';
+  const item = {kind:'job',title,url,lastSeen:today,lastDate:today};
+  const ok = {ok:true,count:1};
+  assert.equal(publicationIssue(item,ok,today),'');
+  assert.equal(publicationIssue({...item,lastDate:'2026-12-15'},ok,today),'expired');
+  assert.equal(publicationIssue({...item,lastDate:null,lastSeen:'2026-12-15'},ok,today),'unconfirmed-source');
+  for (const bad of [undefined,{ok:false},{ok:true,count:0}]) assert.equal(publicationIssue(item,bad,today),'unconfirmed-source');
+  assert.equal(publicationIssue({...item,kind:'result'},undefined,today),'');
+});

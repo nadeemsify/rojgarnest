@@ -15,7 +15,10 @@ const ALIASES = {
   Karnataka: { 'Bengaluru Urban': /\b(bengaluru|bangalore)\b/i, Mysuru: /\b(mysore|mysuru)\b/i },
   Haryana: { Gurugram: /\b(gurgaon|gurugram)\b/i },
   'Uttar Pradesh': { 'Gautam Buddha Nagar': /\b(noida|greater noida|gautam buddha nagar)\b/i },
-  Maharashtra: { 'Mumbai City': /\b(mumbai|bombay)\b/i },
+  Maharashtra: { 'Mumbai City': /\b(mumbai|bombay)\b/i, Pune: /\b(akurdi|chakan|pimpri|chinchwad)\b/i },
+  Gujarat: { Kutch: /\b(mundra|bhuj)\b/i, Ahmedabad: /\bsanand\b/i, Panchmahal: /\bhalol\b/i, Vadodara: /\bbaroda\b/i },
+  Kerala: { Ernakulam: /\bkochi\b/i, Kozhikode: /\bcalicut\b/i },
+  Punjab: { 'SAS Nagar': /\bmohali\b/i },
 };
 
 const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ -]+/g, '[\\s-]+');
