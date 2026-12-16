@@ -42,7 +42,7 @@ public final class FeedActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_feed);
+        ScreenInsets.install(this, R.layout.activity_feed);
         currentMode = getIntent().getStringExtra(EXTRA_MODE);
         if (currentMode == null) currentMode = "admissions";
         MaterialToolbar toolbar = findViewById(R.id.feedToolbar);
@@ -205,6 +205,10 @@ public final class FeedActivity extends AppCompatActivity {
     }
 
     private void openExternal(String url) {
+        if (JobLinks.web(url).isEmpty()) {
+            Toast.makeText(this, R.string.no_app_for_link, Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (ActivityNotFoundException exception) {

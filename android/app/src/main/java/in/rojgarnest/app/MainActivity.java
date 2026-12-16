@@ -56,7 +56,8 @@ import java.util.concurrent.Executors;
 
 public final class MainActivity extends AppCompatActivity implements JobAdapter.Listener {
     private static final String DATA_URL = "https://www.rojgarnest.in/data/jobs.json";
-    private static final String SITE = "https://www.rojgarnest.in/";
+    private String pendingJob = "";
+    private BottomSheetDialog currentDetails;
     private final List<JobItem> allJobs = new ArrayList<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -74,12 +75,45 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        ScreenInsets.install(this, R.layout.activity_main);
         configureToolbar(); configureJobs(); configureJobFilters(); configureCategories(); configureNavigation();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { finish(); }
         });
+        if (savedInstanceState == null) receiveLink(getIntent());
+        else pendingJob = savedInstanceState.getString("pendingJob", "");
         loadJobs(false);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        out.putString("pendingJob", pendingJob);
+        super.onSaveInstanceState(out);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        receiveLink(intent);
+        if (!pendingJob.isEmpty() && !openPendingJob(false)) loadJobs(true);
+    }
+
+    private void receiveLink(Intent intent) {
+        pendingJob = Intent.ACTION_VIEW.equals(intent.getAction()) ? JobLinks.jobId(intent.getDataString()) : "";
+    }
+
+    private boolean openPendingJob(boolean finishedLoading) {
+        if (pendingJob.isEmpty() || isFinishing() || isDestroyed()) return false;
+        for (JobItem item : allJobs) {
+            if (!pendingJob.equals(item.id)) continue;
+            pendingJob = "";
+            onJobClicked(item);
+            return true;
+        }
+        if (finishedLoading) {
+            pendingJob = "";
+            Toast.makeText(this, R.string.unavailable_job, Toast.LENGTH_LONG).show();
+        }
+        return false;
     }
 
     private void configureToolbar() {
@@ -212,6 +246,7 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
             Collections.sort(allJobs, (a, b) -> b.date.compareTo(a.date));
             updateLabel.setText(getString(R.string.updated_label, humanDate(root.optString("updatedAt")))); applyFilters();
             populateStates();
+            openPendingJob(true);
         } catch (Exception exception) { emptyState.setVisibility(View.VISIBLE); resultsCount.setText(R.string.data_error); }
     }
 
@@ -248,10 +283,14 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
     }
 
     @Override public void onJobClicked(JobItem item) {
+        if (currentDetails != null) currentDetails.dismiss();
         BottomSheetDialog dialog = new BottomSheetDialog(this);
+        currentDetails = dialog;
+        dialog.setOnDismissListener(v -> { if (currentDetails == dialog) currentDetails = null; });
         View sheet = LayoutInflater.from(this).inflate(R.layout.sheet_job_detail, findViewById(android.R.id.content), false);
         ((TextView) sheet.findViewById(R.id.detailTitle)).setText(item.title);
-        ((TextView) sheet.findViewById(R.id.detailOrganisation)).setText(item.organisation());
+        ((TextView) sheet.findViewById(R.id.detailOrganisation)).setText(item.url.isEmpty() ? item.organisation()
+                : getString(R.string.job_source, item.organisation(), Uri.parse(item.url).getHost()));
         ((TextView) sheet.findViewById(R.id.detailLocation)).setText(item.location());
         ((TextView) sheet.findViewById(R.id.detailDate)).setText(item.dateLabel());
         ((TextView) sheet.findViewById(R.id.detailSalary)).setText(item.salary.isEmpty() ? getString(R.string.not_stated) : item.salary);
@@ -269,7 +308,8 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
         download.setVisibility(item.isPdf && !item.url.isEmpty() ? View.VISIBLE : View.GONE);
         download.setOnClickListener(v -> downloadNotification(item));
         MaterialButton apply = sheet.findViewById(R.id.applyButton);
-        apply.setEnabled(!item.apply.isEmpty()); apply.setOnClickListener(v -> openExternal(item.apply));
+        apply.setVisibility(item.apply.isEmpty() ? View.GONE : View.VISIBLE);
+        apply.setOnClickListener(v -> openExternal(item.apply));
         dialog.setContentView(sheet); dialog.show();
     }
 
@@ -279,6 +319,10 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
     }
 
     private void downloadNotification(JobItem item) {
+        if (android.os.Build.VERSION.SDK_INT < 29 || !item.url.startsWith("https://")) {
+            openExternal(item.url);
+            return;
+        }
         try {
             String filename = android.webkit.URLUtil.guessFileName(item.url, null, "application/pdf");
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(item.url));
@@ -301,6 +345,7 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
             .setIcon(R.drawable.ic_privacy)
             .setTitle(R.string.privacy_title)
             .setMessage(R.string.privacy_summary)
+            .setNeutralButton(R.string.privacy, (dialog, which) -> openExternal("https://www.rojgarnest.in/privacy.html#android"))
             .setPositiveButton(R.string.close, null)
             .show();
     }

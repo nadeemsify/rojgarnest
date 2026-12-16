@@ -26,7 +26,7 @@ public final class ResumeActivity extends AppCompatActivity {
     });
 
     @Override protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState); setContentView(R.layout.activity_resume);
+        super.onCreate(savedInstanceState); ScreenInsets.install(this, R.layout.activity_resume);
         MaterialToolbar toolbar = findViewById(R.id.resumeToolbar); toolbar.setNavigationOnClickListener(v -> finish());
         name=findViewById(R.id.resumeName); contact=findViewById(R.id.resumeContact); summary=findViewById(R.id.resumeSummary);
         education=findViewById(R.id.resumeEducation); experience=findViewById(R.id.resumeExperience); skills=findViewById(R.id.resumeSkills);

@@ -59,10 +59,13 @@
     <string name="govt_job">GOVERNMENT</string>
     <string name="private_job">PRIVATE</string>
     <string name="view_details">View details</string>
-    <string name="official_notification">Official notification</string>
+    <string name="independent_notice">Independent job listings • No government affiliation</string>
+    <string name="job_source">%1$s • Source: %2$s</string>
+    <string name="unavailable_job">This listing is unavailable in the current feed. Refresh to check for updates.</string>
+    <string name="official_notification">View source notice</string>
     <string name="download_notification">Download notification PDF</string>
     <string name="downloading_notification">Official notification download ho rahi hai</string>
-    <string name="apply_official">Apply on official website</string>
+    <string name="apply_official">Open recruitment website</string>
     <string name="not_stated">Not stated in the official notice</string>
     <string name="no_jobs_loaded">No openings available for this category. Try another filter.</string>
     <string name="data_error">Job data could not be read.</string>

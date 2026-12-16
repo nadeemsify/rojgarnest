@@ -30,7 +30,7 @@ public final class MockTestActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_mock_test);
+        ScreenInsets.install(this, R.layout.activity_mock_test);
         MaterialToolbar toolbar = findViewById(R.id.mockToolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         String cat = getIntent().getStringExtra(EXTRA_CATEGORY);

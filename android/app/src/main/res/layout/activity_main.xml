@@ -102,6 +102,9 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="18dp" android:text="@string/independent_notice"
+            android:textColor="@color/text_primary" android:textSize="12sp" />
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
