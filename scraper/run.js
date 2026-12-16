@@ -7,6 +7,14 @@ import crypto from 'node:crypto';
 import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
+import { hasExpired } from './deadlines.js';
+import { scrapeUpmrc } from './upmrc.js';
+import { parseUpsc } from './upsc.js';
+import { parseRoorkee } from './roorkee.js';
+import { parseBankOfBaroda } from './bob.js';
+import { isRecruitmentUpdate } from './parse.js';
+import { runSourceBatch } from './source-batch.js';
+import { dedupeListings } from './dedupe.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
 import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly, titleDeadline } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
@@ -34,10 +42,12 @@ const RULES = {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site', 'data', 'jobs.json');
-const today = new Date().toISOString().slice(0, 10);
-const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-const daysAhead = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-const only = process.argv.slice(2);
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
+const daysAhead = n => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
+const daysAgo = n => daysAhead(-n);
+const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+const only = args.filter(arg => arg !== '--dry-run');
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 const securePublicUrl = value => {
   if (!value) return null;
@@ -62,6 +72,16 @@ const allListingDates = value => {
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
+  upmrc: scrapeUpmrc,
+  async iitRoorkee(src) {
+    return parseRoorkee(await fetchText(src.url), src.url);
+  },
+  async bankOfBaroda(src) {
+    return parseBankOfBaroda(await fetchText(src.url, { timeout: 45000 }), today);
+  },
+  async upsc(src) {
+    return parseUpsc(await fetchText(src.url), src.id);
+  },
   hprca: scrapeHprca,
   opsc: scrapeOpsc,
   successFactors: scrapeSuccessFactors,
@@ -257,7 +277,9 @@ const PARSERS = {
 
   async html(src) {
     const html = await fetchText(src.url, { timeout: src.timeout || 30000 });
-    return extractLinks(html, src).map(x => ({ ...x, kind: src.kind || classify(x.title) }));
+    const rows = extractLinks(html, src);
+    if (src.requireListings && !rows.length) throw new Error('Public career page contains no parseable recruitment notices');
+    return rows.map(x => ({ ...x, kind: src.kind || classify(x.title) }));
   },
 
   // IDBI keeps each recruitment heading in an accordion and labels the useful
@@ -478,22 +500,33 @@ const PARSERS = {
 // ---------------- Chalao ----------------
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { items: [] };
 const prevById = new Map(prev.items.map(i => [i.id, i]));
+// Keep bookmarks when replacing UPSC's shared portal links with the actual PDFs.
+const upscIds = new Map();
+for (const item of prev.items) {
+  if (item.source !== 'upsc') continue;
+  const number = item.title.match(/^Advertisement No\. - \d+ - \d{4}/)?.[0];
+  if (number) upscIds.set(number, upscIds.has(number) ? null : item.id);
+}
 const sources = only.length ? SOURCES.filter(s => only.includes(s.id)) : SOURCES;
 const SRC = new Map(SOURCES.map(s => [s.id, s]));
+const unknownSources = only.filter(id => id !== 'flights' && !SRC.has(id));
+if (unknownSources.length) throw new Error(`Unknown source IDs: ${unknownSources.join(', ')}`);
 
 const status = [];
 const fresh = [];
-await Promise.all(sources.map(async src => {
+await runSourceBatch(sources, async src => {
   const t0 = Date.now();
   try {
     const raw = await PARSERS[src.type](src);
+    const sourceItems = [];
     const seen = new Set();
     for (const r of raw) {
-      const id = hash(src.id + '|' + r.url + '|' + r.title);
+      const priorId = src.id === 'upsc' && upscIds.get(r.title);
+      const id = priorId || hash(src.id + '|' + r.url + '|' + r.title);
       if (seen.has(id)) continue; seen.add(id);
       const old = prevById.get(id);
       const place = placeOf(src, r);
-      fresh.push({
+      sourceItems.push({
         // Parser khud level/state bata sakta hai (jaise HREX mein kendra + rajya dono jobs)
         id, source: src.id, level: place.level, dept: src.dept,
         state: place.state, states: place.states,
@@ -510,13 +543,17 @@ await Promise.all(sources.map(async src => {
         firstSeen: old?.firstSeen || today, lastSeen: today,
       });
     }
-    status.push({ id: src.id, ok: true, count: seen.size, ms: Date.now() - t0 });
+    fresh.push(...sourceItems);
+    const checkedAt = new Date().toISOString();
+    status.push({ id: src.id, ok: true, count: seen.size, ms: Date.now() - t0, checkedAt, lastSuccess: checkedAt });
     console.log(`✔ ${src.id.padEnd(14)} ${String(seen.size).padStart(4)} items`);
   } catch (e) {
-    status.push({ id: src.id, ok: false, error: String(e.message).slice(0, 200) });
+    const prior = prev.sources?.find(s => s.id === src.id);
+    status.push({ id: src.id, ok: false, error: String(e.message).slice(0, 200),
+      checkedAt: new Date().toISOString(), lastSuccess: prior?.lastSuccess });
     console.log(`✘ ${src.id.padEnd(14)} ${e.message.slice(0, 120)}`);
   }
-}));
+});
 
 // ---------------- Safai: expired / band / purani jobs hatao ----------------
 const freshIds = new Set(fresh.map(i => i.id));
@@ -526,6 +563,7 @@ const removed = { expired: 0, closed: 0, old: 0, gone: 0, refreshed: 0, cap: 0 }
 // source ko preserve karte hain, kyunki kabhi-kabhi official page temporary blank hota hai.
 // clearOnEmpty sirf un official listings ke liye hai jahan blank ka matlab sach mein
 // koi current vacancy nahi hai (aur purana/junk card carry nahi hona chahiye).
+const attempted = new Set(status.map(s => s.id));
 const refreshed = new Set(status.filter(s => s.ok && (s.count > 0 || SRC.get(s.id)?.clearOnEmpty)).map(s => s.id));
 const carried = prev.items.filter(i => {
   if (freshIds.has(i.id) || !SRC.has(i.source)) return false;
@@ -547,14 +585,14 @@ const withTitleDates = it => {
 const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
-  if (it.lastDate && it.lastDate < today) { removed.expired++; return false; }
+  if (hasExpired(it, today)) { removed.expired++; return false; }
   // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
   if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
   // saalon tak open mat rakho. Genuine current recruitments ka window 2 saal
   // se chhota hota hai; longer values source parsing errors hain.
   if (it.lastDate && it.lastDate > daysAhead(730)) { removed.old++; return false; }
-  const missing = it.lastSeen !== today;
+  const missing = attempted.has(it.source) && !freshIds.has(it.id) && it.lastSeen !== today;
   // 2) Private job ab company ki site par nahi hai = band ho gayi
   if (it.level === 'private') {
     if (it.date && it.date < daysAgo(365)) { removed.old++; return false; }
@@ -576,18 +614,7 @@ let items = [...fresh, ...carried].map(withTitleDates).filter(keep);
 items = items.map(it => ({ ...it, title: displayTitle(it.title) || it.title }))
   .filter(it => !isAttachmentOnly(it.title));
 
-// Cross-source semantic deduplication. IDs stay stable for existing links, while
-// equivalent listings from mirrors collapse by title + organisation + last date.
-// Saaf title ke baad BECIL jaise "date | size | title" aur "title" wale do card ek ho jaate hain.
-const semanticSeen = new Set();
-items = items.filter(it => {
-  const src = SRC.get(it.source);
-  const org = src?.org?.en || it.company || it.source;
-  const key = [it.title, org, it.lastDate || ''].map(v => String(v).toLowerCase().replace(/\s+/g, ' ').trim()).join('|');
-  if (semanticSeen.has(key)) return false;
-  semanticSeen.add(key);
-  return true;
-});
+items = dedupeListings(items, SRC);
 
 // Public cards must never retain a source page's accidental localhost URL or
 // an insecure HTTP variant. Invalid primary destinations are removed instead
@@ -634,6 +661,14 @@ const actionRecord = it => {
   }
   return true;
 };
+let movedToNotices = 0;
+for (const item of items) {
+  if (item.kind === 'job' && isRecruitmentUpdate(item.title)) {
+    item.kind = 'notice';
+    item.apply = null;
+    movedToNotices++;
+  }
+}
 items = items.filter(actionRecord);
 
 // 5) Har source se sirf sabse naye N items
@@ -642,8 +677,29 @@ items.sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
 const perSrc = {};
 items = items.filter(i => { perSrc[i.source] = (perSrc[i.source] || 0) + 1; if (perSrc[i.source] > (SRC.get(i.source).max || RULES.maxPerSource)) { removed.cap++; return false; } return true; });
 
+if (dryRun) {
+  const previousIds = new Set(prev.items.map(item => item.id));
+  const proposedIds = new Set(items.map(item => item.id));
+  console.log(JSON.stringify({
+    before: prev.items.length, proposed: items.length,
+    added: items.filter(item => !previousIds.has(item.id)).length,
+    removed: prev.items.filter(item => !proposedIds.has(item.id)).length,
+    movedToNotices, removals: removed,
+    sources: status.map(({ id, ok, count }) => ({ id, ok, count })),
+    excludedStages: ['PDF enrichment', 'SEO generation', 'travel and admissions refresh'],
+  }, null, 2));
+  if (status.some(source => !source.ok)) process.exitCode = 1;
+}
+
 // Notification PDF se poori jaankari (pad, tareekh, umar, fees, yogyata, vetan) — cache ke saath
+if (!dryRun) {
 try { await enrichWithPdf(items); } catch (e) { console.log('✘ pdf', e.message); }
+// A closing date discovered in a PDF must also pass the publication cutoff.
+items = items.filter(item => {
+  if (!hasExpired(item, today)) return true;
+  removed.expired++;
+  return false;
+});
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
 for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (!i.tags.length) delete i.tags; }
@@ -672,11 +728,12 @@ console.log('Hataye gaye:', removed);
 console.log(`Saved: ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
 
 // Google ke liye state/category pages + sitemap.xml
-try { buildSeo(out); } catch (e) { console.log('✘ seo', e.message); }
+buildSeo(out);
 
 // Flights (OpenSky) — sirf poore run mein, ya `node scraper/run.js flights` se
 if (!only.length || only.includes('flights')) {
   try { await scrapeFlights(); } catch (e) { console.log('✘ flights', e.message); }
   try { await scrapeAffairs(); } catch (e) { console.log('✘ affairs', e.message); }
   try { await scrapeAdmissions(); } catch (e) { console.log('✘ admissions', e.message); }
+}
 }

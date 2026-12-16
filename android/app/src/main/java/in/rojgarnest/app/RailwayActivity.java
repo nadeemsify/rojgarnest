@@ -21,7 +21,7 @@ public final class RailwayActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_railway);
+        ScreenInsets.install(this, R.layout.activity_railway);
         MaterialToolbar toolbar = findViewById(R.id.railwayToolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
