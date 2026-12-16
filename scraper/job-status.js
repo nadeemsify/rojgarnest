@@ -106,6 +106,13 @@ export async function inspectLinks(rows) {
 }
 
 const isSF = s => ['successFactors','successFactorsApi'].includes(s?.type);
+const activeFeeds = new Set(['successFactors','successFactorsApi','smartrecruiters','adani','jio','amazon','greenhouse','lever','workline']);
+export function hasOpeningEvidence(i, src) {
+  if (i.kind !== 'job') return true;
+  if (!i.lastDate && !(i.level === 'private' && activeFeeds.has(src?.type))) return false;
+  if (/NCSPortalVacancyIntegration|#recruitment-\d+$/i.test(i.url)) return false;
+  return true;
+}
 const updateOnly = /^(?:online interviews? for|download advertisement|result (?:of|for)|shortlist(?:ed|ing)|individual score)|\ballotted by IBPS\b/i;
 export function reviewCandidates(items, sources) {
   return items.filter(i => i.kind === 'job' && !isSF(sources.get(i.source)) &&
@@ -121,7 +128,7 @@ export function reviewedRecords(items, sources, links, checkedAt) {
     const detail = isSF(src) ? 'active' : status(i.url);
     const apiListing = ['adani','punjab','jharniyojan'].includes(src?.type);
     if (!['active','html','pdf'].includes(detail) && !(apiListing && detail === 'shell')) return false;
-    if (i.level !== 'private' && !i.lastDate || updateOnly.test(i.title)) {
+    if (!hasOpeningEvidence(i,src) || updateOnly.test(i.title)) {
       i.kind = 'notice';
       delete i.apply;
       return true;

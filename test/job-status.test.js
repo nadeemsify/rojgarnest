@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {detailStatus, publicationIssue, verifyDetails, inspectLink, reviewedRecords} from '../scraper/job-status.js';
+import {detailStatus, publicationIssue, verifyDetails, inspectLink, reviewedRecords, hasOpeningEvidence} from '../scraper/job-status.js';
 
 const url = 'https://jobs.mahindracareers.com/job/Chennai-Senior-Engineer-Chen/1412723100/';
 const title = 'Senior Engineer';
+test('undated generic lists and synthetic recruitment anchors cannot count as vacancies',()=>{
+  const job={kind:'job',level:'private',url};
+  assert.equal(hasOpeningEvidence(job,{type:'html'}),false);
+  assert.equal(hasOpeningEvidence(job,{type:'successFactors'}),true);
+  assert.equal(hasOpeningEvidence({...job,url:url+'#recruitment-3',lastDate:'2027-01-01'},{type:'html'}),false);
+});
 const body = '<h1>Senior Engineer</h1><div class="jobdescription">Engineering</div><a>Apply now</a>';
 test('publish only working destinations and keep undated public notices outside vacancies', async () => {
   assert.equal(await inspectLink(url,async()=>new Response('Sorry, this job has been filled.')), 'closed');

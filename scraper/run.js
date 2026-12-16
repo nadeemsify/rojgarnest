@@ -8,7 +8,7 @@ import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { hasExpired } from './deadlines.js';
-import { publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords } from './job-status.js';
+import { publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords, hasOpeningEvidence } from './job-status.js';
 import { scrapeUpmrc } from './upmrc.js';
 import { parseUpsc } from './upsc.js';
 import { parseRoorkee } from './roorkee.js';
@@ -721,7 +721,7 @@ console.log('Link checks', [...links.values()].reduce((m,v) => (m[v]=(m[v]||0)+1
 const beforeReview = items.length;
 // Scoped refreshes must not renew timestamps for untouched sources.
 const reviewed = new Set(reviewedRecords(items.filter(i => attempted.has(i.source)), SRC, links, new Date().toISOString()));
-items = items.filter(i => !attempted.has(i.source) || reviewed.has(i));
+items = items.filter(i => (!attempted.has(i.source) || reviewed.has(i)) && hasOpeningEvidence(i,SRC.get(i.source)));
 removed.unverified += beforeReview - items.length;
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
