@@ -2,7 +2,41 @@ import { load } from 'cheerio';
 import { lookup } from 'node:dns/promises';
 
 const blocked = /^(?:0\.|10\.|127\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|(?:22[4-9]|23\d|24\d|25\d)\.)/;
-export async function inspectLink(url, request = fetch, hops = 0) {
+function expiredPosting($) {
+  const posts = [];
+  for (const el of $('script[type="application/ld+json"]').toArray()) {
+    let data;
+    try { data = JSON.parse($(el).html()); }
+    catch (error) { if (error instanceof SyntaxError) continue; throw error; }
+    for (const item of [].concat(data?.['@graph'] || data)) {
+      if (item?.['@type'] === 'JobPosting') posts.push(item);
+    }
+  }
+  if (posts.length !== 1 || !posts[0].validThrough) return false;
+  const expiry = String(posts[0].validThrough);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(expiry))
+    return expiry < new Date(Date.now()+19800000).toISOString().slice(0,10);
+  return /(?:Z|[+-]\d\d:?\d\d)$/i.test(expiry) && Date.parse(expiry) < Date.now();
+}
+export function extractCriteria($, row) {
+  $('br,li,p,h1,h2,h3,b,strong,h4,div,tr,td').before('\n').after('\n');
+  const lines = $('body').text().split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
+  for (const [n,line] of lines.entries()) {
+    const label = line.match(/^((?:(?:minimum|basic|required|academic|education(?:al)?) )?qualifications?(?: & experience)?|education(?: requirement)?|(?:work |minimum |relevant )?experience(?: requirement)?|age (?:limit|criteria))\s*(?:[:–-]\s*(.*))?$/i);
+    if (!label) continue;
+    const value = (label[2] || lines[n+1] || '').replace(/^[:•-]\s*/, '');
+    if (!value || value.length>220 || /(?:\bor|\band|[,/:])$|responsibilities|job description|equal opportunity|discrimination/i.test(value)) continue;
+    if (/qualifications?|education/i.test(label[1]) && /\b(?:diploma|graduate|graduation|postgraduate|bachelor|master|degree|chartered accountant|ph\.?d|mba|mca|[bm]\.?\s?(?:tech|sc|pharma?|com|engg)|BE|ME|B\.E|M\.E|iti|10th|12th)\b/i.test(value)
+        && !/\b(?:be|me)\b/i.test(value.replace(/^(?:BE|ME)(?=\s*[-,(\/]| in |$)/,''))) row.qual ||= value;
+    if (/experience/i.test(label[1]) && /\d.{0,18}(?:years?|yrs?)\b/i.test(value)) row.exp ??= value;
+    if (/^age/i.test(label[1]) && /^\d{2}\s*(?:to|[-–])\s*\d{2} years?$/i.test(value)) {
+      const [min,max]=value.match(/\d+/g).map(Number);
+      if (min>=14 && min<max && max<100) {row.minAge ||= min; row.maxAge ||= max;}
+    }
+  }
+}
+
+export async function inspectLink(url, request = fetch, hops = 0, row) {
   try {
     const u = new URL(url);
     if (u.protocol !== 'https:' || u.username || u.password || u.port || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)
@@ -13,7 +47,7 @@ export async function inspectLink(url, request = fetch, hops = 0) {
       await r.body?.cancel();
       const next = new URL(r.headers.get('location'),u);
       if (next.origin === u.origin && next.pathname.replace(/\/$/,'') === u.pathname.replace(/\/$/,'') && next.search === u.search)
-        return inspectLink(next.href, request, hops+1);
+        return inspectLink(next.href, request, hops+1, row);
       return 'redirected';
     }
     if (!r.ok) { await r.body?.cancel(); return 'http-'+r.status; }
@@ -31,17 +65,20 @@ export async function inspectLink(url, request = fetch, hops = 0) {
     }
     await reader.cancel();
     const $=load(Buffer.concat(chunks).toString());
+    if (expiredPosting($)) return 'closed';
     $('script,style,template,noscript').remove();
     const text=$.root().text().replace(/\s+/g,' ').trim();
     if (/\b(?:job|position|vacancy|posting|opening|role)\b.{0,36}\b(?:has been filled|is filled|is closed|has expired|no longer|is unavailable|not found)|no longer accepting applications|page not found|access denied|verify you are human|sorry, this job/i.test(text)) return 'closed';
     if (/\.pdf$/i.test(u.pathname)) return 'invalid-pdf';
+    if (row?.level === 'private') extractCriteria($, row);
     return text.length>25 ? 'html' : 'shell';
   } catch (e) { return e.name==='TimeoutError'?'timeout':'unreachable'; }
 }
 
 export async function inspectLinks(rows) {
-  const groups=new Map(), results=new Map();
+  const groups=new Map(), results=new Map(), details=new Map();
   for (const row of rows) {
+    if (URL.canParse(row.url) && !new URL(row.url).hash) details.set(new URL(row.url).href,row);
     for (const link of [row.url,row.apply]) {
       if (!link || !URL.canParse(link)) continue;
       const u=new URL(link);
@@ -56,7 +93,7 @@ export async function inspectLinks(rows) {
       const urls=[...queue.shift()];
       async function worker(){
         while(urls.length){
-          const url=urls.shift(), verdict=await inspectLink(url);
+          const url=urls.shift(), verdict=await inspectLink(url,fetch,0,details.get(url));
           results.set(url,verdict);
           if(verdict==='http-429') urls.length=0;
         }
@@ -114,6 +151,7 @@ export function detailStatus(html, url, finalUrl, title, row = {}) {
   const actual = new URL(finalUrl);
   if (actual.origin !== expected.origin || actual.pathname.replace(/\/$/, '') !== expected.pathname.replace(/\/$/, '')) return 'redirected';
   const $ = load(html);
+  if (expiredPosting($)) return 'closed';
   $('script,style,template,noscript').remove();
   $('div,p,h1,h2,button,a,br').before(' ').after(' ');
   const text = $('body').text().replace(/\s+/g, ' ');
@@ -123,17 +161,7 @@ export function detailStatus(html, url, finalUrl, title, row = {}) {
   if (!$('.jobdescription,[itemprop="description"],.job-description,[data-careersite-propertyid="description"]').text().trim()
       && !/job description.{0,80}role purpose/i.test(text)) return 'no-description';
   if (!/\bapply (?:now|for this job|online)\b/i.test(text)) return 'no-application';
-  $('.jobdescription h1,.jobdescription h2,.jobdescription h3,.jobdescription strong').each((_, el) => {
-    const label = $(el).text().trim().replace(/:$/, '');
-    const value = ($(el).nextUntil('h1,h2,h3,strong').text().trim() || $(el).parent().next().not(':has(h1,h2,h3,strong)').text()).replace(/\s+/g,' ').trim();
-    if (!value || value.length > 220 || /responsibilities|industry preferred|general requirements/i.test(value)) return;
-    if (/^(?:educational? )?qualifications?$/i.test(label) && /degree|diploma|graduate|master|bachelor|engineering|mba|b\.?tech|b\.?e\b|phd/i.test(value)) row.qual ||= value;
-    if (/^experience$/i.test(label) && /\d.*(?:years?|yrs?)/i.test(value)) row.exp ||= value;
-    if (/^age (?:limit|criteria)$/i.test(label) && /^\d{2}\s*(?:to|[-–])\s*\d{2} years?$/i.test(value)) {
-      const [min,max] = value.match(/\d+/g).map(Number);
-      if (min >= 14 && min < max && max < 100) { row.minAge ||= min; row.maxAge ||= max; }
-    }
-  });
+  extractCriteria($, row);
   return 'active';
 }
 

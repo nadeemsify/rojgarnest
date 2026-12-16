@@ -20,8 +20,17 @@ test('only extract clear employer-supplied conditions',()=>{
   detailStatus(body.replace('Engineering','<h2>Qualifications</h2><p>Engineering degree</p><h2>Experience</h2><p>2 years</p>'),url,url,title,row);
   assert.deepEqual(row,{qual:'Engineering degree',exp:'2 years'});
 });
+test('preserve labelled age ranges and reject eligibility guesses from boilerplate',()=>{
+  const row={};
+  detailStatus(body.replace('Engineering','<b>Age limit</b>18 to 28 years<br>Education Requirement<br>Any Graduation (MBA preferred)<br>Experience: 3-5 Years'),url,url,title,row);
+  assert.deepEqual(row,{minAge:18,maxAge:28,qual:'Any Graduation (MBA preferred)',exp:'3-5 Years'});
+  const unlabeled={};
+  detailStatus(body.replace('Engineering','We hire without regard to age. Our business has 20 years of experience.'),url,url,title,unlabeled);
+  assert.deepEqual(unlabeled,{});
+});
 test('a filled HTTP 200 vacancy and generic redirected job search both fail closed', () => {
   assert.equal(detailStatus(body, url, url, title), 'active');
+  assert.equal(detailStatus(body+'<script type="application/ld+json">{"@type":"JobPosting","validThrough":"2020-02-01"}</script>',url,url,title),'closed');
   assert.equal(detailStatus(body + '<p>This position has been filled.</p>', url, url, title), 'closed');
   assert.equal(detailStatus(body, url, new URL('/search/',url).href, title), 'redirected');
   assert.equal(detailStatus(body.replace('Apply now',''), url, url, title), 'no-application');
