@@ -14,11 +14,40 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
 const MAX_NEW_PER_RUN = 80;           // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 4;
+const PARSER_VERSION = 5;
 
 // OCR confuses category labels and currency in these tables. Use the reviewed
 // transcription only for an exact byte match, never by employer or filename.
 const reviewed = {
+  '211894cac88650781256df108509252a5539eb5831b6c31cec8922fae0e192cc': {"mode":"email","applyEmail":"bhaskar.deka@hy.iitr.ac.in","howToApply":"The notice requests an application with a detailed CV and certificates by 3 pm. Email, post and submission at interview are listed."},
+  'ac86195da8c5d9d6c7ecbd12dace917c08a1d9bfa711aa185682a8f1dceacb85': {"mode":"email","applyEmail":"ram.pasupuleti@ar.iitr.ac.in","howToApply":"The email application should include the CV, experience details and attested certificates by 5 pm."},
+  'e64d2d729333d1c2c82d3c0f12f00114ccfb9b259526d71931a3db0e591cbbc6': {"mode":"email","applyEmail":"umesh.sharma@ce.iitr.ac.in","howToApply":"The notice requests a CV, degree and experience certificates and the documents listed for interview."},
+  'da2b69e25425eeb2290f8dc048828bf8a0e800090a2e4563fc42660f006bd3f4': {"mode":"email","applyEmail":"Coordinator@nch.iitr.ac.in","howToApply":"The notice specifies a CV and attested copies of degree and experience certificates. The cut-off is 3:30 pm."},
+  '0f181fa34047fa45175105317662d8f4576d679aa35867aed24002d7fbe04af1': {"mode":"email","applyEmail":"mks@hs.iitr.ac.in","howToApply":"The email application should include a CV, degree and experience certificates by 11:59 pm."},
+  '5549a5f04289ecc453f4e9e105ddee515c96ee636b099e45a78b0d8a8fa47671': {"mode":"email","applyEmail":"himanshu.jain@hre.iitr.ac.in","howToApply":"The notice requests a CV, degree and experience certificates by 5 pm."},
+  'ab5b2bf287e51f9d0a413d5ff2620f4e0dc4f5e177fefec2d18c8bbbba4a9197': {"mode":"email","applyEmail":"pranawat@pu.ac.in","howToApply":"The department accepts applications by post or email. Include your email address and phone number in the biodata."},
+  '90f83f9b4f6828bb431303397eebd214494fa6caea65f9c70a11afccdcb1f2d3': {"mode":"email","applyEmail":"himanshu.jain@hre.iitr.ac.in","howToApply":"The notice allows email, post or submission at interview. Include a detailed CV, experience and attested certificates. The stated cut-off is 5 pm."},
+  'd7799017260d3044e3bc92cfc267c1ba77a81cc838728cac337cb16eba029b9d': {"mode":"email","applyEmail":"drvinodk@bhu.ac.in","howToApply":"Email or post the application with personal details, educational history, self-attested marksheets and certificates, and experience details within 21 days of advertisement."},
+  'a33fb57b365a018fbf236e9e8481bf44d58429fd6bece17b18c05eb4eb665564': {"mode":"email","applyEmail":"prince.tiwari@bt.iitr.ac.in","howToApply":"The investigator requests a plain-paper application, detailed CV, experience and attested copies of degree and experience certificates."},
+  '865d1b955d5ada5bec9672a89d12c74bd23085454cbbb6f62e14793853d88506': {"mode":"email","applyEmail":"skshrivastava.phe@iitbhu.ac.in","howToApply":"The investigator requests the attached form with education, experience and publication details. Use the subject specified in the notice.","confirmedDeadline":"2026-12-25"},
+  'fb58d9bba32cbfb1d86edc70f008dffa0ccd33f620fd3802d486ba1fd132d84c': {"mode":"email","applyEmail":"sanjay_itbhu@bhu.ac.in","howToApply":"The application may be submitted by email. Include an active email address and mobile number."},
+  'f330c31dae6e8b79263be39586da8a5cb3b4efe3bff66ed95e4833df59324c7a': {"mode":"email","applyEmail":"ms.haryanapondauthority@gmail.com","howToApply":"The authority accepts applications by email or registered post at the Panchkula address on page 4."},
+  'f0312fba0b8df383f35f8e840cbceee03d73b3077fecbc57947b832c12f1a616': {"mode":"email","applyEmail":"rohit.pandey1@bhu.ac.in","howToApply":"The notice permits email submission as one PDF with scanned copies of the required documents within 21 days of advertisement."},
+  '294a1cb1b42795a9bb913632dffe28648965bcb7ce98bc2242d12ba12adca0a9': {"mode":"email","applyEmail":"ankursingh.iesd@bhu.ac.in","howToApply":"The notice permits email submission within 21 days of advertisement. Include contact details, educational qualifications, attested marksheets and experience."},
+  '3a6cc61993f6f537c1ad5e7de03358750d7f5e8ee0dca1c1ed15903da39aa3a9': {"mode":"email","applyEmail":"harendra.rawat@cpfresearch.org, mks@hs.iitr.ac.in","howToApply":"The notice lists two investigator contacts on page 2 for submission by email. Include a plain-paper application, detailed CV and certificates by 5 pm."},
+  '2dd5183b42758d680e2e77b26fdf72079fb21a7e30a0fba3124328a4729f38f2': {"mode":"email","applyEmail":"savita.sheoran@igu.ac.in","howToApply":"The prescribed form is accepted by hand, post or email until 4 pm on the closing date."},
+  '8062a3cb93df96db184ddfafa6f163095408385373dd306770ddef54539cedfe': {"mode":"email","applyEmail":"seocrrid@gmail.com","howToApply":"The prescribed form and documentary proof can be submitted by post or email by 3 pm on the closing date."},
+  'ceb489ecdcc608e3740e0389fc84181e93e46b93e1bd2fcaa67ccbb427ec3958': {"mode":"email","applyEmail":"hr@cmaml.in","howToApply":"Both email and a sealed hard copy are required. Include the prescribed form, photo, CV and supporting certificates. Email alone is insufficient."},
+  '61c8ea714b502c7bd3f1d0d12431116f47fa038816f946ec32763258004a37d4': {"mode":"email","applyEmail":"ajay.cse@iitbhu.ac.in","howToApply":"Email the application and supporting documents with subject “Application for JRF2025”. The Google form in the notification is also mandatory."},
+  '43f73e8469b676c90b066d9bd1b6ced0369c29d32da48683f352c376f2d6ea1c': {"mode":"email","applyEmail":"ganesh.che@iitbhu.ac.in","howToApply":"Complete the Google form in the notice first, then email the single PDF using the specified SRF subject line."},
+  'afa82409911671eb017bb7bc5937d0ef4ee8e3eed9d2709309875e5982f04609': {"mode":"email","applyEmail":"shrutihansda@bhu.ac.in","howToApply":"The investigator requests one PDF with the application, contact details, qualifications and scanned self-attested marksheets and certificates within 21 days of publication."},
+  '8941b8df633758094d89fd0cea05fea77155267d02c738820cd21b856df99b96': {"mode":"email","applyEmail":"scale.office@iitrpr.ac.in","howToApply":"The application must include an updated CV and supporting documents. Subject line “Application for the post of Accounts Executive”."},
+  '474d16278ae133c5cbfbd82b9d70731ef98e7241152a90e3641bff501edeebd9': {"mode":"email","applyEmail":"aaditya.pandey@iitrpr.ac.in","howToApply":"Send one PDF containing the CV with photo, supporting documents and GATE/NET certificate. Subject line “Application for JRF – IRIS/CH”."},
+  '842c22de8a0a2d99cb239e1e243bd843babcfaed2abafefe43679dfe1adf0236': {"mode":"email","applyEmail":"establishment@iiitsonepat.ac.in","howToApply":"The notice asks for a detailed CV by email. The subject line printed in the notice names a different role. Confirm the subject with the institute before applying."},
+  'a0375bafb1d193de8f6b68c6c00d87719697dd3c2cdb8b5af855daa57e02f519': {"mode":"email","applyEmail":"establishment@iiitsonepat.ac.in","howToApply":"The institute requests a detailed CV by email with subject “Application for the post of Legal Advisor”."},
+  'ad38f9dc425d216816d14fbea56414b3c52ed7024c2b0391aa621b3e63a070e0': {"mode":"email","applyEmail":"himanshu.jain@hre.iitr.ac.in","howToApply":"The notice allows email, post or submission at interview. Include a detailed CV, experience and attested certificates. The stated cut-off is 5 pm."},
+  'da0b4047f5b2c5915d1777b094f4c641f6612c1615121d110bc7ec1ff208de65': {"mode":"email","applyEmail":"rvnl.deputation@rvnl.org","howToApply":"Email is for an advance copy only. The formal application must also pass through the controlling authority as detailed in the circular."},
+
   '906263042d5d4264b98ce1ce4044b1dc3d451d6387392fcffe78edf92098ab7e': {
     ref:'IIRPSG(AN)-I-2026-04-00414',mode:'email',applyEmail:'dranand2412@gmail.com',posts:1,age:'Max 35 years',
     qual:'Postgraduate degree in Zoology, Animal Science, Life Sciences or Biological Sciences',
@@ -200,11 +229,13 @@ export function extractInfo(raw) {
   else if (/by\s*(?:speed\s*)?post|offline|प्रारूप में/i.test(t)) info.mode = 'offline';
 
   // Only use explicit submission instructions. Help desks and multiple recipients are ambiguous.
-  if (!info.mode) {
-    const emails = new Set(Array.from(t.matchAll(/\b(?:send|submit|email|forward)\s+(?:(?:your|their|the|a|duly|filled|signed|completed|in)\s+){0,5}(?:applications?|cv|resume|bio[- ]?data)(?:\s+form)?\s+(?:(?:by|via|through)\s+e-?mail\s+)?(?:to|at)\s*:?\s*([a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,})\b/gi),m=>m[1]));
-    if (emails.size===1 && (t.match(/@/g)||[]).length===1 && !/\b(?:do not|must not|shall not|not to|no need to|not accepted|will not be accepted)\b/i.test(t)) {
+  if (!info.mode && !/\b(?:queries|enquiries|inquiries|helpdesk|advance copy|hard copy|google form)\b/i.test(t)) {
+    const normalized=t.replace(/\bs hare\b/gi,'share').replace(/\b(?:share|send|submit)\s+(?:(?:your|their|a|the|detailed|updated)\s+)*(?:CV|resume|bio[- ]?data)\s+(?:on|at|to)\s*:?\s*/gi,'submit CV to ');
+    const emails = new Set(Array.from(normalized.matchAll(/\b(?:send|submit|email|forward)\s+(?:(?:your|their|the|a|duly|filled|signed|completed|in)\s+){0,5}(?:applications?|cv|resume|bio[- ]?data)(?:\s+form)?\s+(?:(?:by|via|through)\s+e-?mail\s+)?(?:to|at)\s*:?\s*([a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,})\b/gi),m=>m[1]));
+    if (emails.size===1 && t.split([...emails][0]).join('').indexOf('@')===-1 && !/\b(?:do not|must not|shall not|not to|no need to|not accepted|will not be accepted)\b/i.test(t)) {
       info.mode='email';
       info.applyEmail=[...emails][0];
+      if (/submit CV to /i.test(normalized)) info.howToApply='The notice requests a CV by email.';
     }
   }
   if (info.mode==='offline') {
@@ -252,9 +283,9 @@ export async function enrichWithPdf(items) {
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > MAX_BYTES || buf.slice(0, 5).toString() !== '%PDF-') throw new Error('not pdf');
       const approved = reviewedNotice(buf);
-      if (approved?.applyEmail || approved?.formPage) { cache[it.url] = {at:Date.now(),parserVersion:PARSER_VERSION,...approved}; ok++; return; }
+      if ((approved?.applyEmail && approved.ref) || approved?.formPage) { cache[it.url] = {at:Date.now(),parserVersion:PARSER_VERSION,...approved}; ok++; return; }
       const { text, pages } = await pdfText(buf);
-      if (text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return; }
+      if (!approved && text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return; }
       cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ...extractInfo(text), ...reviewedNotice(buf) }; ok++;
     } catch (e) {
       cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, error: String(e.message).slice(0, 80) }; failed++;
@@ -271,6 +302,7 @@ export async function enrichWithPdf(items) {
     if (it.pdfInfo) { delete it.pdfInfo.fees; delete it.pdfInfo.fee; delete it.pdfInfo.feeNote; }
     if (!c || c.error || c.parserVersion !== PARSER_VERSION) continue;
     if (c.applyEmail || c.formPage) { delete it.pdfScanned; if (c.exp) it.exp=c.exp; if (it.desc==='Click Here for Details') delete it.desc; }
+    if (c.confirmedDeadline) it.lastDate=c.confirmedDeadline;
     if (c.date) it.date = c.date;
     if (c.location) it.location = c.location;
     if (c.scanned) { it.pdfScanned = true; continue; }

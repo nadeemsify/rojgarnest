@@ -578,10 +578,7 @@ function quickLinks(it) {
   const a = (href, cls, label) => safeUrl(href) === '#' ? '' : `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   if (it.kind === 'job') {
     const hi = S.lang === 'hi';
-    return RnVacancy.buttons(it,applicationUrl(it),hi,'jobs/'+encodeURIComponent(it.id)+'.html').map(([href,label],n)=>{
-      if (n && (href.startsWith('mailto:') || href.startsWith('jobs/'))) return '<a class="apply" href="'+esc(href)+'">'+esc(label)+'</a>';
-      return a(href,n?'apply':'notice-link',esc(label));
-    }).join('');
+    return RnVacancy.buttons(it,applicationUrl(it),hi).map(([href,label],n)=>a(href,n?'apply':'notice-link',esc(label))).join('');
   }
   if (it.kind === 'admit') {
     const direct = it.apply && it.apply !== it.url && it.apply !== it.site && !it.isPdf ? it.apply : it.url;
@@ -930,13 +927,6 @@ $('coverage').addEventListener('click', e => {
 $('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
 $('overlay').addEventListener('click', async e => {
   if (e.target === $('overlay') || e.target.closest('[data-close]')) return closeModal();
-  if (e.target.closest('a[href="#how-to-apply"]')) {
-    e.preventDefault();
-    const section = $('modal').querySelector('#how-to-apply');
-    section.focus();
-    section.scrollIntoView({block:'center'});
-    return;
-  }
   const op = e.target.closest('[data-open]'); if (op) return openItem(op.dataset.open);
   if (e.target.id === 'aSave') {
     const kinds = [...document.querySelectorAll('.aKind:checked')].map(x => x.value);
@@ -980,7 +970,7 @@ async function init() {
     const todayIST = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
     const freshSince = Date.now() - 24 * 3600e3;
     DATA.items = DATA.items.filter(i => (!i.lastDate || i.lastDate >= todayIST)
-      && (i.kind !== 'job' || Date.parse(i.checkedAt) >= freshSince));
+      && (i.kind !== 'job' || Date.parse(i.checkedAt) >= freshSince && (i.level !== 'private' || i.lastDate || Date.parse(todayIST)-Date.parse(i.date || i.firstSeen)<=30*86400000)));
   } catch (e) {
     console.error(e);
   }

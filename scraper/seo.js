@@ -101,7 +101,7 @@ function itemHtml(it, orgs) {
   const org = it.company || orgs[it.source]?.org?.en || '';
   const detail = it.kind === 'job' ? `../jobs/${encodeURIComponent(it.id)}.html` : `../#job=${encodeURIComponent(it.id)}`;
   const age = it.pdfInfo?.age || [it.minAge && 'Min ' + it.minAge, it.maxAge && 'Max ' + it.maxAge].filter(Boolean).join(', ');
-  const buttons = it.kind === 'job' ? RnVacancy.buttons(it,portal,false,detail) : [];
+  const buttons = it.kind === 'job' ? RnVacancy.buttons(it,portal,false) : [];
   const fees = RnVacancy.feeRows(it).map(([name,value]) => name === 'Application fee' ? value : name + ' ' + value).join(' · ');
   const facts = [
     KIND_LABEL[it.kind], it.district ? `📍 ${it.district}` : (it.state ? `📍 ${it.state}` : ''),
@@ -367,7 +367,7 @@ export function buildSeo(data) {
   for (const item of jobItems) fs.writeFileSync(path.join(jobsDir, `${item.id}.html`), jobPageHtml(item, orgs));
 
   // sitemap.xml + robots.txt
-  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'iq-quiz.html', 'typing-test.html', 'study-material.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/'];
+  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'iq-quiz.html', 'typing-test.html', 'resume-builder.html', 'refund-policy.html', 'study-material.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/'];
   const pageUrls = [...staticPages.map(u => ({ loc: BASE + u, lastmod: u === '' ? latestDate(items, today) : fileDate(u, today), changefreq: u === '' ? 'hourly' : 'monthly', priority: u === '' ? '1.0' : '0.5' })),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length || guides[p.file] || p.careerGuide).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: guides[p.file] ? [latestDate(p.items, ''), '2026-12-17'].sort().pop() : p.items.length ? latestDate(p.items, today) : undefined, changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];

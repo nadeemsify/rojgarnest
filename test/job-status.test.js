@@ -56,3 +56,12 @@ test('retire expired, absent, failed and stale vacancies while keeping the closi
   for (const bad of [undefined,{ok:false},{ok:true,count:0}]) assert.equal(publicationIssue(item,bad,today),'unconfirmed-source');
   assert.equal(publicationIssue({...item,kind:'result'},undefined,today),'');
 });
+
+test('private listings without deadlines age out, including undated feeds',()=>{
+  const today='2026-12-17',source={ok:true,count:1};
+  const i={kind:'job',level:'private',url,title,lastSeen:today,firstSeen:'2026-11-17'};
+  assert.equal(publicationIssue(i,source,today),'');
+  assert.equal(publicationIssue({...i,date:'2026-11-16'},source,today),'stale');
+  assert.equal(publicationIssue({...i,firstSeen:'2026-11-16'},source,today),'stale');
+  assert.equal(publicationIssue({...i,date:'2026-11-16',lastDate:today},source,today),'');
+});

@@ -1,3 +1,4 @@
+import {officialApplication} from '../scraper/seo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +35,12 @@ test('every published record renders a detail table in both languages and no ext
       assert.match(detail,/Educational qualification|शैक्षणिक योग्यता/,i.id);
       assert.doesNotMatch(detail,/GST extra|Tax included|data-share|Report an error/i,i.id);
       assert.match(html,/class="notice-link"/,i.id);
-      assert.match(html,/class="apply(?:-status)?"/,i.id);
+
+      assert.doesNotMatch(html+detail,/href="(?:mailto:|[^"]*#how-to-apply)|>How to apply<\/a>/i,i.id);
+      if (i.pdfInfo?.applyEmail) {
+        assert.ok(detail.includes(i.pdfInfo.applyEmail),i.id);
+        assert.doesNotMatch(html,/class="apply"/,i.id);
+      }
     }
   }
 });
@@ -99,10 +105,12 @@ test('all vacancy pages have a notice and a real application route or instructio
   for(const i of data.items.filter(i=>i.kind==='job')){
     const page=read('jobs/'+i.id+'.html');
     const links=page.match(/<div class="rn-links">(.+?)<\/div>/)?.[1]||'';
-    assert.equal((links.match(/<a /g)||[]).length,2,i.id);
+    const route=i.pdfInfo?.formPage || officialApplication(i,data.orgs[i.source]?.site||i.apply||i.url);
+    assert.equal((links.match(/<a /g)||[]).length,route && i.pdfInfo?.mode!=='email'?2:1,i.id);
+    assert.doesNotMatch(page,/href="(?:mailto:|[^"]*#how-to-apply)/i,i.id);
     assert.match(links,/href="https:\/\//,i.id);
     assert.match(page,/id="how-to-apply"/,i.id);
-    if(i.pdfInfo?.applyEmail)assert.match(links,/href="mailto:/);
+    if(i.pdfInfo?.applyEmail)assert.ok(page.includes(i.pdfInfo.applyEmail),i.id);
     if(i.pdfInfo?.formPage)assert.ok(links.includes('#page='+i.pdfInfo.formPage));
   }
 });
@@ -116,4 +124,11 @@ test('submission routes require unambiguous instructions and a real form page',(
   assert.equal(extractInfo('Send by speed post.'+page).formPage,2);
   assert.equal(extractInfo('Send by speed post.'+page+page).formPage,undefined);
   assert.equal(extractInfo('Apply online.'+page).formPage,undefined);
+});
+
+test('CV delivery is informational and enquiry contacts are excluded',()=>{
+  for (const text of ['Share the detailed CV on jobs@example.org','Send your resume to jobs@example.org','Please submit your application via email to: jobs@example.org Tel: 01 jobs@example.org'])
+    assert.equal(extractInfo(text).applyEmail,'jobs@example.org');
+  for (const text of ['For queries send CV to contact@example.org','Do not share the detailed CV on jobs@example.org','Applications received through email shall not be considered. Email: contact@example.org'])
+    assert.equal(extractInfo(text).applyEmail,undefined);
 });

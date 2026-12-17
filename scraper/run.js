@@ -580,7 +580,7 @@ removed.unverified = 0;
 const refreshed = new Set(status.filter(s => s.ok && (s.count > 0 || SRC.get(s.id)?.clearOnEmpty)).map(s => s.id));
 const carried = prev.items.filter(i => {
   if (freshIds.has(i.id) || !SRC.has(i.source)) return false;
-  if (i.kind === 'job' && ((attempted.has(i.source) && checks.get(i.source)?.ok) || !(Date.parse(i.checkedAt) >= Date.now()-86400000))) { removed.unverified++; return false; }
+  if (i.kind === 'job' && (attempted.has(i.source) || !(Date.parse(i.checkedAt) >= Date.now()-86400000))) { removed.unverified++; return false; }
   if (refreshed.has(i.source)) { removed.refreshed++; return false; }
   return true;
 });
@@ -600,7 +600,7 @@ const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (hasExpired(it, today)) { removed.expired++; return false; }
-  if (attempted.has(it.source) && checks.get(it.source)?.ok && publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
+  if (attempted.has(it.source) && publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
   // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
   if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
@@ -610,7 +610,7 @@ const keep = it => {
   const missing = attempted.has(it.source) && !freshIds.has(it.id) && it.lastSeen !== today;
   // 2) Private job ab company ki site par nahi hai = band ho gayi
   if (it.level === 'private') {
-    if (it.date && it.date < daysAgo(365)) { removed.old++; return false; }
+    if (!it.lastDate && (it.date || it.firstSeen) < daysAgo(30)) { removed.old++; return false; }
     if (missing && it.lastSeen < daysAgo(RULES.privateMissingDays)) { removed.closed++; return false; }
     return true;
   }

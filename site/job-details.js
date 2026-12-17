@@ -37,16 +37,14 @@ globalThis.RnVacancy = (() => {
     }
   };
 
-  function buttons(it,apply,hi=false,detail='') {
+  function buttons(it,apply,hi=false) {
     const p=it.pdfInfo||{}, tr=(en,hindi)=>hi?hindi:en;
     const notice=[it.pdf || it.url, it.isPdf||it.pdf?tr('Notification PDF','सूचना PDF'):tr('Official listing','आधिकारिक विवरण')];
-    if (p.mode==='email' && /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(p.applyEmail||'')) {
-      return [notice,['mailto:'+p.applyEmail+'?subject='+encodeURIComponent(it.title),tr('Apply by email','ईमेल से आवेदन')]];
-    }
+    if (p.mode==='email') return [notice];
     if (p.mode==='offline' && it.isPdf && Number.isInteger(p.formPage) && p.formPage>0)
       return [notice,[it.url.split('#')[0]+'#page='+p.formPage,tr('Application form','आवेदन फॉर्म')]];
     if (apply && apply.startsWith('https://')) return [notice,[apply,tr('Apply','आवेदन करें')]];
-    return [notice,[detail+'#how-to-apply',tr('How to apply','आवेदन कैसे करें')]];
+    return [notice];
   }
   function render(it,{org,site,where,apply,esc,fmt,hi=false,page=false}) {
     const p=it.pdfInfo || {}, r=reviewed[it.url] || {};
@@ -54,7 +52,7 @@ globalThis.RnVacancy = (() => {
     const val=v=>v===0?'0':String(v??'').replace(/\s+/g,' ').trim()||'-';
     const txt=v=>esc(val(v));
     const url=v=>{try{const u=new URL(v);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}};
-    const link=(href,label)=>'<a target="'+(href.startsWith("#")||href.startsWith("mailto:")?"_self":"_blank")+'" rel="noopener noreferrer nofollow" href="'+esc(href)+'">'+esc(label)+'</a>';
+    const link=(href,label)=>'<a target="_blank" rel="noopener noreferrer nofollow" href="'+esc(href)+'">'+esc(label)+'</a>';
     const source=url(it.url), pdf=url(it.pdf), dest=url(apply), website=url(r.site||site||source);
     const row=(name,value,href)=>'<tr><th scope="row">'+esc(name)+'</th><td>'+(href?link(href,value):txt(value))+'</td></tr>';
     const table=rows=>'<table class="adv-table"><tbody>'+rows.map(a=>row(...a)).join('')+'</tbody></table>';
@@ -79,7 +77,8 @@ globalThis.RnVacancy = (() => {
        p.mode==='walkin'?tr('Check the venue, reporting time and document list in the notice.','सूचना में स्थान, समय और दस्तावेज़ देखें।'):
        dest?tr('Open the official application, confirm the post and eligibility, submit your documents and save the receipt.','आधिकारिक आवेदन खोलें, पद और योग्यता जाँचें, दस्तावेज़ जमा करें और रसीद सुरक्षित रखें।'):'-');
     const actions=buttons({...it,url:source,pdf},dest,hi).map(([href,label])=>link(href,label));
-    const instructions=how==='-' ? tr('Open the official listing or notification and check the application procedure for this post. A separate application form has not been confirmed.','आधिकारिक सूचना में इस पद के आवेदन निर्देश देखें। अलग फॉर्म की पुष्टि नहीं हुई है।') : how;
+    const instructions=how;
+    const email=p.mode==='email' && p.applyEmail ? '<p><strong>'+tr('Application email','आवेदन ईमेल')+'</strong> · <span dir="ltr" style="overflow-wrap:anywhere;user-select:text">'+txt(p.applyEmail)+'</span></p>' : '';
     return '<section class="rn-vacancy"><div class="rn-location">'+tr('Job location','नौकरी का स्थान')+' · '+txt(location)+'</div><div class="rn-ref">'+tr('Advertisement No.','विज्ञापन संख्या')+' '+txt(r.ref||p.ref||it.advtNo)+'</div>'+
       (page?heading('Overview &amp; Sector Details'):'')+
       table([[tr('Organization name','संस्था'),r.org||org],[tr('Sector','क्षेत्र'),sector],[tr('Post name','पद'),post],[tr('Total vacancies','कुल पद'),count],
@@ -87,7 +86,7 @@ globalThis.RnVacancy = (() => {
       heading(tr('Post Details','पद विवरण'))+posts.map(([name,n])=>'<div class="rn-post"><strong>'+txt(name)+'</strong><b>'+txt(n)+(n!=null?tr(' posts',' पद'):'')+'</b></div>').join('')+
       '<ul>'+facts.map(([k,v])=>'<li><strong>'+esc(k)+'</strong> · '+txt(v)+'</li>').join('')+'</ul>'+
       heading(tr('Application Fees','आवेदन शुल्क'))+table(feeRows(it).map(([k,v])=>[hi&&k==='Application fee'?'आवेदन शुल्क':k,v===fallback&&hi?'आधिकारिक सूचना के अनुसार':v]))+
-      '<div id="how-to-apply" tabindex="-1">'+heading(tr('How to Apply','आवेदन कैसे करें'))+'<p>'+txt(instructions)+'</p></div>'+
+      '<div id="how-to-apply" tabindex="-1">'+heading(tr('How to Apply','आवेदन कैसे करें')) +email+'<p>'+txt(instructions)+'</p></div>'+
       heading(tr('Important Dates','महत्वपूर्ण तिथियाँ'))+table([[tr('Notification date','सूचना तिथि'),date(it.date||p.date)],[tr('Applications open','आवेदन शुरू'),date(it.startDate||p.startDate,r.start)],
       [tr('Fee deadline','शुल्क की अंतिम तिथि'),date(p.feeLastDate)],[tr('Exam / interview','परीक्षा / साक्षात्कार'),date(p.examDate)],[tr('Last date','अंतिम तिथि'),date(it.lastDate||p.lastDate,r.end)]])+
       heading(tr('Official Action Links','आधिकारिक लिंक'))+'<div class="rn-links">'+(actions.join('')||'-')+'</div></section>';

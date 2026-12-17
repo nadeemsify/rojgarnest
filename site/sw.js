@@ -5,7 +5,7 @@
 const CACHE = 'rn-v1';
 const SHELL = [
   '/', '/styles.css?v=2026121705', '/theme-pro.css', '/theme-glass.css',
-  '/site-config.js', '/page.js', '/job-details.js?v=2026121705', '/app.js?v=2026121705',
+  '/site-config.js', '/page.js', '/job-details.js?v=2026121706', '/app.js?v=2026121706',
   '/assets/favicon.png', '/assets/logo-header.webp', '/assets/logo-icon-t.webp',
   '/manifest.json'
 ];

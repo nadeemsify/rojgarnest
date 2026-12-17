@@ -94,7 +94,7 @@ export async function inspectLink(url, request = fetch, hops = 0, row) {
     if (expiredPosting($)) return 'closed';
     $('script,style,template,noscript').remove();
     const text=$.root().text().replace(/\s+/g,' ').trim();
-    if (/\b(?:job|position|vacancy|posting|opening|role)\b.{0,36}\b(?:has been filled|is filled|is closed|has expired|no longer|is unavailable|not found)|no longer accepting applications|page not found|access denied|verify you are human|sorry, this job/i.test(text)) return 'closed';
+    if (/\b(?:job|position|vacancy|posting|opening|role)\b.{0,36}\b(?:has been filled|is filled|is closed|has expired|no longer|is unavailable|not found)|no longer accepting applications|applications? (?:are |have )?(?:closed|ended)|this (?:job|position) (?:is )?no longer available|this vacancy has been withdrawn|page not found|access denied|verify you are human|sorry, this job/i.test(text)) return 'closed';
     if (/\.pdf$/i.test(u.pathname)) return 'invalid-pdf';
     if (row?.level === 'private') extractCriteria($, row);
     return text.length>25 ? 'html' : 'shell';
@@ -181,7 +181,7 @@ export function reviewedRecords(items, sources, links, checkedAt) {
       const u = URL.canParse(i.apply) && new URL(i.apply);
       if (!u || (u.pathname === '/' && !u.search) || i.apply === src?.apply || i.apply === src?.site ||
           /\/(?:notices|careers|exam-notification|Recruitments\.aspx|candidateLogin|Site\/TempVacancyDetail|api\/v2\/files\/download)(?:\/|$)/i.test(u.pathname) && (i.level !== 'private' || i.source === 'jharniyojan') ||
-          ['offline','walkin'].includes(i.pdfInfo?.mode) ||
+          ['email','offline','walkin'].includes(i.pdfInfo?.mode) ||
           (i.apply !== i.url || detail !== 'active') && status(i.apply) !== 'html' && !(apiListing && i.apply === i.url && detail === 'shell')) delete i.apply;
     }
     const key = i.url + '|' + i.title.toLowerCase().replace(/^\d+\s+/,'').trim();
@@ -217,6 +217,10 @@ export function publicationIssue(item, source, today) {
   if (!item.title?.trim() || !/^https:\/\/[^/]+\/.+/i.test(item.url)) return 'missing-detail';
   if (item.lastDate && (item.lastDate < today || !/^\d{4}-\d\d-\d\d$/.test(item.lastDate))) return 'expired';
   if (item.date && item.date > today) return 'future';
+  if (item.level === 'private' && !item.lastDate) {
+    const published = Date.parse(item.date || item.firstSeen);
+    if (!Number.isFinite(published) || Date.parse(today)-published > 30*86400000) return 'stale';
+  }
   if (item.level === 'private' && /^(?:tata-steel|british-airways|emirates|oman-air|gulf-air)-careers$/.test(item.source)
       && !item.lastDate && !item.vacancies && !item.isPdf && !/\/jobs?\/[^/]+\/\d+/.test(item.url)) return 'career-directory';
   if (/\b(?:position has been filled|no longer accepting applications|applications closed|vacancy withdrawn)\b/i.test(item.title)) return 'closed';
