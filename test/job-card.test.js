@@ -106,3 +106,14 @@ test('all vacancy pages have a notice and a real application route or instructio
     if(i.pdfInfo?.formPage)assert.ok(links.includes('#page='+i.pdfInfo.formPage));
   }
 });
+
+test('submission routes require unambiguous instructions and a real form page',()=>{
+  const email='Submit your application by email to jobs@example.org';
+  assert.equal(extractInfo(email).applyEmail,'jobs@example.org');
+  for(const text of ['Contact jobs@example.org','Do not '+email,email+' or other@example.org','Apply online. '+email])
+    assert.equal(extractInfo(text).applyEmail,undefined);
+  const page='\fAnnexure - A Application form Name of the candidate Date of birth';
+  assert.equal(extractInfo('Send by speed post.'+page).formPage,2);
+  assert.equal(extractInfo('Send by speed post.'+page+page).formPage,undefined);
+  assert.equal(extractInfo('Apply online.'+page).formPage,undefined);
+});

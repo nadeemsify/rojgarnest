@@ -68,7 +68,7 @@ async function pdfText(buf) {
       text += it.str + (it.hasEOL ? '\n' : ' ');
       lastY = y;
     }
-    text += '\n';
+    text += '\f';
   }
   await doc.destroy();
   return { text, pages: doc.numPages };
@@ -198,6 +198,24 @@ export function extractInfo(raw) {
   if (/apply\s*online|online\s*application|online\s*mode|ऑनलाइन\s*आवेदन/i.test(t)) info.mode = 'online';
   else if (/walk[\s-]*in/i.test(t)) info.mode = 'walkin';
   else if (/by\s*(?:speed\s*)?post|offline|प्रारूप में/i.test(t)) info.mode = 'offline';
+
+  // Only use explicit submission instructions. Help desks and multiple recipients are ambiguous.
+  if (!info.mode) {
+    const emails = new Set(Array.from(t.matchAll(/\b(?:send|submit|email|forward)\s+(?:(?:your|their|the|a|duly|filled|signed|completed|in)\s+){0,5}(?:applications?|cv|resume|bio[- ]?data)(?:\s+form)?\s+(?:(?:by|via|through)\s+e-?mail\s+)?(?:to|at)\s*:?\s*([a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,})\b/gi),m=>m[1]));
+    if (emails.size===1 && (t.match(/@/g)||[]).length===1 && !/\b(?:do not|must not|shall not|not to|no need to|not accepted|will not be accepted)\b/i.test(t)) {
+      info.mode='email';
+      info.applyEmail=[...emails][0];
+    }
+  }
+  if (info.mode==='offline') {
+    const forms = raw.split('\f').map((page,i)=>{
+      const top=flat(page).slice(0,650);
+      return /^(?:(?:annexure|appendix)\s*[-:–]?\s*\w+\s*)?(?:application (?:form|proforma)|proforma for application|आवेदन प्रपत्र)/i.test(top) &&
+        /(?:name of (?:the )?(?:applicant|candidate)|applicant.s name|अभ्यर्थी का नाम)/i.test(top) &&
+        /(?:date of birth|address|जन्म तिथि|पता)/i.test(top) ? i+1 : null;
+    }).filter(Boolean);
+    if (forms.length===1) info.formPage=forms[0];
+  }
   for (const k of Object.keys(info)) if (info[k] == null) delete info[k];
   return info;
 }
