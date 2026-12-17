@@ -1,3 +1,4 @@
+import '../site/job-details.js';
 // SEO: Google ke liye static pages + sitemap.xml + robots.txt
 // Har state, category (10th pass, bank, railway...) aur prakar (admit card, result...) ka alag HTML page banta hai,
 // jisme naukriyan seedhe HTML mein hoti hain — Google inhe aasaani se padh kar search results mein dikhata hai.
@@ -98,13 +99,13 @@ function itemHtml(it, orgs) {
   const org = it.company || orgs[it.source]?.org?.en || '';
   const detail = it.kind === 'job' ? `../jobs/${encodeURIComponent(it.id)}.html` : `../#job=${encodeURIComponent(it.id)}`;
   const age = it.pdfInfo?.age || [it.minAge && 'Min ' + it.minAge, it.maxAge && 'Max ' + it.maxAge].filter(Boolean).join(', ');
-  const fees = Object.entries(it.fees || it.pdfInfo?.fees || {}).map(([name,value]) => name + ' ' + value).join(' · ');
+  const fees = RnVacancy.feeRows(it).map(([name,value]) => name === 'Application fee' ? value : name + ' ' + value).join(' · ');
   const facts = [
     KIND_LABEL[it.kind], it.district ? `📍 ${it.district}` : (it.state ? `📍 ${it.state}` : ''),
     it.vacancies ? `👥 ${it.vacancies} posts` : '', it.lastDate ? `⏳ Last date: ${fmt(it.lastDate)}` : '',
     it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
     ...(it.kind === 'job' ? [!it.lastDate && 'Last date: -', 'Age limit: ' + (age || '-'),
-      'Application fee: ' + (fees || it.pdfInfo?.fee || '-'), it.pdfInfo?.feeNote] : []),
+      'Application fee: ' + fees] : []),
   ].filter(Boolean);
   return `<li class="seo-item">
   <h3><a href="${detail}">${esc(it.title)}</a></h3>
@@ -117,7 +118,6 @@ function itemHtml(it, orgs) {
 function jobPageHtml(it, orgs) {
   const org = it.company || orgs[it.source]?.org?.en || it.source;
   const collection = it.level === 'private' ? 'private-jobs' : 'latest-govt-jobs';
-  const report = new URLSearchParams({ purpose: 'Job information correction / Broken link', subject: ('Correction ' + it.id + ' — ' + it.title).slice(0, 155) });
   const officialSite = orgs[it.source]?.site || it.apply || it.url;
   const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
   const posted = isoDate(it.date);
@@ -131,40 +131,9 @@ function jobPageHtml(it, orgs) {
     location ? `Location: ${location}` : '',
   ].filter(Boolean);
   const descriptionText = `${it.title}. ${facts.join('. ')}${facts.length ? '.' : ''} Verify all details and apply only through the linked official source.`;
-  const sector = it.source === 'hrex' ? 'Employment exchange listing' : it.level === 'private' ? 'Corporate / Private' : it.level === 'state' ? 'State Government' : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : 'Central Government';
-  const mode = it.pdfInfo?.mode === 'offline' ? 'Offline / By post' : it.pdfInfo?.mode === 'walkin' ? 'Walk-in interview' : it.pdfInfo?.mode === 'online' ? 'Online' : 'See official notification';
   const employmentType = /contract|deputation|consultant/i.test(it.title) ? 'CONTRACTOR' : /temporary|fixed.?term/i.test(it.title) ? 'TEMPORARY' : /part.?time/i.test(it.title) ? 'PART_TIME' : /full.?time/i.test(it.title) ? 'FULL_TIME' : '';
   const applicationLink = officialApplication(it, officialSite);
-  const row = (name, value) => value == null || value === '' ? '' : `<tr><th>${esc(name)}</th><td>${esc(value)}</td></tr>`;
-  const fees = it.fees || it.pdfInfo?.fees || {};
-  const categories = it.categories || it.pdfInfo?.categories || {};
-  const feeRows = [it.pdfInfo?.fee && row('Application Fee (official text)', it.pdfInfo.fee),
-    ...Object.entries(fees).map(([name, value]) => row(`${name} Fee`, value)), it.pdfInfo?.feeNote && row('Fee note', it.pdfInfo.feeNote)].filter(Boolean).join('');
-  const categoryHeaders = Object.keys(categories);
-  const postFields = [
-    ['Total Posts', it.vacancies],
-    ...categoryHeaders.map(name => [name, categories[name]]),
-    ['Age Limit', it.pdfInfo?.age || [it.minAge && 'Minimum ' + it.minAge, it.maxAge && 'Maximum ' + it.maxAge].filter(Boolean).join(', ')],
-    ['Age preference', it.agePreference],
-    ['Salary / pay', it.salary],
-    ['Experience as listed', it.exp],
-    ['Interview venue', it.venue],
-    ['Required Qualification', it.qual || it.pdfInfo?.qual],
-  ].map(([label, value]) => row(label, value)).join('');
-  const dates = row('Notification Date', posted ? fmt(posted) : '')
-    + row('Start Date', it.pdfInfo?.startDate ? fmt(it.pdfInfo.startDate) : '')
-    + row('Last Date to Apply', validThrough ? fmt(validThrough) : '')
-    + row('Fee Last Date', it.pdfInfo?.feeLastDate ? fmt(it.pdfInfo.feeLastDate) : '')
-    + row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '') + feeRows;
   const eligible = indexableJob(it, org, officialSite);
-  const steps = [];
-  if (it.source === 'punjab' && it.company && it.level === 'private') {
-    steps.push(`In Punjab Rozgar, search for “${it.title.split(' — ')[0]}” and match the employer to ${it.company}. The portal opens a shared search page.`);
-  }
-  if (it.pdfInfo?.mode === 'walkin') steps.push('Check the reporting time and venue in the notice. The reporting cutoff can be earlier than the interview time.');
-  if (it.pdfInfo?.mode === 'offline') steps.push('Check whether the cutoff is the dispatch date or the date of receipt. Match the address and reference number on the form to this notice.');
-  if (applicationLink) steps.push('Match the recruitment reference on the application portal to the notice. Save the submission receipt before closing the portal.');
-  if (it.qual || it.pdfInfo?.qual) steps.push(`Check whether you must hold the listed qualification (${it.qual || it.pdfInfo.qual}) by the closing date or a separate eligibility cutoff.`);
   const jobDescription = `<p>${esc(it.title)} at ${esc(org)}.</p><ul>${[
     it.vacancies ? `<li>Total vacancies: ${esc(it.vacancies)}</li>` : '',
     location ? `<li>Location: ${esc(location)}</li>` : '',
@@ -198,16 +167,11 @@ function jobPageHtml(it, orgs) {
 <title>${esc(pageTitle)}</title><meta name="description" content="${esc(descriptionText.slice(0, 300))}">
 <link rel="canonical" href="${url}"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="${BASE}feed.xml"><meta name="robots" content="${eligible ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(descriptionText.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../theme-pro.css?v=13"><link rel="stylesheet" href="../theme-glass.css?v=2"><script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></head>
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css?v=2026121703"><link rel="stylesheet" href="../theme-pro.css?v=13"><link rel="stylesheet" href="../theme-glass.css?v=2"><script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></head>
 <body><nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=8" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=8" width="256" height="256" alt="RojgarNest"></span></a><div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
-<main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/${collection}.html">Jobs</a></nav><h1>${esc(it.title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}${isoDate(it.lastSeen) ? ` · Last seen at source ${esc(fmt(it.lastSeen))}` : ''}</p>
-<h2>Overview &amp; Sector Details</h2><div class="table-scroll"><table class="adv-table"><tbody>${row('Department / Company Name', org)}${row('Sector / Type', sector)}${row('State / District Location', location)}${row('Total Vacancies', it.vacancies)}${row('Application Mode', mode)}</tbody></table></div>
-${dates ? `<h2>Important Dates &amp; Application Fees</h2><div class="table-scroll"><table class="adv-table"><tbody>${dates}</tbody></table></div>` : ''}
-${postFields ? `<h2>Vacancies &amp; Eligibility</h2><div class="table-scroll"><table class="adv-table"><tbody>${postFields}</tbody></table></div>` : ''}
-${it.pdfInfo?.selection ? `<h2>Selection Process</h2><p>${esc(it.pdfInfo.selection)}</p>` : ''}
-${steps.length ? `<h2>Before applying</h2><ol>${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>` : ''}
-<h2>Official Action Links</h2><div class="table-scroll"><table class="adv-table"><tbody>${applicationLink ? `<tr><th>Application portal</th><td><a href="${esc(applicationLink)}" target="_blank" rel="noopener noreferrer nofollow">Open application portal</a></td></tr>` : ''}<tr><th>Official source</th><td><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Read vacancy details and application instructions</a></td></tr><tr><th>Source website</th><td><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Visit source website</a></td></tr></tbody></table></div>
-<p class="seo-note"><a href="../contact.html?${esc(report.toString())}">Report an error or a broken link</a> · <a href="../editorial-policy.html">How we handle corrections</a></p></article></main>
+<main class="page-body seo-page"><article class="page-card job-view"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/${collection}.html">Jobs</a></nav><h1>${esc(it.title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}${isoDate(it.lastSeen) ? ` · Last seen at source ${esc(fmt(it.lastSeen))}` : ''}</p>
+${RnVacancy.render(it,{org,site:officialSite,where:it.location||it.state||(it.panIndia?'All India':''),apply:applicationLink,esc,fmt,page:true})}
+</article></main>
 <footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }
 

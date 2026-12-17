@@ -56,6 +56,8 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Card quick links ---------- */
 .quick { display: flex; gap: 8px; }
+.quick .apply-status { flex:1; align-self:center; text-align:center; color:var(--muted); font-size:12px; font-weight:600; }
+.quick .notice-link,.quick .apply { display:flex; align-items:center; justify-content:center; min-width:0; overflow-wrap:anywhere; }
 .quick a { flex: 1; text-align: center; font-size: 13px; font-weight: 700; padding: 9px 8px; border-radius: 10px; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--surface-2); transition: transform .2s, border-color .2s, filter .2s; }
 .quick a:hover { transform: translateY(-1px); border-color: var(--c); }
 .quick a.apply { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
@@ -895,3 +897,33 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 @keyframes adIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes adBar { 0%,100% { height: 4px; } 50% { height: 18px; } }
 @media (prefers-reduced-motion: reduce) { .ad-anim, .ad-anim *, .ad-anim-line { animation: none !important; opacity: 1; } }
+
+/* Vacancy details only. */
+.job-view .rn-vacancy { --rule:color-mix(in srgb,var(--text) 17%,transparent); overflow-wrap:anywhere; color:var(--text); font-size:15px; line-height:1.5 }
+.modal.job-view { width:min(784px,100%); background:#fff !important }
+[data-theme="dark"] .modal.job-view { background:#171d28 !important }
+.job-view .modal-top { padding:18px 50px 4px; border:0; text-align:center; background:transparent }
+.job-view .modal-top h2,.page-card.job-view h1 { text-align:center; color:var(--brand); margin:4px auto; overflow-wrap:anywhere }
+.job-view .modal-body { padding-top:0 }
+.rn-location,.rn-ref { text-align:center; font-weight:700; color:#c32859 }
+.rn-ref { font-weight:500; font-size:13px; color:var(--muted); margin:2px auto 15px }
+.job-view .rn-vacancy :is(h2,h3) { border-inline-start:4px solid #1386ce; padding:0 0 0 10px; margin:20px 0 9px; font-size:18px; color:var(--text) }
+.job-view .rn-vacancy .adv-table { table-layout:fixed; width:100%; min-width:0; white-space:normal }
+.job-view .rn-vacancy .adv-table :is(td,th) { padding:9px 11px; border:1px solid var(--rule); font-size:14px; color:var(--text); white-space:normal }
+.job-view .rn-vacancy .adv-table th { width:34%; background:var(--surface-2) }
+.rn-post,.rn-links { display:flex; gap:10px; justify-content:space-between; align-items:center }
+.rn-post { padding:9px 2px; border-bottom:1px solid var(--rule) }
+.rn-post b { white-space:nowrap }
+.job-view .rn-vacancy ul { margin:10px 0; padding-left:21px }
+.job-view .rn-vacancy li { margin:4px 0 }
+.job-view .rn-vacancy table:last-of-type tr:last-child td { color:#c32859; font-weight:700 }
+.job-view .rn-links a { flex:1; border-radius:9px; background:#edf5ff; border:1px solid #91bcf5; color:#084c9e; text-align:center; font-weight:700; padding:11px 8px; text-decoration:none }
+.job-view .rn-links a:last-child { background:#076c54; border-color:#076c54; color:white }
+.job-view .rn-links a:hover { text-decoration:underline }
+[data-theme="dark"] .job-view :is(.rn-location,.rn-vacancy table:last-of-type tr:last-child td) { color:#ff93b4 }
+@media(max-width:580px){
+  .job-view .modal-body { padding:0 12px 16px }
+  .job-view .rn-vacancy .adv-table :is(td,th) { padding:7px; font-size:13px }
+  .job-view .rn-vacancy .adv-table th { width:39% }
+  .rn-links { flex-direction:column;align-items:stretch }
+}

@@ -1,6 +1,32 @@
 import { load } from 'cheerio';
 import { lookup } from 'node:dns/promises';
 
+// Match the employer's exact circular to the application page. A registration
+// site can stay online after one of its recruitment windows closes.
+const forms = new Map([
+  ['https://ippbonline.bank.in/documents/20133/133019/1796453898725.pdf',
+    ['https://ibpsreg.ibps.in/ippbcsenov26/', /Cyber Security Experts/i, /25\/12\/2026/]],
+  ['https://www.nhpcindia.com/assests/pzi_public/job/details_1795520940_9576.pdf',
+    ['https://intranet.nhpc.in/recruitapp2026/', /Talent Acquisition\/07\/2026/i, /TE\(CIVIL\/ELECT\/MECH\)/i]],
+  ['https://www.nhpcindia.com/assests/pzi_public/job/details_1797243920_8498.pdf',
+    ['https://intranet.nhpc.in/recruitapp/', /Engagement of Apprentices/i, /06\/2026/]]
+]);
+export async function matchApplications(items, request = fetch) {
+  for (const item of items) {
+    if (item.kind !== 'job' || !forms.has(item.url)) continue;
+    const [url,role,ref] = forms.get(item.url);
+    delete item.apply;
+    try {
+      const response = await request(url, { redirect:'manual', signal:AbortSignal.timeout(12000) });
+      if (!response.ok) { await response.body?.cancel(); continue; }
+      const $ = load(await response.text());
+      $('script,style').remove();
+      const text = $('body').text().replace(/\s+/g,' ');
+      if (role.test(text) && ref.test(text) && !/registration (?:has )?closed|applications? (?:are )?closed|no longer accepting/i.test(text)) item.apply=url;
+    } catch (error) { console.warn('Application unavailable', item.id, error.name); }
+  }
+}
+
 const blocked = /^(?:0\.|10\.|127\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|(?:22[4-9]|23\d|24\d|25\d)\.)/;
 function expiredPosting($) {
   const posts = [];
@@ -103,6 +129,19 @@ export async function inspectLinks(rows) {
   }
   await Promise.all(Array.from({length:8},hostWorker));
   return results;
+}
+
+export function screenUpdates(items, links) {
+  const check = url => URL.canParse(url) && links.get(new URL(url).href.split('#')[0]);
+  return items.filter(i => {
+    if (i.kind === 'job') return true;
+    const type = check(i.url);
+    if (type !== 'pdf' && (type !== 'html' || i.isPdf)) return false;
+    if (type === 'pdf') i.isPdf = true;
+    if (i.apply && (check(i.apply) !== 'html' || (i.kind === 'admit' && i.isPdf))) delete i.apply;
+    if (i.pdf && check(i.pdf) !== 'pdf') delete i.pdf;
+    return true;
+  });
 }
 
 const isSF = s => ['successFactors','successFactorsApi'].includes(s?.type);

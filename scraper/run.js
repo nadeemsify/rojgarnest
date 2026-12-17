@@ -8,7 +8,7 @@ import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { hasExpired } from './deadlines.js';
-import { publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords, hasOpeningEvidence } from './job-status.js';
+import { publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords, hasOpeningEvidence, matchApplications, screenUpdates } from './job-status.js';
 import { scrapeUpmrc } from './upmrc.js';
 import { parseUpsc } from './upsc.js';
 import { parseRoorkee } from './roorkee.js';
@@ -17,7 +17,7 @@ import { isRecruitmentUpdate } from './parse.js';
 import { runSourceBatch } from './source-batch.js';
 import { dedupeListings } from './dedupe.js';
 import { fetchText, fetchJSON, postJSON } from './fetch.js';
-import { extractLinks, classify, findDate, displayTitle, isAttachmentOnly, titleDeadline } from './parse.js';
+import { extractLinks, normalizeRailwayJobs, railwayVacancy, classify, findDate, displayTitle, isAttachmentOnly, titleDeadline } from './parse.js';
 import { stateFromLocation, isIndia } from './geo.js';
 import { categorize } from './category.js';
 import { tagItem } from './tags.js';
@@ -530,6 +530,7 @@ await runSourceBatch(sources, async src => {
     const sourceItems = [];
     const seen = new Set();
     for (const r of raw) {
+      if (src.id === "railway-board") Object.assign(r, railwayVacancy(r));
       const priorId = src.id === 'upsc' && upscIds.get(r.title);
       const id = priorId || hash(src.id + '|' + r.url + '|' + r.title);
       if (seen.has(id)) continue; seen.add(id);
@@ -599,7 +600,7 @@ const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (hasExpired(it, today)) { removed.expired++; return false; }
-  if (publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
+  if (attempted.has(it.source) && publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
   // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
   if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko
@@ -715,17 +716,26 @@ items = items.filter(item => {
   return false;
 });
 
+await matchApplications(items.filter(i => attempted.has(i.source)));
 const candidates = reviewCandidates(items.filter(i => attempted.has(i.source)), SRC);
+for (const item of items) {
+  if (item.kind === 'job' || !attempted.has(item.source)) continue;
+  if (item.source === 'esic') item.url = item.url.replace('https://www.esic.gov.in/', 'https://esic.gov.in/');
+  candidates.push(item);
+}
 const links = await inspectLinks(candidates);
 console.log('Link checks', [...links.values()].reduce((m,v) => (m[v]=(m[v]||0)+1,m),{}));
 const beforeReview = items.length;
+const checkedUpdates = new Set(screenUpdates(candidates,links));
+items = items.filter(item => item.kind === 'job' || !attempted.has(item.source) || checkedUpdates.has(item));
 // Scoped refreshes must not renew timestamps for untouched sources.
 const reviewed = new Set(reviewedRecords(items.filter(i => attempted.has(i.source)), SRC, links, new Date().toISOString()));
 items = items.filter(i => (!attempted.has(i.source) || reviewed.has(i)) && hasOpeningEvidence(i,SRC.get(i.source)));
 removed.unverified += beforeReview - items.length;
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
-for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (!i.tags.length) delete i.tags; }
+normalizeRailwayJobs(items);
+for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (i.kind === "job" && i.level !== "private" && i.pdfInfo?.deputation) i.tags.push("deputation"); if (!i.tags.length) delete i.tags; }
 
 // Khaali fields hata do (file chhoti rahe)
 items = items.map(i => Object.fromEntries(Object.entries(i).filter(([, v]) => v !== null && v !== undefined && v !== '')));

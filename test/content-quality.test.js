@@ -24,11 +24,12 @@ test('collection headlines have working job pages or valid feed entries and corr
   }
 });
 
-test('a vacancy identifies its correction request and does not publish broken OCR pay', () => {
+test('a vacancy omits share and report actions and does not publish broken OCR pay', () => {
+  assert.doesNotMatch(read('app.js'), /data-share|Report an error|wa\.me\/|t\.me\/share|navigator\.share/i);
   for (const item of items.values()) {
     if (item.kind !== 'job') continue;
     const page = read('jobs/' + item.id + '.html');
-    assert.ok(page.includes('subject=Correction+' + item.id), item.id);
+    assert.doesNotMatch(page, /subject=Correction|Report an error|data-share|wa\.me\/|t\.me\/share/i, item.id);
     if (item.pdfInfo?.pay) assert.ok(verifiedPayText(item.pdfInfo.pay), item.id);
     if (item.level === 'private') assert.ok(page.includes('../naukri/private-jobs.html'));
   }

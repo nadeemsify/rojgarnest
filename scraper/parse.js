@@ -6,6 +6,14 @@ export function isRecruitmentUpdate(text) {
 
 // ---------- Notice ka prakar (kind) pehchanna ----------
 // job = nayi bharti / vacancy, admit = admit card, result, answerkey, notice = baaki suchnayein
+export function railwayVacancy(row) {
+  if (!row.isPdf || !row.date || !row.lastDate || row.date >= row.lastDate ||
+      !/^https:\/\/rb\.indianrailways\.gov\.in\/uploads\/directorate\/irpersonel\/Vacancy_Circular\//i.test(row.url) ||
+      isRecruitmentUpdate(row.title) || /hindi version|addendum|withdraw|cancel|extension|amendment|result|shortlist/i.test(row.title)) return null;
+  const m = row.title.match(/\s(\d{1,3})\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$/);
+  return m && Number(m[1]) > 0 ? {kind:'job', vacancies:Number(m[1])} : null;
+}
+
 export function classify(text) {
   const t = text.toLowerCase();
   if (isRecruitmentUpdate(t)) return 'notice';
@@ -227,5 +235,23 @@ export function extractLinks(html, cfg) {
     });
   });
   return items.slice(0, cfg.limit || 40);
+}
+
+
+// Retain the source-based id while separating dates/counts from display text.
+export function normalizeRailwayJobs(items) {
+  const extensions = items.filter(i=>i.source==='upmrc' && i.kind==='notice' && i.isPdf && i.lastDate)
+    .map(i=>[i.lastDate, i.title.match(/for the post of (.+?) on deputation basis/i)?.[1]])
+    .filter(([,role])=>role);
+  for (const i of items) {
+    if (i.kind!=='job'||i.source!=='railway-board') continue;
+    i.title=i.title.replace(/\s+\d{1,3}\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$/,'').replace(/\s+AS PER (?:NOTIFICATION|ANNEXURE)\s+/ig,' ');
+    const employer = i.title.match(/(?:^|\s)(IRCTC|Uttar Pradesh Metro Rail Corporation Limited|Rail Vikas Nigam Ltd\.|Container Corporation of India Limited|Konkan Railway Corporation Ltd\.|KOCHI METRO RAIL LIMITED|Mumbai Railway Vikas Corporation Ltd\.|RITES Ltd\.|DFCCIL)(?=\s)/i)?.[1];
+    if (employer) i.company = employer;
+    if (employer==='Uttar Pradesh Metro Rail Corporation Limited' &&
+        extensions.some(([deadline,role])=>deadline===i.lastDate && i.title.endsWith(' '+role))) {
+      i.team='Deputation';
+    }
+  }
 }
 

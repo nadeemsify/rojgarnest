@@ -141,6 +141,8 @@ function extractCategoryVacancies(t) {
 export function extractInfo(raw) {
   const t = flat(raw);
   const info = {};
+  if (/\b(?:on\s+(?:a\s+)?deputation(?:\s+basis)?|mode\s+of\s+(?:appointment|recruitment|selection)\s*[:–-]?\s*deputation|terms\s+of\s+appointment\s*[:–-]?\s*deputation)\b/i.test(t.slice(0,5000)) &&
+      !/\b(?:not|currently|already|presently)\s+on\s+deputation\b/i.test(t)) info.deputation = true;
   // Kul pad
   const posts = t.match(/(?:number\s*of\s*posts?|no\.?\s*of\s*posts?)\s*[:\-–=]?\s*(\d{1,5})/i)
     || t.match(/(?:total|कुल)\s*(?:no\.?\s*of\s*)?(?:number\s*of\s*)?(?:posts?|vacanc\w*|पद|रिक्तियाँ|रिक्तियां)\s*[:\-–=]?\s*(\d{1,5})/i)
@@ -187,6 +189,12 @@ export function extractInfo(raw) {
 }
 
 // ---------- Cache ke saath sab items ke liye ----------
+export function cleanNoticeFields(info) {
+  if (/qualification\s*\/\s*degree\s+year\s*\/\s*division/i.test(info.qual || '')) delete info.qual;
+  if (info.pay) info.pay = info.pay.replace(/\s+o\s*r\s+shall\s*$/i,'');
+  return info;
+}
+
 export function verifiedPayText(value) {
   if (value && (/(?:per|as per|of the pay|consolidated|against\s*\d+%|[,;:])\s*$/i.test(value)
       || /[{}<>]|\d--\d|[a-z']\d,\d{3}|\d,\s+\d/i.test(value)
@@ -232,6 +240,9 @@ export async function enrichWithPdf(items) {
     if (c.location) it.location = c.location;
     if (c.scanned) { it.pdfScanned = true; continue; }
     const info = { ...c }; delete info.at; delete info.pages; delete info.parserVersion;
+    cleanNoticeFields(info);
+    if (it.qual === c.qual && !info.qual) delete it.qual;
+    if (it.salary === c.pay && info.pay) it.salary = info.pay;
     if (info.pay && !verifiedPayText(info.pay)) {
       if (it.salary === info.pay) delete it.salary;
       delete info.pay;
@@ -239,7 +250,7 @@ export async function enrichWithPdf(items) {
     if (Object.keys(info).length) it.pdfInfo = info;
     if (!it.vacancies && c.posts) it.vacancies = c.posts;
     applyPdfDeadline(it, c);
-    if (!it.qual && c.qual) it.qual = c.qual;
+    if (!it.qual && info.qual) it.qual = info.qual;
     if (!it.salary && info.pay) it.salary = info.pay;
     if (!it.fees && c.fees) it.fees = c.fees;
   }
