@@ -720,9 +720,7 @@ function updateDetailTables(it) {
   if (handout && it.source==='sail' && ref?.[1]==='BSL/R-YP/2026-01') {
     add('Plant','संयंत्र','Bokaro Steel Plant');
   }
-  if (it.source==='aiims-bhopal' && it.url.endsWith('/Result_Medical_Physicist_NuclearMed_Radiotherapy.pdf')) {
-    add('Result date','रिजल्ट की तारीख',dated('2026-12-16'));
-  } else add('Published','प्रकाशन तिथि',it.date === exam ? '-' : dated(it.date));
+  add('Published','प्रकाशन तिथि',it.date === exam ? '-' : dated(it.date));
   if (exam || it.pdfInfo?.examDate) add('Exam date','परीक्षा तिथि',dated(exam || it.pdfInfo.examDate));
   if (it.lastDate && it.lastDate !== exam) add(it.kind==='fair'?'Event date':'Important date',it.kind==='fair'?'मेले की तारीख':'महत्वपूर्ण तिथि',dated(it.lastDate));
   if (it.venue) add('Venue','स्थल',it.venue);

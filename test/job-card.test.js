@@ -45,6 +45,13 @@ test('every published record renders a detail table in both languages and no ext
   }
 });
 
+test('result details never invent a publication date',()=>{
+  const {updateDetailTables}=renderer('en');
+  const item={kind:'result',level:'central',source:'aiims-bhopal',title:'Interview result',url:'https://aiimsbhopal.edu.in/Result_Medical_Physicist_NuclearMed_Radiotherapy.pdf',org:'AIIMS Bhopal'};
+  assert.match(updateDetailTables(item),/<th>Published<\/th><td>-<\/td>/);
+  assert.match(updateDetailTables({...item,date:'2026-12-17'}),/<th>Published<\/th><td>17 Dec 2026<\/td>/);
+});
+
 test('a bond, salary, or malformed currency never becomes a fee',()=>{
   for(const text of ['UR Rs. 4,00,000 OBC SC ST','Salary OBC Rs. 2000','Application fee: SC ₹,','Application fee: see portal\nService bond UR Rs 5000']){
     assert.equal(extractInfo(text).fees,undefined);
