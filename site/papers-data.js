@@ -1,5 +1,5 @@
 // APNE AAP BANTI HAI — haath se mat badlein. Badlav: scripts/papers/manifest.json, phir: node scripts/papers/fetch.mjs
-// Har file hamari site (site/<file>) par hai; "src" sirf credit ke liye dikhaya jata hai, download hamari file se hota hai.
+// Official paper and syllabus links use "src" on the study page; local files are retained for integrity checks.
 const STUDY_CATEGORIES = [
  {
   "id": "upsc",

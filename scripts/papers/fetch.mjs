@@ -66,7 +66,7 @@ for (const it of manifest.items) {
   out.push({ ...rest, size: buf.length, sha: crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16), src });
 }
 
-const header = `// APNE AAP BANTI HAI — haath se mat badlein. Badlav: scripts/papers/manifest.json, phir: node scripts/papers/fetch.mjs\n// Har file hamari site (site/${'<file>'}) par hai; "src" sirf credit ke liye dikhaya jata hai, download hamari file se hota hai.\n`;
+const header = `// APNE AAP BANTI HAI — haath se mat badlein. Badlav: scripts/papers/manifest.json, phir: node scripts/papers/fetch.mjs\n// Official paper and syllabus links use "src" on the study page; local files are retained for integrity checks.\n`;
 fs.writeFileSync(path.join(SITE, 'papers-data.js'), header +
   `const STUDY_CATEGORIES = ${JSON.stringify(manifest.categories, null, 1)};\n` +
   `const STUDY_EXAMS = ${JSON.stringify(manifest.exams, null, 1)};\n` +

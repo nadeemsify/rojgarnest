@@ -8,6 +8,16 @@ PAYU_ENV = "production"
 PUBLIC_SITE_URL = "https://www.rojgarnest.in"
 CORS_ORIGINS = "https://www.rojgarnest.in,https://rojgarnest.in"
 
+[triggers]
+crons = ["0 2 * * *"]
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "AFFAIRS"
+id = "6b8dc2eed210469ebc8e1fb573f2ff8b"
+
 # Per-visitor limit for the free Gemini resume assistant (free on all Workers plans; no billing).
 [[ratelimits]]
 name = "AI_LIMITER"

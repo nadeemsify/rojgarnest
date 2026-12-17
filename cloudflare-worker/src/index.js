@@ -1,4 +1,5 @@
 import { assist } from './ai.js';
+import { updateAffairs } from './affairs.js';
 
 export const PRODUCTS = Object.freeze({
   ats: { name: 'ATS Resume', amount: '499.00' },
@@ -208,6 +209,19 @@ async function handle(request, env) {
     return new Response(null, { status: 204, headers: { ...headers(origin, cfg), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
   }
   if (url.pathname === '/health' && request.method === 'GET') return json({ ok: true, service: 'rojgarnest-payments', runtime: 'cloudflare-worker' }, 200, origin, cfg);
+  if (url.pathname === '/api/affairs' && request.method === 'GET') {
+    const date = url.searchParams.get('date');
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Invalid date' }, 400, origin, cfg);
+    const data = await env.AFFAIRS?.get(date ? `day:${date}` : 'latest', 'json');
+    return new Response(JSON.stringify(data || { date: null, updatedAt: null, cards: [] }), { status: 200, headers: { ...headers(origin, cfg), 'Access-Control-Allow-Origin': '*' } });
+  }
+  if (url.pathname === '/api/affairs/refresh' && request.method === 'POST') {
+    if (!env.AFFAIRS_REFRESH_SECRET || !constantTimeEqual(request.headers.get('x-refresh-secret'), env.AFFAIRS_REFRESH_SECRET.trim())) {
+      return json({ error: 'Forbidden' }, 403, origin, cfg);
+    }
+    const data = await updateAffairs(env);
+    return json({ date: data.date, count: data.cards.length, sourceCount: data.sourceCount }, 200, origin, cfg);
+  }
   if (url.pathname === '/api/ai/assist' && request.method === 'POST') {
     if (!cfg.origins.includes(origin)) return json({ error: 'Origin not allowed' }, 403, origin, cfg);
     const body = await request.text();
@@ -258,5 +272,8 @@ export default {
   async fetch(request, env) {
     try { return await handle(request, env); }
     catch (error) { return json({ error: error.message || 'Unexpected payment service error' }, error.status || 500, request.headers.get('origin') || '', config(env, request)); }
+  },
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(updateAffairs(env));
   }
 };
