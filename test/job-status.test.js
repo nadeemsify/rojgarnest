@@ -65,3 +65,14 @@ test('private listings without deadlines age out, including undated feeds',()=>{
   assert.equal(publicationIssue({...i,firstSeen:'2026-11-16'},source,today),'stale');
   assert.equal(publicationIssue({...i,date:'2026-11-16',lastDate:today},source,today),'');
 });
+
+test('employer posting date uses labeled US or UK fields, never the footer',()=>{
+  const parse=markup=>{
+    const row={};
+    assert.equal(detailStatus('<h1>'+title+'</h1><div class="jobdescription">Design</div>'+markup+'<button>Apply now</button>',url,url,title,row),'active');
+    return row.date;
+  };
+  assert.equal(parse('<span class="joblayouttoken-label">Posting Start Date:</span><span lang="en-US">11/28/26</span>'),'2026-11-28');
+  assert.equal(parse('<span data-careersite-propertyid="date">17 Dec 2026</span>'),'2026-12-17');
+  assert.equal(parse('<footer>17 Dec 2026</footer>'),undefined);
+});

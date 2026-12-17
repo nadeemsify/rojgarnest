@@ -5,7 +5,7 @@
 const CACHE = 'rn-v1';
 const SHELL = [
   '/', '/styles.css?v=2026121705', '/theme-pro.css', '/theme-glass.css',
-  '/site-config.js', '/page.js', '/job-details.js?v=2026121706', '/app.js?v=2026121706',
+  '/site-config.js', '/page.js', '/job-details.js?v=2026121707', '/app.js?v=2026121707',
   '/assets/favicon.png', '/assets/logo-header.webp', '/assets/logo-icon-t.webp',
   '/manifest.json'
 ];
@@ -32,7 +32,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   // Let the browser revalidate the shared counter script across all pages.
-  if (url.pathname === '/counter.js') return;
+  if (url.pathname === '/counter.js' || url.pathname === '/analytics.js') return;
 
   if (request.mode === 'navigate') {
     url.searchParams.set(NAVIGATION_CACHE_BUSTER, Date.now().toString());
@@ -43,11 +43,11 @@ self.addEventListener('fetch', event => {
         redirect: 'follow',
         headers: { Accept: request.headers.get('Accept') || 'text/html' },
       }).then(response => {
-        if (!response.ok) throw new Error(response.status);
+        if (!response.ok || /^\/(jobs|naukri)\//.test(url.pathname)) return response;
         const clone = response.clone();
         caches.open(CACHE).then(c => c.put(request, clone));
         return response;
-      }).catch(() => caches.match(request).then(r => r || caches.match('/')))
+      }).catch(() => /^\/(jobs|naukri)\//.test(url.pathname) ? new Response('Connect to the internet to check current jobs.', {status:503}) : caches.match(request).then(r => r || caches.match('/')))
     );
     return;
   }

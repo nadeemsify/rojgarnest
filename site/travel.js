@@ -75,6 +75,7 @@ function renderRailway() {
       <label class="mx-cell"><span>${esc(t('railClass'))}</span><select id="railClass"><option value="ALL">All Classes</option><option>SL</option><option>3A</option><option>2A</option><option>1A</option></select></label>
       <label class="mx-cell"><span>${esc(t('quota'))}</span><select id="railQuota"><option value="GN">General</option><option value="TQ">Tatkal</option></select></label>
     </div>
+    <label><input type="checkbox" id="railNearby"> ${lang() === 'hi' ? 'आसपास के स्टेशन भी शामिल करें' : 'Include nearby stations'}</label>
     <button class="mx-search" id="railSearch">${esc(t('search'))}</button><div id="railOut"></div>
     ${portalLinks('rail', '')}${disclaimer()}
   </section>` + links(t('railT'), RAIL_LINKS, t('railNote')) +
@@ -118,7 +119,8 @@ async function searchTrains() {
       if (!S.returnDate || S.returnDate < S.date) { out.innerHTML = `<div class="empty">${esc(t('returnDate'))}</div>`; return; }
       journeys.push({ from: to, to: from, date: S.returnDate, trains: await getTrains(to, from, S.returnDate) });
     }
-    RAIL.journeys = journeys.map(j => ({ ...j, trains: j.trains.map(parseTrain) }));
+    RAIL.f = {};
+    RAIL.journeys = journeys.map(j => ({ ...j, trains: j.trains.map(parseTrain).filter(train => $('railNearby').checked || (train.fromCode === j.from && train.toCode === j.to)) }));
     renderTrains();
   } catch { out.innerHTML = `<div class="empty">${esc(t('railNone'))}</div>`; }
 }
@@ -332,9 +334,9 @@ function renderFlights() {
     <section class="group travel-search"><div class="compact-page-title"><h1 data-title-hi="फ़्लाइट इंक्वायरी" data-title-en="Flight Enquiry">✈️ ${esc(t('rTitle'))}</h1></div>
       ${tripPicker()}
       <div class="mx-form">
-        <label class="mx-cell"><span>${esc(t('railFrom'))}</span><input id="rFrom" type="text" autocomplete="off" placeholder="Delhi" value="${esc(S.rFrom)}"><small id="rFromSub">&nbsp;</small></label>
+        <label class="mx-cell"><span>${esc((lang() === 'hi' ? 'कहाँ से (हवाई अड्डा या शहर)' : 'From airport or city'))}</span><input id="rFrom" type="text" autocomplete="off" placeholder="Delhi" value="${esc(S.rFrom)}"><small id="rFromSub">&nbsp;</small></label>
         <button class="route-swap" id="rSwap" aria-label="Swap">⇄</button>
-        <label class="mx-cell"><span>${esc(t('railTo'))}</span><input id="rTo" type="text" autocomplete="off" placeholder="Mumbai" value="${esc(S.rTo)}"><small id="rToSub">&nbsp;</small></label>
+        <label class="mx-cell"><span>${esc((lang() === 'hi' ? 'कहाँ तक (हवाई अड्डा या शहर)' : 'To airport or city'))}</span><input id="rTo" type="text" autocomplete="off" placeholder="Mumbai" value="${esc(S.rTo)}"><small id="rToSub">&nbsp;</small></label>
         <label class="mx-cell"><span>${esc(t('journeyDate'))}</span><input id="flightDate" type="date" min="${today}" value="${S.date}"><small id="flightDateSub">${esc(weekday(S.date))}</small></label>
         <label class="mx-cell"><span>${esc(t('returnDate'))}</span>${S.trip === 'round' ? `<input id="flightReturnDate" type="date" min="${S.date}" value="${esc(S.returnDate)}"><small>${esc(weekday(S.returnDate))}</small>` : `<small class="mx-tap" data-round="1">${lang() === 'hi' ? 'वापसी की तारीख जोड़ें' : 'Tap to add a return date'}</small>`}</label>
         <label class="mx-cell"><span>${esc(t('travellers'))}</span><select id="flightTravellers">${['1 Economy', '2 Economy', '1 Premium Economy', '1 Business'].map(v => `<option ${S.travellers === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -412,6 +414,7 @@ root.addEventListener('click', e => {
   const sg = e.target.closest('[data-sug]'); if (sg) { e.preventDefault(); pickSug(sg.dataset.for, sg.dataset.sug); return; }
   if (e.target.name === 'trip') { S.trip = e.target.value; render(); return; }
   if (e.target.id === 'railSearch') { window.rnTrack?.('rail_enquiry', { trip_type: S.trip || 'oneway' }); searchTrains(); return; }
+  if (e.target.id === 'railNearby' && RAIL.journeys) { searchTrains(); return; }
   if (e.target.id === 'railSwap') { const a = $('railFrom').value; $('railFrom').value = $('railTo').value; $('railTo').value = a; return; }
   if (e.target.id === 'rSwap') { [S.rFrom, S.rTo] = [S.rTo, S.rFrom]; $('rFrom').value = S.rFrom; $('rTo').value = S.rTo; renderRouteBox(); return; }
   if (e.target.id === 'flightSearch') { window.rnTrack?.('flight_enquiry', { trip_type: S.trip || 'oneway' }); S.rFrom = $('rFrom').value; S.rTo = $('rTo').value; renderRouteBox(); return; }

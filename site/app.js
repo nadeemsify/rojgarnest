@@ -123,8 +123,8 @@ const when = it => it.date || it.firstSeen;
 const sortKey = it => it.date || (it.firstSeen !== DATA.firstRun ? it.firstSeen : '0000');
 const isNew = it => {
   if (it.kind !== 'job') return false;
-  if (it.date) return daysFrom(it.date) !== null && daysFrom(it.date) >= -3;
-  return it.firstSeen !== DATA.firstRun && daysFrom(it.firstSeen) !== null && daysFrom(it.firstSeen) >= -3;
+  if (it.date) return daysFrom(it.date) !== null && daysFrom(it.date) >= -3 && daysFrom(it.date) <= 0;
+  return false;
 };
 // Freshly published records always lead; older records follow by publication date.
 const freshSort = (a, b) => Number(isNew(b)) - Number(isNew(a)) || sortKey(b).localeCompare(sortKey(a));
@@ -136,13 +136,8 @@ const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]
 // wo alag Central tab mein milti hain.
 // Kendra ki job jiski posting kisi ek rajya mein hai (AIIMS Bhopal, BEL Panchkula...) sirf usi rajya mein; bina jagah wali sab jagah.
 // Kai rajyon wali job (Chandigarh, "Mumbai / Bangalore") un sab rajyon mein.
-const DELHI_NCR = /\b(delhi|new delhi|gurugram|gurgaon|noida|greater noida|ghaziabad|faridabad|ncr)\b/i;
 function inState(it) {
   if (!S.st) return true;
-  // Delhi view covers the employment market users understand as Delhi NCR,
-  // while Haryana/UP state-government recruitments remain in their own states.
-  if (S.st === 'Delhi' && (it.level === 'private' || it.level === 'central' || it.kind === 'fair')
-      && DELHI_NCR.test([it.location, it.district, it.title, it.company].join(' '))) return true;
   if (it.level === 'state') return it.state === S.st;
   if (it.states?.length) return it.states.includes(S.st);
   if (it.level === 'central') return it.state === S.st;
@@ -270,7 +265,7 @@ function renderSuggestions() {
 function chooseSuggestion(index) {
   const item = searchSuggestions[index];
   if (!item) return;
-  $('q').value = item.value; S.q = item.value; S.searchAll = true;
+  $('q').value = item.value; S.q = item.value; saveSearch(); S.searchAll = true;
   closeSuggestions(); resetPaging(); render();
   $('main').scrollIntoView({ behavior: 'smooth' });
 }
@@ -555,7 +550,7 @@ function jobFacts(it) {
 }
 function card(it) {
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
-  const where = it.kind === 'job' && !it.location && !it.state && !it.district && !it.panIndia ? '-' : it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : it.kind === 'job' ? it.location || stName(it.state) || '-' : t('lv').central;
+  const where = S.st && it.states?.length > 1 && it.states.includes(S.st) ? stName(S.st) : it.kind === 'job' && !it.location && !it.state && !it.district && !it.panIndia ? '-' : it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : it.kind === 'job' ? it.location || stName(it.state) || '-' : t('lv').central;
   return `<article class="card ${it.level}" data-id="${it.id}" tabindex="0">
     ${isNew(it) ? `<span class="new-badge">${t('newB')}</span>` : ''}
     <div class="org"><span class="avatar">${esc(initials(it.org?.en || it.source))}</span><span>${esc(orgName(it))}</span></div>
@@ -794,7 +789,7 @@ function pdfBlock(it) {
 }
 function closeModal() {
   $('overlay').classList.remove('open'); document.body.style.overflow = '';
-  if (location.hash) history.replaceState(null, '', location.pathname);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 // ---------------- Alerts ----------------
 // Site static hai, isliye alert tab dikhte hain jab user site kholta hai (ya tab khula ho).
@@ -887,6 +882,13 @@ $('fCat')?.addEventListener('change', e => { S.ptag = e.target.value; resetPagin
 $('clear').addEventListener('click', () => {
   Object.assign(S, { st: '', level: '', org: '', q: '', ptag: '', qtag: '', searchAll: false, dist: '' }); $('q').value = ''; $('fState').value = ''; resetPaging(); applyText(); render();
 });
+function saveSearch() {
+  clearTimeout(qTimer);
+  const u = new URL(location.href);
+  if (S.q.trim()) u.searchParams.set('q', S.q.trim());
+  else u.searchParams.delete('q');
+  history.replaceState(null, '', u.pathname + u.search + u.hash);
+}
 let qTimer;
 $('q').addEventListener('input', e => {
   renderSuggestions(); clearTimeout(qTimer);
@@ -900,7 +902,7 @@ $('q').addEventListener('keydown', e => {
 });
 $('searchSuggestions').addEventListener('pointerdown', e => { const option = e.target.closest('[data-suggestion]'); if (option) { e.preventDefault(); chooseSuggestion(Number(option.dataset.suggestion)); } });
 $('searchForm').addEventListener('focusout', () => setTimeout(() => { if (!$('searchForm').contains(document.activeElement)) closeSuggestions(); }, 0));
-$('searchForm').addEventListener('submit', e => { e.preventDefault(); closeSuggestions(); S.q = $('q').value; S.searchAll = true; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); });
+$('searchForm').addEventListener('submit', e => { e.preventDefault(); closeSuggestions(); S.q = $('q').value; saveSearch(); S.searchAll = true; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); });
 $('tagRows').addEventListener('click', e => {
   const c = e.target.closest('[data-tk]'); if (!c) return;
   S[c.dataset.tk] = c.dataset.tv; resetPaging(); render();
@@ -908,14 +910,14 @@ $('tagRows').addEventListener('click', e => {
 $('results').addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
-  if (e.target.closest('[data-clearq]')) { S.q = ''; $('q').value = ''; S.searchAll = false; resetPaging(); render(); return; }
+  if (e.target.closest('[data-clearq]')) { S.q = ''; saveSearch(); $('q').value = ''; S.searchAll = false; resetPaging(); render(); return; }
   const more = e.target.closest('[data-more]');
   if (more) { const lv = more.dataset.more; const base = lv === 'flights' ? 30 : PAGE; S.shown[lv] = (S.shown[lv] || base) + base; render(); return; }
   if (e.target.closest('a')) return;
   const c = e.target.closest('.card[data-id]'); if (c) openItem(c.dataset.id);
 });
 $('sourceLine').addEventListener('click', e => {
-  if (e.target.closest('[data-clearq]')) { S.q = ''; $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
+  if (e.target.closest('[data-clearq]')) { S.q = ''; saveSearch(); $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
 });
 $('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
 $('coverage').addEventListener('click', e => {

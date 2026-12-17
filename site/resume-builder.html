@@ -597,7 +597,7 @@
   var TX = {
     en: {
       steps: [['Personal', 'Details & objective'], ['Experience', 'Work & projects'], ['Education', 'School to PG'], ['Skills', 'Skills & extras'], ['Review', 'Preview & PDF']],
-      hPersonal: '👤 Personal details', subPersonal: 'This is the first thing a recruiter reads. Name and email are required.',
+      hPersonal: '👤 Personal details', subPersonal: 'This is the first thing a recruiter reads. Name, email and mobile number are required.',
       lName: 'Full name *', pName: 'e.g. Rahul Kumar Sharma', lTitle: 'Professional title', pTitle: 'e.g. Accounts Executive, Software Developer',
       lPhoto: 'Profile photo', photoHint: 'Optional. Shown only in the Professional template. JPG or PNG, up to 5 MB.', bPhotoUp: 'Upload photo',
       bPhotoRemove: 'Remove photo', photoPrivacy: 'Your photo stays on your device and is never uploaded to any server.',
@@ -1024,7 +1024,7 @@
     rule(!!d.linkedin, 4, M.linkedin);
     rule(!!d.summary, 6, M.summary);
     rule(d.skills.length >= 6, 10, M.skills);
-    rule(d.exp.length > 0 || d.proj.length > 0, 10, M.work);
+    rule(d.exp.some(e => e.title && e.company) || d.proj.some(p => p.name), 10, M.work);
     d.exp.forEach(function (e, i) {
       var n = M.expHead + (i + 1) + ': ';
       rule(!!(e.title && e.company), 0, n + M.expTitle);
@@ -1035,13 +1035,13 @@
       rule(/\d/.test(all.join(' ')), 6, n + M.nums);
     });
     d.proj.forEach(function (p, i) { if (!p.name) t.push(M.projName(i + 1)); });
-    rule(d.edu.length > 0, 10, M.edu);
+    rule(d.edu.some(e => e.degree && e.inst), 10, M.edu);
     d.edu.forEach(function (e, i) {
       var n = M.eduHead + (i + 1) + ': ';
       rule(!!(e.degree && e.inst), 0, n + M.eduInst);
       rule(!!e.grade, 0, n + M.eduGrade);
     });
-    rule(d.refAvail || d.ref.length > 0, 2, M.refs);
+    rule(!!d.name && (d.refAvail || d.ref.some(r => r.name)), 2, M.refs);
     // Spelling: common CV misspellings (rule-based, no network)
     var MIS = { recieve:'receive', seperate:'separate', occured:'occurred', accomodation:'accommodation',
       experiance:'experience', expereince:'experience', adress:'address', managment:'management', mangement:'management',
@@ -1058,7 +1058,7 @@
     if (/  /.test(blob.replace(/\n/g, " "))) t.push(M.spaces);
     if (d.name && d.name === d.name.toLowerCase()) t.push(M.caps);
     var bl = []; d.exp.concat(d.proj).forEach(function (e) { bl = bl.concat(lines(e.resp || ''), lines(e.ach || ''), lines(e.desc || '')); });
-    var withDot = bl.filter(function (x) { return /.$/.test(x); }).length;
+    var withDot = bl.filter(function (x) { return /[.!?।]$/.test(x.trim()); }).length;
     if (withDot && withDot < bl.length) t.push(M.punct);
     if (tpl === 'ats' && /[🌀-🫿★☆✓✔•■-◿]/u.test(blob)) t.push(M.emoji);
     if (tpl === 'intl' && (d.dob || d.nat)) t.push(M.intl);

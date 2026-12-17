@@ -83,7 +83,7 @@ function indexableJob(it, org, officialSite) {
     && posted <= validThrough && posted <= indiaDay()
     && org && location && qualification
     && (it.vacancies || (it.checkedAt && it.isPdf && qualification.length >= 60
-      && !/^\s*[&:]/.test(qualification) && /\b(?:degree|master|bachelor|graduation|diploma|ph\.?d|graduate|engineering|science|B\.?Tech|M\.?Sc)\b/i.test(qualification)))
+      && !/^\s*[&:]/.test(qualification) && /\b(?:degrees?|masters?|bachelors?|graduation|diploma|ph\.?d|graduate|engineering|science|B\.?Tech|M\.?Sc)\b/i.test(qualification)))
     && (officialApplication(it, officialSite) || /^https:\/\/(?:[a-z0-9-]+\.)+(?:gov|ac|nic)\.in\/.+/i.test(it.url)));
 }
 
@@ -175,7 +175,7 @@ function jobPageHtml(it, orgs) {
 <main class="page-body seo-page"><article class="page-card job-view"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/${collection}.html">Jobs</a></nav><h1>${esc(it.title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}${isoDate(it.lastSeen) ? ` · Last seen at source ${esc(fmt(it.lastSeen))}` : ''}</p>
 ${RnVacancy.render(it,{org,site:officialSite,where:it.location||it.state||(it.panIndia?'All India':''),apply:applicationLink,esc,fmt,page:true})}
 </article></main>
-<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
+<footer class="seo-foot"><div class="wrap"><p>RojgarNest is an independent information portal. We charge no fees for job listings, admit cards, results, or study material, and we have no role in recruitment or selection. Optional paid services (such as Premium Resume Builder templates) are clearly labeled and processed solely via PayU on this website. Always verify job details on the official notification.</p><a href="../terms.html">Terms &amp; Conditions</a> · <a href="../refund-policy.html">Payment &amp; Refund Policy</a> · <a href="../advertise.html">Advertise with us</a> · <a href="../sitemap.html">Sitemap</a> · © ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }
 
 // Collection pages roz regenerate hote hain, isliye title mein current month dikhta hai (freshness signal)
@@ -253,7 +253,7 @@ ${guide ? `<section class="page-card"><h2>${esc(guide[0])}</h2><p>${esc(guide[3]
     <p>Ground staff roles can cover passenger check-in, baggage handling or ramp operations. Cabin crew roles are onboard. Check the individual posting for the duty station, shift requirements and closing date. These portal links are resources, separate from the vacancy count above.</p></section>` : ''}
   <nav class="page-card seo-more" aria-label="More pages"><h2>और देखें / More</h2>__MORE__</nav>
 </main>
-<footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <span><a href="../contact.html">Contact</a></span><div class="visits" data-visits hidden></div></div></footer><script src="../counter.js?v=2026120416"></script>
+<footer class="seo-foot"><div class="wrap"><p>RojgarNest is an independent information portal. We charge no fees for job listings, admit cards, results, or study material, and we have no role in recruitment or selection. Optional paid services (such as Premium Resume Builder templates) are clearly labeled and processed solely via PayU on this website. Always verify job details on the official notification.</p><a href="../terms.html">Terms &amp; Conditions</a> · <a href="../refund-policy.html">Payment &amp; Refund Policy</a> · <a href="../advertise.html">Advertise with us</a> · <a href="../sitemap.html">Sitemap</a> · © ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <span><a href="../contact.html">Contact</a></span><div class="visits" data-visits hidden></div></div></footer><script src="../counter.js?v=2026120416"></script>
 </body>
 </html>`;
 }
@@ -290,16 +290,16 @@ export function buildSeo(data) {
 
   // States
   for (const [st, hi] of Object.entries(STATES)) {
-    const list = items.filter(i => (i.state === st || i.states?.includes(st)) && ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind));
+    const list = items.filter(i => (i.state === st || i.states?.includes(st)) && i.kind === 'job' && ['central','state'].includes(i.level));
     const shortNames = STATE_ALIASES[st] || [];
     pages.push({
       file: `${slug(st)}-sarkari-naukri.html`, group: 'state', label: `${st} (${hi})`,
-      title: `${st} Jobs ${YR} — Sarkari Naukri & Private Vacancies | [Updated ${UPDATED_LABEL}] RojgarNest`,
-      h1: `Jobs in ${st} ${YR} — ${hi} सरकारी व प्राइवेट नौकरियाँ`,
-      desc: `Jobs in ${st} (${hi}) ${YR}: latest state government and private vacancies, admit cards, results, answer keys and job fairs — district-wise with official links.`,
+      title: `${st} Jobs ${YR} — Sarkari Naukri & PSU Vacancies | [Updated ${UPDATED_LABEL}] RojgarNest`,
+      h1: `Jobs in ${st} ${YR} — ${hi} सरकारी नौकरियाँ`,
+      desc: `Jobs in ${st} (${hi}) ${YR}: government and PSU vacancies with official notices and deadlines.`,
       keywords: `${st} sarkari naukri %Y%, ${st} govt jobs, ${hi} सरकारी नौकरी, ${st} latest jobs, ${st} admit card, ${st} result, ${st} rozgar mela, ${st} private jobs, ${st} vacancy %Y%`,
       aliases: shortNames.flatMap(name => [`${name} jobs`, `jobs in ${name}`]),
-      intro: `${hi} सरकार, ज़िला रोज़गार कार्यालय और ${st} की प्राइवेट कंपनियों की ताज़ा भर्तियाँ — आधिकारिक लिंक के साथ${shortNames.length ? `। ${shortNames.join(' / ')} jobs इसी पेज पर मिलेंगी` : ''}।`, items: list,
+      intro: `${hi} में सरकारी विभागों और सार्वजनिक उपक्रमों की भर्तियाँ — आधिकारिक लिंक के साथ${shortNames.length ? `। ${shortNames.join(' / ')} jobs इसी पेज पर मिलेंगी` : ''}।`, items: list,
     });
   }
   // Kinds

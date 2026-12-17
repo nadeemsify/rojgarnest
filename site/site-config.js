@@ -105,7 +105,7 @@ function adHtml(slot) {
       <img src="${a.img}" alt="${(a.alt && (a.alt.en || a.alt.hi)) || 'Advertisement'}" loading="lazy"></a></div>`;
   }
   // Koi ad nahi: advertisers ke liye chhota sa box
-  return `<a class="ad-house" href="advertise.html">📣 <span class="only-hi">अपनी कोचिंग, किताबें या कोर्स लाखों नौकरी खोजने वालों तक पहुँचाएँ — <b>यहाँ विज्ञापन दें →</b></span><span class="only-en">Reach job seekers across India with your coaching, books or courses — <b>Advertise here →</b></span></a>`;
+  return `<a class="ad-house" href="advertise.html">📣 <span class="only-hi">अपनी कोचिंग, किताबें या कोर्स नौकरी खोजने वालों तक पहुँचाएँ — <b>यहाँ विज्ञापन दें →</b></span><span class="only-en">Reach job seekers across India with your coaching, books or courses — <b>Advertise here →</b></span></a>`;
 }
 function renderAds() { document.querySelectorAll('[data-ad-slot]').forEach(el => { el.innerHTML = adHtml(el.dataset.adSlot); }); }
 
@@ -165,10 +165,10 @@ function renderSiteFooter(el) {
   const yr = year > SITE.startYear ? `${SITE.startYear} - ${year}` : `${year}`;
   el.innerHTML = `
     <div class="wrap foot-note">
-      <p class="only-hi">ℹ️ ${SITE.name} केवल मुफ़्त जानकारी देता है। हम नौकरी की कोई गारंटी नहीं देते और किसी भर्ती या परीक्षा से हमारा कोई संबंध नहीं है। आवेदन से पहले आधिकारिक वेबसाइट पर जानकारी ज़रूर जाँचें।</p>
-      <p class="only-en">ℹ️ ${SITE.name} only provides free information. We do not guarantee any job and have no role in any recruitment or exam. Always verify details on the official website before applying.</p>
-      <p class="only-hi fraud-line">⚠️ हम भर्ती के लिए कोई शुल्क नहीं लेते और हमारा कोई एजेंट या कर्मचारी नहीं है। स्वैच्छिक सहयोग केवल इसी आधिकारिक वेबसाइट पर प्रकाशित भुगतान विवरण से दें। नौकरी का वादा करके पैसे माँगने वाले की शिकायत पुलिस, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> या हेल्पलाइन 1930 पर करें और <a href="contact.html">हमें बताएँ</a>। <a href="disclaimer.html#fraud">पूरी सूचना →</a></p>
-      <p class="only-en fraud-line">⚠️ We charge no recruitment fees and have no agents or employees. Voluntary support, if offered, must use only payment details published on this official website. Report anyone promising a job for money to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
+      <p class="only-hi">RojgarNest एक स्वतंत्र सूचना पोर्टल है। नौकरी, प्रवेश पत्र, परिणाम और अध्ययन सामग्री की जानकारी मुफ़्त है। भर्ती और चयन में हमारी कोई भूमिका नहीं है। वैकल्पिक प्रीमियम रिज़्यूमे का भुगतान सिर्फ़ PayU से होता है। नौकरी का विवरण आधिकारिक सूचना से मिलाएँ।</p>
+      <p class="only-en">RojgarNest is an independent information portal. We charge no fees for job listings, admit cards, results, or study material, and we have no role in recruitment or selection. Optional paid services (such as Premium Resume Builder templates) are clearly labeled and processed solely via PayU on this website. Always verify job details on the official notification.</p>
+      <p class="only-hi fraud-line">⚠️ हम भर्ती के लिए कोई शुल्क नहीं लेते और हमारा कोई एजेंट या कर्मचारी नहीं है। नौकरी का वादा करके पैसे माँगने वाले की शिकायत पुलिस, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> या हेल्पलाइन 1930 पर करें और <a href="contact.html">हमें बताएँ</a>। <a href="disclaimer.html#fraud">पूरी सूचना →</a></p>
+      <p class="only-en fraud-line">⚠️ We charge no recruitment fees and have no agents or employees. Report anyone promising a job for money to the police, <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or helpline 1930, and <a href="contact.html">let us know</a>. <a href="disclaimer.html#fraud">Full notice →</a></p>
     </div>
     <div class="wrap foot-bar">
       <div class="foot-left"><div class="copy"><img src="assets/logo-icon-t.webp?v=8" width="256" height="256" alt="" class="foot-logo">© ${yr} ${SITE.name}. <span class="only-hi">सर्वाधिकार सुरक्षित।</span><span class="only-en">All Rights Reserved.</span></div>

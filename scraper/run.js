@@ -8,7 +8,7 @@ import { load } from 'cheerio';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { hasExpired } from './deadlines.js';
-import { publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords, hasOpeningEvidence, matchApplications, screenUpdates } from './job-status.js';
+import { applyOfficialCorrections, publicationIssue, verifyDetails, inspectLinks, reviewCandidates, reviewedRecords, hasOpeningEvidence, matchApplications, screenUpdates } from './job-status.js';
 import { scrapeUpmrc } from './upmrc.js';
 import { parseUpsc } from './upsc.js';
 import { parseRoorkee } from './roorkee.js';
@@ -716,6 +716,7 @@ items = items.filter(item => {
   return false;
 });
 
+items.forEach(applyOfficialCorrections);
 await matchApplications(items.filter(i => attempted.has(i.source)));
 const candidates = reviewCandidates(items.filter(i => attempted.has(i.source)), SRC);
 for (const item of items) {

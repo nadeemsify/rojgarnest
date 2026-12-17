@@ -207,6 +207,12 @@ export function detailStatus(html, url, finalUrl, title, row = {}) {
   if (!$('.jobdescription,[itemprop="description"],.job-description,[data-careersite-propertyid="description"]').text().trim()
       && !/job description.{0,80}role purpose/i.test(text)) return 'no-description';
   if (!/\bapply (?:now|for this job|online)\b/i.test(text)) return 'no-application';
+  const stamp = $('[data-careersite-propertyid="date"]').first().text().trim();
+  const us = $('.joblayouttoken-label').filter((_,el)=>/^Posting Start Date:/i.test($(el).text().trim())).next('[lang="en-US"]').first().text().trim();
+  const m = us.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  const candidate = m ? [m[3].length===2?'20'+m[3]:m[3],m[1].padStart(2,'0'),m[2].padStart(2,'0')].join('-')
+    : /^\d{1,2} [A-Za-z]{3} \d{4}$/.test(stamp) && Number.isFinite(Date.parse(stamp+' UTC')) ? new Date(stamp+' UTC').toISOString().slice(0,10) : '';
+  if (candidate && Number.isFinite(Date.parse(candidate)) && new Date(candidate).toISOString().startsWith(candidate)) row.date=candidate;
   extractCriteria($, row);
   return 'active';
 }
@@ -247,4 +253,24 @@ export async function verifyDetails(rows, source, request = fetch) {
   }
   await Promise.all(Array.from({length: Math.min(rows.length, 3)}, worker));
   return rows.map((row, index) => ({row, status: results[index] || 'rate-limited'}));
+}
+
+
+// The exchange republishes this departmental exam with generic education tags.
+// Match the precise notice, never other years or the public Stenographer exam.
+export function applyOfficialCorrections(item) {
+  if (item.url !== 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_STENO-LDC_2026.pdf') return;
+  Object.assign(item, {
+    title: 'SSC Grade C Stenographers Limited Departmental Competitive Examination 2026',
+    company: 'Staff Selection Commission (SSC)', employerSite: 'https://ssc.gov.in/',
+    date: '2026-11-17', startDate: '2026-11-17', lastDate: '2026-12-22',
+    corrigendum: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Corrigendum_English_04122026.pdf',
+    vacancies: 320, departmentalOnly: true,
+    categories: {UR:231, SC:69, ST:20, 'PwBD (included)':11},
+    postCounts: [['Central Secretariat',287],['Railway Board',8],['Armed Forces Headquarters',14],['Indian Foreign Service Branch B',8],['Election Commission',1],['Central Vigilance Commission',2]],
+    qual: 'Serving staff in the specified cadres only. Check service and grade requirements in Annexure I. AFHQ qualifying service is counted on 1 July 2026.',
+    selection: 'Computer-based examination (Feb–Mar 2027, Delhi NCR), stenography skill test and evaluation of service records.',
+    howToApply: 'Apply through ssc.gov.in by 22 Dec 2026, 23:00. Send a printed application through the proper channel for receipt by 5 Jan 2027, 18:00 (12 Jan 2027, 18:00 for residents abroad, in Andaman & Nicobar Islands or Lakshadweep).',
+    pdfInfo: { ...item.pdfInfo, mode: 'online', ref: '4/12/2026-CONF-5' }
+  });
 }

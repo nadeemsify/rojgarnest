@@ -83,15 +83,19 @@ const QUAL = {
 };
 
 export function tagItem(it) {
+  if (it.departmentalOnly && it.employerSite === 'https://ssc.gov.in/') return ['ssc'];
   // Source ne asli yogyata di ho (it.qual) to wo bhi dekho
   const hay = [it.title, it.team, it.qual, it.source === 'ssc' ? 'SSC' : ''].join(' ');
   const tags = [];
   for (const [k, f] of Object.entries(POST)) if (f(hay, it)) tags.push(k);
-  for (const [k, f] of Object.entries(QUAL)) if (f(k === 'phd' && it.qual ? it.qual : hay, it)) tags.push(k);
-  // Private non-technical roles: aam taur par graduate
-  if (it.level === 'private' && !it.qual && !tags.some(t => ['btech', 'mtech', 'phd', 'mbbs', 'ca'].includes(t)) &&
-      ['sales', 'operations', 'support', 'admin', 'banking', 'finance', 'other'].includes(it.cat) && !tags.includes('grad')) tags.push('grad');
-  if (tags.includes('btech') && it.cat === 'it' && !tags.includes('bca')) tags.push('bca');
+  // A designation is not proof of a required degree. Use the published criteria.
+  const criteria = it.kind === 'job' ? (it.qual || it.pdfInfo?.qual || '') : hay;
+  for (const [k, f] of Object.entries(QUAL)) {
+    if (!criteria) continue;
+    if (it.kind === 'job' && k === 'mbbs') {
+      if (/\bmbbs\b|\bm\.?\s?d\.?\b|\bm\.?\s?s\.?\s*\(/i.test(criteria)) tags.push(k);
+    } else if (f(criteria, it)) tags.push(k);
+  }
   // Doctor wali post (MBBS/MD) mein "Degree/Diploma in concerned specialty" medical PG
   // degree/diploma hai — use Graduate/Diploma/B.Tech filter mein mat dikhao.
   if (tags.includes('mbbs')) return tags.filter(t => !['grad', 'diploma', 'btech', 'bca'].includes(t));

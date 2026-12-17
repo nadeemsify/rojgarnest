@@ -16,3 +16,13 @@ test('source fetches have bounded concurrency and every connector runs once', as
   assert.equal(peak, 8);
   assert.deepEqual(completed, sources);
 });
+
+test('a slow connector does not stall the next available worker',async()=>{
+  const order=[];
+  await runSourceBatch([0,1,2], async n=>{
+    if (!n) await new Promise(resolve=>setImmediate(resolve));
+    order.push(n);
+  },2);
+  assert.deepEqual(order,[1,2,0]);
+  await assert.rejects(runSourceBatch([],async()=>{},0),RangeError);
+});

@@ -1,5 +1,8 @@
 export async function runSourceBatch(sources, run, concurrency = 8) {
-  for (let first = 0; first < sources.length; first += concurrency) {
-    await Promise.all(sources.slice(first, first + concurrency).map(run));
+  if (!Number.isInteger(concurrency) || concurrency < 1) throw new RangeError('Invalid source concurrency');
+  let next = 0;
+  async function worker() {
+    while (next < sources.length) await run(sources[next++]);
   }
+  await Promise.all(Array.from({length: Math.min(concurrency, sources.length)}, worker));
 }

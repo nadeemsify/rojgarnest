@@ -1,3 +1,6 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {runSourceBatch} from './source-batch.js';
 // Bharti ki notification PDF se mukhya jaankari nikaalna:
 // kul pad, aavedan shuru / antim tithi, umar seema, fees, yogyata, vetan / pay level, chayan prakriya.
 // Jaankari apne aap nikaali jaati hai — website par saaf likha hota hai ki official PDF se milaan karein.
@@ -13,8 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
-const MAX_NEW_PER_RUN = 80;           // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 5;
+const PARSER_VERSION = 6;
 
 // OCR confuses category labels and currency in these tables. Use the reviewed
 // transcription only for an exact byte match, never by employer or filename.
@@ -79,8 +81,15 @@ const reviewed = {
   }
 };
 
+const reviewedCriteria = {
+  "7bf5046e2e642ed83d7b36c0d8a5539355b9c6673e2be7f03b683845798551fe": "B.E./B.Tech., M.E./M.Tech./M.S. or Ph.D. in Aerospace or Mechanical Engineering. Experience in aerial vehicle configuration design and mathematical modelling is required.",
+  "3b6ef75e8bddf5d6d904a2e254121979d8127b6fa7708f648ae89eb357dad34a": "B.E./B.Tech., M.E./M.Tech./M.S. or Ph.D. in any discipline. Experience designing, modelling, analysing and verifying navigation, guidance and control systems is required.",
+  "211894cac88650781256df108509252a5539eb5831b6c31cec8922fae0e192cc": "Master’s and bachelor’s degrees in the engineering branches listed in clause 4, or BSc and MSc in Chemistry. The notice also lists a GATE or CSIR-NET score.",
+  "ac86195da8c5d9d6c7ecbd12dace917c08a1d9bfa711aa185682a8f1dceacb85": "Masters in Heritage Conservation Studies or Urban Design with previous experience and working knowledge of HIA. Heritage site management planning is desirable."
+};
 export function reviewedNotice(buf) {
-  return reviewed[createHash('sha256').update(buf).digest('hex')];
+  const key = createHash('sha256').update(buf).digest('hex');
+  return reviewedCriteria[key] ? {...reviewed[key], qual:reviewedCriteria[key]} : reviewed[key];
 }
 
 let pdfjs;
@@ -272,15 +281,22 @@ export async function enrichWithPdf(items) {
   try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { /* pehli baar */ }
   const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind) && i.level !== 'private');
   const todo = want.filter(i => !cache[i.url] || cache[i.url].scanned || cache[i.url].parserVersion !== PARSER_VERSION || cache[i.url].error || Date.now()-cache[i.url].at>86400000)
-    .sort((a,b)=> (cache[a.url]?.at || 0)-(cache[b.url]?.at || 0)).slice(0, MAX_NEW_PER_RUN);
+    .sort((a,b)=> (cache[a.url]?.at || 0)-(cache[b.url]?.at || 0));
   let ok = 0, scanned = 0, failed = 0;
   const work = async it => {
     try {
-      const r = await fetch(it.url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const len = +r.headers.get('content-length') || 0;
-      if (len > MAX_BYTES) throw new Error('too big');
-      const buf = Buffer.from(await r.arrayBuffer());
+      let buf;
+      try {
+        const r = await fetch(it.url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (+r.headers.get('content-length') > MAX_BYTES) throw new Error('too big');
+        buf = Buffer.from(await r.arrayBuffer());
+      } catch (error) {
+        if (error.message !== 'fetch failed') throw error;
+        const result = await promisify(execFile)('curl', ['--proto', '=https', '-fsSL', '--max-time', '30', '-A', UA, '--', it.url],
+          {encoding:'buffer', maxBuffer:MAX_BYTES, windowsHide:true});
+        buf = result.stdout;
+      }
       if (buf.length > MAX_BYTES || buf.slice(0, 5).toString() !== '%PDF-') throw new Error('not pdf');
       const approved = reviewedNotice(buf);
       if ((approved?.applyEmail && approved.ref) || approved?.formPage) { cache[it.url] = {at:Date.now(),parserVersion:PARSER_VERSION,...approved}; ok++; return; }
@@ -292,7 +308,7 @@ export async function enrichWithPdf(items) {
     }
   };
   // 4-4 karke (sites par load na pade)
-  for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map(work));
+  await runSourceBatch(todo, work, 4);
 
   // Items mein jodo; jo jaankari source ne pehle se di hai wo nahi badlo
   const live = new Set(items.map(i => i.url));
