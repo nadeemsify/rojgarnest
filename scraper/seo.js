@@ -99,6 +99,7 @@ function itemHtml(it, orgs) {
   const org = it.company || orgs[it.source]?.org?.en || '';
   const detail = it.kind === 'job' ? `../jobs/${encodeURIComponent(it.id)}.html` : `../#job=${encodeURIComponent(it.id)}`;
   const age = it.pdfInfo?.age || [it.minAge && 'Min ' + it.minAge, it.maxAge && 'Max ' + it.maxAge].filter(Boolean).join(', ');
+  const buttons = it.kind === 'job' ? RnVacancy.buttons(it,portal,false,detail) : [];
   const fees = RnVacancy.feeRows(it).map(([name,value]) => name === 'Application fee' ? value : name + ' ' + value).join(' · ');
   const facts = [
     KIND_LABEL[it.kind], it.district ? `📍 ${it.district}` : (it.state ? `📍 ${it.state}` : ''),
@@ -111,7 +112,7 @@ function itemHtml(it, orgs) {
   <h3><a href="${detail}">${esc(it.title)}</a></h3>
   <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${it.kind === 'job' ? 'Posting date: ' + esc(isoDate(it.date) ? fmt(it.date) : '-') : esc(fmt(sortKey(it)))}</p>
   ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
-  <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Source notice</a>${portal && portal !== it.url ? ` · <a href="${esc(portal)}" rel="nofollow noopener" target="_blank">Application portal</a>` : ''}</p>
+  <p class="seo-links">${buttons.length ? buttons.map(([href,label])=>`<a href="${esc(href)}" rel="nofollow noopener" target="_blank">${esc(label)}</a>`).join(' · ') : `<a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Source notice</a>`}</p>
 </li>`;
 }
 
@@ -177,8 +178,37 @@ ${RnVacancy.render(it,{org,site:officialSite,where:it.location||it.state||(it.pa
 
 // Collection pages roz regenerate hote hain, isliye title mein current month dikhta hai (freshness signal)
 const UPDATED_LABEL = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const guides = {
+  'arunachal-pradesh-sarkari-naukri.html': [
+    'Arunachal Pradesh · APSSB recruitment checklist','Arunachal Pradesh Staff Selection Board','https://apssb.nic.in/Index/institute_home',
+    'APSSB के Advertisement में परीक्षा का नाम और post code साथ में लिखें। एक संयुक्त परीक्षा में अलग-अलग पदों की शैक्षणिक योग्यता और skill test की शर्तें अलग हो सकती हैं। अपने पद की पंक्ति में दी गई योग्यता को आवेदन की अंतिम तिथि से मिलाएँ।',
+    'Notices में उसी विज्ञापन संख्या का संशोधन देखें। Apply में आवेदन जमा होने पर acknowledgement सुरक्षित रखें। Admit Card अलग चरण है और वहाँ नया आवेदन जमा नहीं होता।'
+  ],
+  'mizoram-sarkari-naukri.html': [
+    'Mizoram PSC · Finding the correct advertisement','Mizoram Public Service Commission','https://mpsc.mizoram.gov.in/',
+    'Mizoram PSC पर Advertisement में विभाग, पद और विज्ञापन वर्ष मिलाएँ। Direct Recruitment और विभागीय परीक्षा की पात्रता अलग हो सकती है। यदि आप पहले से सरकारी सेवा में नहीं हैं, तो service requirement पहले पढ़ें।',
+    'विज्ञापन में भाषा संबंधी शर्त और स्वीकार किए गए प्रमाणपत्र देखें। अपनी डिग्री का नाम, परिणाम घोषित होने की तारीख और प्रमाणपत्र जारी होने की तारीख अलग-अलग नोट करें। संशोधन हो तो नई अंतिम तिथि उसी विज्ञापन संख्या से मिलाएँ।'
+  ],
+  'ladakh-sarkari-naukri.html': [
+    'Ladakh · Checking a Leh district recruitment notice','District Leh recruitment notices','https://leh.nic.in/notice-category/recruitment/',
+    'Leh जिला पोर्टल पर विभाग और notice title देखकर विस्तृत PDF खोलें। यह लिंक Leh की भर्तियों का है। Kargil या पूरे केंद्रशासित प्रदेश की पात्रता केवल Leh की सूची से तय न करें।',
+    'जिला कैडर, नियुक्ति का स्थान और निवास प्रमाण की शर्त अलग-अलग पढ़ें। डाक से आवेदन हो तो पता, कमरा या शाखा और पहुँचने का अंतिम समय लिख लें। साक्षात्कार की तारीख को आवेदन की अंतिम तारीख न मानें।'
+  ],
+  'lakshadweep-sarkari-naukri.html': [
+    'Lakshadweep · Island postings and application steps','Lakshadweep Administration recruitments','https://lakshadweep.gov.in/notice_category/recruitment/',
+    'प्रशासन की सूची में पहले विभाग और पद मिलाएँ। Candidate checklist, provisional list और objection notice पहले से आवेदन कर चुके उम्मीदवारों के लिए हो सकते हैं। नए आवेदन के लिए मूल recruitment notice और उसके annexures देखें।',
+    'कार्यस्थल का द्वीप, दस्तावेज़ जमा करने का कार्यालय और interview venue एक जगह होना ज़रूरी नहीं है। यात्रा तय करने से पहले नवीनतम संशोधन में रिपोर्टिंग का समय और मूल प्रमाणपत्रों की सूची जाँचें।'
+  ],
+  'senior-resident-jobs.html': [
+    'Senior Resident · Specialty and eligibility checklist','AIIMS examination and recruitment portal','https://www.aiimsexams.ac.in/',
+    'Senior Resident और Senior Demonstrator की सीटों को विभाग और specialty के अनुसार अलग पढ़ें। जिस विभाग में आवेदन करना है उसकी पंक्ति में मान्य postgraduate qualification, result cut-off और medical registration की शर्त मिलाएँ।',
+    'पहले की residency का संस्थान, विभाग, आरंभ और समाप्ति की तारीख लिखें। जहाँ अधिकतम कार्यकाल लागू है वहाँ पुराने अनुभव की गणना जाँचें। Interview या counselling से पहले संशोधित seat matrix और दस्तावेज़ सत्यापन की सूची देखें।'
+  ]
+};
+
 function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases = [], careerGuide = false }) {
   const url = file === 'index.html' ? BASE + 'naukri/' : BASE + 'naukri/' + file;
+  const guide = guides[file];
   const list = items.slice(0, 120);
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, ...(aliases.length ? { alternateName: aliases } : {}), description: desc, url, inLanguage: ['hi-IN', 'en-IN'],
@@ -194,7 +224,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="${BASE}feed.xml">
-<meta name="robots" content="${list.length || careerGuide || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
+<meta name="robots" content="${list.length || guide || careerGuide || file === 'index.html' ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="RojgarNest">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta property="og:locale" content="hi_IN">
@@ -211,9 +241,10 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases
 <main class="page-body seo-page">
   <article class="page-card">
     <p class="seo-updated">Last updated: ${esc(fmt(new Date().toISOString().slice(0, 10)))} · ${list.length} updates</p>
-    ${list.length ? `<ul class="seo-list">${list.map(i => itemHtml(i, orgs)).join('\n')}</ul>` : '<p>Abhi koi update nahi — jald hi nayi jaankari aayegi.</p>'}
+${list.length ? `<ul class="seo-list">${list.map(i => itemHtml(i, orgs)).join('\n')}</ul>` : file === 'index.html' ? '' : '<p>इस समय इस श्रेणी में कोई सत्यापित अपडेट उपलब्ध नहीं है।</p>'}
     <p class="seo-note">ℹ️ RojgarNest केवल मुफ़्त जानकारी देता है — हम नौकरी की गारंटी नहीं देते, किसी भर्ती/परीक्षा में हमारी कोई भूमिका नहीं है और हम कोई शुल्क नहीं लेते। आवेदन से पहले आधिकारिक नोटिफ़िकेशन ज़रूर पढ़ें।</p>
   </article>
+${guide ? `<section class="page-card"><h2>${esc(guide[0])}</h2><p>${esc(guide[3])}</p><p>${esc(guide[4])}</p><p><a href="${esc(guide[2])}" rel="noopener noreferrer">${esc(guide[1])} ↗</a></p></section>` : ''}
   ${careerGuide ? `<section class="page-card"><h2>Official airline career portals</h2>
     <ul><li><a href="https://careers.airindia.com/">Air India Careers</a> — search by city or browse cabin crew, ground services, engineering and flight operations.</li>
     <li><a href="https://www.etihad.com/en-in/about-us/careers">Etihad Careers</a> — open the airline’s careers portal and check the job location and work eligibility before applying.</li></ul>
@@ -321,7 +352,7 @@ export function buildSeo(data) {
     });
   }
   // "More" links (internal linking — Google ke liye zaroori)
-  const moreHtml = ['special', 'state', 'kind', 'tag'].map(g => `<p class="seo-chips">${pages.filter(p => p.group === g && (p.items.length || p.careerGuide)).map(p => `<a href="${p.file}">${esc(p.label)}</a>`).join(' ')}</p>`).join('');
+  const moreHtml = ['special', 'state', 'kind', 'tag'].map(g => `<p class="seo-chips">${pages.filter(p => p.group === g && (p.items.length || guides[p.file] || p.careerGuide)).map(p => `<a href="${p.file}">${esc(p.label)}</a>`).join(' ')}</p>`).join('');
   for (const p of pages) fs.writeFileSync(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
   // Index of all SEO pages
   fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({
@@ -337,7 +368,7 @@ export function buildSeo(data) {
   const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'iq-quiz.html', 'typing-test.html', 'study-material.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/'];
   const pageUrls = [...staticPages.map(u => ({ loc: BASE + u, lastmod: u === '' ? latestDate(items, today) : fileDate(u, today), changefreq: u === '' ? 'hourly' : 'monthly', priority: u === '' ? '1.0' : '0.5' })),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
-    ...pages.filter(p => p.items.length || p.careerGuide).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: p.items.length ? latestDate(p.items, today) : undefined, changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
+    ...pages.filter(p => p.items.length || guides[p.file] || p.careerGuide).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: guides[p.file] ? [latestDate(p.items, ''), '2026-12-17'].sort().pop() : p.items.length ? latestDate(p.items, today) : undefined, changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
   const richJobItems = jobItems.filter(i => indexableJob(i, i.company || orgs[i.source]?.org?.en || i.source, orgs[i.source]?.site || i.apply || i.url));
   const jobUrls = richJobItems.map(i => ({ loc: `${BASE}jobs/${encodeURIComponent(i.id)}.html`, lastmod: isoDate(i.firstSeen) || isoDate(i.date) || today, changefreq: 'daily', priority: '0.7' }));
   fs.writeFileSync(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);

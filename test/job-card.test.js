@@ -93,3 +93,16 @@ test('only final fees or the notice fallback appear in the vacancy template',()=
   assert.doesNotMatch(html,/Tax included|Bank charges|GST/i);
   assert.match(jobDetailTables(item,'-'),/As per official notification/);
 });
+
+test('all vacancy pages have a notice and a real application route or instructions',()=>{
+  const data=JSON.parse(read('data/jobs.json'));
+  for(const i of data.items.filter(i=>i.kind==='job')){
+    const page=read('jobs/'+i.id+'.html');
+    const links=page.match(/<div class="rn-links">(.+?)<\/div>/)?.[1]||'';
+    assert.equal((links.match(/<a /g)||[]).length,2,i.id);
+    assert.match(links,/href="https:\/\//,i.id);
+    assert.match(page,/id="how-to-apply"/,i.id);
+    if(i.pdfInfo?.applyEmail)assert.match(links,/href="mailto:/);
+    if(i.pdfInfo?.formPage)assert.ok(links.includes('#page='+i.pdfInfo.formPage));
+  }
+});

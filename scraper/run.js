@@ -540,7 +540,7 @@ await runSourceBatch(sources, async src => {
         // Parser khud level/state bata sakta hai (jaise HREX mein kendra + rajya dono jobs)
         id, source: src.id, level: place.level, dept: src.dept,
         state: place.state, states: place.states,
-        kind: r.kind, title: r.title, url: r.url, isPdf: !!r.isPdf || undefined,
+        kind: r.kind, title: r.title, url: r.url, isPdf: !!r.isPdf || /\.pdf(?:[?#]|$)/i.test(r.url) || undefined,
         // Agar notice ka link khud online form / registration portal hai, wahi "Apply" link banega
         apply: r.apply || (!r.isPdf && /ibpsreg|apply|registration|onlineform|online-application|recruitment\.|hryssc|mponline|ojas|apscrecruitment|pscwbapplication|\/login/i.test(r.url) ? r.url : null) || src.apply || null,
         date: listingDate(r.date), lastDate: listingDate(r.lastDate),
@@ -580,7 +580,7 @@ removed.unverified = 0;
 const refreshed = new Set(status.filter(s => s.ok && (s.count > 0 || SRC.get(s.id)?.clearOnEmpty)).map(s => s.id));
 const carried = prev.items.filter(i => {
   if (freshIds.has(i.id) || !SRC.has(i.source)) return false;
-  if (i.kind === 'job' && (attempted.has(i.source) || !(Date.parse(i.checkedAt) >= Date.now()-86400000))) { removed.unverified++; return false; }
+  if (i.kind === 'job' && ((attempted.has(i.source) && checks.get(i.source)?.ok) || !(Date.parse(i.checkedAt) >= Date.now()-86400000))) { removed.unverified++; return false; }
   if (refreshed.has(i.source)) { removed.refreshed++; return false; }
   return true;
 });
@@ -600,7 +600,7 @@ const WALKIN = /walk[\s-]*in/i;
 const keep = it => {
   // 1) Antim tithi nikal gayi
   if (hasExpired(it, today)) { removed.expired++; return false; }
-  if (attempted.has(it.source) && publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
+  if (attempted.has(it.source) && checks.get(it.source)?.ok && publicationIssue(it, checks.get(it.source), today)) { removed.unverified++; return false; }
   // Walk-in bina tareekh ke: notice ke 30 din baad interview ho chuka hota hai
   if (!it.lastDate && WALKIN.test(it.title) && (it.date || it.firstSeen) < daysAgo(30)) { removed.expired++; return false; }
   // Galat table column ko closing date samajhkar 2029 jaisi stale cards ko

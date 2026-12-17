@@ -87,7 +87,7 @@ export function tagItem(it) {
   const hay = [it.title, it.team, it.qual, it.source === 'ssc' ? 'SSC' : ''].join(' ');
   const tags = [];
   for (const [k, f] of Object.entries(POST)) if (f(hay, it)) tags.push(k);
-  for (const [k, f] of Object.entries(QUAL)) if (f(hay, it)) tags.push(k);
+  for (const [k, f] of Object.entries(QUAL)) if (f(k === 'phd' && it.qual ? it.qual : hay, it)) tags.push(k);
   // Private non-technical roles: aam taur par graduate
   if (it.level === 'private' && !it.qual && !tags.some(t => ['btech', 'mtech', 'phd', 'mbbs', 'ca'].includes(t)) &&
       ['sales', 'operations', 'support', 'admin', 'banking', 'finance', 'other'].includes(it.cat) && !tags.includes('grad')) tags.push('grad');

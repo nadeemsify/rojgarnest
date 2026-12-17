@@ -50,3 +50,14 @@ test('auto ad inventory excludes utility pages, directories and excluded home pa
   fs.writeFileSync(path.join(dir, 'index.html'), '<head><meta content="noindex" name="robots"></head>');
   assert.equal(injectAdsense(dir, code), 0);
 });
+
+test('reported category URLs provide persistent guidance and use canonical links',()=>{
+  for (const f of ['index.html','site-config.js']) assert.doesNotMatch(read(f),/href="naukri\/index\.html"/);
+  for(const name of ['arunachal-pradesh-sarkari-naukri','mizoram-sarkari-naukri','senior-resident-jobs','ladakh-sarkari-naukri','lakshadweep-sarkari-naukri']){
+    const path='naukri/'+name+'.html';
+    const html=read(path);
+    assert.match(html,/name="robots" content="index, follow/);
+    assert.ok(read('sitemap-pages.xml').includes('/'+path));
+    assert.match(html,/href="https:\/\/(?:apssb\.nic\.in|mpsc\.mizoram\.gov\.in|www\.aiimsexams\.ac\.in|leh\.nic\.in|lakshadweep\.gov\.in)\//);
+  }
+});

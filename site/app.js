@@ -17,7 +17,7 @@ const T = {
     updated: d => `लाइव डेटा · अपडेट: ${d}`,
     statJobs: 'खुली भर्तियाँ', statUpdates: 'एडमिट/रिजल्ट/की', statSources: 'आधिकारिक स्रोत', statStates: 'राज्य कवर',
     tabs: { all: 'सभी नौकरियाँ', job: 'नई भर्ती', deputation: 'Deputation Vacancies', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', railway: 'रेलवे', travel: 'फ़्लाइट / यात्रा', notice: 'सूचनाएँ', portals: 'आधिकारिक पोर्टल', fair: 'रोज़गार मेला' },
-    pdfHead: '📄 नोटिफ़िकेशन से मुख्य जानकारी', pdfNote: 'यह जानकारी नोटिफ़िकेशन PDF से अपने आप निकाली गई है — आवेदन से पहले PDF से मिलान ज़रूर करें।', pdfScanned: 'यह नोटिफ़िकेशन स्कैन की हुई PDF है — पूरी जानकारी के लिए PDF खोलें।', fStart: 'आवेदन शुरू', fExam: 'परीक्षा तिथि', fFee: 'आवेदन शुल्क', fPay: 'वेतन / पे लेवल', fSel: 'चयन प्रक्रिया', fMode: 'आवेदन का तरीका', modes: { online: '🌐 ऑनलाइन', offline: '✉️ ऑफ़लाइन / डाक से', walkin: '🚶 वॉक-इन इंटरव्यू' },
+    pdfHead: '📄 नोटिफ़िकेशन से मुख्य जानकारी', pdfNote: 'यह जानकारी नोटिफ़िकेशन PDF से अपने आप निकाली गई है — आवेदन से पहले PDF से मिलान ज़रूर करें।', pdfScanned: 'यह नोटिफ़िकेशन स्कैन की हुई PDF है — पूरी जानकारी के लिए PDF खोलें।', fStart: 'आवेदन शुरू', fExam: 'परीक्षा तिथि', fFee: 'आवेदन शुल्क', fPay: 'वेतन / पे लेवल', fSel: 'चयन प्रक्रिया', fMode: 'आवेदन का तरीका', modes: { email:'ईमेल', online: '🌐 ऑनलाइन', offline: '✉️ ऑफ़लाइन / डाक से', walkin: '🚶 वॉक-इन इंटरव्यू' },
     allDist: '🏘️ सभी ज़िले', fPosts: 'पद', fSalary: 'वेतन', fQual: 'योग्यता', fExp: 'अनुभव', fAge: 'आयु सीमा', fCompany: 'कंपनी / विभाग', fVenue: 'स्थान (मेला)', fDesc: 'विवरण', fDistrict: 'ज़िला', years: n => n === 0 ? 'फ़्रेशर' : `${n} साल`, posts: n => `${n} पद`, pdfAd: '📄 विज्ञापन / नोटिफ़िकेशन PDF',
     flLive: '🛫 अभी उड़ान में — भारत के आसमान में (लाइव)', flNote: 'डेटा अपडेट के समय भारत के ऊपर उड़ रहे यात्री विमान, उनका रूट, ऊँचाई और रफ़्तार। रूट आम तौर पर चलने वाला रूट है — देरी, गेट और ताज़ा स्टेटस के लिए एयरलाइन या एयरपोर्ट की आधिकारिक साइट देखें।', allAirlines: 'सभी एयरलाइंस', onGround: 'ज़मीन पर', credit: 'फ़्लाइट डेटा: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL लाइसेंस) · रूट डेटा: VRS Standing Data',
     rTitle: '🔎 रूट खोजें — दो शहरों के बीच कौन-सी फ़्लाइट चलती है', rFromPh: 'कहाँ से (जैसे Delhi या DEL)', rToPh: 'कहाँ तक (जैसे Patna या PAT)', rHint: 'दोनों शहर लिखें — उस रूट पर चलने वाली सभी फ़्लाइट नंबर दिखेंगे (बीच के स्टॉप समेत)। दिन और समय के लिए एयरलाइन की साइट देखें।', rNoCity: 'यह शहर / एयरपोर्ट नहीं मिला — अंग्रेज़ी नाम या 3 अक्षर का कोड लिखें (जैसे BOM, BLR)।', rNone: 'इस रूट पर कोई फ़्लाइट नहीं मिली।', rFound: n => `${n} फ़्लाइट इस रूट पर चलती हैं:`, flAll: 'सभी एयरपोर्ट', flEnRoute: 'उड़ान जारी', flUnknown: 'अज्ञात', flDep: 'रवाना', flNone: 'अभी उड़ानों का डेटा उपलब्ध नहीं है — कुछ देर बाद देखें।', flUpdated: d => `डेटा अपडेट: ${d}`, ago: m => m < 60 ? `${m} मिनट पहले` : `${Math.floor(m / 60)} घंटे पहले`,
@@ -54,7 +54,7 @@ const T = {
     updated: d => `Live data · Updated: ${d}`,
     statJobs: 'Open recruitments', statUpdates: 'Admit/Result/Keys', statSources: 'Official sources', statStates: 'States covered',
     tabs: { all: 'All Jobs', job: 'Latest Jobs', deputation: 'Deputation Vacancies', admit: 'Admit Card', result: 'Results', answerkey: 'Answer Key', material: 'Study Material', railway: 'Railway', travel: 'Flights & Travel', notice: 'Notices', portals: 'Official Portals', fair: 'Job Fairs' },
-    pdfHead: '📄 Key details from the notification', pdfNote: 'These details are extracted automatically from the notification PDF — always verify with the PDF before applying.', pdfScanned: 'This notification is a scanned PDF — open the PDF for full details.', fStart: 'Application starts', fExam: 'Exam date', fFee: 'Application fee', fPay: 'Pay / Pay level', fSel: 'Selection process', fMode: 'How to apply', modes: { online: '🌐 Online', offline: '✉️ Offline / by post', walkin: '🚶 Walk-in interview' },
+    pdfHead: '📄 Key details from the notification', pdfNote: 'These details are extracted automatically from the notification PDF — always verify with the PDF before applying.', pdfScanned: 'This notification is a scanned PDF — open the PDF for full details.', fStart: 'Application starts', fExam: 'Exam date', fFee: 'Application fee', fPay: 'Pay / Pay level', fSel: 'Selection process', fMode: 'How to apply', modes: { email:'Email', online: '🌐 Online', offline: '✉️ Offline / by post', walkin: '🚶 Walk-in interview' },
     allDist: '🏘️ All districts', fPosts: 'Posts', fSalary: 'Salary', fQual: 'Qualification', fExp: 'Experience', fAge: 'Age limit', fCompany: 'Company / Department', fVenue: 'Venue (fair)', fDesc: 'Description', fDistrict: 'District', years: n => n === 0 ? 'Fresher' : `${n} yrs`, posts: n => `${n} posts`, pdfAd: '📄 Advertisement / notification PDF',
     flLive: '🛫 In the air now — over India (live)', flNote: 'Passenger flights flying over India at the time of the last update, with route, altitude and speed. The route is the usual scheduled route — for delays, gates and live status check the airline or airport official site.', allAirlines: 'All airlines', onGround: 'On ground', credit: 'Flight data: <a href="https://adsb.lol" target="_blank" rel="noopener noreferrer">adsb.lol</a> (ODbL licence) · Route data: VRS Standing Data',
     rTitle: '🔎 Route finder — which flights fly between two cities', rFromPh: 'From (e.g. Delhi or DEL)', rToPh: 'To (e.g. Patna or PAT)', rHint: 'Enter both cities to see every flight number on that route (including stopovers). Check the airline site for days and timings.', rNoCity: 'City / airport not found — type the English name or 3-letter code (e.g. BOM, BLR).', rNone: 'No flights found on this route.', rFound: n => `${n} flights fly on this route:`, flAll: 'All airports', flEnRoute: 'In flight', flUnknown: 'Unknown', flDep: 'Departed', flNone: 'Flight data is not available right now — please check back later.', flUpdated: d => `Data updated: ${d}`, ago: m => m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} hr ago`,
@@ -578,13 +578,10 @@ function quickLinks(it) {
   const a = (href, cls, label) => safeUrl(href) === '#' ? '' : `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   if (it.kind === 'job') {
     const hi = S.lang === 'hi';
-    const notice = it.isPdf ? (hi ? 'सूचना PDF डाउनलोड' : 'Download notice PDF') : (hi ? 'आधिकारिक विज्ञापन' : 'Official listing');
-    const apply = applicationUrl(it);
-    const mode = t('modes')[it.pdfInfo?.mode];
-    const unavailable = mode && ['offline','walkin'].includes(it.pdfInfo?.mode) ? mode : '-';
-    return a(it.url, 'notice-link', notice) + (apply
-      ? a(apply, 'apply', apply === it.url ? (hi ? 'पोर्टल पर आवेदन' : 'Apply on portal') : t('qApply'))
-      : `<span class="apply-status">${hi ? 'आवेदन' : 'Apply'} · ${esc(unavailable)}</span>`);
+    return RnVacancy.buttons(it,applicationUrl(it),hi,'jobs/'+encodeURIComponent(it.id)+'.html').map(([href,label],n)=>{
+      if (n && (href.startsWith('mailto:') || href.startsWith('jobs/'))) return '<a class="apply" href="'+esc(href)+'">'+esc(label)+'</a>';
+      return a(href,n?'apply':'notice-link',esc(label));
+    }).join('');
   }
   if (it.kind === 'admit') {
     const direct = it.apply && it.apply !== it.url && it.apply !== it.site && !it.isPdf ? it.apply : it.url;
@@ -933,6 +930,13 @@ $('coverage').addEventListener('click', e => {
 $('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
 $('overlay').addEventListener('click', async e => {
   if (e.target === $('overlay') || e.target.closest('[data-close]')) return closeModal();
+  if (e.target.closest('a[href="#how-to-apply"]')) {
+    e.preventDefault();
+    const section = $('modal').querySelector('#how-to-apply');
+    section.focus();
+    section.scrollIntoView({block:'center'});
+    return;
+  }
   const op = e.target.closest('[data-open]'); if (op) return openItem(op.dataset.open);
   if (e.target.id === 'aSave') {
     const kinds = [...document.querySelectorAll('.aKind:checked')].map(x => x.value);

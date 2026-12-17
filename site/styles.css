@@ -56,7 +56,8 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Card quick links ---------- */
 .quick { display: flex; gap: 8px; }
-.quick .apply-status { flex:1; align-self:center; text-align:center; color:var(--muted); font-size:12px; font-weight:600; }
+.rn-vacancy #how-to-apply { scroll-margin-top:100px }
+.rn-vacancy #how-to-apply:target,.rn-vacancy #how-to-apply:focus { outline:2px solid var(--brand); outline-offset:5px }
 .quick .notice-link,.quick .apply { display:flex; align-items:center; justify-content:center; min-width:0; overflow-wrap:anywhere; }
 .quick a { flex: 1; text-align: center; font-size: 13px; font-weight: 700; padding: 9px 8px; border-radius: 10px; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--surface-2); transition: transform .2s, border-color .2s, filter .2s; }
 .quick a:hover { transform: translateY(-1px); border-color: var(--c); }

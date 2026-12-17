@@ -19,6 +19,20 @@ const PARSER_VERSION = 4;
 // OCR confuses category labels and currency in these tables. Use the reviewed
 // transcription only for an exact byte match, never by employer or filename.
 const reviewed = {
+  '906263042d5d4264b98ce1ce4044b1dc3d451d6387392fcffe78edf92098ab7e': {
+    ref:'IIRPSG(AN)-I-2026-04-00414',mode:'email',applyEmail:'dranand2412@gmail.com',posts:1,age:'Max 35 years',
+    qual:'Postgraduate degree in Zoology, Animal Science, Life Sciences or Biological Sciences',
+    pay:'₹56,000 per month + 20% HRA',selection:'Interview for shortlisted candidates',
+    howToApply:'Email your CV for Project Research Scientist-I (Non-Medical) to the investigator named in the PDF within 21 days of the BHU advertisement. Check the recipient and attach your CV before sending.'
+  },
+  '012cb34021d01cbe570e10df89df8d15419ab2c171bd605932c5c7b01522edcf': {
+    ref:'UPMRC/HR/D/6/2026',mode:'offline',formPage:4,deputation:true,posts:1,age:'Max 40 years on 13 Jan 2027',
+    qual:'Diploma or BE / BTech in Civil Engineering with at least 60% or equivalent CGPA',
+    pay:'Parent pay plus deputation allowance or ₹44,000–89,600 on contract',
+    exp:'8 years in a government organization or government metro company. Check the civil works and pay grade requirements on pages 1–2.',
+    selection:'Shortlisting and interview in Lucknow',
+    howToApply:'Complete the form on page 4. Send the mandatory hard copy through the proper channel to Manager (HR), UPMRC, Administrative Building, Near Ambedkar Samajik Parivartan Sthal, Vipin Khand, Gomti Nagar, Lucknow 226010 by 13 Jan 2027. See page 2 for NOC, vigilance, disciplinary clearance and APAR requirements. Email alone is insufficient.'
+  },
   // IPPB/CO/HR/RECT/2026-27/02, pages 1, 2 and 6.
   '33f8d6bd84a24b2cdaa76cb97f66a42c12c6bf0dabf87b622785cb8bb7368060': {
     date:'2026-12-01', startDate:'2026-12-05', lastDate:'2026-12-25', age:'25–45 (01 Oct 2026)',
@@ -208,7 +222,7 @@ export async function enrichWithPdf(items) {
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { /* pehli baar */ }
   const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind) && i.level !== 'private');
-  const todo = want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION || cache[i.url].error || Date.now()-cache[i.url].at>86400000)
+  const todo = want.filter(i => !cache[i.url] || cache[i.url].scanned || cache[i.url].parserVersion !== PARSER_VERSION || cache[i.url].error || Date.now()-cache[i.url].at>86400000)
     .sort((a,b)=> (cache[a.url]?.at || 0)-(cache[b.url]?.at || 0)).slice(0, MAX_NEW_PER_RUN);
   let ok = 0, scanned = 0, failed = 0;
   const work = async it => {
@@ -219,6 +233,8 @@ export async function enrichWithPdf(items) {
       if (len > MAX_BYTES) throw new Error('too big');
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > MAX_BYTES || buf.slice(0, 5).toString() !== '%PDF-') throw new Error('not pdf');
+      const approved = reviewedNotice(buf);
+      if (approved?.applyEmail || approved?.formPage) { cache[it.url] = {at:Date.now(),parserVersion:PARSER_VERSION,...approved}; ok++; return; }
       const { text, pages } = await pdfText(buf);
       if (text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return; }
       cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ...extractInfo(text), ...reviewedNotice(buf) }; ok++;
@@ -236,6 +252,7 @@ export async function enrichWithPdf(items) {
     delete it.fees;
     if (it.pdfInfo) { delete it.pdfInfo.fees; delete it.pdfInfo.fee; delete it.pdfInfo.feeNote; }
     if (!c || c.error || c.parserVersion !== PARSER_VERSION) continue;
+    if (c.applyEmail || c.formPage) { delete it.pdfScanned; if (c.exp) it.exp=c.exp; if (it.desc==='Click Here for Details') delete it.desc; }
     if (c.date) it.date = c.date;
     if (c.location) it.location = c.location;
     if (c.scanned) { it.pdfScanned = true; continue; }
