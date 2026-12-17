@@ -442,7 +442,7 @@
           <p class="sub" data-t="subSkills"></p>
           <input id="skillInput" list="dlSkills" data-tp="pSkills">
           <div class="rb-chips" id="skillChips"></div>
-          <div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="skills">✨ Suggest skills with AI</button></div>
+          <div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="skills">✨ Suggest skills with AI</button><span class="rb-ai-note">Your job title and entered skills are sent to Google Gemini</span></div>
         </div>
         <div class="rb-card">
           <h2 data-t="hAch"></h2>
@@ -520,6 +520,16 @@
   </div>
 </main>
 
+<section class="wrap" aria-labelledby="rbCompareTitle" style="overflow-x:auto;margin:18px auto 28px">
+  <h2 id="rbCompareTitle">Choose a resume template</h2>
+  <table style="width:100%;min-width:560px;border-collapse:collapse;text-align:left">
+    <thead><tr><th scope="col">Basic · Free</th><th scope="col">Professional · ₹299</th><th scope="col">International · ₹399</th><th scope="col">ATS · ₹499</th></tr></thead>
+    <tbody>
+      <tr><td>Simple layout<br>Core resume sections</td><td>Colour header and optional photo<br>Optional personal details</td><td>International layout<br>Optional personal details, interests omitted</td><td>Plain layout for applicant tracking systems<br>Core resume sections</td></tr>
+      <tr><td>PDF print and editable Word</td><td>PDF print and editable Word</td><td>PDF print and editable Word</td><td>PDF print and editable Word</td></tr>
+    </tbody>
+  </table>
+</section>
 <div class="rb-paywall" id="rbPaywall" hidden role="dialog" aria-modal="true" aria-labelledby="rbPayTitle">
   <div class="rb-pay-card">
     <button class="rb-pay-close" id="rbPayClose" type="button" aria-label="Close payment window">×</button>
@@ -770,7 +780,7 @@
       html += inputHtml(f);
     });
     html += '</div>';
-    if (kind === 'exp') html += '<div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="bullets">✨ Improve points with AI</button></div>';
+    if (kind === 'exp') html += '<div class="rb-ai-row"><button class="rb-ai-btn" type="button" data-ai="bullets">✨ Improve points with AI</button><span class="rb-ai-note">This work entry and job title are sent to Google Gemini</span></div>';
     if (def.cur) html += '<label class="rb-chk"><input type="checkbox" data-k="current"> <span data-tc>' + esc(T('current')) + '</span></label>';
     box.innerHTML = html;
     if (data) Object.keys(data).forEach(function (k) {
