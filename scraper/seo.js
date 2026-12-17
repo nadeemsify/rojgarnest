@@ -81,7 +81,9 @@ function indexableJob(it, org, officialSite) {
   const location = it.district || it.state;
   return Boolean(posted && validThrough && validThrough >= indiaDay()
     && posted <= validThrough && posted <= indiaDay()
-    && org && location && qualification && it.vacancies
+    && org && location && qualification
+    && (it.vacancies || (it.checkedAt && it.isPdf && qualification.length >= 60
+      && !/^\s*[&:]/.test(qualification) && /\b(?:degree|master|bachelor|graduation|diploma|ph\.?d|graduate|engineering|science|B\.?Tech|M\.?Sc)\b/i.test(qualification)))
     && (officialApplication(it, officialSite) || /^https:\/\/(?:[a-z0-9-]+\.)+(?:gov|ac|nic)\.in\/.+/i.test(it.url)));
 }
 

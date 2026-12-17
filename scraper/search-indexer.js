@@ -4,7 +4,15 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sitemapFiles = ['sitemap-pages.xml', 'sitemap-jobs.xml'];
-const key = process.env.INDEXNOW_KEY?.trim();
+// A checkout may already contain the site's public IndexNow ownership file.
+function publishedKey() {
+  const dir = path.join(ROOT, 'site');
+  const files = fs.readdirSync(dir).filter(name => /^[a-f0-9]{32}\.txt$/i.test(name)
+    && fs.readFileSync(path.join(dir, name), 'utf8').trim() === name.slice(0, -4));
+  if (files.length > 1) throw new Error('Ambiguous IndexNow ownership files');
+  return files[0]?.slice(0, -4);
+}
+const key = process.env.INDEXNOW_KEY?.trim() || publishedKey();
 const keyLocation = process.env.INDEXNOW_KEY_LOCATION?.trim()
   || (key ? `https://www.rojgarnest.in/${encodeURIComponent(key)}.txt` : '');
 
