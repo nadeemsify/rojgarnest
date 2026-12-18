@@ -58,8 +58,8 @@ const WHY_POINTS = [
     hi: ['अपनी योग्यता से नौकरी खोजें', '10वीं, 12वीं, ITI, डिप्लोमा, ग्रेजुएट, B.Tech, MBA, CA, PhD, MBBS या नर्सिंग — और बैंक, रेलवे, पुलिस, शिक्षक, अस्पताल, IT जैसी श्रेणियों से छाँटें।'] },
   { icon: '📚', en: ['More than jobs', 'Admit cards, results, answer keys, syllabus and previous papers, free official study platforms — plus Railway and Flight enquiry for your exam travel.'],
     hi: ['नौकरी से भी ज़्यादा', 'एडमिट कार्ड, रिजल्ट, आंसर की, सिलेबस और पिछले प्रश्न पत्र, मुफ़्त आधिकारिक पढ़ाई प्लेटफ़ॉर्म — साथ में परीक्षा यात्रा के लिए रेलवे और फ़्लाइट इंक्वायरी।'] },
-  { icon: '🆓', en: ['100% free, honest and safe', 'No registration, no fees, no agents, no "guaranteed job" promises. Available in Hindi and English. We only share information — you always apply on the official website.'],
-    hi: ['100% मुफ़्त, ईमानदार और सुरक्षित', 'न रजिस्ट्रेशन, न फ़ीस, न एजेंट, न "पक्की नौकरी" का वादा। हिंदी और अंग्रेज़ी दोनों में। हम सिर्फ़ जानकारी देते हैं — आवेदन हमेशा आधिकारिक वेबसाइट पर।'] },
+  { icon: '🆓', en: ['Free job information, honest and safe', 'Job listings, admit cards, results and study material are free. Premium resume templates are optional and clearly priced. We have no agents or "guaranteed job" promises; apply on the official website.'],
+    hi: ['नौकरी की जानकारी मुफ़्त, स्पष्ट और सुरक्षित', 'नौकरी की सूची, एडमिट कार्ड, रिजल्ट और अध्ययन सामग्री मुफ़्त हैं। प्रीमियम रिज़्यूमे टेम्पलेट वैकल्पिक हैं और उनकी कीमत साफ़ दिखती है। हमारे एजेंट नहीं हैं; आवेदन आधिकारिक वेबसाइट पर करें।'] },
 ];
 function whyHtml() {
   return `<div class="why-head"><h2><span class="only-en">Why RojgarNest? What makes us different</span><span class="only-hi">RojgarNest क्यों? हम दूसरों से अलग कैसे हैं</span></h2>

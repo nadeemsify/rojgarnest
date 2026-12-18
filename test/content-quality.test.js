@@ -61,3 +61,22 @@ test('reported category URLs provide persistent guidance and use canonical links
     assert.match(html,/href="https:\/\/(?:apssb\.nic\.in|mpsc\.mizoram\.gov\.in|www\.aiimsexams\.ac\.in|leh\.nic\.in|lakshadweep\.gov\.in)\//);
   }
 });
+
+test('privacy disclosure matches the live enquiry path', () => {
+  const contact = read('contact.html');
+  const privacy = read('privacy.html');
+  const refund = read('refund-policy.html');
+  assert.match(contact, /fetch\('https:\/\/api\.web3forms\.com\/submit'/);
+  assert.match(privacy, /Web3Forms delivers the name, email, subject, message and optional attachment/);
+  assert.doesNotMatch(privacy, /email app opens a draft|ईमेल ऐप में खुलते हैं/);
+  assert.match(refund, /contact\.html\?topic=payment-refund/);
+});
+
+test('payment copy separates failed reversals from approved refunds', () => {
+  const policy = read('refund-policy.html');
+  const builder = read('resume-builder.html');
+  assert.match(policy, /approved refund is returned through PayU/);
+  assert.match(builder, /approved merchant refund is returned to the original source account/);
+  assert.doesNotMatch(builder, /you do not need to request it|UPI by the next working day/);
+  assert.doesNotMatch(read('site-config.js'), /100% free, honest and safe/);
+});
