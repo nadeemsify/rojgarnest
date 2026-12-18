@@ -89,3 +89,11 @@ test('study guidance links to official sources without claiming papers require l
   assert.doesNotMatch(html, /papers only to their own candidates after login|प्रश्न पत्र सिर्फ़ लॉगिन/);
   assert.match(html, /not a current application deadline/);
 });
+
+test('visitor counter hides animation digits from assistive text and keeps the restored floor', () => {
+  const counter = read('counter.js');
+  assert.match(counter, /const RESTORED_TOTAL = 5504/);
+  assert.match(counter, /class="vc-d" aria-hidden="true"/);
+  assert.match(counter, /box\.setAttribute\('aria-label', String\(value\)\)/);
+  assert.match(read('study-material.html'), /counter\.js\?v=20261218a/);
+});

@@ -59,7 +59,7 @@
   }
 
   // Ek digit = 0-9 ki khadi patti, jo sahi number tak ghoomti hai
-  const reel = () => `<span class="vc-d"><span class="vc-reel">${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}</span></span>`;
+  const reel = () => `<span class="vc-d" aria-hidden="true"><span class="vc-reel">${'0123456789'.split('').map(n => `<i>${n}</i>`).join('')}</span></span>`;
   const digitsHtml = (len) => Array.from({ length: len }, reel).join('');
 
   function setDigits(box, value, minLen) {
@@ -68,6 +68,7 @@
       box.setAttribute('aria-label', 'Visitor count unavailable');
       return;
     }
+    box.setAttribute('aria-label', String(value));
     const s = value == null ? '' : String(value).padStart(minLen, '0');
     const len = Math.max(minLen, s.length);
     if (box.children.length !== len) box.innerHTML = digitsHtml(len);
@@ -84,8 +85,8 @@
     el.innerHTML = `
       <div class="vc" title="Live visitors">
         <span class="vc-live"></span>
-        <div class="vc-box"><span class="vc-label"><span class="only-hi">आज</span><span class="only-en">Today</span></span><div class="vc-digits" data-k="day">${digitsHtml(4)}</div></div>
-        <div class="vc-box vc-total"><span class="vc-label"><span class="only-hi">कुल</span><span class="only-en">Total</span></span><div class="vc-digits" data-k="total">${digitsHtml(7)}</div></div>
+        <div class="vc-box"><span class="vc-label"><span class="only-hi">आज</span><span class="only-en">Today</span></span><div class="vc-digits" data-k="day" role="img">${digitsHtml(4)}</div></div>
+        <div class="vc-box vc-total"><span class="vc-label"><span class="only-hi">कुल</span><span class="only-en">Total</span></span><div class="vc-digits" data-k="total" role="img">${digitsHtml(7)}</div></div>
       </div>`;
     el.hidden = false;
   }
