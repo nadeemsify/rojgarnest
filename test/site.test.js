@@ -70,9 +70,10 @@ test('sitemap index and sub-sitemaps contain canonical live URLs', () => {
   assert.doesNotMatch(pages, /affiliate-disclosure/);
   assert.match(jobs, /<changefreq>daily<\/changefreq>/);
   const jobUrls = [...jobs.matchAll(/<loc>https:\/\/www\.rojgarnest\.in\/jobs\//g)].length;
-  const jobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html')).length;
-  assert.ok(jobFiles > jobUrls);
-  assert.ok(jobUrls > 20);
+  const jobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html'));
+  const indexableFiles = jobFiles.filter(f => /<meta name="robots" content="index, follow/.test(read(`jobs/${f}`)));
+  assert.ok(jobFiles.length > jobUrls);
+  assert.equal(jobUrls, indexableFiles.length);
 });
 
 test('every sitemap URL has unique metadata, one H1, social preview and matching canonical', () => {
@@ -122,13 +123,13 @@ test('private and deputation audiences have separate indexable landing pages', (
   assert.match(read('sitemap-pages.xml'), /naukri\/deputation-jobs\.html/);
 });
 
-test('repaired university feeds retain current official vacancy records', () => {
+test('university feeds retain only current HTTPS vacancies and report source status', () => {
   const data = JSON.parse(read(path.join('data', 'jobs.json')));
   const repaired = ['bhu', 'iit-madras', 'iit-roorkee', 'iit-jodhpur', 'iit-ropar', 'iit-goa', 'iim-lucknow'];
   const today = new Date().toISOString().slice(0, 10);
   for (const id of repaired) {
     const records = data.items.filter(item => item.source === id);
-    assert.ok(records.length > 0, `${id} has no retained record`);
+    assert.ok(data.sources.some(source => source.id === id), `${id} has no source status`);
     assert.ok(records.every(item => !item.lastDate || item.lastDate >= today), `${id} retained an expired record`);
     assert.ok(records.every(item => /^https:\/\//.test(item.url)), `${id} has a non-HTTPS destination`);
   }
