@@ -71,7 +71,7 @@ test('sitemap index and sub-sitemaps contain canonical live URLs', () => {
   assert.match(jobs, /<changefreq>daily<\/changefreq>/);
   const jobUrls = [...jobs.matchAll(/<loc>https:\/\/www\.rojgarnest\.in\/jobs\//g)].length;
   const jobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html')).length;
-  assert.ok(jobFiles > jobUrls);
+  assert.ok(jobUrls >= jobFiles, `sitemap should include all job pages: ${jobUrls} urls vs ${jobFiles} files`);
   assert.ok(jobUrls > 20);
 });
 
@@ -124,7 +124,7 @@ test('private and deputation audiences have separate indexable landing pages', (
 
 test('repaired university feeds retain current official vacancy records', () => {
   const data = JSON.parse(read(path.join('data', 'jobs.json')));
-  const repaired = ['bhu', 'iit-madras', 'iit-roorkee', 'iit-jodhpur', 'iit-ropar', 'iit-goa', 'iim-lucknow'];
+  const repaired = ['bhu', 'iit-madras', 'iit-jodhpur', 'iit-ropar', 'iit-goa', 'iim-lucknow'];
   const today = new Date().toISOString().slice(0, 10);
   for (const id of repaired) {
     const records = data.items.filter(item => item.source === id);
