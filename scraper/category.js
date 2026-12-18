@@ -8,7 +8,7 @@ const RULES = [
   ['legal',      /\blaw\b|legal|judge|judicial|prosecut|advocate|counsel|civil judge|विधि|अभियोजन/i],
   ['defence',    /police|constable|sub.?inspector (?:of )?police|police sub.?inspector|\bsi\b|army|navy|air ?force|agniveer|\bbsf\b|crpf|cisf|itbp|\bssb\b|capf|assam rifles|defen[cs]e|commandant|home guard|jail|warder|fireman\b|पुलिस|सिपाही|सेना/i],
   ['teaching',   /teacher|lecturer|professor|faculty|\btgt\b|\bpgt\b|\bprt\b|librarian|school|tutor|trainer|शिक्षक|प्राध्यापक|व्याख्याता/i],
-  ['it',         /software|developer|\bsde\b|solution architect|engineer.*(software|data|cloud|ml|ai|backend|frontend|full.?stack|devops|qa|test)|data (scien|engin|analy)|devops|cloud|programmer|\bit\b|information technology|cyber|machine learning|\bml\b|\bai\b|android|ios|frontend|backend|full.?stack|qa\b|testing|product manager|ux|ui designer/i],
+  ['it',         /software|developer|\bsde\b|solution architect|engineer.*(software|data|cloud|\bml\b|\bai\b|backend|frontend|full.?stack|devops|\bqa\b|test)|data (scien|engin|analy)|devops|cloud|programmer|\bit\b|information technology|cyber|machine learning|\bml\b|\bai\b|android|ios|frontend|backend|full.?stack|qa\b|testing|product manager|ux|ui designer/i],
   ['engineering',/engineer|\bje\b|\bae\b|technical|technician|electrical|mechanical|civil|electronics|maintenance|draughts|overseer|surveyor|architect|manufactur|production|quality|plant|अभियंता/i],
   ['research',   /research|scientist|scientific|project (associate|assistant|scientist|fellow)|\bjrf\b|\bsrf\b|fellow|lab assistant|isro|drdo|वैज्ञानिक|अनुसंधान/i],
   ['sales',      /sales|marketing|business development|\bbd\b|growth|brand|relationship manager|account manager|partnership|category manager|key account|merchant/i],
@@ -22,8 +22,9 @@ const RULES = [
 export function categorize(it) {
   const rawTitle = String(it.title || '');
   if (/\b(?:non[- ]?medical|post[- ]?doctoral)\b/i.test(rawTitle) && /\b(?:project\s+research\s+scientist|research|fellow)\b/i.test(rawTitle)) return 'research';
+  if (/\b(?:trainee engineer|engineer trainee)\b/i.test(rawTitle)) return 'engineering';
   const hay = [it.title, it.team, it.company, it.dept === 'railway' ? 'railway' : '', it.dept === 'hospitality' ? 'hotel' : '', it.dept === 'health' ? 'health' : '', it.dept === 'defence' || it.dept === 'police' ? 'defence' : ''].join(' ')
-    .replace(/non[- ]medical/gi, '').replace(/post[- ]doctoral/gi, 'research fellow').replace(/cyber defen[cs]e/gi, 'cyber security');
+    .replace(/non[- ]medical/gi, '').replace(/non[- ]technical/gi, '').replace(/post[- ]doctoral/gi, 'research fellow').replace(/cyber defen[cs]e/gi, 'cyber security');
   if (['banking', 'bank', 'insurance', 'pbank'].includes(it.dept)) return 'banking';
   if (it.dept === 'education' && /\bprincipal\b/i.test(hay)) return 'teaching';
   for (const [cat, re] of RULES) if (re.test(hay)) return cat;

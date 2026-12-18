@@ -381,7 +381,7 @@ export const SOURCES = [
     org: { en: 'Lufthansa Group', hi: 'लुफ्थांसा ग्रुप' }, site: 'https://www.lufthansagroup.careers/en/', apply: 'https://www.lufthansagroup.careers/en/', url: 'https://www.lufthansagroup.careers/en/', include: /career|job|vacanc|recruit|cabin crew|pilot/i, exclude: NOISE, limit: 80 },
   { id: 'british-airways-careers', type: 'html', level: 'private', dept: 'aviation', locFromTitle: true,
     org: { en: 'British Airways', hi: 'ब्रिटिश एयरवेज' }, site: 'https://careers.ba.com/', apply: 'https://careers.ba.com/', url: 'https://careers.ba.com/', include: /career|job|vacanc|recruit|cabin crew|pilot/i, exclude: NOISE, limit: 80 },
-  { id: 'bel', type: 'html', level: 'central', dept: 'psu', locFromTitle: true,
+  { id: 'bel', type: 'bel', level: 'central', dept: 'psu', locFromTitle: true,
     org: { en: 'Bharat Electronics Ltd (BEL)', hi: 'भारत इलेक्ट्रॉनिक्स लि. (BEL)' }, site: 'https://bel-india.in/job-notifications/',
     url: 'https://bel-india.in/job-notifications/', include: /\.pdf/i, titleSel: ['.career-result-box', 'h2'] },
   { id: 'bsf', type: 'html', level: 'central', dept: 'police',

@@ -1,5 +1,9 @@
 import { load } from 'cheerio';
 import { lookup } from 'node:dns/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const runFile = promisify(execFile);
 
 // Match the employer's exact circular to the application page. A registration
 // site can stay online after one of its recruitment windows closes.
@@ -98,7 +102,20 @@ export async function inspectLink(url, request = fetch, hops = 0, row) {
     if (/\.pdf$/i.test(u.pathname)) return 'invalid-pdf';
     if (row?.level === 'private') extractCriteria($, row);
     return text.length>25 ? 'html' : 'shell';
-  } catch (e) { return e.name==='TimeoutError'?'timeout':'unreachable'; }
+  } catch (e) {
+    // BEL's official server omits an intermediate CA in some TLS handshakes.
+    // System curl can validate it through the OS trust store. Never disable TLS verification.
+    if (request === fetch && /^(?:www\.)?bel-india\.in$/i.test(new URL(url).hostname) && /\.pdf$/i.test(new URL(url).pathname)) {
+      try {
+        const { stdout } = await runFile('curl', [
+          '--proto', '=https', '--proto-redir', '=https', '-fsSL', '--range', '0-4',
+          '--max-time', '15', '--max-filesize', '1048576', '--', url,
+        ], { maxBuffer: 1048576 });
+        if (stdout.startsWith('%PDF-')) return 'pdf';
+      } catch { /* A failed TLS-checked probe remains unreachable. */ }
+    }
+    return e.name==='TimeoutError'?'timeout':'unreachable';
+  }
 }
 
 export async function inspectLinks(rows) {

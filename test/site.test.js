@@ -58,6 +58,9 @@ test('field categories reject common cross-sector false matches', () => {
   assert.equal(categorize({ title: 'Project Research Scientist-I (Non-Medical)', dept: 'health' }), 'research');
   assert.equal(categorize({ title: 'Principal Solution Architect', dept: 'it' }), 'it');
   assert.equal(categorize({ title: 'Finance Treasury Front Office', dept: 'auto' }), 'finance');
+  assert.equal(categorize({ title: 'Multi Tasking (Non-Technical) Staff', dept: 'ssc' }), 'admin');
+  assert.equal(categorize({ title: 'Trainee Engineer-I for BEL', dept: 'psu' }), 'engineering');
+  assert.equal(categorize({ title: 'Deputy Engineers (Electronics and Mechanical) and Manager (Supply Chain)', dept: 'psu' }), 'engineering');
 });
 
 test('sitemap index and sub-sitemaps contain canonical live URLs', () => {

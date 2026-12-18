@@ -13,6 +13,8 @@ import { scrapeUpmrc } from './upmrc.js';
 import { parseUpsc } from './upsc.js';
 import { parseRoorkee } from './roorkee.js';
 import { parseBankOfBaroda } from './bob.js';
+import { parseBelJobs } from './bel.js';
+import { sscAttachmentKind, sscHeadline } from './ssc.js';
 import { isRecruitmentUpdate } from './parse.js';
 import { runSourceBatch } from './source-batch.js';
 import { dedupeListings } from './dedupe.js';
@@ -73,6 +75,9 @@ const allListingDates = value => {
 
 // ---------------- Har source type ka parser ----------------
 const PARSERS = {
+  async bel(src) {
+    return parseBelJobs(await fetchText(src.url), today);
+  },
   upmrc: scrapeUpmrc,
   async iitRoorkee(src) {
     return parseRoorkee(await fetchText(src.url), src.url);
@@ -440,8 +445,8 @@ const PARSERS = {
       const att = (n.attachments || [])[0];
       const url = att ? 'https://ssc.gov.in/api/attachment/' + att.path.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/')
                       : (n.redirectUrl || 'https://ssc.gov.in');
-      const title = n.headline.replace(/\s+/g, ' ').trim();
-      return { title, url, isPdf: !!att, kind: classify(title), date: n.createdAt?.slice(0, 10), lastDate: n.endDate || null };
+      const title = sscHeadline(n.headline);
+      return { title, url, isPdf: !!att, kind: sscAttachmentKind(title, att?.path), date: n.createdAt?.slice(0, 10), lastDate: n.endDate || null };
     });
   },
 
