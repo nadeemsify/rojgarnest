@@ -98,8 +98,11 @@ function itemHtml(it, orgs) {
     it.vacancies ? `👥 ${it.vacancies} posts` : '', it.lastDate ? `⏳ Last date: ${fmt(it.lastDate)}` : '',
     it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
   ].filter(Boolean);
+  const hasPage = it.kind === 'job' && it.id && it.title && it.url;
+  const link = hasPage ? `../jobs/${encodeURIComponent(it.id)}.html` : esc(it.url);
+  const rel = hasPage ? '' : ' rel="nofollow noopener" target="_blank"';
   return `<li class="seo-item">
-  <h3><a href="../jobs/${encodeURIComponent(it.id)}.html">${esc(it.title)}</a></h3>
+  <h3><a href="${link}"${rel}>${esc(it.title)}</a></h3>
   <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${esc(fmt(sortKey(it)))}</p>
   ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
   <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Official notification</a>${it.apply && it.apply !== it.url ? ` · <a href="${esc(it.apply)}" rel="nofollow noopener" target="_blank">Apply / official website</a>` : ''}</p>
@@ -185,7 +188,7 @@ function jobPageHtml(it, orgs) {
   return `<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(pageTitle)}</title><meta name="description" content="${esc(descriptionText.slice(0, 300))}">
-<link rel="canonical" href="${url}"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="${BASE}feed.xml"><meta name="robots" content="${eligible ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
+<link rel="canonical" href="${url}"><link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="${BASE}feed.xml"><meta name="robots" content="${it.title && org ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(descriptionText.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../theme-pro.css?v=13"><link rel="stylesheet" href="../theme-glass.css?v=2"><script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></head>
 <body><nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=8" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=8" width="256" height="256" alt="RojgarNest"></span></a><div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>

@@ -79,6 +79,7 @@
     <!-- Disclaimer -->
     <string name="disclaimer_banner">This app is NOT affiliated with any government body. All information is sourced from official websites. Verify details before applying.</string>
     <string name="disclaimer_govt_source">Source: Official government website. RojgarNest is not affiliated with this organisation.</string>
+    <string name="source_url_label">Source: %1$s</string>
     <string name="disclaimer_travel">These links open official government and third-party websites. RojgarNest is not affiliated with Indian Railways, IRCTC, DGCA, AAI, or any airline.</string>
     <string name="disclaimer_study">These links open official educational portals. RojgarNest is not affiliated with NCERT, CBSE, CISCE, NIOS, SWAYAM, NPTEL, or any government educational institution.</string>
 

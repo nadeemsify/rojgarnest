@@ -3,10 +3,10 @@
 ## Package and release
 
 - Application ID: `in.rojgarnest.app`
-- Version: `1.0.0` (`versionCode 1`)
-- Minimum Android: 6.0 (API 23)
+- Version: `1.1.0` (`versionCode 2`)
+- Minimum Android: 7.0 (API 24)
 - Target Android: API 37
-- Privacy policy: `https://www.rojgarnest.in/privacy.html`
+- Privacy policy: `https://www.rojgarnest.in/app-privacy.html`
 - App category: Business / Education
 - Ads: No — this native build contains no advertising SDK or in-app ads.
 

@@ -263,6 +263,8 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
         setDetail(sheet.findViewById(R.id.detailSelection), R.string.selection_label, item.selection);
         setDetail(sheet.findViewById(R.id.detailVenue), R.string.venue_label, item.venue);
         setDetail(sheet.findViewById(R.id.detailDescription), R.string.description_label, item.description);
+        TextView sourceUrl = sheet.findViewById(R.id.detailSourceUrl);
+        if (!item.url.isEmpty()) { sourceUrl.setText(getString(R.string.source_url_label, item.url)); sourceUrl.setVisibility(View.VISIBLE); } else { sourceUrl.setVisibility(View.GONE); }
         MaterialButton notification = sheet.findViewById(R.id.notificationButton);
         notification.setEnabled(!item.url.isEmpty()); notification.setOnClickListener(v -> openExternal(item.url));
         MaterialButton download = sheet.findViewById(R.id.downloadButton);
