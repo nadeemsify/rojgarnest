@@ -80,3 +80,12 @@ test('payment copy separates failed reversals from approved refunds', () => {
   assert.doesNotMatch(builder, /you do not need to request it|UPI by the next working day/);
   assert.doesNotMatch(read('site-config.js'), /100% free, honest and safe/);
 });
+
+test('study guidance links to official sources without claiming papers require login', () => {
+  const html = read('study-material.html');
+  for (const host of ['ssc.gov.in', 'nta.ac.in', 'ctet.nic.in']) {
+    assert.ok(html.includes('https://' + host) || html.includes('https://www.' + host), host);
+  }
+  assert.doesNotMatch(html, /papers only to their own candidates after login|प्रश्न पत्र सिर्फ़ लॉगिन/);
+  assert.match(html, /not a current application deadline/);
+});
