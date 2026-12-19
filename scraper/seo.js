@@ -93,19 +93,21 @@ function fileDate(relative, fallback) {
 
 function itemHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || '';
-  const facts = [
-    KIND_LABEL[it.kind], it.district ? `📍 ${it.district}` : (it.state ? `📍 ${it.state}` : ''),
-    it.vacancies ? `👥 ${it.vacancies} posts` : '', it.lastDate ? `⏳ Last date: ${fmt(it.lastDate)}` : '',
-    it.salary && it.salary.length < 40 ? `💰 ${it.salary}` : '', it.qual && it.qual.length < 80 ? `🎓 ${it.qual}` : '',
-  ].filter(Boolean);
+  const na = 'See notice';
+  const year = new Date().getFullYear();
   const hasPage = it.kind === 'job' && it.id && it.title && it.url;
   const link = hasPage ? `../jobs/${encodeURIComponent(it.id)}.html` : esc(it.url);
   const rel = hasPage ? '' : ' rel="nofollow noopener" target="_blank"';
-  return `<li class="seo-item">
-  <h3><a href="${link}"${rel}>${esc(it.title)}</a></h3>
-  <p class="seo-meta">${esc(org)}${org ? ' · ' : ''}${esc(fmt(sortKey(it)))}</p>
-  ${facts.length ? `<p class="seo-facts">${facts.map(esc).join(' · ')}</p>` : ''}
-  <p class="seo-links"><a href="${esc(it.url)}" rel="nofollow noopener" target="_blank">Official notification</a>${it.apply && it.apply !== it.url ? ` · <a href="${esc(it.apply)}" rel="nofollow noopener" target="_blank">Apply / official website</a>` : ''}</p>
+  const qual = it.qual || '';
+  return `<li class="sn-card">
+  <div class="sn-header">${esc(org || it.source)} Jobs ${year}</div>
+  <table class="sn-table">
+    <tr><td class="sn-label">Post Name</td><td>${esc(it.title)}</td></tr>
+    <tr><td class="sn-label">Qualification</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '...' : qual) || na}</td></tr>
+    <tr><td class="sn-label">No. of Vacancy</td><td>${it.vacancies || na}</td></tr>
+    <tr><td class="sn-label">Last Date to Apply</td><td>${it.lastDate ? esc(fmt(it.lastDate)) : na}</td></tr>
+  </table>
+  <div class="sn-btn-wrap"><a href="${link}"${rel} class="sn-btn">View Full Details</a></div>
 </li>`;
 }
 
