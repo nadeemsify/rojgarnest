@@ -26,6 +26,7 @@
 
 ## Release / follow-up
 
-- Publish this branch to `main` with a normal fast-forward push only if `origin/main` still matches its base. Never force push. The existing GitHub Actions workflow runs scraping and Pages deployment on a `main` push.
-- After Pages deploy, verify the homepage, directory icons, marquee, a category landing page, a job detail page, `sitemap-jobs.xml`, and the footer visitor counter. Check Actions status and the live deployed revision.
+- Published commit `382b87c52` to `main` with a normal fast-forward push. GitHub Actions run `50485277407` completed successfully, including scrape and Pages deployment. `https://www.rojgarnest.in/deploy-version.txt` returned the full `382b87c52` revision.
+- Live HTTP checks returned 200 for the homepage, directory CSS/JS, Private Jobs icon, Private Jobs landing page, a job detail page, jobs sitemap, jobs data and footer counter script. The homepage includes the new directory, the existing updates ticker and one search input. The live jobs sitemap contains 36 indexable job URLs.
+- `npm test` rerun after publication: 60 passed, 0 failed. Live visual browser verification remained unavailable in this session, so check the appearance on desktop and mobile before changing the layout again.
 - Payment capture, external job application endpoints and real resume checkout were not exercised; the existing unit tests are not proof of those live external flows.
