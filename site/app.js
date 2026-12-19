@@ -727,7 +727,7 @@ function updateDetailTables(it) {
   if (it.lastDate && it.lastDate !== exam) add(it.kind==='fair'?'Event date':'Important date',it.kind==='fair'?'मेले की तारीख':'महत्वपूर्ण तिथि',dated(it.lastDate));
   if (it.venue) add('Venue','स्थल',it.venue);
   add('Source','स्रोत',it.isPdf ? 'PDF' : new URL(it.url,location.href).hostname);
-  return `<h3>${esc(t('kind')[it.kind])} · ${hi?'विवरण':'Details'}</h3><div class="table-scroll"><table class="adv-table"><tbody>${rows.join('')}</tbody></table></div>`;
+  return `<div class="sn-card"><div class="sn-header">${esc(t('kind')[it.kind])} · ${hi?'विवरण':'Details'}</div><table class="sn-table"><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
 function openItem(id) {
@@ -858,7 +858,12 @@ function renderTicker() {
   const half = $('tickerMove').scrollWidth / 2; // innerHTML ke turant baad layout naap lete hain
   $('tickerMove').style.setProperty('--dur', Math.max(60, Math.round((half || items.length * 750) / TICKER_SPEED)) + 's');
 }
-$('tickerMove').addEventListener('click', e => { const a = e.target.closest('[data-open]'); if (a) openItem(a.dataset.open); });
+$('tickerMove').addEventListener('click', e => {
+  const a = e.target.closest('[data-open]'); if (!a) return;
+  const it = DATA.items.find(i => i.id === a.dataset.open);
+  if (it && it.kind === 'job') { location.href = `jobs/${encodeURIComponent(it.id)}.html`; return; }
+  if (it) { const u = safeUrl(it.url); if (u !== '#') window.open(u, '_blank', 'noopener,noreferrer'); }
+});
 
 // '/' dabane par search box par jao
 document.addEventListener('keydown', e => { if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); $('q').scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
@@ -916,11 +921,13 @@ $('results').addEventListener('click', e => {
   if (e.target.closest('a')) return;
   const c = e.target.closest('.sn-card[data-id]'); if (!c) return;
   if (c.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(c.dataset.id)}.html`; return; }
+  const it = DATA.items.find(i => i.id === c.dataset.id);
+  if (it) { const u = safeUrl(it.url); if (u !== '#') window.open(u, '_blank', 'noopener,noreferrer'); }
 });
 $('sourceLine').addEventListener('click', e => {
   if (e.target.closest('[data-clearq]')) { S.q = ''; saveSearch(); $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
 });
-$('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } openItem(e.target.dataset.id); } });
+$('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.sn-card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } const it = DATA.items.find(i => i.id === e.target.dataset.id); if (it) { const u = safeUrl(it.url); if (u !== '#') window.open(u, '_blank', 'noopener,noreferrer'); } } });
 $('coverage').addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -928,10 +935,10 @@ $('coverage').addEventListener('click', e => {
   const c = e.target.closest('.sn-card[data-id]'); if (!c) return;
   if (c.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(c.dataset.id)}.html`; return; }
 });
-$('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } openItem(e.target.dataset.id); } });
+$('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.sn-card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } } });
 $('overlay').addEventListener('click', async e => {
   if (e.target === $('overlay') || e.target.closest('[data-close]')) return closeModal();
-  const op = e.target.closest('[data-open]'); if (op) return openItem(op.dataset.open);
+  const op = e.target.closest('[data-open]'); if (op) { const it = DATA.items.find(i => i.id === op.dataset.open); if (it && it.kind === 'job') { location.href = `jobs/${encodeURIComponent(it.id)}.html`; return; } if (it) { const u = safeUrl(it.url); if (u !== '#') window.open(u, '_blank', 'noopener,noreferrer'); } return; }
   if (e.target.id === 'aSave') {
     const kinds = [...document.querySelectorAll('.aKind:checked')].map(x => x.value);
     const first = !localStorage.getItem('jd-seen');

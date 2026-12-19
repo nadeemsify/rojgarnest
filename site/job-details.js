@@ -55,9 +55,8 @@ globalThis.RnVacancy = (() => {
     const link=(href,label)=>'<a target="_blank" rel="noopener noreferrer nofollow" href="'+esc(href)+'">'+esc(label)+'</a>';
     const source=url(it.url), pdf=url(it.pdf), dest=url(apply), website=url(it.employerSite||r.site||(it.source==='hrex'?'':site||source));
     const row=(name,value,href)=>'<tr><th scope="row">'+esc(name)+'</th><td>'+(href?link(href,value):txt(value))+'</td></tr>';
-    const table=rows=>'<table class="adv-table"><tbody>'+rows.map(a=>row(...a)).join('')+'</tbody></table>';
-    const h=page?'h2':'h3';
-    const heading=name=>'<'+h+'>'+name+'</'+h+'>';
+    const table=rows=>'<table class="sn-table"><tbody>'+rows.map(a=>row(...a)).join('')+'</tbody></table>';
+    const heading=name=>'<div class="sn-header">'+name+'</div>';
     const date=(d,time)=>d && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)) ? [fmt(d),time].filter(Boolean).join(' · '):'-';
     const post=r.role||it.postName||it.title, count=it.vacancies??p.posts;
     const posts=it.postCounts || r.posts || [[post,count]];
@@ -86,16 +85,16 @@ globalThis.RnVacancy = (() => {
     const instructions=how;
     const email=p.mode==='email' && p.applyEmail ? '<p><strong>'+tr('Application email','आवेदन ईमेल')+'</strong> · <span dir="ltr" style="overflow-wrap:anywhere;user-select:text">'+txt(p.applyEmail)+'</span></p>' : '';
     return '<section class="rn-vacancy"><div class="rn-location">'+tr('Job location','नौकरी का स्थान')+' · '+txt(location)+'</div><div class="rn-ref">'+tr('Advertisement No.','विज्ञापन संख्या')+' '+txt(r.ref||p.ref||it.advtNo)+'</div>'+
-      (page?heading('Overview &amp; Sector Details'):'')+
+      '<div class="sn-card">'+(page?heading('Overview &amp; Sector Details'):heading(tr('Organization','संस्था')))+
       table([[tr('Organization name','संस्था'),r.org||org],[tr('Sector','क्षेत्र'),sector],[tr('Post name','पद'),post],[tr('Total vacancies','कुल पद'),count],
-        [tr('Educational qualification','शैक्षणिक योग्यता'),r.qual||it.qual||p.qual],[tr('Official website','आधिकारिक वेबसाइट'),website?new URL(website).hostname:'-',website],[tr('Application mode','आवेदन का तरीका'),mode]])+
-      heading(tr('Post Details','पद विवरण'))+posts.map(([name,n])=>'<div class="rn-post"><strong>'+txt(name)+'</strong><b>'+txt(n)+(n!=null?tr(' posts',' पद'):'')+'</b></div>').join('')+
-      '<ul>'+facts.map(([k,v,href])=>'<li><strong>'+esc(k)+'</strong> · '+(href?link(href,v):txt(v))+'</li>').join('')+'</ul>'+
-      heading(tr('Application Fees','आवेदन शुल्क'))+table(feeRows(it).map(([k,v])=>[hi&&k==='Application fee'?'आवेदन शुल्क':k,v===fallback&&hi?'आधिकारिक सूचना के अनुसार':v]))+
-      '<div id="how-to-apply" tabindex="-1">'+heading(tr('How to Apply','आवेदन कैसे करें')) +email+'<p>'+txt(instructions)+'</p></div>'+
-      heading(tr('Important Dates','महत्वपूर्ण तिथियाँ'))+table([[tr('Notification date','सूचना तिथि'),date(it.date||p.date)],[tr('Applications open','आवेदन शुरू'),date(it.startDate||p.startDate,r.start)],
-      [tr('Fee deadline','शुल्क की अंतिम तिथि'),date(p.feeLastDate)],[tr('Exam / interview','परीक्षा / साक्षात्कार'),date(p.examDate)],[tr('Last date','अंतिम तिथि'),date(it.lastDate||p.lastDate,r.end)]])+
-      heading(tr('Official Action Links','आधिकारिक लिंक'))+'<div class="rn-links">'+(actions.join('')||'-')+'</div></section>';
+        [tr('Educational qualification','शैक्षणिक योग्यता'),r.qual||it.qual||p.qual],[tr('Official website','आधिकारिक वेबसाइट'),website?new URL(website).hostname:'-',website],[tr('Application mode','आवेदन का तरीका'),mode]])+'</div>'+
+      '<div class="sn-card">'+heading(tr('Post Details','पद विवरण'))+posts.map(([name,n])=>'<div class="rn-post"><strong>'+txt(name)+'</strong><b>'+txt(n)+(n!=null?tr(' posts',' पद'):'')+'</b></div>').join('')+
+      '<ul>'+facts.map(([k,v,href])=>'<li><strong>'+esc(k)+'</strong> · '+(href?link(href,v):txt(v))+'</li>').join('')+'</ul></div>'+
+      '<div class="sn-card">'+heading(tr('Application Fees','आवेदन शुल्क'))+table(feeRows(it).map(([k,v])=>[hi&&k==='Application fee'?'आवेदन शुल्क':k,v===fallback&&hi?'आधिकारिक सूचना के अनुसार':v]))+'</div>'+
+      '<div class="sn-card" id="how-to-apply" tabindex="-1">'+heading(tr('How to Apply','आवेदन कैसे करें'))+email+'<p style="padding:10px 14px">'+txt(instructions)+'</p></div>'+
+      '<div class="sn-card">'+heading(tr('Important Dates','महत्वपूर्ण तिथियाँ'))+table([[tr('Notification date','सूचना तिथि'),date(it.date||p.date)],[tr('Applications open','आवेदन शुरू'),date(it.startDate||p.startDate,r.start)],
+      [tr('Fee deadline','शुल्क की अंतिम तिथि'),date(p.feeLastDate)],[tr('Exam / interview','परीक्षा / साक्षात्कार'),date(p.examDate)],[tr('Last date','अंतिम तिथि'),date(it.lastDate||p.lastDate,r.end)]])+'</div>'+
+      '<div class="sn-card">'+heading(tr('Official Action Links','आधिकारिक लिंक'))+'<div class="rn-links" style="padding:10px 14px">'+(actions.join('')||'-')+'</div></div></section>';
   }
   return {render,feeRows,buttons};
 })();
