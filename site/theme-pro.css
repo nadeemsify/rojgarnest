@@ -53,13 +53,14 @@ h1, h2, h3, .hero h1, .group-head h2, .tag-section-title, .compact-page-title h1
 .chip, .fx-chip { border-radius: 3px; }
 .chip.active { background: var(--brand) !important; }
 
-/* --- Job cards: akhbaar ki soochna jaisi --- */
+/* --- SabhiNaukri style cards --- */
+.sn-card { border-radius: 2px !important; box-shadow: none !important; }
+.sn-header { border-radius: 0 !important; }
+.sn-btn { border-radius: 2px !important; }
 .card { border-radius: 4px; box-shadow: none !important; border: 1px solid var(--line); animation: none !important; }
 .card::before { width: 3px; }
 .card:hover { transform: none; border-color: var(--brand); }
 .card h3 { font-family: var(--sans); font-weight: 700; }
-.new-badge { background: var(--accent) !important; border-radius: 2px; animation: none !important; font-weight: 700; }
-.tag { border-radius: 2px; }
 .btn, .more { border-radius: 3px; box-shadow: none !important; }
 .btn.primary, .card .apply, .quick a.apply { background: var(--brand) !important; }
 .group-head .bar { border-radius: 0; width: 4px; }

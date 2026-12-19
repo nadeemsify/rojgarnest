@@ -551,22 +551,38 @@ function jobFacts(it) {
   </table>`;
 }
 function card(it) {
-  const dl = it.lastDate ? daysFrom(it.lastDate) : null;
-  const where = S.st && it.states?.length > 1 && it.states.includes(S.st) ? stName(S.st) : it.kind === 'job' && !it.location && !it.state && !it.district && !it.panIndia ? '-' : it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : it.kind === 'job' ? it.location || stName(it.state) || '-' : t('lv').central;
-  return `<article class="card ${it.level}${it.kind === 'job' ? ' job-card' : ''}" data-id="${it.id}" data-kind="${esc(it.kind)}" tabindex="0">
-    <div class="org"><span class="avatar">${esc(initials(it.org?.en || it.source))}</span><span>${esc(orgName(it))}</span></div>
-    <h3>${it.kind === 'job' ? `<a href="jobs/${encodeURIComponent(it.id)}.html" class="job-title-link">${esc(it.title)}</a>` : esc(it.title)}</h3>
-    <div class="meta">
-      <span class="tag k-${it.kind}">${esc(t('kind')[it.kind])}</span>
-      <span class="tag">📍 ${esc(where)}</span>
-      ${it.team ? `<span class="tag">${esc(it.team.slice(0, 28))}</span>` : ''}
-      ${(it.tags || []).filter(x => TAGS.qual[x]).slice(0, 3).map(x => `<span class="tag q">🎓 ${esc(TAGS.qual[x][S.lang])}</span>`).join('')}
-      ${dl !== null ? `<span class="tag last">⏳ ${esc(dl >= 0 ? t('daysLeft')(dl) : t('closed'))}</span>` : ''}
-    </div>
-    ${it.kind !== 'job' && (it.vacancies || it.salary || it.pdfInfo?.mode) ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
-    ${it.kind === 'job' ? jobFacts(it) : ''}
-    <div class="card-foot"><span>${it.kind === 'job' ? '' : '🗓️ ' + esc(fmtDate(when(it)))}</span><span class="cta">${it.kind === 'job' ? (S.lang === 'hi' ? 'पूरी जानकारी देखें →' : 'View full details →') : t('view') + ' →'}</span></div>
-    ${it.kind === 'job' ? '' : `<div class="quick">${quickLinks(it)}</div>`}
+  const hi = S.lang === 'hi';
+  const p = it.pdfInfo || {};
+  const qual = p.qual || it.qual || '';
+  const na = hi ? 'सूचना देखें' : 'See notice';
+  const orgLabel = esc(orgName(it));
+  const year = new Date().getFullYear();
+
+  if (it.kind === 'job') {
+    const href = `jobs/${encodeURIComponent(it.id)}.html`;
+    return `<article class="sn-card" data-id="${it.id}" data-kind="job">
+      <div class="sn-header">${orgLabel} Jobs ${year}</div>
+      <table class="sn-table">
+        <tr><td class="sn-label">${hi ? 'पद का नाम' : 'Post Name'}</td><td>${esc(it.title)}</td></tr>
+        <tr><td class="sn-label">${hi ? 'योग्यता' : 'Qualification'}</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '…' : qual) || na}</td></tr>
+        <tr><td class="sn-label">${hi ? 'रिक्तियाँ' : 'No. of Vacancy'}</td><td>${it.vacancies ? esc(t('posts')(it.vacancies)) : na}</td></tr>
+        <tr><td class="sn-label">${hi ? 'अंतिम तिथि' : 'Last Date to Apply'}</td><td>${validDate(it.lastDate) ? esc(fmtDate(it.lastDate)) : na}</td></tr>
+      </table>
+      <div class="sn-btn-wrap"><a href="${href}" class="sn-btn">${hi ? 'पूरी जानकारी देखें' : 'View Full Details'}</a></div>
+    </article>`;
+  }
+
+  const directUrl = esc(safeUrl(it.url));
+  const kindLabel = esc(t('kind')[it.kind]);
+  return `<article class="sn-card" data-id="${it.id}" data-kind="${esc(it.kind)}">
+    <div class="sn-header">${orgLabel} — ${kindLabel} ${year}</div>
+    <table class="sn-table">
+      <tr><td class="sn-label">${hi ? 'शीर्षक' : 'Title'}</td><td>${esc(it.title)}</td></tr>
+      <tr><td class="sn-label">${hi ? 'श्रेणी' : 'Category'}</td><td>${kindLabel}</td></tr>
+      <tr><td class="sn-label">${hi ? 'स्तर' : 'Level'}</td><td>${esc(t('lv')[it.level])}</td></tr>
+      <tr><td class="sn-label">${hi ? 'तिथि' : 'Date'}</td><td>${esc(fmtDate(when(it)))}</td></tr>
+    </table>
+    <div class="sn-btn-wrap"><a href="${directUrl}" target="_blank" rel="noopener noreferrer" class="sn-btn">${hi ? 'देखें / डाउनलोड करें' : 'View / Download'}</a></div>
   </article>`;
 }
 // Card par seedhe links: notification (PDF/page) aur apply
@@ -903,9 +919,8 @@ $('results').addEventListener('click', e => {
   const more = e.target.closest('[data-more]');
   if (more) { const lv = more.dataset.more; const base = lv === 'flights' ? 30 : PAGE; S.shown[lv] = (S.shown[lv] || base) + base; render(); return; }
   if (e.target.closest('a')) return;
-  const c = e.target.closest('.card[data-id]'); if (!c) return;
+  const c = e.target.closest('.sn-card[data-id]'); if (!c) return;
   if (c.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(c.dataset.id)}.html`; return; }
-  openItem(c.dataset.id);
 });
 $('sourceLine').addEventListener('click', e => {
   if (e.target.closest('[data-clearq]')) { S.q = ''; saveSearch(); $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
@@ -915,9 +930,8 @@ $('coverage').addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
   if (e.target.closest('a')) return;
-  const c = e.target.closest('.card[data-id]'); if (!c) return;
+  const c = e.target.closest('.sn-card[data-id]'); if (!c) return;
   if (c.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(c.dataset.id)}.html`; return; }
-  openItem(c.dataset.id);
 });
 $('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } openItem(e.target.dataset.id); } });
 $('overlay').addEventListener('click', async e => {
@@ -973,7 +987,7 @@ async function init() {
   if (S.q) $('q').value = S.q;
   applyText(); renderStateSelect(); renderStats(); renderJobDirectory(DATA); render(); renderTicker();
   window.scrollTo(0, 0);
-  const m = location.hash.match(/job=([a-f0-9]+)/); if (m) openItem(m[1]);
+  const m = location.hash.match(/job=([a-f0-9]+)/); if (m) { location.href = `jobs/${encodeURIComponent(m[1])}.html`; return; }
   // Sitemap jaise links: index.html#tab=material&qtag=grad
   // Google ke search box se aaye: ?q=SSC
   const sq = new URLSearchParams(location.search).get('q');
