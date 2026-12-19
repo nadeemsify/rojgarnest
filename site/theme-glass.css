@@ -131,18 +131,17 @@ h1, h2, h3, .hero h1, .group-head h2, .tag-section-title, .compact-page-title h1
 .btn.primary:hover, .quick a.apply:hover, .mx-search:hover { background-position: right center !important; }
 .select select, input[type="text"], input[type="search"], input[type="email"], textarea { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; border-radius: 14px !important; }
 
-/* ---------- Job cards: light glass, gradient edge on hover, smooth entrance ---------- */
-.card { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; border-radius: 18px !important; box-shadow: var(--shadow) !important;
-  transition: transform .35s var(--ease), box-shadow .35s, border-color .35s !important; }
+/* ---------- SabhiNaukri cards: clean glass ---------- */
+.sn-card { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; border-radius: 6px !important; }
+.sn-header { background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #111827)) !important; }
+.sn-table td { border-color: var(--glass-line) !important; }
+.sn-table .sn-label { background: color-mix(in srgb, var(--brand) 8%, var(--glass-strong)) !important; }
+/* Legacy cards kept for portals and link-cards */
+.card { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; border-radius: 18px !important; box-shadow: var(--shadow) !important; }
 .card::before { width: 4px !important; border-radius: 4px; top: 14px !important; bottom: 14px !important; left: 0; background: var(--c, var(--brand)); }
-.card:hover { transform: translateY(-5px) !important; border-color: color-mix(in srgb, var(--c, var(--brand)) 40%, transparent) !important;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, var(--brand)) 28%, transparent), 0 22px 46px -22px color-mix(in srgb, var(--c, var(--brand)) 75%, transparent) !important; }
-.card.in { animation: glassIn .6s var(--ease) both !important; }
-.card .avatar { border-radius: 12px !important; background: linear-gradient(140deg, var(--c, var(--brand)), color-mix(in srgb, var(--c, var(--brand)) 60%, #fff)); box-shadow: 0 6px 14px -6px var(--c, var(--brand)); }
-.card:hover h3 { color: var(--brand); }
+.card.in { opacity: 1; transform: none; }
+.card .avatar { border-radius: 12px !important; }
 .card-foot { border-top: 1px solid var(--line) !important; }
-@keyframes glassIn { from { opacity: 0; transform: translateY(16px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-.tag { border-radius: 999px !important; backdrop-filter: none; }
 .ca-card, .fx-card, .link-card, .adm-card, .why-card, .mock-card, .hl-col, .group, .filter-card { border-radius: 18px; }
 .ca-card, .fx-card, .link-card, .adm-card, .why-card, .mock-card, .hl-col { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; box-shadow: var(--shadow) !important; }
 .ca-card:hover, .fx-card:hover, .link-card:hover, .adm-card:hover, .mock-card:hover { box-shadow: var(--glow) !important; }

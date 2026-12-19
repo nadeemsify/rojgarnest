@@ -60,6 +60,6 @@ function renderJobDirectory(data) {
     const link = event.target.closest('a[data-directory-job]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    openItem(link.dataset.directoryJob);
+    location.href = `jobs/${encodeURIComponent(link.dataset.directoryJob)}.html`;
   }, { once: false });
 }
