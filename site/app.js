@@ -468,9 +468,8 @@ function renderTagRows() {
     </section>`;
   };
   renderCatSelect(filtered);
-  box.innerHTML = row('ptag', t('tagPost'), TAGS.post, 'p') + row('qtag', t('tagQual'), TAGS.qual, 'q') +
-    (S.qtag ? `<div class="qual-note">ℹ️ ${esc(t('qualNote'))}</div>` : '');
-  requestAnimationFrame(() => { startFilterCarousels(); hsRefresh(); });
+  // Old Category/Qualification filter-card carousels removed — browse via the job directory instead.
+  box.innerHTML = '';
 }
 
 // ---------------- Horizontal scroll (chips / tabs): mouse wheel, drag, arrows ----------------
@@ -555,7 +554,6 @@ function card(it) {
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
   const where = S.st && it.states?.length > 1 && it.states.includes(S.st) ? stName(S.st) : it.kind === 'job' && !it.location && !it.state && !it.district && !it.panIndia ? '-' : it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : it.kind === 'job' ? it.location || stName(it.state) || '-' : t('lv').central;
   return `<article class="card ${it.level}" data-id="${it.id}" tabindex="0">
-    ${isNew(it) ? `<span class="new-badge">${t('newB')}</span>` : ''}
     <div class="org"><span class="avatar">${esc(initials(it.org?.en || it.source))}</span><span>${esc(orgName(it))}</span></div>
     <h3>${esc(it.title)}</h3>
     <div class="meta">
@@ -655,22 +653,12 @@ function render() {
     $('results').innerHTML = `<div class="empty"><span class="big">🔎</span><b>${t('empty')}</b><br>${t('emptySub')}</div>`;
     return;
   }
-  // Teen alag group: rajya sarkar / kendra sarkar / private
-  const order = S.st ? ['state', 'central', 'private'] : ['central', 'state', 'private'];
-  // Upar ek jump bar: sarkari, rajya aur PRIVATE jobs seedhe khul jaayein (private neeche chhup na jaye)
-  const jumpCount = lv => list.filter(i => i.level === lv).length;
-  const jump = order.filter(lv => jumpCount(lv)).map(lv => `<a class="jump jump-${lv}" href="#grp-${lv}">${esc(t('groups')[lv] && lv !== 'state' ? t('groups')[lv] : (lv === 'state' ? t('groups').state(stName(S.st)) : ''))} <b>${jumpCount(lv)}</b></a>`).join('');
-  $('results').innerHTML = (jump ? `<nav class="jump-bar" aria-label="Groups">${jump}</nav>` : '') + order.map(lv => {
-    const items = list.filter(i => i.level === lv);
-    if (!items.length) return '';
-    const shown = S.shown[lv] || PAGE;
-    const title = lv === 'state' ? t('groups').state(stName(S.st)) : t('groups')[lv];
-    return `<section class="group g-${lv}" id="grp-${lv}">
-      <div class="group-head"><span class="bar"></span><h2>${esc(title)}</h2><span class="n">${items.length}</span></div>
-      <div class="grid">${items.slice(0, shown).map(isPortal ? portalCard : card).join('')}</div>
-      ${items.length > shown ? `<button class="more" data-more="${lv}">${t('more')(items.length - shown)}</button>` : ''}
+  // Flat list — old Central/State/Private grouping + jump bar removed (grouping now lives in the job directory).
+  const shown = S.shown.all || PAGE;
+  $('results').innerHTML = `<section class="group">
+      <div class="grid">${list.slice(0, shown).map(isPortal ? portalCard : card).join('')}</div>
+      ${list.length > shown ? `<button class="more" data-more="all">${t('more')(list.length - shown)}</button>` : ''}
     </section>`;
-  }).join('');
   reveal();
 }
 
