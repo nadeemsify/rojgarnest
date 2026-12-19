@@ -609,17 +609,27 @@ function applicationUrl(item) {
   } catch { return ''; }
 }
 function portalCard(p) {
-  return `<article class="card portal ${p.level}">
-    <div class="org"><span class="avatar">${esc(initials(p.name))}</span><span>${esc(p.level === 'state' ? stName(p.state) : t('lv')[p.level])} · ${esc(deptName(p.dept))}</span></div>
-    <h3>${esc(S.lang === 'hi' && p.name_hi ? p.name_hi : p.name)}</h3>
-    <p>${esc(p[S.lang])}</p>
-    <a class="go-link" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer">${t('portalGo')}</a>
+  const hi = S.lang === 'hi';
+  return `<article class="sn-card">
+    <div class="sn-header">${esc(hi && p.name_hi ? p.name_hi : p.name)}</div>
+    <table class="sn-table">
+      <tr><td class="sn-label">${hi ? 'स्तर' : 'Level'}</td><td>${esc(t('lv')[p.level])}</td></tr>
+      <tr><td class="sn-label">${hi ? 'विभाग' : 'Department'}</td><td>${esc(deptName(p.dept))}</td></tr>
+      ${p.level === 'state' ? `<tr><td class="sn-label">${hi ? 'राज्य' : 'State'}</td><td>${esc(stName(p.state))}</td></tr>` : ''}
+    </table>
+    <div class="sn-btn-wrap"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener noreferrer" class="sn-btn">${t('portalGo')}</a></div>
   </article>`;
 }
 
 function linkCard(l) {
-  return `<a class="card link-card in" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
-    <span class="lc-icon">${l.icon}</span><div><h3>${esc(l.name[S.lang])}</h3><p>${esc(l.d[S.lang])}</p></div><span class="cta">${t('open')}</span></a>`;
+  const hi = S.lang === 'hi';
+  return `<article class="sn-card">
+    <div class="sn-header">${l.icon} ${esc(l.name[S.lang])}</div>
+    <table class="sn-table">
+      <tr><td>${esc(l.d[S.lang])}</td></tr>
+    </table>
+    <div class="sn-btn-wrap"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer" class="sn-btn">${hi ? 'खोलें' : 'Open'}</a></div>
+  </article>`;
 }
 function sectionHead(title, n) { return `<div class="group-head"><span class="bar" style="background:var(--brand)"></span><h2>${esc(title)}</h2>${n != null ? `<span class="n">${n}</span>` : ''}</div>`; }
 
@@ -681,7 +691,7 @@ function renderSpecial(links, linksTitle, listTitle, emptyMsg, study) {
   $('sourceLine').textContent = '';
   const shown = S.shown.special || PAGE;
   // Official papers open at their original sources; our own notes remain on the site.
-  const own = study ? `<a class="card link-card in" href="study-material.html"><span class="lc-icon">📥</span><div><h3>${S.lang === 'hi' ? 'पिछले साल के प्रश्न पत्र — आधिकारिक स्रोत' : 'Previous Year Papers — official sources'}</h3><p>${S.lang === 'hi' ? 'UPSC, RAS, HCS, पुलिस SI, JE, REET, CET, CBSE के पेपर, सिलेबस और हिंदी-English नोट्स' : 'UPSC, RAS, HCS, Police SI, JE, REET, CET, CBSE papers, syllabus and Hindi-English notes'}</p></div><span class="cta">${t('open')}</span></a>` : '';
+  const own = study ? `<article class="sn-card"><div class="sn-header">📥 ${S.lang === 'hi' ? 'पिछले साल के प्रश्न पत्र — आधिकारिक स्रोत' : 'Previous Year Papers — official sources'}</div><table class="sn-table"><tr><td>${S.lang === 'hi' ? 'UPSC, RAS, HCS, पुलिस SI, JE, REET, CET, CBSE के पेपर, सिलेबस और हिंदी-English नोट्स' : 'UPSC, RAS, HCS, Police SI, JE, REET, CET, CBSE papers, syllabus and Hindi-English notes'}</td></tr></table><div class="sn-btn-wrap"><a href="study-material.html" class="sn-btn">${S.lang === 'hi' ? 'खोलें' : 'Open'}</a></div></article>` : '';
   $('results').innerHTML = `<section class="group">${sectionHead(linksTitle, links.length)}<div class="grid links">${own}${links.map(linkCard).join('')}</div></section>
     <section class="group">${sectionHead(listTitle, list.length)}
       ${study ? `<button class="chip-clear" data-goto="answerkey">${t('studyKeys')}</button>` : ''}
