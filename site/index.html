@@ -41,6 +41,7 @@ if (location.pathname.endsWith('/index.html')) {
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=2026121401">
 <link rel="stylesheet" href="theme-pro.css?v=14"><link rel="stylesheet" href="theme-glass.css?v=3">
+<link rel="stylesheet" href="directory.css?v=1">
 <script>document.documentElement.dataset.theme = localStorage.getItem('jd-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7541585440956243" crossorigin="anonymous"></script>
 </head>
@@ -81,6 +82,8 @@ if (location.pathname.endsWith('/index.html')) {
   </div>
 </header>
 
+<section class="job-directory wrap" id="jobDirectory" aria-label="Browse jobs by category and location"></section>
+
 <div class="tabs-wrap">
   <div class="wrap"><div class="hs"><button class="hs-btn l" aria-label="Scroll left">‹</button><div class="tabs hs-track" id="tabs"></div><button class="hs-btn r" aria-label="Scroll right">›</button></div></div>
 </div>
@@ -103,7 +106,6 @@ if (location.pathname.endsWith('/index.html')) {
 </main>
 
 <section class="wrap why" id="why"></section>
-<section class="wrap browse" id="browse"></section>
 <section class="wrap seo-guide" aria-labelledby="seo-guide-title">
   <details>
     <summary><span class="only-hi">आवेदन से पहले भर्ती कैसे जाँचें</span><span class="only-en">How to check a vacancy before applying</span></summary>
@@ -134,6 +136,11 @@ if (location.pathname.endsWith('/index.html')) {
     <a href="mock-test.html"><span class="only-hi">फ्री मॉक टेस्ट</span><span class="only-en">Free mock tests</span></a>
     <a href="study-material.html"><span class="only-hi">स्टडी मटेरियल</span><span class="only-en">Study material</span></a>
   </nav>
+  <nav class="site-share" aria-label="Share RojgarNest updates">
+    <span class="only-hi">मुफ़्त अपडेट साझा करें:</span><span class="only-en">Share free updates:</span>
+    <a href="https://wa.me/?text=RojgarNest%20jobs%20and%20exam%20updates%3A%20https%3A%2F%2Fwww.rojgarnest.in%2F" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a href="https://t.me/share/url?url=https%3A%2F%2Fwww.rojgarnest.in%2F&amp;text=RojgarNest%20jobs%20and%20exam%20updates" target="_blank" rel="noopener noreferrer">Telegram</a>
+  </nav>
   <p class="muted"><span class="only-hi">नई भर्तियाँ आधिकारिक स्रोतों से नियमित रूप से अपडेट होती हैं; RojgarNest कोई भर्ती शुल्क नहीं लेता और नौकरी की कोई गारंटी नहीं देता।</span><span class="only-en">New vacancies are refreshed regularly from official sources; RojgarNest charges no recruitment fee and gives no selection guarantee.</span></p>
 </section>
 <footer id="siteFooter"></footer>
@@ -143,11 +150,12 @@ if (location.pathname.endsWith('/index.html')) {
 <button class="back-top" id="backTop" aria-label="Top">↑</button>
 
 <script src="site-config.js?v=2026121401"></script>
+<script src="directory.js?v=1"></script>
 <script src="portals.js?v=202611301503"></script>
 <script src="districts.js?v=2026120101"></script>
 <script src="extras.js?v=2026121401"></script>
 <script src="job-details.js?v=2026121914"></script>
-<script src="app.js?v=2026121914"></script>
+<script src="app.js?v=2026121915"></script>
 <script src="partner-ads.js?v=2026121002"></script>
 <script src="counter.js?v=2026120609"></script>
 <script>

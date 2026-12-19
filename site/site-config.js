@@ -77,12 +77,6 @@ const BROWSE = {
     ['ssc-jobs', 'SSC'], ['admit-card', 'Admit Card'], ['result', 'Result'], ['answer-key', 'Answer Key'], ['rozgar-mela', 'Rozgar Mela']],
 };
 const stSlug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-function browseHtml() {
-  return `<h2><span class="only-en">Browse jobs by state & category</span><span class="only-hi">राज्य और श्रेणी के हिसाब से नौकरियाँ</span></h2>
-    <p class="seo-chips">${BROWSE.states.map(s => `<a href="naukri/${stSlug(s)}-sarkari-naukri.html">${s} Sarkari Naukri</a>`).join(' ')}</p>
-    <p class="seo-chips">${BROWSE.cats.map(([f, l]) => `<a href="naukri/${f}.html">${l} Jobs</a>`).join(' ')}</p>
-    <p><a class="chip-clear" href="naukri/index.html"><span class="only-en">All states & categories →</span><span class="only-hi">सभी राज्य और श्रेणियाँ →</span></a></p>`;
-}
 
 // ===================================================================
 //  Advertisement — yahan ad jodein. Har ad par "विज्ञापन / Advertisement" label apne aap lagta hai.

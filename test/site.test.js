@@ -70,8 +70,8 @@ test('sitemap index and sub-sitemaps contain canonical live URLs', () => {
   assert.doesNotMatch(pages, /affiliate-disclosure/);
   assert.match(jobs, /<changefreq>daily<\/changefreq>/);
   const jobUrls = [...jobs.matchAll(/<loc>https:\/\/www\.rojgarnest\.in\/jobs\//g)].length;
-  const jobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html')).length;
-  assert.ok(jobUrls >= jobFiles, `sitemap should include all job pages: ${jobUrls} urls vs ${jobFiles} files`);
+  const indexableJobFiles = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html') && /<meta name="robots" content="index, follow, max-image-preview:large">/.test(read(path.join('jobs', f)))).length;
+  assert.equal(jobUrls, indexableJobFiles, `sitemap must contain only indexable job pages: ${jobUrls} urls vs ${indexableJobFiles} files`);
   assert.ok(jobUrls > 20);
 });
 

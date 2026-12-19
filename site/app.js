@@ -962,7 +962,7 @@ window.addEventListener('resize', () => { moveSegPill($('lang')); moveSegPill($(
 async function init() {
   $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
   applyText(); renderStateSelect(); renderSiteFooter($('siteFooter'));
-  $('serviceCards').innerHTML = serviceCardsHtml(); $('why').remove(); $('browse').innerHTML = browseHtml(); renderAds(); requestAnimationFrame(hsRefresh);
+  $('serviceCards').innerHTML = serviceCardsHtml(); $('why').remove(); renderAds(); requestAnimationFrame(hsRefresh);
   $('results').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
   try {
     const res = await fetch(`data/jobs.json?fresh=${Date.now()}`, { cache: 'no-store' });
@@ -973,13 +973,13 @@ async function init() {
     const todayIST = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
     const freshSince = Date.now() - 24 * 3600e3;
     DATA.items = DATA.items.filter(i => (!i.lastDate || i.lastDate >= todayIST)
-      && (i.kind !== 'job' || Date.parse(i.checkedAt) >= freshSince && (i.level !== 'private' || i.lastDate || Date.parse(todayIST)-Date.parse(i.date || i.firstSeen)<=30*86400000)));
+      && (i.kind !== 'job' || Date.parse(i.checkedAt || i.lastSeen) >= freshSince && (i.level !== 'private' || i.lastDate || Date.parse(todayIST)-Date.parse(i.date || i.firstSeen)<=30*86400000)));
   } catch (e) {
     console.error(e);
   }
   if (!TABS.includes(S.tab)) S.tab = 'job';
   if (S.q) $('q').value = S.q;
-  applyText(); renderStateSelect(); renderStats(); render(); renderTicker();
+  applyText(); renderStateSelect(); renderStats(); renderJobDirectory(DATA); render(); renderTicker();
   window.scrollTo(0, 0);
   const m = location.hash.match(/job=([a-f0-9]+)/); if (m) openItem(m[1]);
   // Sitemap jaise links: index.html#tab=material&qtag=grad

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="government" viewBox="0 0 48 48"><path d="M6 18 24 8l18 10M10 18h28M8 39h32M12 35h24M14 20v14m8-14v14m8-14v14m8-14v14"/></symbol>
+  <symbol id="railway" viewBox="0 0 48 48"><rect x="12" y="7" width="24" height="29" rx="5"/><path d="M12 17h24M17 41l5-5m9 0 5 5M16 29h3m10 0h3M20 11h8"/></symbol>
+  <symbol id="bank" viewBox="0 0 48 48"><path d="M5 17 24 7l19 10H5Zm3 24h32M10 37h28M13 21v14m8-14v14m7-14v14m7-14v14"/></symbol>
+  <symbol id="defence" viewBox="0 0 48 48"><path d="M24 5 39 11v12c0 10-6 16-15 20C15 39 9 33 9 23V11L24 5Z"/><path d="m18 24 4 4 9-10"/></symbol>
+  <symbol id="postal" viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="m7 15 17 13 17-13"/></symbol>
+  <symbol id="judicial" viewBox="0 0 48 48"><path d="M24 7v32M15 13h18M9 39h30M15 13 9 27h12l-6-14Zm18 0-6 14h12l-6-14Z"/></symbol>
+  <symbol id="teaching" viewBox="0 0 48 48"><path d="M6 10h36v25H6zM11 40h26M24 35v5M12 19h13M12 25h20M31 15l5 5"/></symbol>
+  <symbol id="engineering" viewBox="0 0 48 48"><path d="M21 5h6l1 5 4 2 5-2 4 5-3 4 1 5 4 3-2 6-5-1-4 3-1 5h-7l-1-5-5-2-4 2-4-5 3-4-1-5-4-3 2-6 5 1 4-3 1-5Z"/><circle cx="24" cy="24" r="7"/></symbol>
+  <symbol id="clerical" viewBox="0 0 48 48"><path d="M12 6h18l7 7v29H12zM29 6v9h8M17 21h15M17 27h15M17 33h10"/></symbol>
+  <symbol id="medical" viewBox="0 0 48 48"><path d="M19 7h10v12h12v10H29v12H19V29H7V19h12z"/></symbol>
+  <symbol id="aviation" viewBox="0 0 48 48"><path d="m6 27 16 3 13 12 4-2-8-15 11-8a4 4 0 0 0 1-5 4 4 0 0 0-5-1L25 22 10 16l-4 3 11 10-11-2Z"/></symbol>
+</svg>
