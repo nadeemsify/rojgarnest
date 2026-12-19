@@ -553,9 +553,9 @@ function jobFacts(it) {
 function card(it) {
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
   const where = S.st && it.states?.length > 1 && it.states.includes(S.st) ? stName(S.st) : it.kind === 'job' && !it.location && !it.state && !it.district && !it.panIndia ? '-' : it.district ? `${it.district}, ${stName(it.state)}` : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location ? it.location.split(',')[0] : (it.state ? stName(it.state) : t('panIndia'))) : it.kind === 'job' ? it.location || stName(it.state) || '-' : t('lv').central;
-  return `<article class="card ${it.level}" data-id="${it.id}" tabindex="0">
+  return `<article class="card ${it.level}${it.kind === 'job' ? ' job-card' : ''}" data-id="${it.id}" data-kind="${esc(it.kind)}" tabindex="0">
     <div class="org"><span class="avatar">${esc(initials(it.org?.en || it.source))}</span><span>${esc(orgName(it))}</span></div>
-    <h3>${esc(it.title)}</h3>
+    <h3>${it.kind === 'job' ? `<a href="jobs/${encodeURIComponent(it.id)}.html" class="job-title-link">${esc(it.title)}</a>` : esc(it.title)}</h3>
     <div class="meta">
       <span class="tag k-${it.kind}">${esc(t('kind')[it.kind])}</span>
       <span class="tag">📍 ${esc(where)}</span>
@@ -566,7 +566,7 @@ function card(it) {
     ${it.kind !== 'job' && (it.vacancies || it.salary || it.pdfInfo?.mode) ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
     ${it.kind === 'job' ? jobFacts(it) : ''}
     <div class="card-foot"><span>${it.kind === 'job' ? '' : '🗓️ ' + esc(fmtDate(when(it)))}</span><span class="cta">${it.kind === 'job' ? (S.lang === 'hi' ? 'पूरी जानकारी देखें →' : 'View full details →') : t('view') + ' →'}</span></div>
-    <div class="quick ${it.kind === 'job' ? 'job-links' : ''}">${quickLinks(it)}</div>
+    ${it.kind === 'job' ? '' : `<div class="quick">${quickLinks(it)}</div>`}
   </article>`;
 }
 // Card par seedhe links: notification (PDF/page) aur apply
@@ -903,19 +903,23 @@ $('results').addEventListener('click', e => {
   const more = e.target.closest('[data-more]');
   if (more) { const lv = more.dataset.more; const base = lv === 'flights' ? 30 : PAGE; S.shown[lv] = (S.shown[lv] || base) + base; render(); return; }
   if (e.target.closest('a')) return;
-  const c = e.target.closest('.card[data-id]'); if (c) openItem(c.dataset.id);
+  const c = e.target.closest('.card[data-id]'); if (!c) return;
+  if (c.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(c.dataset.id)}.html`; return; }
+  openItem(c.dataset.id);
 });
 $('sourceLine').addEventListener('click', e => {
   if (e.target.closest('[data-clearq]')) { S.q = ''; saveSearch(); $('q').value = ''; S.searchAll = false; resetPaging(); render(); }
 });
-$('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
+$('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } openItem(e.target.dataset.id); } });
 $('coverage').addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
   if (e.target.closest('a')) return;
-  const c = e.target.closest('.card[data-id]'); if (c) openItem(c.dataset.id);
+  const c = e.target.closest('.card[data-id]'); if (!c) return;
+  if (c.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(c.dataset.id)}.html`; return; }
+  openItem(c.dataset.id);
 });
-$('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) openItem(e.target.dataset.id); });
+$('coverage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card[data-id]')) { if (e.target.dataset.kind === 'job') { location.href = `jobs/${encodeURIComponent(e.target.dataset.id)}.html`; return; } openItem(e.target.dataset.id); } });
 $('overlay').addEventListener('click', async e => {
   if (e.target === $('overlay') || e.target.closest('[data-close]')) return closeModal();
   const op = e.target.closest('[data-open]'); if (op) return openItem(op.dataset.open);
