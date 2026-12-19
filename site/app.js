@@ -537,16 +537,19 @@ function countUp(el, to) {
 function jobFacts(it) {
   const p = it.pdfInfo || {};
   const hi = S.lang === 'hi';
-  const fact = (key,value) => `<div><dt>${esc(key)}</dt><dd>${esc(value || '-')}</dd></div>`;
-  const fees = RnVacancy.feeRows(it).map(([names, amount]) =>
-    '<div class="fee-line"><span>'+ (names==='Application fee'?'':esc(names)) +'</span><b>'+esc(hi && amount==='As per official notification'?'आधिकारिक सूचना के अनुसार':amount)+'</b></div>').join('');
-  const age = p.age || [it.minAge && (hi ? 'न्यूनतम ' : 'Min ') + it.minAge, it.maxAge && (hi ? 'अधिकतम ' : 'Max ') + it.maxAge].filter(Boolean).join(' · ');
-  return `<dl class="job-facts">
-    ${fact(hi ? 'प्रकाशन तिथि' : 'Posting date', validDate(it.date) && fmtDate(it.date))}
-    ${fact(t('lastDate'), validDate(it.lastDate) && fmtDate(it.lastDate))}
-    ${fact(t('fAge'),age)}
-    <div class="job-fees"><dt>${hi ? 'आवेदन शुल्क' : 'Application fee'}</dt><dd>${fees}</dd></div>
-  </dl>`;
+  const na = hi ? 'आधिकारिक सूचना देखें' : 'See official notice';
+  const qual = p.qual || it.qual || '';
+  const row = (label, value) => value ? `<tr><th>${esc(label)}</th><td>${esc(value)}</td></tr>` : '';
+  const age = p.age || [it.minAge && (hi ? 'न्यूनतम ' : 'Min ') + it.minAge, it.maxAge && (hi ? 'अधिकतम ' : 'Max ') + it.maxAge].filter(Boolean).join(' – ');
+  return `<table class="job-table">
+    ${row(hi ? 'पद का नाम' : 'Post Name', it.title)}
+    ${row(hi ? 'योग्यता' : 'Qualification', qual.length > 120 ? qual.slice(0, 117) + '…' : qual)}
+    ${row(hi ? 'रिक्तियाँ' : 'Vacancies', it.vacancies ? t('posts')(it.vacancies) : na)}
+    ${row(hi ? 'वेतन' : 'Salary', it.salary || '')}
+    ${row(hi ? 'आयु सीमा' : 'Age Limit', age)}
+    ${row(hi ? 'अंतिम तिथि' : 'Last Date', validDate(it.lastDate) ? fmtDate(it.lastDate) : na)}
+    ${row(hi ? 'आवेदन का तरीका' : 'Apply Mode', p.mode && t('modes')[p.mode] ? t('modes')[p.mode] : '')}
+  </table>`;
 }
 function card(it) {
   const dl = it.lastDate ? daysFrom(it.lastDate) : null;
@@ -562,10 +565,10 @@ function card(it) {
       ${(it.tags || []).filter(x => TAGS.qual[x]).slice(0, 3).map(x => `<span class="tag q">🎓 ${esc(TAGS.qual[x][S.lang])}</span>`).join('')}
       ${dl !== null ? `<span class="tag last">⏳ ${esc(dl >= 0 ? t('daysLeft')(dl) : t('closed'))}</span>` : ''}
     </div>
-    ${it.vacancies || it.salary || it.pdfInfo?.mode ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
+    ${it.kind !== 'job' && (it.vacancies || it.salary || it.pdfInfo?.mode) ? `<div class="card-facts">${it.vacancies ? `<span>👥 ${esc(t('posts')(it.vacancies))}</span>` : ''}${it.salary && it.salary.length < 40 ? `<span>💰 ${esc(it.salary)}</span>` : ''}${it.pdfInfo?.mode ? `<span>${esc(t('modes')[it.pdfInfo.mode])}</span>` : ''}</div>` : ''}
     ${it.kind === 'job' ? jobFacts(it) : ''}
-    <div class="quick">${quickLinks(it)}</div>
-    <div class="card-foot"><span>${it.kind === 'job' ? '' : '🗓️ ' + esc(fmtDate(when(it)))}</span><span class="cta">${t('view')} →</span></div>
+    <div class="card-foot"><span>${it.kind === 'job' ? '' : '🗓️ ' + esc(fmtDate(when(it)))}</span><span class="cta">${it.kind === 'job' ? (S.lang === 'hi' ? 'पूरी जानकारी देखें →' : 'View full details →') : t('view') + ' →'}</span></div>
+    <div class="quick ${it.kind === 'job' ? 'job-links' : ''}">${quickLinks(it)}</div>
   </article>`;
 }
 // Card par seedhe links: notification (PDF/page) aur apply

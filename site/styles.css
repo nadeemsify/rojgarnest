@@ -56,6 +56,11 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Card quick links ---------- */
 .quick { display: flex; gap: 8px; }
+.quick.job-links { gap: 6px; margin-top: 4px; }
+.quick.job-links a { font-size: 11.5px; padding: 6px 8px; border-radius: 8px; opacity: 0.75; background: transparent; border: 1px dashed var(--line); font-weight: 600; }
+.quick.job-links a:hover { opacity: 1; border-style: solid; }
+.quick.job-links a.apply { background: transparent; color: var(--brand); border: 1px dashed var(--brand); opacity: 0.8; }
+.quick.job-links a.apply:hover { background: var(--brand); color: #fff; opacity: 1; border-style: solid; }
 .rn-vacancy #how-to-apply { scroll-margin-top:100px }
 .rn-vacancy #how-to-apply:target,.rn-vacancy #how-to-apply:focus { outline:2px solid var(--brand); outline-offset:5px }
 .quick .notice-link,.quick .apply { display:flex; align-items:center; justify-content:center; min-width:0; overflow-wrap:anywhere; }
@@ -434,12 +439,12 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 /* ---------- Job detail facts ---------- */
 .card-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 700; color: var(--text); }
 .card-facts span { display: inline-flex; align-items: center; gap: 4px; }
-.job-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; margin:0; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
-.job-facts dt,.job-fees small { display:block; color:var(--muted); font-size:11.5px; }
-.job-facts dd { margin:0; font-weight:600; }
-.job-fees:has(.fee-line) { grid-column:1/-1; }
-.fee-line { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed var(--line); padding:3px 0; }
-.fee-line b { flex-shrink:0; }
+.job-table { width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:13px; border-radius:10px; overflow:hidden; border:1px solid var(--line); }
+.job-table th, .job-table td { padding:9px 12px; text-align:left; border-bottom:1px solid var(--line); }
+.job-table th { width:35%; background:var(--surface-2); color:var(--muted); font-weight:700; font-size:12px; white-space:nowrap; }
+.job-table td { font-weight:600; color:var(--text); }
+.job-table tr:last-child th, .job-table tr:last-child td { border-bottom:none; }
+@media(max-width:480px){ .job-table th { width:40%; font-size:11px; padding:7px 8px; } .job-table td { font-size:12px; padding:7px 8px; } }
 .detail-block { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }
 .detail-block small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; font-weight: 700; }
 .detail-block p { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line; }
