@@ -23,7 +23,7 @@ const T = {
     rTitle: '🔎 रूट खोजें — दो शहरों के बीच कौन-सी फ़्लाइट चलती है', rFromPh: 'कहाँ से (जैसे Delhi या DEL)', rToPh: 'कहाँ तक (जैसे Patna या PAT)', rHint: 'दोनों शहर लिखें — उस रूट पर चलने वाली सभी फ़्लाइट नंबर दिखेंगे (बीच के स्टॉप समेत)। दिन और समय के लिए एयरलाइन की साइट देखें।', rNoCity: 'यह शहर / एयरपोर्ट नहीं मिला — अंग्रेज़ी नाम या 3 अक्षर का कोड लिखें (जैसे BOM, BLR)।', rNone: 'इस रूट पर कोई फ़्लाइट नहीं मिली।', rFound: n => `${n} फ़्लाइट इस रूट पर चलती हैं:`, flAll: 'सभी एयरपोर्ट', flEnRoute: 'उड़ान जारी', flUnknown: 'अज्ञात', flDep: 'रवाना', flNone: 'अभी उड़ानों का डेटा उपलब्ध नहीं है — कुछ देर बाद देखें।', flUpdated: d => `डेटा अपडेट: ${d}`, ago: m => m < 60 ? `${m} मिनट पहले` : `${Math.floor(m / 60)} घंटे पहले`,
     airlinesT: '✈️ एयरलाइंस — बुकिंग, किराया और आधिकारिक ऑफ़र', airportsT: '🛬 एयरपोर्ट — लाइव फ़्लाइट स्टेटस', travelT: '🧳 यात्रा के लिए ज़रूरी', fareNote: 'ℹ️ किराया (fare) और ऑफ़र हर पल बदलते हैं और इनका कोई मुफ़्त आधिकारिक API नहीं है — सही किराया और ऑफ़र एयरलाइन की आधिकारिक साइट या IRCTC Air पर ही देखें।',
     kind: { job: 'भर्ती', admit: 'एडमिट कार्ड', result: 'रिजल्ट', answerkey: 'आंसर की', material: 'स्टडी मटेरियल', notice: 'सूचना', fair: 'रोज़गार मेला' },
-    searchFor: (q, n) => `“${q}” के लिए ${n} परिणाम (सभी सेक्शन में)`, seeAll: n => `सभी ${n} देखें →`, clearSearch: '✕ खोज हटाएँ', searchEmpty: q => `“${q}” के लिए कुछ नहीं मिला`, searchTip: 'कोई और शब्द आज़माएँ — जैसे SSC, डॉक्टर, 10th, बैंक, बिहार, Amazon',
+    searchFor: (q, n) => `"${q}" के लिए ${n} परिणाम (सभी सेक्शन में)`, seeAll: n => `सभी ${n} देखें →`, clearSearch: '✕ खोज हटाएँ', searchEmpty: q => `"${q}" के लिए कुछ नहीं मिला`, searchTip: 'कोई और शब्द आज़माएँ — जैसे SSC, डॉक्टर, 10th, बैंक, बिहार, Amazon',
     tagPost: 'श्रेणी', tagQual: 'योग्यता', all: 'सभी', qualNote: 'योग्यता पद के नाम से अनुमानित है — पक्की योग्यता आधिकारिक नोटिफ़िकेशन में देखें।',
     studyFree: '📚 मुफ़्त आधिकारिक पढ़ाई प्लेटफ़ॉर्म', studyPapers: '📝 सिलेबस और पिछले प्रश्न पत्र (आधिकारिक साइटों से)', studyKeys: '🔑 ताज़ा आंसर की देखें →',
     railServices: '🚆 रेलवे सेवाएँ — लाइव ट्रेन, PNR, टिकट (आधिकारिक)', railJobs: '💼 रेलवे नौकरियाँ और सूचनाएँ', railNone: 'अभी कोई रेलवे भर्ती सूचना नहीं मिली — RRB आवेदन पोर्टल ऊपर है।', open: 'खोलें →',
@@ -60,7 +60,7 @@ const T = {
     rTitle: '🔎 Route finder — which flights fly between two cities', rFromPh: 'From (e.g. Delhi or DEL)', rToPh: 'To (e.g. Patna or PAT)', rHint: 'Enter both cities to see every flight number on that route (including stopovers). Check the airline site for days and timings.', rNoCity: 'City / airport not found — type the English name or 3-letter code (e.g. BOM, BLR).', rNone: 'No flights found on this route.', rFound: n => `${n} flights fly on this route:`, flAll: 'All airports', flEnRoute: 'In flight', flUnknown: 'Unknown', flDep: 'Departed', flNone: 'Flight data is not available right now — please check back later.', flUpdated: d => `Data updated: ${d}`, ago: m => m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} hr ago`,
     airlinesT: '✈️ Airlines — booking, fares and official offers', airportsT: '🛬 Airports — live flight status', travelT: '🧳 Travel essentials', fareNote: 'ℹ️ Fares and offers change every moment and there is no free official API for them — check the exact fare and offers only on the airline official site or IRCTC Air.',
     kind: { job: 'Recruitment', admit: 'Admit Card', result: 'Result', answerkey: 'Answer Key', material: 'Study Material', notice: 'Notice', fair: 'Job Fair' },
-    searchFor: (q, n) => `${n} results for “${q}” (across all sections)`, seeAll: n => `See all ${n} →`, clearSearch: '✕ Clear search', searchEmpty: q => `Nothing found for “${q}”`, searchTip: 'Try another word — e.g. SSC, doctor, 10th, bank, Bihar, Amazon',
+    searchFor: (q, n) => `${n} results for "${q}" (across all sections)`, seeAll: n => `See all ${n} →`, clearSearch: '✕ Clear search', searchEmpty: q => `Nothing found for "${q}"`, searchTip: 'Try another word — e.g. SSC, doctor, 10th, bank, Bihar, Amazon',
     tagPost: 'Category', tagQual: 'Qualification', all: 'All', qualNote: 'Qualification is estimated from the post name — check the official notification for exact eligibility.',
     studyFree: '📚 Free official study platforms', studyPapers: '📝 Syllabus & previous question papers (from official sites)', studyKeys: '🔑 See latest answer keys →',
     railServices: '🚆 Railway services — live train, PNR, tickets (official)', railJobs: '💼 Railway jobs & notices', railNone: 'No railway recruitment notice right now — the RRB apply portal is above.', open: 'Open →',
@@ -146,7 +146,7 @@ function inState(it) {
   return it.state === S.st;
 }
 // ---------- Search: text ko ek jaisa banao (b.tech = btech jaisa), shabd alag karo ----------
-const norm = s => String(s || '').toLowerCase().replace(/[.\-\/_,()'"’‘“”|:;+&]+/g, ' ').replace(/\s+/g, ' ').trim();
+const norm = s => String(s || '').toLowerCase().replace(/[.\-\/_,()'"''""|:;+&]+/g, ' ').replace(/\s+/g, ' ').trim();
 const compact = s => s.replace(/ /g, '');
 // Ek-akshar wale shabd pichhle shabd se jude rehte hain: "group d", "b tech"
 function qTerms() {
@@ -319,14 +319,9 @@ function renderCoverage() {
     ['🏢', pool.filter(i => i.level === 'private').length, S.lang === 'hi' ? 'Private openings' : 'Private openings', 'private'],
     ['📍', districtRows.length, S.lang === 'hi' ? 'जिलों में openings' : 'Districts with openings', 'district']
   ];
-  // State coverage cards: pehle rajya/kendra sarkari jobs, phir private jobs.
-  const sorted = [...pool].sort((a, b) => (a.level === 'private') - (b.level === 'private') || freshSort(a, b));
-  const openingCards = sorted.slice(0, 12);
-  el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज की current openings' : 'today’s current openings'}</h3><p>${S.lang === 'hi' ? 'Official state/district portals और verified company career feeds से fetched records' : 'Fetched from official state/district portals and verified company career feeds'}</p></div></div>
+  el.innerHTML = `<div class="coverage-head"><div><h3>📊 ${esc(stName(S.st))} — ${S.lang === 'hi' ? 'आज की current openings' : "current openings today"}</h3><p>${S.lang === 'hi' ? 'Official state/district portals और verified company career feeds से fetched records' : 'Fetched from official state/district portals and verified company career feeds'}</p></div></div>
     <div class="coverage-stat-grid">${stateCards.map(([icon, n, label]) => `<div class="coverage-stat-card"><span>${icon}</span><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
-    <div class="coverage-panel"><h4>🏢 ${S.lang === 'hi' ? 'विभाग / कंपनी के current openings' : 'Current openings by department / company'} <span class="n">${pool.length}</span></h4><div class="grid">${openingCards.map(card).join('')}</div>${pool.length > openingCards.length ? `<button class="more" data-goto="job">${t('seeAll')(pool.length)}</button>` : ''}</div>
-    ${districtRows.length ? `<div class="coverage-panel"><h4>🏘️ ${S.lang === 'hi' ? 'जिला-वार current openings' : 'District-wise current openings'}</h4><div class="coverage-mini-grid">${districtRows.map(([d, g, p, n]) => `<div class="coverage-mini-card"><span class="coverage-mini-icon">📍</span><div><b>${esc(d)}</b><small>${n} total · ${g} govt · ${p} private</small></div></div>`).join('')}</div></div>` : ''}
-    ${deputation.length ? `<div class="coverage-panel deputation-panel"><h4>📄 ${S.lang === 'hi' ? 'सरकारी विभागों की deputation vacancies' : 'Government department deputation vacancies'} <span class="n">${deputation.length}</span></h4><div class="grid">${deputation.slice(0, 6).map(card).join('')}</div>${deputation.length > 6 ? `<button class="more" data-goto="deputation">${t('seeAll')(deputation.length)}</button>` : ''}</div>` : ''}`;
+    ${districtRows.length ? `<div class="coverage-panel"><h4>🏘️ ${S.lang === 'hi' ? 'जिला-वार current openings' : 'District-wise current openings'}</h4><div class="coverage-mini-grid">${districtRows.map(([d, g, p, n]) => `<div class="coverage-mini-card"><span class="coverage-mini-icon">📍</span><div><b>${esc(d)}</b><small>${n} total · ${g} govt · ${p} private</small></div></div>`).join('')}</div></div>` : ''}`;
 }
 function renderOrgSelect() {
   let opts = [];
