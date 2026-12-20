@@ -29,4 +29,9 @@
 [data-theme="dark"] .directory-links small,[data-theme="dark"] .directory-recent small{color:#aac1d4}
 @media(max-width:900px){.directory-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.job-directory{margin-top:14px;gap:14px}.directory-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.directory-panel h2{font-size:18px}.directory-blue h2{font-size:18px}.directory-links a{padding:9px;font-size:12px}.directory-recent{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.directory-category{transition:none}}
+@media(prefers-reduced-motion:reduce){.directory-category{transition:none}.marquee-track{animation:none}}
+.marquee-wrap{overflow:hidden;position:relative;padding:8px 0}
+.marquee-track{display:flex;gap:10px;width:max-content;animation:marquee-scroll 35s linear infinite}
+.marquee-wrap:hover .marquee-track,.marquee-wrap:focus-within .marquee-track{animation-play-state:paused}
+.marquee-track .directory-category{min-width:140px;flex-shrink:0}
+@keyframes marquee-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}

@@ -116,8 +116,7 @@ function renderMockHome() {
       <span class="mock-icon">${s.icon}</span><b>${esc(s.name[lang()])}</b><small>${esc(s.d[lang()])}</small>
       ${b != null ? `<span class="mock-best">🏆 ${esc(t('best')(b))}</span>` : ''}<span class="mock-go">${t('start')}</span></button>`; }).join('')}</div>
     <p class="pdf-note">ℹ️ ${t('disclaimer')}</p>
-    <section class="group" style="margin-top:28px">${head(t('officialHead'), MOCK_LINKS.length)}<div class="grid links">${MOCK_LINKS.map(l => `<a class="card link-card in" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
-      <span class="lc-icon">${l.icon}</span><div><h3>${esc(l.name[lang()])}</h3><p>${esc(l.d[lang()])}</p></div><span class="cta">${t('open')}</span></a>`).join('')}</div></section>`;
+    <section class="group" style="margin-top:28px">${head(t('officialHead'), MOCK_LINKS.length)}<div class="grid links">${MOCK_LINKS.map(l => `<article class="sn-card"><div class="sn-header">${l.icon} ${esc(l.name[lang()])}</div><table class="sn-table"><tr><td>${esc(l.d[lang()])}</td></tr></table><div class="sn-btn-wrap"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer" class="sn-btn">${lang() === 'hi' ? 'खोलें' : 'Open'}</a></div></article>`).join('')}</div></section>`;
 }
 function startSet(id) {
   Q.set = MOCK_SETS.find(s => s.id === id); Q.i = 0; Q.score = 0; Q.answered = false; Q.answers = [];

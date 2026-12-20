@@ -580,22 +580,6 @@ function card(it) {
     <div class="sn-btn-wrap"><a href="${directUrl}" target="_blank" rel="noopener noreferrer" class="sn-btn">${hi ? 'देखें / डाउनलोड करें' : 'View / Download'}</a></div>
   </article>`;
 }
-// Card par seedhe links: notification (PDF/page) aur apply
-function quickLinks(it) {
-  const a = (href, cls, label) => safeUrl(href) === '#' ? '' : `<a class="${cls}" href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  if (it.kind === 'job') {
-    const hi = S.lang === 'hi';
-    return RnVacancy.buttons(it,applicationUrl(it),hi).map(([href,label],n)=>a(href,n?'apply':'notice-link',esc(label))).join('');
-  }
-  if (it.kind === 'admit') {
-    const direct = it.apply && it.apply !== it.url && it.apply !== it.site && !it.isPdf ? it.apply : it.url;
-    return a(direct, 'apply', t('qAdmit'));
-  }
-  if (it.kind === 'result') return a(it.url, 'apply', t('qResult'));
-  if (it.kind === 'answerkey') return a(it.url, 'apply', t('qAnswer'));
-  const notice = a(it.url, '', it.isPdf ? t('qNotice') : t('qOfficial'));
-  return notice;
-}
 function applicationUrl(item) {
   const url = safeUrl(item.apply);
   if (url === '#' || item.pdfInfo?.mode === 'offline' || item.pdfInfo?.mode === 'walkin') return '';
@@ -708,100 +692,14 @@ function reveal() {
   io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.card:not(.in)').forEach((c, i) => { c.style.transitionDelay = `${(i % 6) * 55}ms`; io.observe(c); });
+  document.querySelectorAll('.sn-card:not(.in)').forEach((c, i) => { c.style.transitionDelay = `${(i % 6) * 55}ms`; io.observe(c); });
 }
 
-// ---------------- Detail modal ----------------
-function jobDetailTables(it, where) {
-  return RnVacancy.render(it,{org:orgName(it),site:it.site,where,apply:applicationUrl(it),esc,fmt:fmtDate,hi:S.lang==='hi'});
-}
-
-function updateDetailTables(it) {
-  const hi = S.lang === 'hi';
-  const rows = [];
-  const add = (en, hindi, value) => rows.push(`<tr><th>${hi ? hindi : en}</th><td>${esc(value || '-')}</td></tr>`);
-  const handout = it.title.match(/information handout\s*\((Hindi|English)\).*?CBT.*?(\d{2})[.\/-](\d{2})[.\/-](\d{4})/i);
-  const ref = it.title.match(/\b(?:ad|advt|advertisement|notification|ref)\.?\s*(?:no\.?|number)\s*[:.-]?\s*([a-z0-9][\w/-]{2,})/i);
-  const exam = handout && [handout[4],handout[3],handout[2]].join('-');
-  const dated = date => validDate(date) ? fmtDate(date) : '-';
-  const place = it.location || [it.district,stName(it.state)].filter(Boolean).join(', ');
-  add('Organisation','संस्था',orgName(it));
-  add('Update','सूचना का प्रकार',handout ? 'CBT · '+handout[1] : t('kind')[it.kind]);
-  add('Location','स्थान',place);
-  if (ref) add('Reference','विज्ञापन संख्या',ref[1]);
-  if (handout && it.source==='sail' && ref?.[1]==='BSL/R-YP/2026-01') {
-    add('Plant','संयंत्र','Bokaro Steel Plant');
-  }
-  add('Published','प्रकाशन तिथि',it.date === exam ? '-' : dated(it.date));
-  if (exam || it.pdfInfo?.examDate) add('Exam date','परीक्षा तिथि',dated(exam || it.pdfInfo.examDate));
-  if (it.lastDate && it.lastDate !== exam) add(it.kind==='fair'?'Event date':'Important date',it.kind==='fair'?'मेले की तारीख':'महत्वपूर्ण तिथि',dated(it.lastDate));
-  if (it.venue) add('Venue','स्थल',it.venue);
-  add('Source','स्रोत',it.isPdf ? 'PDF' : new URL(it.url,location.href).hostname);
-  return `<div class="sn-card"><div class="sn-header">${esc(t('kind')[it.kind])} · ${hi?'विवरण':'Details'}</div><table class="sn-table"><tbody>${rows.join('')}</tbody></table></div>`;
-}
-
-function openItem(id) {
-  const it = DATA.items.find(i => i.id === id); if (!it) return;
-  const dl = it.lastDate ? daysFrom(it.lastDate) : null;
-  const admitDirect = it.kind === 'admit' && !it.isPdf && it.apply && it.apply !== it.url && it.apply !== it.site;
-
-  const where = it.kind === 'job' ? it.location || stName(it.state) || (it.panIndia ? t('panIndia') : '-') : it.level === 'state' ? stName(it.state) : it.level === 'private' ? (it.location || t('panIndia')) : t('lv').central;
-  const m = $('modal');
-  m.classList.toggle('job-view',it.kind==='job');
-  m.style.setProperty('--c', `var(--${it.level})`);
-  m.innerHTML = `
-    <div class="modal-top">
-      <button class="close" data-close aria-label="Close">✕</button>
-      ${it.kind==='job'?`<h2>${esc(it.title)}</h2>`:`      <div class="org"><span class="avatar" style="--c:var(--${it.level})">${esc(initials(it.org?.en || it.source))}</span><b>${esc(orgName(it))}</b></div>
-      <h2>${esc(it.title)}</h2>
-      <div class="meta" style="margin-top:12px"><span class="tag k-${it.kind}">${esc(t('kind')[it.kind])}</span><span class="tag">${esc(t('lv')[it.level])}</span>${isNew(it) ? `<span class="tag last">${t('newB')}</span>` : ''}</div>
-`}
-    </div>
-    <div class="modal-body">
-      ${it.kind === 'job' ? jobDetailTables(it, where) : `${updateDetailTables(it)}
-      ${it.qual ? `<div class="detail-block"><small>🎓 ${t('fQual')}</small><p>${esc(it.qual)}</p></div>` : ''}
-      ${it.venue ? `<div class="detail-block"><small>📍 ${t('fVenue')}</small><p>${esc(it.venue)}</p></div>` : ''}
-      ${it.desc ? `<div class="detail-block"><small>📝 ${t('fDesc')}</small><p>${esc(it.desc)}</p></div>` : ''}
-      ${pdfBlock(it)}
-      <div class="actions">
-        ${safeUrl(it.url) !== '#' ? `<a class="btn ${admitDirect ? '' : 'primary'}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? (admitDirect ? t('qNotice') : t('qAdmit')) : it.kind === 'result' ? (it.isPdf ? (S.lang === 'hi' ? 'रिजल्ट PDF खोलें' : 'Open result PDF') : t('qResult')) : it.kind === 'answerkey' ? t('qAnswer') : it.isPdf ? t('openNotice') : t('openPage')}</a>` : ''}
-        ${admitDirect ? `<a class="btn primary" href="${esc(safeUrl(it.apply))}" target="_blank" rel="noopener noreferrer">${it.kind === 'admit' ? t('qAdmit') : t('apply')}</a>` : ''}
-        ${it.pdf ? `<a class="btn" href="${esc(safeUrl(it.pdf))}" target="_blank" rel="noopener noreferrer">${t('pdfAd')}</a>` : ''}
-      </div>`}
-    </div>`;
-  $('overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-  history.replaceState(null, '', '#job=' + it.id);
-}
-// Notification PDF se nikali jaankari (scraper/pdfinfo.js)
-function pdfBlock(it) {
-  if (it.pdfScanned) return `<div class="pdf-box"><b>${t('pdfHead')}</b><p class="pdf-note">${t('pdfScanned')}</p></div>`;
-  const p = it.pdfInfo; if (!p) return '';
-  const today = new Date().toISOString().slice(0, 10);
-  const facts = [
-    p.posts && [t('fPosts'), '👥 ' + p.posts],
-    p.startDate && [t('fStart'), fmtDate(p.startDate)],
-    p.lastDate && p.lastDate >= today && [t('lastDate'), '⏳ ' + fmtDate(p.lastDate)],
-    p.examDate && p.examDate >= today && [t('fExam'), '📝 ' + fmtDate(p.examDate)],
-    p.age && [t('fAge'), p.age.replace(/^(.*?\d)(?= \(|$)/, S.lang === 'hi' ? '$1 वर्ष' : '$1 yrs')],
-    p.mode && [t('fMode'), t('modes')[p.mode]],
-  ].filter(Boolean);
-  const blocks = [
-    p.fee && [t('fFee'), '💳', RnVacancy.feeRows(it)[0][1]],
-    p.pay && it.salary !== p.pay && [t('fPay'), '💰', p.pay],
-    p.selection && [t('fSel'), '✅', p.selection],
-  ].filter(Boolean);
-  if (!facts.length && !blocks.length) return '';
-  return `<div class="pdf-box"><b>${t('pdfHead')}</b>
-    ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<div class="fact"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
-    ${blocks.map(([k, i, v]) => `<div class="detail-block"><small>${i} ${esc(k)}</small><p>${esc(v)}</p></div>`).join('')}
-    <p class="pdf-note">ℹ️ ${t('pdfNote')}</p></div>`;
-}
+// ---------------- Alerts ----------------
 function closeModal() {
   $('overlay').classList.remove('open'); document.body.style.overflow = '';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
-// ---------------- Alerts ----------------
 // Site static hai, isliye alert tab dikhte hain jab user site kholta hai (ya tab khula ho).
 const getAlerts = () => JSON.parse(localStorage.getItem('jd-alerts') || '{"on":false,"state":"","kinds":["job","admit","result"]}');
 const getSeen = () => new Set(JSON.parse(localStorage.getItem('jd-seen') || 'null') || []);

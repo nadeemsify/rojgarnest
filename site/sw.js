@@ -2,7 +2,7 @@
  * - Caches core shell for offline
  * - Navigation freshness: bypasses stale CDN HTML
  */
-const CACHE = 'rn-v4';
+const CACHE = 'rn-v5';
 const SHELL = [
   '/', '/styles.css', '/theme-pro.css', '/theme-glass.css',
   '/site-config.js', '/page.js', '/app.js',
