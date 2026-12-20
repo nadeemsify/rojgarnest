@@ -92,7 +92,7 @@ const PAGE = 12;
 const ALL_KINDS = ['job', 'admit', 'result', 'answerkey', 'notice', 'fair'];
 
 // ---------------- State ----------------
-const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: localStorage.getItem('jd-lang') || 'hi', tab: 'job', st: '', level: '', org: '', q: '', ptag: '', qtag: '', shown: {} };
+const S = { dist: '', airline: '', rFrom: '', rTo: '', lang: 'en', tab: 'job', st: '', level: '', org: '', q: '', ptag: '', qtag: '', shown: {} };
 // Refresh par wahi tab aur filter wapas aayen (sirf isi browser tab ke session tak); page hamesha upar se khule
 const VIEW_KEY = 'rn-view';
 const VIEW_FIELDS = ['tab', 'st', 'dist', 'level', 'org', 'ptag', 'qtag', 'q', 'searchAll'];

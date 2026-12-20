@@ -107,6 +107,13 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Category tabs ---------- */
 .tabs-wrap { position: sticky; top: 78px; z-index: 40; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); padding: 10px 0; }
+.tabs-wrap.compact { padding: 6px 0 4px; }
+.compact-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 4px 0 0; }
+.compact-filters .select select { padding: 5px 26px 5px 8px; font-size: 12px; min-width: 110px; border-radius: 6px; }
+.compact-filters .select::after { right: 8px; font-size: 10px; }
+.compact-filters .seg { gap: 0; }
+.compact-filters .seg button { padding: 5px 8px; font-size: 12px; }
+.compact-filters .chip-clear { font-size: 12px; padding: 5px 8px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; position: relative; padding-bottom: 2px; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex: none; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; transition: all .25s var(--ease); }
@@ -133,18 +140,19 @@ button { font-family: inherit; cursor: pointer; }
 .g-state .bar { background: var(--state); } .g-central .bar { background: var(--central); } .g-private .bar { background: var(--private); }
 
 /* ---------- Cards (SabhiNaukri style) ---------- */
-.grid { display: flex; flex-direction: column; gap: 6px; max-width: 700px; }
-.sn-card { background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 24px; }
-.sn-header { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; text-align: center; padding: 12px 16px; font-size: 18px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.sn-card { background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.sn-header { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; text-align: center; padding: 8px 10px; font-size: 14px; font-weight: 600; }
 .sn-table { width: 100%; border-collapse: collapse; }
-.sn-table td, .sn-table th { padding: 8px 14px; border: 1px solid #f2f2f2; font-size: 15px; color: var(--text); }
+.sn-table td, .sn-table th { padding: 5px 8px; border: 1px solid #f2f2f2; font-size: 13px; color: var(--text); }
 .sn-table .sn-label, .sn-table th { width: 38%; font-weight: 600; color: var(--muted); white-space: nowrap; text-align: left; }
-.sn-btn-wrap { text-align: center; padding: 14px; }
-.sn-btn { display: inline-block; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; padding: 8px 28px; border-radius: 4px; font-weight: 600; font-size: 15px; text-decoration: none; transition: filter .2s; }
+.sn-btn-wrap { text-align: center; padding: 8px; }
+.sn-btn { display: inline-block; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; padding: 6px 18px; border-radius: 4px; font-weight: 600; font-size: 13px; text-decoration: none; transition: filter .2s; }
 .sn-btn:hover { filter: brightness(1.08); }
 [data-theme="dark"] .sn-card { box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 [data-theme="dark"] .sn-table td, [data-theme="dark"] .sn-table th { border-color: var(--line); }
-@media(max-width:480px) { .sn-table .sn-label, .sn-table th { width: 42%; font-size: 13px; padding: 7px 10px; } .sn-table td { font-size: 14px; padding: 7px 10px; } .sn-header { font-size: 15px; } }
+@media(max-width:680px) { .grid { grid-template-columns: 1fr; } }
+@media(max-width:480px) { .sn-table .sn-label, .sn-table th { width: 42%; font-size: 12px; padding: 5px 8px; } .sn-table td { font-size: 13px; padding: 5px 8px; } .sn-header { font-size: 13px; } }
 
 /* Legacy .card kept for portals and link-cards */
 .card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); cursor: pointer; overflow: hidden; }

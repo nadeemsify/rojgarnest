@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi" data-theme="light">
-<script>try{var l=localStorage.getItem("jd-lang");if(l)document.documentElement.lang=l}catch(e){}</script>
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
@@ -39,7 +38,7 @@ if (location.pathname.endsWith('/index.html')) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2026122001">
+<link rel="stylesheet" href="styles.css?v=2026122002">
 <link rel="stylesheet" href="theme-pro.css?v=15"><link rel="stylesheet" href="theme-glass.css?v=4">
 <link rel="stylesheet" href="directory.css?v=2026122002">
 <script>document.documentElement.dataset.theme = localStorage.getItem('jd-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
@@ -54,7 +53,7 @@ if (location.pathname.endsWith('/index.html')) {
       <span class="nav-live"><span class="live"></span><span id="updated"></span></span>
       <button class="icon-btn" id="alertBtn" aria-label="Alerts">🔔 <span class="lang-label" data-t="alerts"></span></button>
       <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
-      <div class="seg" id="lang"><span class="pill"></span><button data-l="hi">हिं</button><button data-l="en">EN</button></div>
+      <div class="seg" id="lang" style="display:none"><span class="pill"></span><button data-l="hi">हिं</button><button data-l="en">EN</button></div>
     </div>
   </div>
 </nav>
@@ -82,14 +81,9 @@ if (location.pathname.endsWith('/index.html')) {
   </div>
 </header>
 
-<section class="job-directory wrap" id="jobDirectory" aria-label="Browse jobs by category and location"></section>
-
-<div class="tabs-wrap">
+<div class="tabs-wrap compact">
   <div class="wrap"><div class="hs"><button class="hs-btn l" aria-label="Scroll left">‹</button><div class="tabs hs-track" id="tabs"></div><button class="hs-btn r" aria-label="Scroll right">›</button></div></div>
-</div>
-
-<main class="wrap" id="main">
-  <div class="filters">
+  <div class="wrap compact-filters">
     <div class="select"><select id="fState" aria-label="State or Union Territory"></select></div>
     <div class="select" style="display:none"><select id="fDist" aria-label="District"></select></div>
     <div class="seg" id="fLevel"><span class="pill"></span>
@@ -99,11 +93,16 @@ if (location.pathname.endsWith('/index.html')) {
     <div class="select"><select id="fCat" aria-label="Category"></select></div>
     <button class="chip-clear" id="clear" data-t="clear"></button>
   </div>
+</div>
+
+<main class="wrap" id="main">
   <div id="tagRows"></div>
   <section class="coverage" id="coverage" aria-live="polite"></section>
   <div class="result-line"><span id="resultLine"></span><span id="sourceLine"></span></div>
   <div id="results"></div>
 </main>
+
+<section class="job-directory wrap" id="jobDirectory" aria-label="Browse jobs by category and location"></section>
 
 <section class="wrap why" id="why"></section>
 <section class="wrap seo-guide" aria-labelledby="seo-guide-title">
@@ -155,7 +154,7 @@ if (location.pathname.endsWith('/index.html')) {
 <script src="districts.js?v=2026120101"></script>
 <script src="extras.js?v=2026121401"></script>
 <script src="job-details.js?v=2026122001"></script>
-<script src="app.js?v=2026122001"></script>
+<script src="app.js?v=2026122002"></script>
 <script src="partner-ads.js?v=2026121002"></script>
 <script src="counter.js?v=2026120609"></script>
 <script>
