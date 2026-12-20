@@ -133,17 +133,18 @@ button { font-family: inherit; cursor: pointer; }
 .g-state .bar { background: var(--state); } .g-central .bar { background: var(--central); } .g-private .bar { background: var(--private); }
 
 /* ---------- Cards (SabhiNaukri style) ---------- */
-.grid { display: flex; flex-direction: column; gap: 20px; max-width: 700px; }
-.sn-card { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
-.sn-header { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-align: center; padding: 10px 16px; font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+.grid { display: flex; flex-direction: column; gap: 6px; max-width: 700px; }
+.sn-card { background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 24px; }
+.sn-header { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; text-align: center; padding: 12px 16px; font-size: 18px; font-weight: 600; }
 .sn-table { width: 100%; border-collapse: collapse; }
-.sn-table td, .sn-table th { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--text); }
-.sn-table tr:last-child td, .sn-table tr:last-child th { border-bottom: none; }
-.sn-table .sn-label, .sn-table th { width: 38%; font-weight: 700; color: var(--muted); background: var(--surface-2); white-space: nowrap; text-align: left; }
-.sn-btn-wrap { text-align: center; padding: 12px 14px; }
-.sn-btn { display: inline-block; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; padding: 9px 28px; border-radius: 4px; font-weight: 700; font-size: 14px; text-decoration: none; transition: filter .2s; }
-.sn-btn:hover { filter: brightness(1.1); }
-@media(max-width:480px) { .sn-table .sn-label, .sn-table th { width: 42%; font-size: 12px; padding: 8px 10px; } .sn-table td { font-size: 13px; padding: 8px 10px; } .sn-header { font-size: 14px; } }
+.sn-table td, .sn-table th { padding: 8px 14px; border: 1px solid #f2f2f2; font-size: 15px; color: var(--text); }
+.sn-table .sn-label, .sn-table th { width: 38%; font-weight: 600; color: var(--muted); white-space: nowrap; text-align: left; }
+.sn-btn-wrap { text-align: center; padding: 14px; }
+.sn-btn { display: inline-block; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; padding: 8px 28px; border-radius: 4px; font-weight: 600; font-size: 15px; text-decoration: none; transition: filter .2s; }
+.sn-btn:hover { filter: brightness(1.08); }
+[data-theme="dark"] .sn-card { box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+[data-theme="dark"] .sn-table td, [data-theme="dark"] .sn-table th { border-color: var(--line); }
+@media(max-width:480px) { .sn-table .sn-label, .sn-table th { width: 42%; font-size: 13px; padding: 7px 10px; } .sn-table td { font-size: 14px; padding: 7px 10px; } .sn-header { font-size: 15px; } }
 
 /* Legacy .card kept for portals and link-cards */
 .card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); cursor: pointer; overflow: hidden; }
