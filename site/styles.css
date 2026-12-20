@@ -876,6 +876,7 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
   .nav-live { display: none; }
 }
 @media (max-width: 360px) { .logo-full { height: 28px; } }
+@media (max-width: 680px) { .nav, .tabs-wrap { position: relative; top: auto; backdrop-filter: none; } }
 /* Mobile search form (flight + rail): From/To poori chaudai, swap button kinare par, baaki do column */
 @media (max-width: 640px) {
   .mx-form, .mx-form.rail-form { position: relative; grid-template-columns: 1fr 1fr; }
