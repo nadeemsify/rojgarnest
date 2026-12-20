@@ -482,8 +482,6 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .seo-chips a:hover { border-color: var(--brand); color: var(--brand); transform: translateY(-1px); }
 .seo-page { max-width: 980px; }
 .seo-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.seo-item { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
-.seo-item h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; } .seo-item h3 a { color: var(--text); text-decoration: none; } .seo-item h3 a:hover { color: var(--brand); }
 .seo-meta, .seo-facts, .seo-links { margin: 2px 0; font-size: 13.5px; color: var(--muted); }
 .seo-facts { color: var(--text); font-weight: 600; }
 .seo-updated, .seo-note { color: var(--muted); font-size: 13px; }
@@ -577,9 +575,6 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 .ad-house { display: block; text-align: center; padding: 10px 14px; border-radius: 12px; border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); color: var(--text); font-size: 13.5px; text-decoration: none; transition: border-color .2s, transform .2s var(--ease); }
 .ad-house:hover { border-color: var(--accent); transform: translateY(-1px); }
 .ad-house b { color: var(--brand); }
-.adv-table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 14px; }
-.adv-table th, .adv-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.adv-table th { color: var(--muted); font-size: 12.5px; font-weight: 700; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .adv-ok, .adv-no { padding-left: 22px; }
 .adv-ban{margin:18px 0;padding:14px 16px;border-radius:14px;background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.55);color:inherit;line-height:1.6}
@@ -906,31 +901,20 @@ html[lang="hi"] .only-en, html[lang="en"] .only-hi { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .ad-anim, .ad-anim *, .ad-anim-line { animation: none !important; opacity: 1; } }
 
 /* Vacancy details only. */
-.job-view .rn-vacancy { --rule:color-mix(in srgb,var(--text) 17%,transparent); overflow-wrap:anywhere; color:var(--text); font-size:15px; line-height:1.5 }
-.modal.job-view { width:min(784px,100%); background:#fff !important }
-[data-theme="dark"] .modal.job-view { background:#171d28 !important }
-.job-view .modal-top { padding:18px 50px 4px; border:0; text-align:center; background:transparent }
-.job-view .modal-top h2,.page-card.job-view h1 { text-align:center; color:var(--brand); margin:4px auto; overflow-wrap:anywhere }
-.job-view .modal-body { padding-top:0 }
+.rn-vacancy { --rule:color-mix(in srgb,var(--text) 17%,transparent); overflow-wrap:anywhere; color:var(--text); font-size:15px; line-height:1.5 }
+.page-card h1 { text-align:center; color:var(--brand); margin:4px auto; overflow-wrap:anywhere }
 .rn-location,.rn-ref { text-align:center; font-weight:700; color:#c32859 }
 .rn-ref { font-weight:500; font-size:13px; color:var(--muted); margin:2px auto 15px }
-.job-view .rn-vacancy :is(h2,h3) { border-inline-start:4px solid #1386ce; padding:0 0 0 10px; margin:20px 0 9px; font-size:18px; color:var(--text) }
-.job-view .rn-vacancy .adv-table { table-layout:fixed; width:100%; min-width:0; white-space:normal }
-.job-view .rn-vacancy .adv-table :is(td,th) { padding:9px 11px; border:1px solid var(--rule); font-size:14px; color:var(--text); white-space:normal }
-.job-view .rn-vacancy .adv-table th { width:34%; background:var(--surface-2) }
+.rn-vacancy :is(h2,h3) { border-inline-start:4px solid #1386ce; padding:0 0 0 10px; margin:20px 0 9px; font-size:18px; color:var(--text) }
 .rn-post,.rn-links { display:flex; gap:10px; justify-content:space-between; align-items:center }
 .rn-post { padding:9px 2px; border-bottom:1px solid var(--rule) }
 .rn-post b { white-space:nowrap }
-.job-view .rn-vacancy ul { margin:10px 0; padding-left:21px }
-.job-view .rn-vacancy li { margin:4px 0 }
-.job-view .rn-vacancy table:last-of-type tr:last-child td { color:#c32859; font-weight:700 }
-.job-view .rn-links a { flex:1; border-radius:9px; background:#edf5ff; border:1px solid #91bcf5; color:#084c9e; text-align:center; font-weight:700; padding:11px 8px; text-decoration:none }
-.job-view .rn-links a:last-child { background:#076c54; border-color:#076c54; color:white }
-.job-view .rn-links a:hover { text-decoration:underline }
-[data-theme="dark"] .job-view :is(.rn-location,.rn-vacancy table:last-of-type tr:last-child td) { color:#ff93b4 }
+.rn-vacancy ul { margin:10px 0; padding-left:21px }
+.rn-vacancy li { margin:4px 0 }
+.rn-links a { flex:1; border-radius:9px; background:#edf5ff; border:1px solid #91bcf5; color:#084c9e; text-align:center; font-weight:700; padding:11px 8px; text-decoration:none }
+.rn-links a:last-child { background:#076c54; border-color:#076c54; color:white }
+.rn-links a:hover { text-decoration:underline }
+[data-theme="dark"] .rn-location,[data-theme="dark"] .rn-vacancy table:last-of-type tr:last-child td { color:#ff93b4 }
 @media(max-width:580px){
-  .job-view .modal-body { padding:0 12px 16px }
-  .job-view .rn-vacancy .adv-table :is(td,th) { padding:7px; font-size:13px }
-  .job-view .rn-vacancy .adv-table th { width:39% }
   .rn-links { flex-direction:column;align-items:stretch }
 }
