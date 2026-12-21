@@ -555,8 +555,11 @@ function card(it) {
 
   if (it.kind === 'job') {
     const href = `jobs/${encodeURIComponent(it.id)}.html`;
+    const seenDays = daysFrom(it.firstSeen);
+    const recent = seenDays !== null && seenDays >= -3 && seenDays <= 0;
+    const statusLabel = recent ? (hi ? 'नवीनतम' : 'LATEST') : (hi ? 'वर्तमान' : 'CURRENT');
     return `<article class="sn-card" data-id="${it.id}" data-kind="job">
-      <div class="sn-header">${orgLabel} Jobs ${year}</div>
+      <div class="sn-header">${orgLabel} Jobs ${year}<span class="sn-status ${recent ? 'sn-status-latest' : ''}">${statusLabel}</span></div>
       <table class="sn-table">
         <tr><td class="sn-label">${hi ? 'पद का नाम' : 'Post Name'}</td><td>${esc(it.title)}</td></tr>
         <tr><td class="sn-label">${hi ? 'योग्यता' : 'Qualification'}</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '…' : qual) || na}</td></tr>
