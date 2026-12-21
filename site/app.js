@@ -821,6 +821,7 @@ $('tagRows').addEventListener('click', e => {
   S[c.dataset.tk] = c.dataset.tv; resetPaging(); render();
 });
 $('results').addEventListener('click', e => {
+  if (e.target.closest('[data-retry-jobs]')) { location.reload(); return; }
   const go = e.target.closest('[data-goto]');
   if (go) { S.tab = go.dataset.goto; S.searchAll = false; resetPaging(); render(); $('main').scrollIntoView({ behavior: 'smooth' }); return; }
   if (e.target.closest('[data-clearq]')) { S.q = ''; saveSearch(); $('q').value = ''; S.searchAll = false; resetPaging(); render(); return; }
@@ -875,14 +876,47 @@ $('backTop').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smoot
 window.addEventListener('resize', () => { moveSegPill($('lang')); moveSegPill($('fLevel')); });
 
 // ---------------- Start ----------------
+async function fetchJobsData() {
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(`data/jobs.json?fresh=${Date.now()}-${attempt}`, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error(`Jobs data HTTP ${response.status}`);
+      const backup = response.clone();
+      const data = await response.json();
+      if (!Array.isArray(data.items) || !data.orgs) throw new Error('Invalid jobs data');
+      if ('caches' in window) caches.open('rn-v8').then(cache => cache.put('/data/jobs.json', backup)).catch(error => console.warn('Jobs cache unavailable', error));
+      return data;
+    } catch (error) {
+      lastError = error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  if ('caches' in window) {
+    try {
+      const cached = await caches.match('/data/jobs.json');
+      if (cached) {
+        const data = await cached.json();
+        if (Array.isArray(data.items) && data.orgs && Date.parse(data.updatedAt) >= Date.now() - 48 * 3600e3) return data;
+      }
+    } catch (error) {
+      console.warn('Cached jobs data unavailable', error);
+    }
+  }
+  throw lastError;
+}
+
 async function init() {
   $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
   applyText(); renderStateSelect(); renderSiteFooter($('siteFooter'));
   $('serviceCards').innerHTML = serviceCardsHtml(); $('why').remove(); renderAds(); requestAnimationFrame(hsRefresh);
   $('results').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
+  let loadError = false;
   try {
-    const res = await fetch(`data/jobs.json?fresh=${Date.now()}`, { cache: 'no-store' });
-    DATA = await res.json();
+    DATA = await fetchJobsData();
     // Har item mein vibhag/company ka naam aur site jodo (file chhoti rakhne ke liye ye alag rakhe gaye hain)
     DATA.items.forEach(i => { const o = DATA.orgs[i.source] || {}; i.org = o.org; i.site = o.site; });
     // Antim tithi nikal gayi to agle update ka intezaar kiye bina turant chhupao (IST ke hisaab se)
@@ -895,10 +929,12 @@ async function init() {
       && (i.kind !== 'job' || (i.checkedAt ? Date.parse(i.checkedAt) >= freshSince : i.lastSeen >= freshDay) && (i.level !== 'private' || i.lastDate || Date.parse(todayIST)-Date.parse(i.date || i.firstSeen)<=30*86400000)));
   } catch (e) {
     console.error(e);
+    loadError = true;
   }
   if (!TABS.includes(S.tab)) S.tab = 'job';
   if (S.q) $('q').value = S.q;
   applyText(); renderStateSelect(); renderStats(); renderJobDirectory(DATA); render(); renderTicker();
+  if (loadError) $('results').innerHTML = `<div class="empty"><b>${S.lang === 'hi' ? 'नौकरियों का डेटा अभी लोड नहीं हो सका।' : 'Jobs could not load right now.'}</b><br><button class="more" type="button" data-retry-jobs>${S.lang === 'hi' ? 'फिर से कोशिश करें' : 'Retry'}</button></div>`;
   window.scrollTo(0, 0);
   const m = location.hash.match(/job=([a-f0-9]+)/); if (m) { location.href = `jobs/${encodeURIComponent(m[1])}.html`; return; }
   // Sitemap jaise links: index.html#tab=material&qtag=grad
