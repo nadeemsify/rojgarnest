@@ -888,8 +888,11 @@ async function init() {
     // Antim tithi nikal gayi to agle update ka intezaar kiye bina turant chhupao (IST ke hisaab se)
     const todayIST = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
     const freshSince = Date.now() - 24 * 3600e3;
+    // lastSeen is an IST calendar date; a midnight timestamp makes all jobs
+    // disappear after 24 hours even when the latest sync was yesterday.
+    const freshDay = new Date(Date.now() + 5.5 * 3600e3 - 48 * 3600e3).toISOString().slice(0, 10);
     DATA.items = DATA.items.filter(i => (!i.lastDate || i.lastDate >= todayIST)
-      && (i.kind !== 'job' || Date.parse(i.checkedAt || i.lastSeen) >= freshSince && (i.level !== 'private' || i.lastDate || Date.parse(todayIST)-Date.parse(i.date || i.firstSeen)<=30*86400000)));
+      && (i.kind !== 'job' || (i.checkedAt ? Date.parse(i.checkedAt) >= freshSince : i.lastSeen >= freshDay) && (i.level !== 'private' || i.lastDate || Date.parse(todayIST)-Date.parse(i.date || i.firstSeen)<=30*86400000)));
   } catch (e) {
     console.error(e);
   }
