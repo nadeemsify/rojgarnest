@@ -139,7 +139,7 @@ button { font-family: inherit; cursor: pointer; }
 .group-head .n { color: var(--muted); font-size: 13px; }
 .g-state .bar { background: var(--state); } .g-central .bar { background: var(--central); } .g-private .bar { background: var(--private); }
 
-/* ---------- Cards (SabhiNaukri style) ---------- */
+/* ---------- Cards ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .sn-card { background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .sn-header { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; text-align: center; padding: 8px 10px; font-size: 14px; font-weight: 600; }

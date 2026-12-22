@@ -131,7 +131,7 @@ h1, h2, h3, .hero h1, .group-head h2, .tag-section-title, .compact-page-title h1
 .btn.primary:hover, .quick a.apply:hover, .mx-search:hover { background-position: right center !important; }
 .select select, input[type="text"], input[type="search"], input[type="email"], textarea { background: var(--glass-strong) !important; border: 1px solid var(--glass-line) !important; border-radius: 14px !important; }
 
-/* ---------- SabhiNaukri cards: clean glass ---------- */
+/* ---------- Cards: clean glass ---------- */
 .sn-card { background: var(--glass-strong) !important; border: none !important; border-radius: 8px !important; box-shadow: 0 2px 8px rgba(0,0,0,.08) !important; }
 .sn-header { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; }
 .sn-table td, .sn-table .sn-label { border-color: #f2f2f2 !important; }
