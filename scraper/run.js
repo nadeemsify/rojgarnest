@@ -29,6 +29,7 @@ const RULES = {
   maxAgeDays: { job: 90, admit: 45, result: 45, answerkey: 30, notice: 30, material: 400, news: 15, fair: 60 }, // isse purani sarkari suchna hata do
   govtMissingDays: 21,     // sarkari item site se hat gaya ho to itne din baad hata do
   privateMissingDays: 2,   // private job API mein na mile (band ho gayi) — source fail ho to bhi 2 din se zyada nahi
+  privateNoDeadlineDays: 90, // bina closing-date wali private job itne din baad band maan lo (source stale listing dohraata hai)
   maxPerSource: 150,       // ek source se zyada se zyada items
 };
 
@@ -558,6 +559,9 @@ const keep = it => {
   // 2) Private job ab company ki site par nahi hai = band ho gayi
   if (it.level === 'private') {
     if (it.date && it.date < daysAgo(365)) { removed.old++; return false; }
+    // Bina closing-date wali private vacancy jo kaafi din pehle dikhi thi: ab bhar
+    // chuki maan lo. Warna source ki stale listing saalon tak noindex job-page banati rehti hai.
+    if (!it.lastDate && (it.date || it.firstSeen || today) < daysAgo(RULES.privateNoDeadlineDays)) { removed.closed++; return false; }
     if (missing && it.lastSeen < daysAgo(RULES.privateMissingDays)) { removed.closed++; return false; }
     return true;
   }
