@@ -890,7 +890,7 @@ async function fetchJobsData() {
       const backup = response.clone();
       const data = await response.json();
       if (!Array.isArray(data.items) || !data.orgs) throw new Error('Invalid jobs data');
-      if ('caches' in window) caches.open('rn-v8').then(cache => cache.put('/data/jobs.json', backup)).catch(error => console.warn('Jobs cache unavailable', error));
+      if ('caches' in window) caches.open('rn-v9').then(cache => cache.put('/data/jobs.json', backup)).catch(error => console.warn('Jobs cache unavailable', error));
       return data;
     } catch (error) {
       lastError = error;
