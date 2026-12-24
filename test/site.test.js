@@ -252,9 +252,13 @@ test('no backup artifacts are tracked in production source', () => {
 
 test('admit-card actions use one direct button and do not duplicate its label', () => {
   const app = read('app.js');
-  assert.match(app, /const admitDirect = it\.kind === 'admit'/);
-  assert.match(app, /admitDirect \? t\('qNotice'\) : t\('qAdmit'\)/);
-  assert.match(app, /const direct = it\.apply && it\.apply !== it\.url/);
+  // Non-job cards (admit/result/answerkey/notice/...) render a single
+  // direct action button pointing at the item's own URL.
+  assert.match(app, /const directUrl = esc\(safeUrl\(it\.url\)\);/);
+  assert.match(app, /class="sn-btn">\$\{hi \? 'देखें \/ डाउनलोड करें' : 'View \/ Download'\}<\/a>/);
+  // applicationUrl() suppresses admit-card / call-letter links, so an
+  // admit card never gets a second "Apply" button duplicating the action.
+  assert.match(app, /\/admitcard\|callletter\/i\.test\(destination\.pathname\)\)\s*return '';/);
 });
 
 test('official source fallbacks point to current canonical endpoints', () => {
