@@ -936,7 +936,7 @@ async function init() {
   }
   if (!TABS.includes(S.tab)) S.tab = 'job';
   if (S.q) $('q').value = S.q;
-  applyText(); renderStateSelect(); renderStats(); render(); renderTicker();
+  applyText(); renderStateSelect(); renderStats(); renderJobDirectory(DATA); render(); renderTicker();
   if (loadError) $('results').innerHTML = `<div class="empty"><b>${S.lang === 'hi' ? 'नौकरियों का डेटा अभी लोड नहीं हो सका।' : 'Jobs could not load right now.'}</b><br><button class="more" type="button" data-retry-jobs>${S.lang === 'hi' ? 'फिर से कोशिश करें' : 'Retry'}</button></div>`;
   window.scrollTo(0, 0);
   const m = location.hash.match(/job=([a-f0-9]+)/); if (m) { location.href = `jobs/${encodeURIComponent(m[1])}.html`; return; }
