@@ -127,7 +127,8 @@ const isNew = it => {
   return false;
 };
 // Freshly published records always lead; older records follow by publication date.
-const freshSort = (a, b) => Number(a.level === 'private') - Number(b.level === 'private') || Number(isNew(b)) - Number(isNew(a)) || sortKey(b).localeCompare(sortKey(a));
+const levelOrder = l => l === 'central' ? 0 : l === 'state' ? 1 : 2;
+const freshSort = (a, b) => levelOrder(a.level) - levelOrder(b.level) || Number(isNew(b)) - Number(isNew(a)) || sortKey(b).localeCompare(sortKey(a));
 const initials = s => (s.match(/\(([A-Z]{2,6})\)/)?.[1] || s.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('')).slice(0, 3).toUpperCase() || '★';
 
 // ---------------- Filtering ----------------
