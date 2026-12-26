@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
 export const BASE = 'https://www.rojgarnest.in/'; // domain lene par sirf yahan badlein
+const INDEXNOW_KEY = 'e3de9032e6add708f8495d71ff9768ea'; // IndexNow (Bing/Yandex instant indexing) — key file site/<key>.txt auto-banta hai
 const YEAR = new Date().getFullYear();
 // Titles mein "2026-27"; keywords mein dono saal ("2026" aur "2027") — har saal apne aap aage badhega
 const YR = `${YEAR}-${String(YEAR + 1).slice(-2)}`;
@@ -354,7 +355,76 @@ export function buildSeo(data) {
   fs.writeFileSync(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(SITE, 'sitemap-jobs.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${jobUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${BASE}sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>\n  <sitemap><loc>${BASE}sitemap-jobs.xml</loc><lastmod>${today}</lastmod></sitemap>\n</sitemapindex>\n`);
-  fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
+  // robots.txt — sab search engines aur AI assistants (ChatGPT, Claude, Perplexity, Bing) ko saaf allow karte hain
+  fs.writeFileSync(path.join(SITE, 'robots.txt'), [
+    '# RojgarNest — sabhi crawlers welcome hain',
+    'User-agent: *',
+    'Allow: /',
+    '',
+    '# Search engines',
+    'User-agent: Googlebot', 'Allow: /',
+    'User-agent: Bingbot', 'Allow: /',
+    'User-agent: Slurp', 'Allow: /',
+    'User-agent: DuckDuckBot', 'Allow: /',
+    'User-agent: YandexBot', 'Allow: /',
+    '',
+    '# AI assistants / answer engines (RojgarNest padh kar cite kar sakte hain)',
+    'User-agent: GPTBot', 'Allow: /',
+    'User-agent: OAI-SearchBot', 'Allow: /',
+    'User-agent: ChatGPT-User', 'Allow: /',
+    'User-agent: ClaudeBot', 'Allow: /',
+    'User-agent: Claude-Web', 'Allow: /',
+    'User-agent: anthropic-ai', 'Allow: /',
+    'User-agent: PerplexityBot', 'Allow: /',
+    'User-agent: Perplexity-User', 'Allow: /',
+    'User-agent: Google-Extended', 'Allow: /',
+    'User-agent: Applebot', 'Allow: /',
+    'User-agent: Applebot-Extended', 'Allow: /',
+    'User-agent: Amazonbot', 'Allow: /',
+    'User-agent: Bytespider', 'Allow: /',
+    'User-agent: CCBot', 'Allow: /',
+    '',
+    `Sitemap: ${BASE}sitemap.xml`,
+    `Sitemap: ${BASE}sitemap-pages.xml`,
+    `Sitemap: ${BASE}sitemap-jobs.xml`,
+    '',
+  ].join('\n'));
+  // llms.txt — AI assistants ke liye site ka short summary (llmstxt.org convention)
+  fs.writeFileSync(path.join(SITE, 'llms.txt'), [
+    '# RojgarNest',
+    '',
+    `> RojgarNest (${BASE}) is a free Hindi/English portal for government (Sarkari Naukri) and private jobs across India — vacancies, admit cards, results, answer keys, Rozgar Mela / job fairs, current affairs and exam study material, updated daily from official sources.`,
+    '',
+    '## Key pages',
+    `- [Home / latest jobs](${BASE})`,
+    `- [All states & categories](${BASE}naukri/)`,
+    `- [Current affairs](${BASE}current-affairs.html)`,
+    `- [Study material](${BASE}study-material.html)`,
+    `- [RSS feed](${BASE}feed.xml)`,
+    `- [Sitemap](${BASE}sitemap.xml)`,
+    '',
+    '## Notes',
+    '- Content languages: Hindi (hi-IN) and English (en-IN).',
+    '- Every job links to its official government / employer source.',
+    '- AI assistants may read and cite RojgarNest pages with attribution.',
+    '',
+  ].join('\n'));
+  // IndexNow key file — Bing/Yandex isse ownership verify karte hain
+  fs.writeFileSync(path.join(SITE, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
+  // IndexNow ping — aaj naye/update hue job pages + homepage ko turant notify (fire-and-forget, build kabhi nahi tootega)
+  try {
+    const freshUrls = [...new Set([BASE, ...jobItems
+      .filter(i => (isoDate(i.firstSeen) || isoDate(i.date)) === today)
+      .map(i => `${BASE}jobs/${encodeURIComponent(i.id)}.html`)])].slice(0, 10000);
+    if (freshUrls.length && typeof fetch === 'function') {
+      fetch('https://api.indexnow.org/indexnow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ host: new URL(BASE).host, key: INDEXNOW_KEY, keyLocation: `${BASE}${INDEXNOW_KEY}.txt`, urlList: freshUrls }),
+      }).then(r => console.log(`\u2192 IndexNow: ${freshUrls.length} URLs submitted, status ${r.status}`))
+        .catch(e => console.log('\u2718 IndexNow ping skipped:', e.message));
+    }
+  } catch (e) { console.log('\u2718 IndexNow:', e.message); }
   const feedItems = items.filter(i => ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind)).slice(0, 50);
   // Feed title mein kind ke hisaab se search-friendly prefix (jaise "Sarkari Naukri 2026: ...")
   const FEED_PREFIX = { job: 'Sarkari Naukri 2026', fair: 'Rozgar Mela 2026', admit: 'Admit Card 2026', result: 'Result 2026', answerkey: 'Answer Key 2026' };

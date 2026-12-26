@@ -1,0 +1,16 @@
+# RojgarNest
+
+> RojgarNest (https://www.rojgarnest.in/) is a free Hindi/English portal for government (Sarkari Naukri) and private jobs across India — vacancies, admit cards, results, answer keys, Rozgar Mela / job fairs, current affairs and exam study material, updated daily from official sources.
+
+## Key pages
+- [Home / latest jobs](https://www.rojgarnest.in/)
+- [All states & categories](https://www.rojgarnest.in/naukri/)
+- [Current affairs](https://www.rojgarnest.in/current-affairs.html)
+- [Study material](https://www.rojgarnest.in/study-material.html)
+- [RSS feed](https://www.rojgarnest.in/feed.xml)
+- [Sitemap](https://www.rojgarnest.in/sitemap.xml)
+
+## Notes
+- Content languages: Hindi (hi-IN) and English (en-IN).
+- Every job links to its official government / employer source.
+- AI assistants may read and cite RojgarNest pages with attribution.
