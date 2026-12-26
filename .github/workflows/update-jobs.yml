@@ -28,6 +28,8 @@ jobs:
         if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
       - run: npm run scrape
         if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - name: Naya data commit karein
         if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
         run: |

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
 export const BASE = 'https://www.rojgarnest.in/'; // domain lene par sirf yahan badlein
-const INDEXNOW_KEY = 'e3de9032e6add708f8495d71ff9768ea'; // IndexNow (Bing/Yandex instant indexing) — key file site/<key>.txt auto-banta hai
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || ''; // IndexNow key deploy workflow ke secret se aati hai (repo mein commit nahi hoti)
 const YEAR = new Date().getFullYear();
 // Titles mein "2026-27"; keywords mein dono saal ("2026" aur "2027") — har saal apne aap aage badhega
 const YR = `${YEAR}-${String(YEAR + 1).slice(-2)}`;
@@ -75,12 +75,13 @@ function latestDate(items, fallback = '') {
 }
 
 function richJobEligible(it, org) {
-  const posted = isoDate(it.date);
+  const posted = isoDate(it.date) || isoDate(it.firstSeen);
   const validThrough = isoDate(it.lastDate);
-  const qualification = it.qual || it.pdfInfo?.qual;
   const location = it.district || it.state;
-  return Boolean(posted && validThrough && validThrough >= new Date().toISOString().slice(0, 10)
-    && org && location && qualification && it.vacancies && it.apply);
+  const today = new Date().toISOString().slice(0, 10);
+  // Google JobPosting ke required fields: title, datePosted, description, hiringOrganization, jobLocation.
+  // Sirf expired (validThrough beet chuki) chhodte hain; qual/vacancies/apply optional enrichment hain.
+  return Boolean(posted && org && location && (!validThrough || validThrough >= today));
 }
 
 function sitemapUrl(loc, { lastmod = '', changefreq = '', priority = '' } = {}) {
@@ -116,7 +117,7 @@ function jobPageHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || it.source;
   const officialSite = orgs[it.source]?.site || it.apply || it.url;
   const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
-  const posted = isoDate(it.date);
+  const posted = isoDate(it.date) || isoDate(it.firstSeen);
   const validThrough = isoDate(it.lastDate);
   const location = [it.district, it.state].filter(Boolean).join(', ');
   const facts = [
@@ -163,11 +164,14 @@ function jobPageHtml(it, orgs) {
       ...(eligible ? [{
         '@type': 'JobPosting', title: it.title, description: jobDescription,
         identifier: { '@type': 'PropertyValue', name: 'RojgarNest source record', value: String(it.id) },
-        ...(posted ? { datePosted: posted } : {}),
+        datePosted: posted,
         ...(validThrough ? { validThrough: `${validThrough}T23:59:59+05:30` } : {}),
-        hiringOrganization: { '@type': 'Organization', name: org },
-        ...(location ? { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', ...(it.district ? { addressLocality: it.district } : {}), ...(it.state ? { addressRegion: it.state } : {}), addressCountry: 'IN' } } } : {}),
-        url, directApply: false, ...(employmentType ? { employmentType } : {}),
+        employmentType: employmentType || 'FULL_TIME',
+        hiringOrganization: { '@type': 'Organization', name: org, ...(/^https?:\/\//.test(officialSite || '') ? { sameAs: officialSite } : {}) },
+        jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', ...(it.district ? { addressLocality: it.district } : {}), ...(it.state ? { addressRegion: it.state } : {}), addressCountry: 'IN' } },
+        ...(/\bremote\b|work from home|wfh/i.test(it.title) ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'India' } } : {}),
+        occupationalCategory: sector,
+        url, directApply: false,
       }] : []),
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'RojgarNest', item: BASE },
@@ -409,14 +413,14 @@ export function buildSeo(data) {
     '- AI assistants may read and cite RojgarNest pages with attribution.',
     '',
   ].join('\n'));
-  // IndexNow key file — Bing/Yandex isse ownership verify karte hain
-  fs.writeFileSync(path.join(SITE, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
-  // IndexNow ping — aaj naye/update hue job pages + homepage ko turant notify (fire-and-forget, build kabhi nahi tootega)
+  // IndexNow ping — aaj naye/update hue job pages + homepage ko turant Bing/Yandex ko notify.
+  // Key deploy workflow ke secret (INDEXNOW_KEY) se aati hai; ownership key file deploy artifact
+  // mein banti hai, repo mein commit nahi hoti. Fire-and-forget: build kabhi nahi tootega.
   try {
     const freshUrls = [...new Set([BASE, ...jobItems
       .filter(i => (isoDate(i.firstSeen) || isoDate(i.date)) === today)
       .map(i => `${BASE}jobs/${encodeURIComponent(i.id)}.html`)])].slice(0, 10000);
-    if (freshUrls.length && typeof fetch === 'function') {
+    if (INDEXNOW_KEY && freshUrls.length && typeof fetch === 'function') {
       fetch('https://api.indexnow.org/indexnow', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
