@@ -12,7 +12,7 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
 const MAX_NEW_PER_RUN = 200;          // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 3;             // badalne par purani cache dobara parse hogi
+const PARSER_VERSION = 5;             // badalne par purani cache dobara parse hogi
 
 let pdfjs;
 async function pdfText(buf) {
@@ -38,7 +38,11 @@ async function pdfText(buf) {
 const DATE = String.raw`(\d{1,2}(?:st|nd|rd|th)?[\s./-]*(?:\d{1,2}|[A-Za-z]{3,9})[\s.,/-]*\d{2,4})`;
 const flat = s => s.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n');
 // Page number / "Contd." jaise kachre hatakar chhota tukda
-const snip = (s, n = 260) => s.replace(/\bPage\s*\d+(\s*of\s*\d+)?\b|\(?contd\.?\)?/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, n).replace(/\s\S*$/, '') + (s.length > n ? '…' : '');
+const snip = (s, n = 260) => s
+  .replace(/\bPage\s*\d+(\s*of\s*\d+)?\b|\(?contd\.?\)?/gi, ' ')
+  .replace(/\s+/g, ' ').trim()
+  .replace(/^[\s,;:.\-–)]+/, '') // leading punctuation hatao
+  .slice(0, n).replace(/\s\S*$/, '') + (s.length > n ? '…' : '');
 function dateAfter(t, re) {
   const m = t.match(new RegExp(re.source + String.raw`[^\n\d]{0,80}?` + DATE, 'i'));
   return m ? findDate(m[m.length - 1]) : null;
@@ -48,10 +52,25 @@ function dateAfter(t, re) {
 // Agle heading tak hi text lo — doosre section ka data mix nahi hoga.
 const BROKEN_HINDI = /[िीुूेैोौ्]{2,}|[a-z][ऀ-ॿ]|[ऀ-ॿ][a-z]/i; // galat font se bigda Hindi
 const NEXT_HEADING = /\n\s*(?:\d+\.\s*)?(?:essential|educational|eligibility|qualification|age\s*limit|application\s*fee|selection|how\s*to\s*apply|important\s*date|salary|pay|general\s*instructions?|note|disclaimer|अनिवार्य|आयु|शुल्क|चयन|वेतन|आवेदन)\b/i;
+// Heading ke baad bache hue faaltu shabd hata do — ye heading ka hissa hote hain, content nahi
+const HEADING_TAIL = /^(?:[,;]?\s*(?:and|&|\/)\s*)?(?:experience|eligibility|qualifications?|criteria|requirements?|conditions?|skills?|terms?\s*&?\s*conditions?)\s*/i;
+const LEAD_JUNK = /^(?:namely|as\s+(?:follows|under|below|given\s+below)|are\s+as\s+(?:under|follows)|is\s+as\s+(?:under|follows)|mentioned\s+below|given\s+below|details?\s+(?:are|is)|should\s+be)\s*[:\-–.\s]*/i;
+// Disclaimer / caveat / administrative text — ye actual content nahi hai, skip karo
+const DISCLAIMER = /^(?:[,;]?\s*(?:and\s+(?:other\s+)?)?(?:eligibility|experience|necessary\s+documents?)\s+(?:requirements?|conditions?|etc\.?)[\s,.]*)?(?:shall\s+not|will\s+not|does\s+not|do\s+not|may\s+not|mere\s+(?:possession|fulfillment)|note\s*:|disclaimer|n\.?\s*b\b|failing\s+which|otherwise\s+they|their\s+(?:candidature|application)|canvassing?\s+in\s+any|the\s+(?:bank|corporation|company|organization)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)\s+verification|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|(?:should|must)\s+be\s+enclosed|summarily\s+rejected)/i;
+
 function section(t, re, n = 280, ok = () => true) {
   const g = new RegExp(re.source + String.raw`\s*(?:\([^)\n]{0,40}\))?\s*(?:[:\-–]|\n)`, 'gi');
   for (const m of t.matchAll(g)) {
     let rest = t.slice(m.index + m[0].length).replace(/^[\s:.\-–)]+/, '');
+    // Heading ke trailing remnants hatao (e.g. "and experience, namely:")
+    for (let i = 0; i < 4; i++) {
+      const before = rest.length;
+      rest = rest.replace(HEADING_TAIL, '').replace(/^[\s:,;.\-–)●•*&]+/, '');
+      rest = rest.replace(LEAD_JUNK, '').replace(/^[\s:,;.\-–)●•*&]+/, '');
+      if (rest.length === before) break;
+    }
+    // Disclaimer / caveat / administrative text reject karo
+    if (DISCLAIMER.test(rest)) continue;
     const nextH = rest.search(NEXT_HEADING);
     if (nextH > 0) rest = rest.slice(0, nextH);
     const s = snip(rest, n);
@@ -145,12 +164,12 @@ export function extractInfo(raw) {
   info.feeLastDate = dateAfter(t, /(?:last\s*date\s*(?:for|of)\s*(?:fee|payment)|fee\s*(?:payment\s*)?(?:last|closing)\s*date)/);
   // Yogyata: degree/class jaise shabd shuru mein hone chahiye
   const QUAL_WORDS = /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s|phil)\b|mbbs|ph\.?\s?d|10th|12th|matric|class\s*(?:x|xii|10|12)|\biti\b|post.?graduate|master'?s|bachelor'?s|engineer|उत्तीर्ण|स्नातक|डिग्री|डिप्लोमा|इंजीनियरिंग/i;
-  info.qual = section(t, /(?:essential|educational|minimum|academic|required|desired|prescribed)\s*qualifications?(?:\s*(?:and|&|\/)?\s*(?:experience|eligibility))?|qualifications?\s*(?:and|&)\s*experience|eligibility\s*(?:criteria|conditions?|requirements?)|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता|पात्रता|अर्हता/i, 320,
-    s => QUAL_WORDS.test(s.slice(0, 160)));
-  if (!info.qual) info.qual = section(t, /(?:essential|eligibility|qualifications?)/i, 420,
-    s => QUAL_WORDS.test(s.slice(0, 220)));
-  if (!info.qual) info.qual = section(t, /(?:who\s*can\s*apply|eligible\s*candidates?)/i, 320,
-    s => QUAL_WORDS.test(s.slice(0, 160)));
+  // Qual reject patterns — ye content nahi hai, heading remnants / disclaimers hain
+  const QUAL_REJECT = /^(?:etc\.|as\s+indicated|candidature|a\s+separate|for\s+each|shall\s+not|will\s+not|mere\s+|note\s*:|,\s*experience|on\s+the\s+date|proof\s+of|failing\s+which|otherwise|the\s+bank|canvass|summarily|in\s+case\s+of|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s+Co\s*nditions?)/i;
+  const qualOk = s => QUAL_WORDS.test(s.slice(0, 150)) && !QUAL_REJECT.test(s.trim());
+  info.qual = section(t, /(?:essential|educational|minimum|academic|required|desired|prescribed)\s*qualifications?(?:\s*(?:and|&|\/)?\s*(?:experience|eligibility))?|qualifications?\s*(?:and|&)\s*experience|eligibility\s*(?:criteria|conditions?|requirements?)|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता|पात्रता|अर्हता/i, 320, qualOk);
+  if (!info.qual) info.qual = section(t, /(?:essential|eligibility|qualifications?)/i, 420, qualOk);
+  if (!info.qual) info.qual = section(t, /(?:who\s*can\s*apply|eligible\s*candidates?)/i, 320, qualOk);
   // Vetan: asli rakam / pay level ho tabhi
   const pay = t.match(/(?:pay\s*(?:band|level|scale|matrix)|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments)|emoluments|remuneration|salary|वेतनमान|वेतन|मानदेय)[^\n]{0,180}/i);
   const payS = pay ? snip(pay[0], 160) : '';

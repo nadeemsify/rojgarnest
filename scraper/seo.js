@@ -93,6 +93,38 @@ function fileDate(relative, fallback) {
   return fs.existsSync(target) ? fs.statSync(target).mtime.toISOString().slice(0, 10) : fallback;
 }
 
+// Raw title se date prefix, "PDF" suffix, file extensions aur scraper markers hatao
+function cleanTitle(raw) {
+  if (!raw) return '';
+  let t = raw;
+  for (let i = 0; i < 3; i++) {
+    const before = t;
+    t = t
+      .replace(/^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i, '') // "23Dec..." prefix
+      .replace(/^\d{1,2}\s+\d+\s+/, '') // "1 280 ..." serial+vacancy prefix (ICSIL)
+      .replace(/(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '') // "RegNEW23 Dec 2026" suffix
+      .replace(/\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '') // trailing ")08 Jun 2026"
+      .replace(/\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*$/i, '') // trailing "28-12-2026 10:00:00"
+      .replace(/\.?PDF$/i, '') // trailing "PDF" or ".pdf"
+      .replace(/\s*\(\d+\)\s*$/, '') // trailing "(1)" file duplicates
+      .replace(/\s*_\d+\s*$/, '') // trailing "_0" file variants
+      .replace(/[\s:\-–.]*\bReg\s*$/i, '') // trailing "Reg"
+      .replace(/\(\s*$/, '') // unclosed parenthesis
+      .replace(/^[\s:\-–.]+|[\s:\-–.]+$/g, '');
+    if (t === before) break;
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  return t || raw.trim();
+}
+
+// Display time par bhi qual text validate karo — garbage text show nahi hona chahiye
+const BAD_QUAL = /^[,;:\s&●•]|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s+Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth/i;
+function cleanQual(q) {
+  if (!q) return '';
+  if (BAD_QUAL.test(q)) return '';
+  return q;
+}
+
 function itemHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || '';
   const na = 'See notice';
@@ -100,11 +132,11 @@ function itemHtml(it, orgs) {
   const hasPage = it.kind === 'job' && it.id && it.title && it.url;
   const link = hasPage ? `../jobs/${encodeURIComponent(it.id)}.html` : esc(it.url);
   const rel = hasPage ? '' : ' rel="nofollow noopener" target="_blank"';
-  const qual = it.qual || '';
+  const qual = cleanQual(it.qual) || '';
   return `<li class="sn-card">
   <div class="sn-header">${esc(org || it.source)} Jobs ${year}</div>
   <table class="sn-table">
-    <tr><td class="sn-label">Post Name</td><td>${esc(it.title)}</td></tr>
+    <tr><td class="sn-label">Post Name</td><td>${esc(cleanTitle(it.title))}</td></tr>
     <tr><td class="sn-label">Qualification</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '...' : qual) || na}</td></tr>
     <tr><td class="sn-label">No. of Vacancy</td><td>${it.vacancies || na}</td></tr>
     <tr><td class="sn-label">Last Date to Apply</td><td>${it.lastDate ? esc(fmt(it.lastDate)) : na}</td></tr>
@@ -116,21 +148,22 @@ function itemHtml(it, orgs) {
 function jobPageHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || it.source;
   const officialSite = orgs[it.source]?.site || it.apply || it.url;
+  const title = cleanTitle(it.title);
   const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
   const posted = isoDate(it.date) || isoDate(it.firstSeen);
   const validThrough = isoDate(it.lastDate);
   const location = [it.district, it.state].filter(Boolean).join(', ');
   const facts = [
     it.vacancies ? `${it.vacancies} vacancies` : '',
-    it.qual ? `Qualification: ${it.qual}` : '',
+    cleanQual(it.qual) ? `Qualification: ${cleanQual(it.qual)}` : '',
     it.salary ? `Salary: ${it.salary}` : '',
     validThrough ? `Last date: ${fmt(validThrough)}` : '',
     location ? `Location: ${location}` : '',
   ].filter(Boolean);
-  const descriptionText = `${it.title}. ${facts.join('. ')}${facts.length ? '.' : ''} Verify all details and apply only through the linked official source.`;
+  const descriptionText = `${title}. ${facts.join('. ')}${facts.length ? '.' : ''} Verify all details and apply only through the linked official source.`;
   const sector = it.level === 'private' ? 'Corporate / Private' : it.level === 'state' ? 'State Government' : it.dept === 'psu' ? 'PSU / Contractual' : it.dept === 'railway' ? 'Railway' : it.dept === 'health' ? 'Government Hospital / Health' : 'Central Government';
   const mode = it.pdfInfo?.mode === 'offline' ? 'Offline / By post' : it.pdfInfo?.mode === 'walkin' ? 'Walk-in interview' : it.pdfInfo?.mode === 'online' ? 'Online' : 'See official notification';
-  const employmentType = /contract|deputation|consultant/i.test(it.title) ? 'CONTRACTOR' : /temporary|fixed.?term/i.test(it.title) ? 'TEMPORARY' : /part.?time/i.test(it.title) ? 'PART_TIME' : /full.?time/i.test(it.title) ? 'FULL_TIME' : '';
+  const employmentType = /contract|deputation|consultant/i.test(title) ? 'CONTRACTOR' : /temporary|fixed.?term/i.test(title) ? 'TEMPORARY' : /part.?time/i.test(title) ? 'PART_TIME' : /full.?time/i.test(title) ? 'FULL_TIME' : '';
   const applicationLink = it.apply && it.apply.replace(/\/$/, '') !== officialSite.replace(/\/$/, '') ? it.apply : '';
   const row = (name, value) => value == null || value === '' ? '' : `<tr><th>${esc(name)}</th><td>${esc(value)}</td></tr>`;
   const rowAlways = (name, value) => `<tr><th>${esc(name)}</th><td>${value ? esc(value) : '—'}</td></tr>`;
@@ -143,7 +176,7 @@ function jobPageHtml(it, orgs) {
     ['Total Posts', it.vacancies],
     ...categoryHeaders.map(name => [name, categories[name]]),
     ['Age Limit', it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–')],
-    ['Required Qualification', it.qual || it.pdfInfo?.qual],
+    ['Required Qualification', cleanQual(it.qual || it.pdfInfo?.qual)],
   ].map(([label, value]) => row(label, value)).join('');
   const dates = row('Notification Date', posted ? fmt(posted) : '')
     + row('Start Date', it.pdfInfo?.startDate ? fmt(it.pdfInfo.startDate) : '')
@@ -151,10 +184,10 @@ function jobPageHtml(it, orgs) {
     + row('Fee Last Date', it.pdfInfo?.feeLastDate ? fmt(it.pdfInfo.feeLastDate) : '')
     + row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '') + feeRows;
   const eligible = richJobEligible(it, org);
-  const jobDescription = `<p>${esc(it.title)} at ${esc(org)}.</p><ul>${[
+  const jobDescription = `<p>${esc(title)} at ${esc(org)}.</p><ul>${[
     it.vacancies ? `<li>Total vacancies: ${esc(it.vacancies)}</li>` : '',
     location ? `<li>Location: ${esc(location)}</li>` : '',
-    (it.qual || it.pdfInfo?.qual) ? `<li>Qualification: ${esc(it.qual || it.pdfInfo?.qual)}</li>` : '',
+    cleanQual(it.qual || it.pdfInfo?.qual) ? `<li>Qualification: ${esc(cleanQual(it.qual || it.pdfInfo?.qual))}</li>` : '',
     (it.pdfInfo?.age || it.minAge || it.maxAge) ? `<li>Age limit: ${esc(it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–'))}</li>` : '',
     it.salary ? `<li>Salary / pay: ${esc(it.salary)}</li>` : '',
     validThrough ? `<li>Last date: ${esc(fmt(validThrough))}</li>` : '',
@@ -163,36 +196,36 @@ function jobPageHtml(it, orgs) {
     '@context': 'https://schema.org',
     '@graph': [
       ...(eligible ? [{
-        '@type': 'JobPosting', title: it.title, description: jobDescription,
+        '@type': 'JobPosting', title, description: jobDescription,
         identifier: { '@type': 'PropertyValue', name: 'RojgarNest source record', value: String(it.id) },
         datePosted: posted,
         ...(validThrough ? { validThrough: `${validThrough}T23:59:59+05:30` } : {}),
         employmentType: employmentType || 'FULL_TIME',
         hiringOrganization: { '@type': 'Organization', name: org, ...(/^https?:\/\//.test(officialSite || '') ? { sameAs: officialSite } : {}) },
         jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', ...(it.district ? { addressLocality: it.district } : {}), ...(it.state ? { addressRegion: it.state } : {}), addressCountry: 'IN' } },
-        ...(/\bremote\b|work from home|wfh/i.test(it.title) ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'India' } } : {}),
+        ...(/\bremote\b|work from home|wfh/i.test(title) ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'India' } } : {}),
         occupationalCategory: sector,
         url, directApply: false,
       }] : []),
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'RojgarNest', item: BASE },
         { '@type': 'ListItem', position: 2, name: 'Jobs', item: `${BASE}naukri/latest-govt-jobs.html` },
-        { '@type': 'ListItem', position: 3, name: it.title, item: url },
+        { '@type': 'ListItem', position: 3, name: title, item: url },
       ] },
       ...(() => {
         const faq = [
-          { q: `How to apply for ${it.title}?`, a: it.apply ? `Visit the official application portal at ${it.apply} to apply. ${mode !== 'See official notification' ? `Application mode: ${mode}.` : ''} Always verify details from the official notification before applying.` : `Check the official notification for application details. Visit ${officialSite} for more information.` },
-          validThrough ? { q: `What is the last date to apply for ${it.title}?`, a: `The last date to apply is ${fmt(validThrough)}. Dates may be extended — check the official website for updates.` } : null,
-          (it.qual || it.pdfInfo?.qual) ? { q: `What is the qualification required for ${it.title}?`, a: `The required qualification is: ${it.qual || it.pdfInfo?.qual}. Check the official notification for complete eligibility criteria.` } : null,
-          it.vacancies ? { q: `How many vacancies are there in ${it.title}?`, a: `Total vacancies: ${it.vacancies}. ${Object.entries(categories).map(([k, v]) => `${k}: ${v}`).join(', ') || 'Check the official notification for category-wise breakdown.'}` } : null,
-          it.salary ? { q: `What is the salary for ${it.title}?`, a: `Salary / pay: ${it.salary}. This is as stated in the official notification.` } : null,
+          { q: `How to apply for ${title}?`, a: it.apply ? `Visit the official application portal at ${it.apply} to apply. ${mode !== 'See official notification' ? `Application mode: ${mode}.` : ''} Always verify details from the official notification before applying.` : `Check the official notification for application details. Visit ${officialSite} for more information.` },
+          validThrough ? { q: `What is the last date to apply for ${title}?`, a: `The last date to apply is ${fmt(validThrough)}. Dates may be extended — check the official website for updates.` } : null,
+          cleanQual(it.qual || it.pdfInfo?.qual) ? { q: `What is the qualification required for ${title}?`, a: `The required qualification is: ${cleanQual(it.qual || it.pdfInfo?.qual)}. Check the official notification for complete eligibility criteria.` } : null,
+          it.vacancies ? { q: `How many vacancies are there in ${title}?`, a: `Total vacancies: ${it.vacancies}. ${Object.entries(categories).map(([k, v]) => `${k}: ${v}`).join(', ') || 'Check the official notification for category-wise breakdown.'}` } : null,
+          it.salary ? { q: `What is the salary for ${title}?`, a: `Salary / pay: ${it.salary}. This is as stated in the official notification.` } : null,
         ].filter(Boolean);
         if (faq.length < 2) return [];
         return [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
       })(),
     ],
   };
-  const pageTitle = `${it.title} | ${org} | RojgarNest — ${it.id.slice(0, 6)}`;
+  const pageTitle = `${title} | ${org} | RojgarNest — ${it.id.slice(0, 6)}`;
   return `<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(pageTitle)}</title><meta name="description" content="${esc(descriptionText.slice(0, 300))}">
@@ -200,8 +233,8 @@ function jobPageHtml(it, orgs) {
 <meta property="og:type" content="article"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(descriptionText.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../theme-pro.css?v=13"><link rel="stylesheet" href="../theme-glass.css?v=2"><script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></head>
 <body><nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=8" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=8" width="256" height="256" alt="RojgarNest"></span></a><div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
-<main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/latest-govt-jobs.html">Jobs</a></nav><h1>${esc(it.title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}</p>
-<div class="sn-card"><div class="sn-header">${esc(org)} Jobs ${new Date().getFullYear()}</div><table class="sn-table"><tbody>${rowAlways('Department / Company Name', org)}${rowAlways('Sector / Type', sector)}${rowAlways('State / District Location', location)}${rowAlways('Total Vacancies', it.vacancies)}${rowAlways('Eligibility / Qualification', it.qual || it.pdfInfo?.qual)}${rowAlways('Age Limit', it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '')}${rowAlways('Application Fee', it.pdfInfo?.fee || Object.entries(fees).map(([k, v]) => `${k}: ${v}`).join(', ') || '')}${rowAlways('Salary / Pay', it.salary || it.pdfInfo?.pay || '')}${rowAlways('Application Mode', mode)}</tbody></table></div>
+<main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/latest-govt-jobs.html">Jobs</a></nav><h1>${esc(title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}</p>
+<div class="sn-card"><div class="sn-header">${esc(org)} Jobs ${new Date().getFullYear()}</div><table class="sn-table"><tbody>${rowAlways('Department / Company Name', org)}${rowAlways('Sector / Type', sector)}${rowAlways('State / District Location', location)}${rowAlways('Total Vacancies', it.vacancies)}${rowAlways('Eligibility / Qualification', cleanQual(it.qual || it.pdfInfo?.qual))}${rowAlways('Age Limit', it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '')}${rowAlways('Application Fee', it.pdfInfo?.fee || Object.entries(fees).map(([k, v]) => `${k}: ${v}`).join(', ') || '')}${rowAlways('Salary / Pay', it.salary || it.pdfInfo?.pay || '')}${rowAlways('Application Mode', mode)}</tbody></table></div>
 ${dates ? `<h2>Important Dates &amp; Application Fees</h2><table class="sn-table"><tbody>${dates}</tbody></table>` : ''}
 ${postFields ? `<h2>Vacancies &amp; Eligibility</h2><table class="sn-table"><tbody>${postFields}</tbody></table>` : ''}
 ${it.pdfInfo?.description ? `<h2>Job / Role Description</h2><p>${esc(it.pdfInfo.description)}</p>` : ''}
@@ -220,7 +253,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, ...(aliases.length ? { alternateName: aliases } : {}), description: desc, url, inLanguage: ['hi-IN', 'en-IN'],
     isPartOf: { '@type': 'WebSite', name: 'RojgarNest', url: BASE },
-    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: it.kind === 'job' ? `${BASE}jobs/${encodeURIComponent(it.id)}.html` : BASE + '#job=' + it.id })) },
+    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: cleanTitle(it.title), url: it.kind === 'job' ? `${BASE}jobs/${encodeURIComponent(it.id)}.html` : BASE + '#job=' + it.id })) },
   };
   return `<!DOCTYPE html>
 <html lang="hi">
