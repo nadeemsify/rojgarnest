@@ -97,47 +97,145 @@ function fileDate(relative, fallback) {
 function cleanTitle(raw) {
   if (!raw) return '';
   let t = raw;
-  for (let i = 0; i < 3; i++) {
-    const before = t;
-    t = t
-      .replace(/^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i, '')
-      .replace(/^\d{1,2}\s+\d+\s+/, '')
-      .replace(/^\d{1,2}\s+(?=(?:VACC?ANC|NOTIFICATION|RECRUIT|FILLING|DOWNLOAD|EXTENSION|ENGAGEMENT|INVIT|PUBLIC))/i, '')
-      .replace(/(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '')
-      .replace(/\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '')
-      .replace(/\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*/g, '')
-      .replace(/\s*(?:View\s*Apply|Click\s*Here)\s*$/i, '')
-      .replace(/\s*\(?\d+(?:\.\d+)?\s*(?:KB|MB)\)?\s*(?:\(?\s*(?:NEW|PDF|एड[^)]*)\s*\)?\s*)*/gi, '')
-      .replace(/\s*Download\s+Advertisement\.?\s*/gi, '')
-      .replace(/\s*APPLY\s+ONLINE\s*(?:\([^)]*\))?\s*/gi, '')
-      .replace(/\s*Click\s+(?:for|here\s+to)\s+(?:Notification|register|login|apply)\s*/gi, '')
-      .replace(/\s*Login\s+to\s+apply\.?\s*/gi, '')
-      .replace(/\s*\(NEW\)\s*/gi, '')
-      .replace(/\s*(?:CTC\s+NEGOTIATION\s+FORM|BIODATA)\s*/gi, '')
-      .replace(/\s*Notice\s*[-_]?\s*\d+[^.!?]*/gi, '')
-      .replace(/\.?PDF$/i, '')
-      .replace(/\s*\(\d+\)\s*$/, '')
-      .replace(/_[A-Z][^_]*_\d{3,}_\s*$/i, '')
-      .replace(/_(?:Ban|IN|MH|KL|GJ|TN|KA|DL|WB|HR|AP|RJ|UP|PB|MP|CH)\s*$/i, '')
-      .replace(/\s*_\d+\s*$/, '')
-      .replace(/^\/?\w+\s+(?:and\s+)?(?=Notice|[A-Z]{2})/i, '')
-      .replace(/^[,;:\s\/]+/, '')
-      .replace(/^(?:of|as)\s+(?=\d|[A-Z]{2,}|")/i, '')
-      .replace(/^(?:Detailed\s+)?Advertisement\.?\s*/i, '')
-      .replace(/^Application\s+Form\s*&\s*Fee\s+payment\s+Challan\s+of\s+/i, '')
-      .replace(/^(?:English|Hindi)\s*$/i, '')
-      .replace(/[\s:\-–.]*\bReg\s*$/i, '')
-      .replace(/\(\s*$/, '')
-      .replace(/^[\s:\-–.]+|[\s:\-–.]+$/g, '');
-    if (t === before) break;
+  // Phase 1: regex array cleanup (same as app.js _CT)
+  const pats = [
+    /^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i,
+    /^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},?\s*\d{2,4}\s*/i,
+    /^\d{1,2}\s+\d+\s+/,
+    /^\d{1,2}\s+(?=(?:VACC?ANC|NOTIFICATION|RECRUIT|FILLING|DOWNLOAD|EXTENSION|ENGAGEMENT|INVIT|PUBLIC))/i,
+    /(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i,
+    /\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i,
+    /\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*/g,
+    /\s*(?:DATED?:?\s*)?\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}\s*$/i,
+    /\s*(?:View\s*Apply|Click\s*Here)\s*$/i,
+    /\s*\(?\d+(?:\.\d+)?\s*(?:KB|MB)\)?\s*(?:\(?\s*(?:NEW|PDF|एड[^)]*)\s*\)?\s*)*/gi,
+    /\s*Download\s+Advertisement\.?\s*/gi,
+    /\s*APPLY\s+ONLINE\s*(?:\([^)]*\))?\s*/gi,
+    /\s*Click\s+(?:for|here\s+to)\s+(?:Notification|register|login|apply)\s*/gi,
+    /\s*Login\s+to\s+apply\.?\s*/gi,
+    /\s*\(NEW\)\s*/gi,
+    /\s*(?:CTC\s+NEGOTIATION\s+FORM|BIODATA)\s*/gi,
+    /\s*Notice\s*[-_]?\s*\d+[^.!?]*/gi,
+    /\.?PDF$/i,
+    /\s*\(\d+\)\s*$/,
+    /_[A-Z][^_]*_\d{3,}_\s*$/i,
+    /_(?:Ban|IN|MH|KL|GJ|TN|KA|DL|WB|HR|AP|RJ|UP|PB|MP|CH)\s*$/i,
+    /\s*_\d+\s*$/,
+    /^\/?\w+\s+(?:and\s+)?(?=Notice|[A-Z]{2})/i,
+    /^[,;:\s\/]+/,
+    /^(?:of|as)\s+(?=\d|[A-Z]{2,}|")/i,
+    /^(?:Detailed\s+)?Advertisement\.?\s*/i,
+    /^Application\s+Form\s*&\s*Fee\s+payment\s+Challan\s+of\s+/i,
+    /^(?:English|Hindi)\s*$/i,
+    /[\s:\-–.]*\bReg\s*$/i,
+    /\(\s*$/,
+    /^[\s:\-–.]+|[\s:\-–.]+$/g,
+    /^(?:Advt\.?\s*)?(?:No\.?\s*)?\d{1,4}\s*[:.\-]\s*/i,
+    /^(?:Advt|Advertisement)\s*(?:No\.?)?\s*[:.\-]?\s*/i,
+    /^(?:ADVERTISEMENT\s+NO:?\s*)[A-Z0-9\/\-()]+\s*/i,
+    /\s*(?:against\s+)?ADVERTISEMENT\s+NO:?\s*[A-Z0-9\/\-()]+.*/i,
+    /^Applications?\s+(?:are|is)\s+invited\s+.*$/i,
+    /^(?:Filling\s+up\s+of\s+)?(?:the\s+)?\d+\s+(?:vacant\s+)?posts?\s+of\s+/i,
+    /^Recruitment\s+(?:of|for|to)\s+(?:the\s+)?(?:posts?\s+of\s+)?/i,
+    /^Recruitment\s+(?:Notification|Drive)\s*(?:for\s+)?/i,
+    /^Notification\s+for\s+recruitment\s+of\s+/i,
+    /^(?:manpower|personnel|staff)\s+(?:purely\s+)?on\s+contract\s+basis\s*(?:for)?\s*/i,
+    /\s+on\s+(?:fixed\s+term|contract|deputation|regular|ad[\s-]*hoc|adhoc|tenure|temporary|contractual)\s+basis.*$/i,
+    /\s+(?:purely\s+)?on\s+(?:contract\w*|outsourc\w*)\s+(?:outsourc\w*\s+)?basis.*$/i,
+    /^the\s+posts?\s+of\s+/i,
+    /^(?:For|for)\s+(?:a|the)\s+(?:posts?\s+of\s+)?/i,
+    /\s*(?:Position|Positions?)\s*:\s+.*/i,
+    /^(?:Walk[\s-]*In[\s-]*Interview|Online\s+(?:interviews?|Challenge|application\s+window))\s+(?:on\s+.*?\s+)?(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)?/i,
+    /^(?:Result|Shortlisting|Link\s+to\s+view|Individual\s+Scorecard|IMPORTANT\s+ANNOUNCEMENT|CORRIGENDUM|ERRATUM|ADDENDUM|Extension\s+of\s+last\s+date)\s+.*?(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)/i,
+    /^(?:Announcement|Notice)\s+(?:for\s+)?(?:walk[\s-]?in\s+interview\s+)?(?:for\s+)?(?:the\s+)?(?:Contractual\s+)?(?:Position\s+of\s+|posts?\s+of\s+)?/i,
+    /\s*(?:sanctioned|appointed|engaged|working)\s+under\s+.*/i,
+    /\s+(?:against|under|vide)\s+(?:Advt|Advertisement|Notification|Ref)\b.*/i,
+    /\s+(?:at|in)\s+(?:E\d|Grade\s+[A-Z])\s+grade\b.*/i,
+    /\s*[-–]\s*(?:GNI|NLC|BHEL|CIL|SAIL|ONGC|IOCL|BPCL|HPCL|GAIL|NTPC|DHS|KVT|LSSSSB|MRU)\s*$/i,
+    /\s+in\s+(?:the\s+)?(?:Department|Centre|School|Division|Section|Ministry|Office|Directorate|Institute|University|College|Hospital|Organisation|Organization|CISF|MHA|I4C)\b.*/i,
+    /,\s*(?:New\s+Delhi|Mumbai|Chennai|Kolkata|Bangalore|Hyderabad|Noida|Gurgaon|Chandigarh|Lucknow|Jaipur|Bhopal|Patna|Pune|Ahmedabad|All\s+India)\b.*$/i,
+    /\s*\((?:Advt|Advertisement|Ref|RC|Notification|English|Hindi|Eng|Hin|Group)[^)]*\)\s*$/i,
+    /^RC\/[A-Z]+\/\d+\/\d+\s*\([^)]*\)\s*/i,
+    /^[A-Z]+-[A-Z]+-\w+-\w+-\d+-\d+\s+/,
+    /^(?:CMAML|CMRL|CISF|DRDO|ISRO|BEL|HAL|BHEL)\s*[-–]\s*/i,
+    /:\s+(?:Investigating|Exploring|Examining|Understanding|Developing|Designing|Analyzing|Assessing|Evaluating)\s+.*/i,
+    /^for\s+(?:temporary|permanent|contractual|regular)\s+posts?\s+(?:under|in|at|of)\s+/i,
+    /^(?:in|at|under|for)\s+(?:Internal\s+Audit|various|different)\b[^,]*/i,
+    /^(?:Detailed\s+)?(?:Employment\s+)?Notification\s*(?:No\.?)?\s*[A-Z0-9\-\/]+\s+(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)?/i,
+    /^Online\s+interviews?\s+(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)?/i,
+    /\s*(?:\((?:English|Hindi|Eng|Hin)\)?\s*)*$/i,
+  ];
+  for (let i = 0; i < 4; i++) {
+    const b = t;
+    for (const rx of pats) t = t.replace(rx, '');
+    if (t === b) break;
   }
   t = t.replace(/\s+/g, ' ').trim();
-  t = t.replace(/^(?:NO\.?\s*)?[A-Z\/\-\d.]+$/i, s => s.length > 20 ? '' : s);
-  if (t.length < 5 || /^(?:Officer|Manager|Engineer|Analyst|Executive|Consultant)$/i.test(t)) t = '';
-  if (t.length > 120) {
-    const cut = t.lastIndexOf(' ', 120);
-    t = (cut > 40 ? t.slice(0, cut) : t.slice(0, 120)).replace(/[\s,\-–]+$/, '');
+  const postOf = t.match(/(?:for|of)\s+(?:the\s+)?(?:posts?\s+of\s+|position\s+of\s+)(.+)/i);
+  if (postOf) t = postOf[1].trim();
+  const posMatch = t.match(/^(?:For\s+(?:a|the)\s+)?(.+?)\s+Position\s*(?::|$)/i);
+  if (posMatch && posMatch[1].length >= 3) t = posMatch[1].trim();
+  const invMatch = t.match(/(?:Invites?\s+applications?\s+for\s+(?:the\s+)?(?:Positions?\s+of\s+))(.+)/i);
+  if (invMatch) t = invMatch[1].trim();
+  t = t.replace(/\s+(?:purely\s+)?on\s+(?:a\s+)?(?:contract\w*|outsourc\w*|deputation|ad[\s-]*hoc|adhoc|tenure|temporary|fixed\s+term|regular)\s+(?:outsourc\w*\s+)?basis.*$/i, '')
+    .replace(/\s+(?:against|under|vide)\s+(?:Advt|Advertisement|Notification|Ref)\b.*/i, '')
+    .replace(/\s+in\s+(?:the\s+)?(?:Department|Centre|School|Division|Section|Ministry|Office|Directorate|Institute|University|College|Hospital|Organisation|Organization)\s+(?:of|for)\s+.*/i, '')
+    .replace(/,\s*(?:New\s+Delhi|Mumbai|Chennai|Kolkata|Bangalore|Hyderabad|Noida|Gurgaon|Chandigarh)\b.*$/i, '')
+    .replace(/\s*\((?:Advt|Advertisement|Ref|RC|Notification|English|Hindi|Eng|Hin|Group)[^)]*\)\s*$/i, '')
+    .replace(/^(?:Result|Declaration|Invit\w+|Exam\w*|Online\s+Challenge|Verification|APPOINTMENT)\s+.*?(?:(?:for|of)\s+(?:the\s+)?(?:posts?\s+of\s+))(.+)/i, '$1')
+    .replace(/^(?:Faculty|Staff|Doctors?|GDMOs?)\s*:[-–]?\s*/i, '')
+    .replace(/\s+Exam(?:ination)?\s*,?\s*\d{4}.*$/i, '')
+    .replace(/\s+Publish\s+Date\s+.*$/i, '')
+    .replace(/\s+upto\s+\d{1,2}[.\-]\d{1,2}[.\-]\d{4}\b.*$/i, '')
+    .replace(/\s*[-–]\s*(?:Advertisement|Advt|Declaration|Recruitment|reg)\b.*$/i, '')
+    .replace(/^APPOINTMENT\s+TO\s+(?:THE\s+)?(?:POSTS?\s+OF\s+)?/i, '')
+    .replace(/\s+(?:FOR|UNDER|IN)\s+(?:THE\s+)?(?:FORENSIC|HOME|MINISTRY|DEPARTMENT|OFFICE|DIRECTORATE)\b.*$/i, '')
+    .replace(/^Result\s+(?:of\s+)?/i, '')
+    .replace(/^For\s+(?:submission|Filling\s+Up)\s+.*?(?:posts?\s+of\s+)/i, '')
+    .replace(/^List\s*[-–]\s*/i, '')
+    .replace(/\s+\d{4}\s*$/,'')
+    .replace(/^Notice\s*:\s*(?:Recruitment\s+)?(?:Notification\s+)?(?:for\s+)?/i, '')
+    .replace(/^(?:II|I|III|IV|V)\s*[-–]\s*/, '')
+    .replace(/^Contractual\s*,\s*/i, '')
+    .replace(/^(?:Rolling\s+)?(?:Recruitment|Advertisement|Exam\.?)\s+(?:of|for)\s+(?:contractual\s+)?(?:\/\s*Core\s+)?(?:staff|personnel|manpower)?\s*(?:in\s+)?/i, '')
+    .replace(/^Result\s*:\s*/i, '')
+    .replace(/\s+for\s+the\s+Academic\s+Session\b.*$/i, '')
+    .replace(/^To\s+(?:the\s+)?(?:posts?\s+of\s+)?/i, '')
+    .replace(/^Purely\s+(?:temporary|contractual)\s+(?:or\s+\w+\s+)?basis\s+in\s+.*/i, '')
+    .replace(/^No\s*:\s*[A-Z0-9.\-\/()]+\s*(?:Vol\.[IVX]+\s*)?(?:dated\s+)?\d{1,2}[.\-]\d{1,2}[.\-]\d{4}\s*[-–]\s*/i, '')
+    .replace(/\s+\d{4}(?:-\d{2})?\s*$/, '')
+    .replace(/\s+against\s+\d+%\s+quota\b.*$/i, '')
+    .replace(/\s+in\s+the\s+\w+-\w+\s+Scheme\b.*$/i, '')
+    .replace(/\s*\(\s*(?:Contractual|Fixed\s+Term|Temporary|Ad[\s-]*hoc|Deputation|Contract)\s*\)\s*/gi, ' ')
+    .replace(/^filling\s+up\s+of\s+(?:various\s+)?/i, '')
+    .replace(/^contractual\s+(?:\/\s*Core\s+)?(?:staff|personnel)\s+in\s+/i, '')
+    .replace(/\s+Fixed\s+Term\s*$/i, '')
+    .replace(/\s+\d{4}\s*$/, '')
+    .replace(/^[\s:\-–.]+|[\s:\-–.,]+$/g, '');
+  if (/(?:for\s+(?:the\s+)?posts?\s+of\s+|position\s+of\s+)/i.test(t)) {
+    const ex = t.match(/(?:for\s+(?:the\s+)?posts?\s+of\s+|position\s+of\s+)(.+)/i);
+    if (ex && ex[1].length >= 5) t = ex[1].replace(/\s+(?:on|in|at|against|under|purely)\s+.*/i, '').trim();
+    else t = '';
   }
+  t = t.replace(/\s+(?:purely\s+)?on\s+(?:a\s+)?(?:contractual|contract|outsourc\w*|deputation|ad[\s-]*hoc|adhoc|fixed\s+term|regular|tenure|temporary)\s+(?:\w+\s+)?basis\b.*$/i, '');
+  t = t.replace(/\s+Registration\s+From\s+.*/i, '');
+  t = t.replace(/^(?:ENGAGEMENT|DECLARATION|RESULT|RECRUITMENT|SELECTION)\s+(?:OF|FOR)\s+(?:THE\s+)?(?:WALK[\s-]*IN[\s-]*INTERVIEW\s+.*?(?:FOR\s+)?)?/i, '');
+  t = t.replace(/\s+ON\s+THE\s+BASIS\s+OF\s+.*/i, '');
+  t = t.replace(/^On\s+(?:Loan|Temporary|Contract)\s+Basis\b.*$/i, '');
+  t = t.replace(/^Contractual\s+(?:\/?\s*Core\s+)?(?:staff|personnel|manpower)\s+in\s+.*/i, '');
+  t = t.replace(/^Plant\s*:\s*Notice\s+for\s+result\s+.*/i, '');
+  t = t.replace(/\s*"\s*$/,'');
+  t = t.replace(/^[A-Z]{2,5}\s+(?:Recruitment|Selection)\s+(?:of|for)\s+/i, '');
+  t = t.replace(/^Inviting\s+nomination\s+for\s+(?:the\s+)?(?:posts?\s+of\s+)?/i, '');
+  t = t.replace(/\s+in\s+(?:the\s+)?(?:[A-Z][a-z]+\s*(?:&\s*)?){0,3}(?:Region|Laboratory|Hospital|College|Institute|University|Centre)\b.*$/i, '');
+  t = t.replace(/\s*\(?\s*(?:Advt?|Ad|Notification)\s*\.?\s*(?:No\.?)?\s*[-:]?\s*[\w\d\/\-]+\s*\)?\s*$/i, '');
+  t = t.replace(/\s+(?:dated?\s+)?\d{1,2}[.\-]\d{1,2}[.\-]\d{2,4}\b.*$/i, '');
+  t = t.replace(/^(?:Corrigendum|Addendum|Erratum)\s*:?\s*(?:regarding\s+)?(?:Advertisement\s+for\s+)?(?:Recruitment\s+(?:of|to)\s+)?/i, '');
+  t = t.replace(/^[\s:\-–.]+|[\s:\-–.,]+$/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(?:NO\.?\s*)?[A-Z\/\-\d.]+$/i, s => s.length > 20 ? '' : s);
+  if (t.length < 5 || /^(?:Officer|Manager|Engineer|Analyst|Executive|Consultant|Recruitment\s*Drive?|RETIRED\s+ENGINEERS?)$/i.test(t)) t = '';
+  if (t.length > 120) { const c = t.lastIndexOf(' ', 120); t = (c > 40 ? t.slice(0, c) : t.slice(0, 120)).replace(/[\s,\-–]+$/, ''); }
+  if (t) t = t.charAt(0).toUpperCase() + t.slice(1);
   return t || '';
 }
 
@@ -147,6 +245,25 @@ function cleanQual(q) {
   if (!q) return '';
   if (BAD_QUAL.test(q)) return '';
   return q;
+}
+function cleanFee(raw) {
+  if (!raw) return '';
+  let f = raw.replace(/^for\s+the\s+candidates?\s+is\s+as\s+follows\s*:?\s*/i, '')
+    .replace(/^Category\s*[-–]?\s*wise\s+Application\s+Processing\s+Fees?\s*/i, '')
+    .replace(/Category\s+Application\s+Processing\s+Fee\s*/gi, '')
+    .replace(/After\s+the\s+online\s+payment\s+is\s+successful[^]*/i, '')
+    .replace(/Payment\s+(?:shall|should|must)\s+be\s+made[^]*/i, '')
+    .replace(/Candidates?\s+(?:are|is)\s+advised[^]*/i, '')
+    .replace(/\s+/g, ' ').trim();
+  if (f.length > 120) { const c = f.lastIndexOf(' ', 120); f = (c > 40 ? f.slice(0, c) : f.slice(0, 120)).replace(/[\s,\-–]+$/, '') + '…'; }
+  return f;
+}
+function extractVacancy(it) {
+  if (it.vacancies) return String(it.vacancies);
+  if (it.pdfInfo?.posts) return String(it.pdfInfo.posts);
+  const m = (it.title || '').match(/(?:^|\s)(\d+)\s*(?:vacant\s*)?posts?\b/i);
+  if (m) return m[1];
+  return '';
 }
 
 function seoSectorLabel(it) {
@@ -164,7 +281,7 @@ function itemHtml(it, orgs) {
   const qual = cleanQual(it.pdfInfo?.qual || it.qual) || '';
   const loc = orgs[it.source]?.state || (it.level === 'central' ? 'All India' : '');
   const salary = it.salary || it.pdfInfo?.pay || '';
-  const fee = it.pdfInfo?.fee || '';
+  const fee = cleanFee(it.pdfInfo?.fee || '');
   const age = it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '';
   const mode = it.pdfInfo?.mode === 'offline' ? 'Offline' : it.pdfInfo?.mode === 'walkin' ? 'Walk-in' : it.pdfInfo?.mode === 'online' ? 'Online' : '';
   const r = (l, v) => `<tr><td class="sn-label">${l}</td><td>${v ? esc(v) : `<span class="na">${na}</span>`}</td></tr>`;
@@ -175,7 +292,7 @@ function itemHtml(it, orgs) {
     ${r('Sector / Type', seoSectorLabel(it))}
     ${r('Post', cleanTitle(it.title) || `${org} — Recruitment`)}
     ${r('Location', loc)}
-    ${r('Total Vacancies', it.vacancies ? String(it.vacancies) : '')}
+    ${r('Total Vacancies', extractVacancy(it))}
     ${r('Eligibility / Qualification', qual.length > 100 ? qual.slice(0, 97) + '…' : qual)}
     ${r('Age Limit', age)}
     ${r('Application Fee', fee)}
