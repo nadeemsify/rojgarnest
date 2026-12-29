@@ -211,7 +211,7 @@ function cleanTitle(raw) {
   if (t.length > 120) { const c = t.lastIndexOf(' ', 120); t = (c > 40 ? t.slice(0, c) : t.slice(0, 120)).replace(/[\s,\-–]+$/, ''); }
   return t;
 }
-const _BQ = /^[,;:\s&●•]|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s*Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth/i;
+const _BQ = /^[,;:\s&●•]|^or\s+has\s+|^namely\s*:|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s*Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth|misleading\s+information|furnished\s+false/i;
 function cleanQual(q) { return q && !_BQ.test(q) ? q : ''; }
 
 function itemHay(it) {
@@ -577,21 +577,41 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 
+function sectorLabel(it) {
+  const deptNames = {defence:'Defence',railway:'Railway',psu:'PSU',exchange:'Employment Exchange',education:'Education',spsc:'State PSC',health:'Health',civil:'Civil Services',aviation:'Aviation',startup:'Startup',auto:'Automobile',ecom:'E-Commerce',pharma:'Pharma',it:'IT',police:'Police',hospitality:'Hospitality',bank:'Banking',infra:'Infrastructure',banking:'Banking',ssc:'SSC',sssb:'SSSB',research:'Research',insurance:'Insurance'};
+  const kindNames = {job:'Recruitment',notice:'Notice',fair:'Job Fair',admit:'Admit Card',result:'Result',key:'Answer Key',walk:'Walk-in',contract:'Contractual',deputation:'Deputation'};
+  const d = deptNames[it.dept] || it.dept || '';
+  const k = kindNames[it.kind] || it.kind || '';
+  return [d, k].filter(Boolean).join(' / ');
+}
+function locationLabel(it) {
+  const o = DATA.orgs[it.source];
+  if (o && o.state) return o.state;
+  if (it.level === 'central') return 'All India';
+  return '';
+}
 function jobFacts(it) {
   const p = it.pdfInfo || {};
   const hi = S.lang === 'hi';
-  const na = hi ? 'आधिकारिक सूचना देखें' : 'See official notice';
+  const na = hi ? 'उपलब्ध नहीं' : 'Not available';
   const qual = cleanQual(p.qual || it.qual || '');
-  const row = (label, value) => value ? `<tr><th>${esc(label)}</th><td>${esc(value)}</td></tr>` : '';
+  const row = (label, value) => `<tr><th>${esc(label)}</th><td>${value ? esc(value) : `<span class="na">${na}</span>`}</td></tr>`;
   const age = p.age || [it.minAge && (hi ? 'न्यूनतम ' : 'Min ') + it.minAge, it.maxAge && (hi ? 'अधिकतम ' : 'Max ') + it.maxAge].filter(Boolean).join(' – ');
+  const salary = it.salary || p.pay || '';
+  const fee = p.fee || '';
+  const mode = p.mode && t('modes')[p.mode] ? t('modes')[p.mode] : '';
   return `<table class="job-table">
-    ${row(hi ? 'पद का नाम' : 'Post Name', cleanTitle(it.title) || orgName(it) + ' — Recruitment')}
-    ${row(hi ? 'योग्यता' : 'Qualification', qual.length > 120 ? qual.slice(0, 117) + '…' : qual)}
-    ${row(hi ? 'रिक्तियाँ' : 'Vacancies', it.vacancies ? t('posts')(it.vacancies) : na)}
-    ${row(hi ? 'वेतन' : 'Salary', it.salary || '')}
+    ${row(hi ? 'विभाग / संस्था' : 'Department / Company', orgName(it))}
+    ${row(hi ? 'क्षेत्र / प्रकार' : 'Sector / Type', sectorLabel(it))}
+    ${row(hi ? 'पद का नाम' : 'Post', cleanTitle(it.title) || orgName(it) + ' — Recruitment')}
+    ${row(hi ? 'स्थान' : 'Location', locationLabel(it))}
+    ${row(hi ? 'कुल रिक्तियाँ' : 'Total Vacancies', it.vacancies ? String(it.vacancies) : '')}
+    ${row(hi ? 'योग्यता' : 'Eligibility / Qualification', qual.length > 150 ? qual.slice(0, 147) + '…' : qual)}
     ${row(hi ? 'आयु सीमा' : 'Age Limit', age)}
-    ${row(hi ? 'अंतिम तिथि' : 'Last Date', validDate(it.lastDate) ? fmtDate(it.lastDate) : na)}
-    ${row(hi ? 'आवेदन का तरीका' : 'Apply Mode', p.mode && t('modes')[p.mode] ? t('modes')[p.mode] : '')}
+    ${row(hi ? 'आवेदन शुल्क' : 'Application Fee', fee)}
+    ${row(hi ? 'वेतन' : 'Salary / Pay', salary)}
+    ${row(hi ? 'आवेदन का तरीका' : 'Application Mode', mode)}
+    ${row(hi ? 'अंतिम तिथि' : 'Last Date', validDate(it.lastDate) ? fmtDate(it.lastDate) : '')}
   </table>`;
 }
 function card(it) {
@@ -608,13 +628,28 @@ function card(it) {
     const seenDays = daysFrom(it.firstSeen);
     const recent = seenDays !== null && seenDays >= -3 && seenDays <= 0;
     const statusLabel = recent ? (hi ? 'नवीनतम' : 'LATEST') : (hi ? 'वर्तमान' : 'CURRENT');
+    const salary = it.salary || p.pay || '';
+    const fee = p.fee || '';
+    const age = p.age || [it.minAge && 'Min ' + it.minAge, it.maxAge && 'Max ' + it.maxAge].filter(Boolean).join(' – ');
+    const mode = p.mode && t('modes')[p.mode] ? t('modes')[p.mode] : '';
+    const loc = locationLabel(it);
+    const sector = sectorLabel(it);
+    const naSpan = `<span class="na">${na}</span>`;
+    const r = (l, v) => `<tr><td class="sn-label">${l}</td><td>${v ? esc(v) : naSpan}</td></tr>`;
     return `<article class="sn-card" data-id="${it.id}" data-kind="job">
       <div class="sn-header">${orgLabel} Jobs ${year}<span class="sn-status ${recent ? 'sn-status-latest' : ''}">${statusLabel}</span></div>
       <table class="sn-table">
-        <tr><td class="sn-label">${hi ? 'पद का नाम' : 'Post Name'}</td><td>${esc(cTitle)}</td></tr>
-        <tr><td class="sn-label">${hi ? 'योग्यता' : 'Qualification'}</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '…' : qual) || na}</td></tr>
-        <tr><td class="sn-label">${hi ? 'रिक्तियाँ' : 'No. of Vacancy'}</td><td>${it.vacancies ? esc(t('posts')(it.vacancies)) : na}</td></tr>
-        <tr><td class="sn-label">${hi ? 'अंतिम तिथि' : 'Last Date to Apply'}</td><td>${validDate(it.lastDate) ? esc(fmtDate(it.lastDate)) : na}</td></tr>
+        ${r(hi ? 'विभाग / संस्था' : 'Department / Company', orgName(it))}
+        ${r(hi ? 'क्षेत्र / प्रकार' : 'Sector / Type', sector)}
+        ${r(hi ? 'पद' : 'Post', cTitle)}
+        ${r(hi ? 'स्थान' : 'Location', loc)}
+        ${r(hi ? 'कुल रिक्तियाँ' : 'Total Vacancies', it.vacancies ? String(it.vacancies) : '')}
+        ${r(hi ? 'योग्यता' : 'Eligibility / Qualification', qual.length > 100 ? qual.slice(0, 97) + '…' : qual)}
+        ${r(hi ? 'आयु सीमा' : 'Age Limit', age)}
+        ${r(hi ? 'आवेदन शुल्क' : 'Application Fee', fee)}
+        ${r(hi ? 'वेतन' : 'Salary / Pay', salary)}
+        ${r(hi ? 'आवेदन का तरीका' : 'Application Mode', mode)}
+        ${r(hi ? 'अंतिम तिथि' : 'Last Date', validDate(it.lastDate) ? fmtDate(it.lastDate) : '')}
       </table>
       <div class="sn-btn-wrap"><a href="${href}" class="sn-btn">${hi ? 'पूरी जानकारी देखें' : 'View Full Details'}</a></div>
     </article>`;

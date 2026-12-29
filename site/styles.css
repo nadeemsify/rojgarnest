@@ -148,6 +148,7 @@ button { font-family: inherit; cursor: pointer; }
 .sn-table { width: 100%; border-collapse: collapse; }
 .sn-table td, .sn-table th { padding: 5px 8px; border: 1px solid #f2f2f2; font-size: 13px; color: var(--text); }
 .sn-table .sn-label, .sn-table th { width: 38%; font-weight: 600; color: var(--muted); white-space: nowrap; text-align: left; }
+.sn-table .na { color: #bbb; font-style: italic; font-size: 12px; }
 .sn-btn-wrap { text-align: center; padding: 8px; }
 .sn-btn { display: inline-block; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; padding: 6px 18px; border-radius: 4px; font-weight: 600; font-size: 13px; text-decoration: none; transition: filter .2s; }
 .sn-btn:hover { filter: brightness(1.08); }

@@ -142,28 +142,46 @@ function cleanTitle(raw) {
 }
 
 // Display time par bhi qual text validate karo — garbage text show nahi hona chahiye
-const BAD_QUAL = /^[,;:\s&●•]|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s+Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth/i;
+const BAD_QUAL = /^[,;:\s&●•]|^or\s+has\s+|^namely\s*:|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s+Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth|misleading\s+information|furnished\s+false/i;
 function cleanQual(q) {
   if (!q) return '';
   if (BAD_QUAL.test(q)) return '';
   return q;
 }
 
+function seoSectorLabel(it) {
+  const deptNames = {defence:'Defence',railway:'Railway',psu:'PSU',exchange:'Employment Exchange',education:'Education',spsc:'State PSC',health:'Health',civil:'Civil Services',aviation:'Aviation',startup:'Startup',auto:'Automobile',ecom:'E-Commerce',pharma:'Pharma',it:'IT',police:'Police',hospitality:'Hospitality',bank:'Banking',infra:'Infrastructure',banking:'Banking',ssc:'SSC',sssb:'SSSB',research:'Research',insurance:'Insurance'};
+  const kindNames = {job:'Recruitment',notice:'Notice',fair:'Job Fair',admit:'Admit Card',result:'Result',key:'Answer Key',walk:'Walk-in',contract:'Contractual',deputation:'Deputation'};
+  return [deptNames[it.dept] || it.dept || '', kindNames[it.kind] || it.kind || ''].filter(Boolean).join(' / ');
+}
 function itemHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || '';
-  const na = 'See notice';
+  const na = 'Not available';
   const year = new Date().getFullYear();
   const hasPage = it.kind === 'job' && it.id && it.title && it.url;
   const link = hasPage ? `../jobs/${encodeURIComponent(it.id)}.html` : esc(it.url);
   const rel = hasPage ? '' : ' rel="nofollow noopener" target="_blank"';
-  const qual = cleanQual(it.qual) || '';
+  const qual = cleanQual(it.pdfInfo?.qual || it.qual) || '';
+  const loc = orgs[it.source]?.state || (it.level === 'central' ? 'All India' : '');
+  const salary = it.salary || it.pdfInfo?.pay || '';
+  const fee = it.pdfInfo?.fee || '';
+  const age = it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '';
+  const mode = it.pdfInfo?.mode === 'offline' ? 'Offline' : it.pdfInfo?.mode === 'walkin' ? 'Walk-in' : it.pdfInfo?.mode === 'online' ? 'Online' : '';
+  const r = (l, v) => `<tr><td class="sn-label">${l}</td><td>${v ? esc(v) : `<span class="na">${na}</span>`}</td></tr>`;
   return `<li class="sn-card">
   <div class="sn-header">${esc(org || it.source)} Jobs ${year}</div>
   <table class="sn-table">
-    <tr><td class="sn-label">Post Name</td><td>${esc(cleanTitle(it.title) || `${org} — Recruitment`)}</td></tr>
-    <tr><td class="sn-label">Qualification</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '...' : qual) || na}</td></tr>
-    <tr><td class="sn-label">No. of Vacancy</td><td>${it.vacancies || na}</td></tr>
-    <tr><td class="sn-label">Last Date to Apply</td><td>${it.lastDate ? esc(fmt(it.lastDate)) : na}</td></tr>
+    ${r('Department / Company', org)}
+    ${r('Sector / Type', seoSectorLabel(it))}
+    ${r('Post', cleanTitle(it.title) || `${org} — Recruitment`)}
+    ${r('Location', loc)}
+    ${r('Total Vacancies', it.vacancies ? String(it.vacancies) : '')}
+    ${r('Eligibility / Qualification', qual.length > 100 ? qual.slice(0, 97) + '…' : qual)}
+    ${r('Age Limit', age)}
+    ${r('Application Fee', fee)}
+    ${r('Salary / Pay', salary)}
+    ${r('Application Mode', mode)}
+    ${r('Last Date', it.lastDate ? fmt(it.lastDate) : '')}
   </table>
   <div class="sn-btn-wrap"><a href="${link}"${rel} class="sn-btn">View Full Details</a></div>
 </li>`;
