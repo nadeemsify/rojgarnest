@@ -93,28 +93,52 @@ function fileDate(relative, fallback) {
   return fs.existsSync(target) ? fs.statSync(target).mtime.toISOString().slice(0, 10) : fallback;
 }
 
-// Raw title se date prefix, "PDF" suffix, file extensions aur scraper markers hatao
+// Raw title se garbage strip karo — dates, file sizes, action text, internal codes
 function cleanTitle(raw) {
   if (!raw) return '';
   let t = raw;
   for (let i = 0; i < 3; i++) {
     const before = t;
     t = t
-      .replace(/^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i, '') // "23Dec..." prefix
-      .replace(/^\d{1,2}\s+\d+\s+/, '') // "1 280 ..." serial+vacancy prefix (ICSIL)
-      .replace(/(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '') // "RegNEW23 Dec 2026" suffix
-      .replace(/\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '') // trailing ")08 Jun 2026"
-      .replace(/\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*$/i, '') // trailing "28-12-2026 10:00:00"
-      .replace(/\.?PDF$/i, '') // trailing "PDF" or ".pdf"
-      .replace(/\s*\(\d+\)\s*$/, '') // trailing "(1)" file duplicates
-      .replace(/\s*_\d+\s*$/, '') // trailing "_0" file variants
-      .replace(/[\s:\-–.]*\bReg\s*$/i, '') // trailing "Reg"
-      .replace(/\(\s*$/, '') // unclosed parenthesis
+      .replace(/^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i, '')
+      .replace(/^\d{1,2}\s+\d+\s+/, '')
+      .replace(/^\d{1,2}\s+(?=(?:VACC?ANC|NOTIFICATION|RECRUIT|FILLING|DOWNLOAD|EXTENSION|ENGAGEMENT|INVIT|PUBLIC))/i, '')
+      .replace(/(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '')
+      .replace(/\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i, '')
+      .replace(/\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*/g, '')
+      .replace(/\s*(?:View\s*Apply|Click\s*Here)\s*$/i, '')
+      .replace(/\s*\(?\d+(?:\.\d+)?\s*(?:KB|MB)\)?\s*(?:\(?\s*(?:NEW|PDF|एड[^)]*)\s*\)?\s*)*/gi, '')
+      .replace(/\s*Download\s+Advertisement\.?\s*/gi, '')
+      .replace(/\s*APPLY\s+ONLINE\s*(?:\([^)]*\))?\s*/gi, '')
+      .replace(/\s*Click\s+(?:for|here\s+to)\s+(?:Notification|register|login|apply)\s*/gi, '')
+      .replace(/\s*Login\s+to\s+apply\.?\s*/gi, '')
+      .replace(/\s*\(NEW\)\s*/gi, '')
+      .replace(/\s*(?:CTC\s+NEGOTIATION\s+FORM|BIODATA)\s*/gi, '')
+      .replace(/\s*Notice\s*[-_]?\s*\d+[^.!?]*/gi, '')
+      .replace(/\.?PDF$/i, '')
+      .replace(/\s*\(\d+\)\s*$/, '')
+      .replace(/_[A-Z][^_]*_\d{3,}_\s*$/i, '')
+      .replace(/_(?:Ban|IN|MH|KL|GJ|TN|KA|DL|WB|HR|AP|RJ|UP|PB|MP|CH)\s*$/i, '')
+      .replace(/\s*_\d+\s*$/, '')
+      .replace(/^\/?\w+\s+(?:and\s+)?(?=Notice|[A-Z]{2})/i, '')
+      .replace(/^[,;:\s\/]+/, '')
+      .replace(/^(?:of|as)\s+(?=\d|[A-Z]{2,}|")/i, '')
+      .replace(/^(?:Detailed\s+)?Advertisement\.?\s*/i, '')
+      .replace(/^Application\s+Form\s*&\s*Fee\s+payment\s+Challan\s+of\s+/i, '')
+      .replace(/^(?:English|Hindi)\s*$/i, '')
+      .replace(/[\s:\-–.]*\bReg\s*$/i, '')
+      .replace(/\(\s*$/, '')
       .replace(/^[\s:\-–.]+|[\s:\-–.]+$/g, '');
     if (t === before) break;
   }
   t = t.replace(/\s+/g, ' ').trim();
-  return t || raw.trim();
+  t = t.replace(/^(?:NO\.?\s*)?[A-Z\/\-\d.]+$/i, s => s.length > 20 ? '' : s);
+  if (t.length < 5 || /^(?:Officer|Manager|Engineer|Analyst|Executive|Consultant)$/i.test(t)) t = '';
+  if (t.length > 120) {
+    const cut = t.lastIndexOf(' ', 120);
+    t = (cut > 40 ? t.slice(0, cut) : t.slice(0, 120)).replace(/[\s,\-–]+$/, '');
+  }
+  return t || '';
 }
 
 // Display time par bhi qual text validate karo — garbage text show nahi hona chahiye
@@ -136,7 +160,7 @@ function itemHtml(it, orgs) {
   return `<li class="sn-card">
   <div class="sn-header">${esc(org || it.source)} Jobs ${year}</div>
   <table class="sn-table">
-    <tr><td class="sn-label">Post Name</td><td>${esc(cleanTitle(it.title))}</td></tr>
+    <tr><td class="sn-label">Post Name</td><td>${esc(cleanTitle(it.title) || `${org} — Recruitment`)}</td></tr>
     <tr><td class="sn-label">Qualification</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '...' : qual) || na}</td></tr>
     <tr><td class="sn-label">No. of Vacancy</td><td>${it.vacancies || na}</td></tr>
     <tr><td class="sn-label">Last Date to Apply</td><td>${it.lastDate ? esc(fmt(it.lastDate)) : na}</td></tr>
@@ -148,7 +172,7 @@ function itemHtml(it, orgs) {
 function jobPageHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || it.source;
   const officialSite = orgs[it.source]?.site || it.apply || it.url;
-  const title = cleanTitle(it.title);
+  const title = cleanTitle(it.title) || `${org} — Recruitment`;
   const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
   const posted = isoDate(it.date) || isoDate(it.firstSeen);
   const validThrough = isoDate(it.lastDate);
