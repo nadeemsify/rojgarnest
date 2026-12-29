@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latest Govt Jobs — RojgarNest</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="main-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">RojgarNest</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="listing.html?tab=jobs" class="active">Govt Jobs</a></li>
+      <li><a href="listing.html?tab=admit">Admit Card</a></li>
+      <li><a href="listing.html?tab=result">Result</a></li>
+      <li><a href="listing.html?tab=anskey">Answer Key</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="content-main">
+    <h1 class="page-title" id="pageTitle">Latest Govt Jobs Notification</h1>
+    <p class="page-desc" id="pageDesc">Latest government and private job notifications — for all qualifications: 10th, 12th, Graduate, B.Tech, MBA and more.</p>
+    <h2 class="sub-title" id="subTitle">New Government Jobs Vacancy 2026</h2>
+    <div id="jobCards"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-box">
+      <div class="sidebar-title">Search Jobs Here</div>
+      <div class="search-form">
+        <input type="search" placeholder="Search …" id="sideSearch">
+        <button onclick="doSearch()">Search</button>
+      </div>
+    </div>
+    <div class="sidebar-box">
+      <div class="sidebar-title">Government Job Vacancies</div>
+      <ul class="sidebar-list" id="sidebarCats"></ul>
+    </div>
+    <div class="sidebar-box">
+      <div class="sidebar-title">Post Wise Vacancy</div>
+      <ul class="sidebar-list" id="sidebarPosts"></ul>
+    </div>
+    <div class="sidebar-box">
+      <div class="sidebar-title">State Wise Govt Jobs</div>
+      <ul class="sidebar-list" id="sidebarStates"></ul>
+    </div>
+  </aside>
+</div>
+
+<footer class="main-footer">
+  <p>&copy; 2026 RojgarNest. All Rights Reserved.</p>
+</footer>
+
+<script src="main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  const tab = params.get('tab') || 'jobs';
+  const org = params.get('org') || '';
+  const state = params.get('state') || '';
+  const cat = params.get('cat') || '';
+  const q = params.get('q') || '';
+  const page = parseInt(params.get('page') || '1');
+  loadListing(tab, org, state, cat, q, page);
+});
+</script>
+</body>
+</html>

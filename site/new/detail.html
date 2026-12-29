@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Detail — RojgarNest</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="main-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">RojgarNest</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="listing.html?tab=jobs">Govt Jobs</a></li>
+      <li><a href="listing.html?tab=admit">Admit Card</a></li>
+      <li><a href="listing.html?tab=result">Result</a></li>
+      <li><a href="listing.html?tab=anskey">Answer Key</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="detail-wrap">
+  <div class="detail-main" id="detailMain">
+    <p>Loading...</p>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-box">
+      <div class="sidebar-title">Search Jobs Here</div>
+      <div class="search-form">
+        <input type="search" placeholder="Search …" id="sideSearch">
+        <button onclick="doSearch()">Search</button>
+      </div>
+    </div>
+    <div class="sidebar-box">
+      <div class="sidebar-title">Government Job Vacancies</div>
+      <ul class="sidebar-list" id="sidebarCats"></ul>
+    </div>
+    <div class="sidebar-box">
+      <div class="sidebar-title">State Wise Govt Jobs</div>
+      <ul class="sidebar-list" id="sidebarStates"></ul>
+    </div>
+  </aside>
+</div>
+
+<footer class="main-footer">
+  <p>&copy; 2026 RojgarNest. सर्वाधिकार सुरक्षित।</p>
+</footer>
+
+<script src="main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  if (id) loadDetail(id);
+});
+</script>
+</body>
+</html>

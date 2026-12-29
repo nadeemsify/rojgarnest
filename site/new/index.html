@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RojgarNest — Sarkari Naukri &amp; Private Jobs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="main-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">RojgarNest</a>
+    <div class="nav-right">
+      <span class="live-badge">● Live data</span>
+      <a href="#" class="nav-btn" id="alertsBtn">🔔 Alerts</a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="listing.html?tab=jobs">Govt Jobs</a></li>
+        <li><a href="listing.html?tab=admit">Admit Card</a></li>
+        <li><a href="listing.html?tab=result">Result</a></li>
+        <li><a href="listing.html?tab=anskey">Answer Key</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- MARQUEE TICKER -->
+<div class="marquee-bar">
+  <span class="mq-label">Latest Updates</span>
+  <div class="mq-wrap"><div class="mq-track" id="marqueeTrack"></div></div>
+</div>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <h1>Every <span style="color:#0d7c66">Government & Private Job</span>, in one place</h1>
+  <div class="hero-search">
+    <input type="search" id="heroSearch" placeholder="Search: SSC, police, engineer, Bihar, Amazon...">
+    <button onclick="var q=document.getElementById('heroSearch').value;if(q)location.href='listing.html?tab=jobs&q='+encodeURIComponent(q)">Search</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-box"><span class="stat-num" id="statJobs">0</span><span class="stat-label">Open Recruitments</span></div>
+  <div class="stat-box"><span class="stat-num" id="statAdmit">0</span><span class="stat-label">Admit/Result/Keys</span></div>
+  <div class="stat-box"><span class="stat-num" id="statSources">0</span><span class="stat-label">Official Sources</span></div>
+  <div class="stat-box"><span class="stat-num" id="statStates">0</span><span class="stat-label">States Covered</span></div>
+</div>
+
+<!-- SERVICE CARDS (RojgarNest features) -->
+<div class="service-cards">
+  <a class="svc-card svc-green" href="listing.html?tab=jobs"><span class="svc-icon">📰</span><strong>Daily Current Affairs</strong><br>National & world events of the day</a>
+  <a class="svc-card svc-red" href="listing.html?tab=jobs"><span class="svc-icon">📝</span><strong>Free Mock Tests</strong><br>GK · Polity · Science · Maths</a>
+  <a class="svc-card svc-purple" href="listing.html?tab=jobs"><span class="svc-icon">🧠</span><strong>IQ & GK Quiz</strong><br>GK · Maths · History · Medical</a>
+  <a class="svc-card svc-teal" href="listing.html?tab=jobs"><span class="svc-icon">⌨️</span><strong>Free Typing Test</strong><br>Hindi & English · WPM and accuracy</a>
+  <a class="svc-card svc-blue" href="listing.html?tab=jobs"><span class="svc-icon">📄</span><strong>Resume Builder</strong><br>Free basic · premium ATS</a>
+  <a class="svc-card svc-orange" href="listing.html?tab=jobs"><span class="svc-icon">📚</span><strong>Study Material</strong><br>NCERT · Syllabus · Previous papers</a>
+  <a class="svc-card svc-gray" href="listing.html?tab=jobs&cat=deputation"><span class="svc-icon">🏢</span><strong>Deputation Vacancies</strong><br>Central and State govt openings</a>
+  <a class="svc-card svc-pink" href="listing.html?tab=jobs"><span class="svc-icon">🎓</span><strong>Admissions</strong><br>School · College · CUET · JEE · NEET</a>
+  <a class="svc-card svc-cyan" href="listing.html?tab=jobs&cat=railway"><span class="svc-icon">🚂</span><strong>Railway Enquiry</strong><br>Trains by stations and date</a>
+  <a class="svc-card svc-aqua" href="listing.html?tab=jobs"><span class="svc-icon">✈️</span><strong>Flight Enquiry</strong><br>Flights by cities and date</a>
+</div>
+
+<!-- ADVERTISE BANNER -->
+<div class="ad-banner">
+  📢 Reach job seekers across India with your coaching, books or courses — <a href="#">Advertise here →</a>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section-box">
+  <h2 class="section-title-orange">Jobs by Category</h2>
+  <div class="cat-marquee-wrap" id="catGrid"></div>
+</section>
+
+<!-- TRENDING ORGS -->
+<section class="section-box-dark">
+  <h2 class="section-title-white">Trending Government Jobs Notification</h2>
+  <div class="trending-grid" id="trendingGrid"></div>
+</section>
+
+<!-- EDUCATION WISE -->
+<section class="section-box">
+  <h2 class="section-title-orange">Education Wise Jobs</h2>
+  <div class="link-table" id="eduTable"></div>
+</section>
+
+<!-- PSU -->
+<section class="section-box">
+  <h2 class="section-title-orange">PSU Companies Recruitment</h2>
+  <div class="link-table" id="psuTable"></div>
+</section>
+
+<!-- STATE WISE -->
+<section class="section-box">
+  <h2 class="section-title-orange">State Wise Government Jobs</h2>
+  <div class="link-table" id="stateTable"></div>
+</section>
+
+<!-- POST WISE -->
+<section class="section-box">
+  <h2 class="section-title-orange">Post Wise Recruitment</h2>
+  <div class="link-table" id="postTable"></div>
+</section>
+
+<!-- LOCATION WISE -->
+<section class="section-box">
+  <h2 class="section-title-orange">Location Wise Jobs</h2>
+  <div class="link-table" id="locationTable"></div>
+</section>
+
+<!-- RECENT JOBS -->
+<section class="section-box">
+  <h2 class="section-title-orange">Latest Job Notifications</h2>
+  <div id="recentJobs"></div>
+</section>
+
+<!-- FOOTER -->
+<footer class="main-footer">
+  <div class="footer-disclaimer">
+    <p>ℹ️ RojgarNest only provides free information. We do not guarantee any job and have no role in any recruitment or exam. Always verify details on the official website before applying.</p>
+    <p>⚠️ We charge no recruitment fees and have no agents or employees. Report anyone promising a job for money to the police, <a href="https://cybercrime.gov.in" style="color:#90caf9">cybercrime.gov.in</a> or helpline 1930.</p>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 RojgarNest. All Rights Reserved.</p>
+    <div class="footer-links">
+      <a href="#">About Us</a> <a href="#">Disclaimer</a> <a href="#">Terms and Conditions</a>
+      <a href="#">Privacy Policy</a> <a href="#">Contact Us</a> <a href="#">Advertise with us</a> <a href="#">Sitemap</a>
+    </div>
+    <div class="visitor-counter" id="visitorCounter">
+      <span class="vc-label vc-today">Today</span><span class="vc-digits" id="vcToday">0000</span>
+      <span class="vc-label vc-total">Total</span><span class="vc-digits" id="vcTotal">00000</span>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

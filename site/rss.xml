@@ -4,15 +4,7 @@
 <link>https://www.rojgarnest.in/</link>
 <description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>
 <language>hi-IN</language>
-<<<<<<< HEAD
-<lastBuildDate>Tue, 29 Dec 2026 14:47:24 GMT</lastBuildDate>
-=======
-<<<<<<< Updated upstream
-<lastBuildDate>Tue, 29 Dec 2026 14:04:47 GMT</lastBuildDate>
-=======
-<lastBuildDate>Tue, 29 Dec 2026 14:08:06 GMT</lastBuildDate>
->>>>>>> Stashed changes
->>>>>>> 71b199fb5 (scraper: fix data quality — clean titles, reject garbage quals, parser v5)
+<lastBuildDate>Tue, 29 Dec 2026 15:23:56 GMT</lastBuildDate>
 <atom:link href="https://www.rojgarnest.in/feed.xml" rel="self" type="application/rss+xml"/>
 <item><title>Sarkari Naukri 2026: Online application window for SSC (various entries) for Jan 28 Course will be live from 01 Jan to 04 Feb 27</title><link>https://www.rojgarnest.in/jobs/fae0efcbeb90.html</link><guid isPermaLink="false">rojgarnest:fae0efcbeb90</guid><pubDate>Thu, 04 Feb 2027 00:00:00 GMT</pubDate><category>भर्ती</category><description>Official source: https://www.joinindiannavy.gov.in/files/SSC_Jan_28_Notification.pdf</description></item>
 <item><title>Sarkari Naukri 2026: Online application window for SSC (various entries) for Jan 28 Course will be live from 01 Jan to 04 Feb 27.</title><link>https://www.rojgarnest.in/jobs/38492c46fa9c.html</link><guid isPermaLink="false">rojgarnest:38492c46fa9c</guid><pubDate>Thu, 04 Feb 2027 00:00:00 GMT</pubDate><category>भर्ती</category><description>Official source: https://www.joinindiannavy.gov.in/en/event/online-application-window-for-ssc-various-entries-for-jan-28-course-will-be-live-from-01-jan-to-04-feb-27.html</description></item>
@@ -35,11 +27,7 @@
 <item><title>Sarkari Naukri 2026: Applications are invited for temporary post under research project in Deptt. of RADIATION ONCOLOGY, AIIMS, New Delhi.</title><link>https://www.rojgarnest.in/jobs/20404d987de0.html</link><guid isPermaLink="false">rojgarnest:20404d987de0</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>भर्ती</category><description>Official source: https://www.aiims.edu/index.php/en/notices/recruitment/aiims-recruitment?id=25534</description></item>
 <item><title>Sarkari Naukri 2026: Applications are invited for temporary posts under research project in Deptt. of Medical Oncology (Lab), Dr.B.R.A.I.R.C.H., AIIMS, New Delhi.</title><link>https://www.rojgarnest.in/jobs/25e45d4c579f.html</link><guid isPermaLink="false">rojgarnest:25e45d4c579f</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>भर्ती</category><description>Official source: https://www.aiims.edu/index.php/en/notices/recruitment/aiims-recruitment?id=25530</description></item>
 <item><title>Result 2026: Durgapur Steel Plant : Notice for result w.r.t Engagement of Consultants (Sports Coach) at DSP-2026&quot;</title><link>https://www.rojgarnest.in/#job=fea06bb8c8c1</link><guid isPermaLink="false">rojgarnest:fea06bb8c8c1</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>रिजल्ट</category><description>Official source: https://aima-web-images.s3.ap-south-1.amazonaws.com/sailcareers.com/Downloads/DSP_Jobs_29122026_171304.pdf</description></item>
-<<<<<<< HEAD
 <item><title>Sarkari Naukri 2026: KAM -Manager - Paytm Ads</title><link>https://www.rojgarnest.in/jobs/d528b0efc108.html</link><guid isPermaLink="false">rojgarnest:d528b0efc108</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>भर्ती</category><description>Official source: https://jobs.lever.co/paytm/3bdc952b-d9f0-4083-a85d-ddddc3220143</description></item>
-=======
-<item><title>Sarkari Naukri 2026: Announcement for the Contractual Position of Senior Manager (Advt.269/2026)</title><link>https://www.rojgarnest.in/jobs/2cc9d1a73ee1.html</link><guid isPermaLink="false">rojgarnest:2cc9d1a73ee1</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>भर्ती</category><description>Official source: https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDgucGRm</description></item>
->>>>>>> 71b199fb5 (scraper: fix data quality — clean titles, reject garbage quals, parser v5)
 <item><title>Rozgar Mela 2026: Prayukthi (MCC,KMGM) 12/2026</title><link>https://www.rojgarnest.in/#job=6c5a65a587fb</link><guid isPermaLink="false">rojgarnest:6c5a65a587fb</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>रोज़गार मेला</category><description>Official source: https://ncs.gov.in/job-fair-list#n-66ff6279</description></item>
 <item><title>Rozgar Mela 2026: On Tuesday 29.12.2026 From 10.30 AM</title><link>https://www.rojgarnest.in/#job=9ec87941d740</link><guid isPermaLink="false">rojgarnest:9ec87941d740</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>रोज़गार मेला</category><description>Official source: https://ncs.gov.in/job-fair-list#n-e3a98505</description></item>
 <item><title>Rozgar Mela 2026: MCC DISTRICT LEVEL JOB FAIR DEC 2026</title><link>https://www.rojgarnest.in/#job=0ea28b31bc90</link><guid isPermaLink="false">rojgarnest:0ea28b31bc90</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate><category>रोज़गार मेला</category><description>Official source: https://ncs.gov.in/job-fair-list#n-66bf0795</description></item>
