@@ -166,6 +166,54 @@ const SYN = {
   admin: 'clerk office admin क्लर्क', legal: 'law legal कानून', research: 'research scientist अनुसंधान', sales: 'sales marketing सेल्स',
   operations: 'operations logistics delivery', support: 'customer support', civil: 'civil services ias pcs सिविल सेवा',
 };
+const _CT = [
+  [/^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i],
+  [/^\d{1,2}\s+\d+\s+/],
+  [/^\d{1,2}\s+(?=(?:VACC?ANC|NOTIFICATION|RECRUIT|FILLING|DOWNLOAD|EXTENSION|ENGAGEMENT|INVIT|PUBLIC))/i],
+  [/(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i],
+  [/\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i],
+  [/\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*/g],
+  [/\s*(?:View\s*Apply|Click\s*Here)\s*$/i],
+  [/\s*\(?\d+(?:\.\d+)?\s*(?:KB|MB)\)?\s*(?:\(?\s*(?:NEW|PDF|एड[^)]*)\s*\)?\s*)*/gi],
+  [/\s*Download\s+Advertisement\.?\s*/gi],
+  [/\s*APPLY\s+ONLINE\s*(?:\([^)]*\))?\s*/gi],
+  [/\s*Click\s+(?:for|here\s+to)\s+(?:Notification|register|login|apply)\s*/gi],
+  [/\s*Login\s+to\s+apply\.?\s*/gi],
+  [/\s*\(NEW\)\s*/gi],
+  [/\s*(?:CTC\s+NEGOTIATION\s+FORM|BIODATA)\s*/gi],
+  [/\s*Notice\s*[-_]?\s*\d+[^.!?]*/gi],
+  [/\.?PDF$/i],
+  [/\s*\(\d+\)\s*$/],
+  [/_[A-Z][^_]*_\d{3,}_\s*$/i],
+  [/_(?:Ban|IN|MH|KL|GJ|TN|KA|DL|WB|HR|AP|RJ|UP|PB|MP|CH)\s*$/i],
+  [/\s*_\d+\s*$/],
+  [/^\/?\w+\s+(?:and\s+)?(?=Notice|[A-Z]{2})/i],
+  [/^[,;:\s\/]+/],
+  [/^(?:of|as)\s+(?=\d|[A-Z]{2,}|")/i],
+  [/^(?:Detailed\s+)?Advertisement\.?\s*/i],
+  [/^Application\s+Form\s*&\s*Fee\s+payment\s+Challan\s+of\s+/i],
+  [/^(?:English|Hindi)\s*$/i],
+  [/[\s:\-–.]*\bReg\s*$/i],
+  [/\(\s*$/],
+  [/^[\s:\-–.]+|[\s:\-–.]+$/g],
+];
+function cleanTitle(raw) {
+  if (!raw) return '';
+  let t = raw;
+  for (let i = 0; i < 3; i++) {
+    const b = t;
+    for (const [rx] of _CT) t = t.replace(rx, '');
+    if (t === b) break;
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(?:NO\.?\s*)?[A-Z\/\-\d.]+$/i, s => s.length > 20 ? '' : s);
+  if (t.length < 5 || /^(?:Officer|Manager|Engineer|Analyst|Executive|Consultant)$/i.test(t)) t = '';
+  if (t.length > 120) { const c = t.lastIndexOf(' ', 120); t = (c > 40 ? t.slice(0, c) : t.slice(0, 120)).replace(/[\s,\-–]+$/, ''); }
+  return t;
+}
+const _BQ = /^[,;:\s&●•]|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s*Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth/i;
+function cleanQual(q) { return q && !_BQ.test(q) ? q : ''; }
+
 function itemHay(it) {
   if (it._hay) return it._hay;
   const parts = [it.title, it.org?.en, it.org?.hi, it.source, it.location, it.team, it.district, it.company, it.qual, it.state, STATES[it.state], DEPTS[it.dept]?.en, DEPTS[it.dept]?.hi,
@@ -533,11 +581,11 @@ function jobFacts(it) {
   const p = it.pdfInfo || {};
   const hi = S.lang === 'hi';
   const na = hi ? 'आधिकारिक सूचना देखें' : 'See official notice';
-  const qual = p.qual || it.qual || '';
+  const qual = cleanQual(p.qual || it.qual || '');
   const row = (label, value) => value ? `<tr><th>${esc(label)}</th><td>${esc(value)}</td></tr>` : '';
   const age = p.age || [it.minAge && (hi ? 'न्यूनतम ' : 'Min ') + it.minAge, it.maxAge && (hi ? 'अधिकतम ' : 'Max ') + it.maxAge].filter(Boolean).join(' – ');
   return `<table class="job-table">
-    ${row(hi ? 'पद का नाम' : 'Post Name', it.title)}
+    ${row(hi ? 'पद का नाम' : 'Post Name', cleanTitle(it.title) || orgName(it) + ' — Recruitment')}
     ${row(hi ? 'योग्यता' : 'Qualification', qual.length > 120 ? qual.slice(0, 117) + '…' : qual)}
     ${row(hi ? 'रिक्तियाँ' : 'Vacancies', it.vacancies ? t('posts')(it.vacancies) : na)}
     ${row(hi ? 'वेतन' : 'Salary', it.salary || '')}
@@ -549,10 +597,11 @@ function jobFacts(it) {
 function card(it) {
   const hi = S.lang === 'hi';
   const p = it.pdfInfo || {};
-  const qual = p.qual || it.qual || '';
+  const qual = cleanQual(p.qual || it.qual || '');
   const na = hi ? 'सूचना देखें' : 'See notice';
   const orgLabel = esc(orgName(it));
   const year = new Date().getFullYear();
+  const cTitle = cleanTitle(it.title) || orgLabel + ' — Recruitment';
 
   if (it.kind === 'job') {
     const href = `jobs/${encodeURIComponent(it.id)}.html`;
@@ -562,7 +611,7 @@ function card(it) {
     return `<article class="sn-card" data-id="${it.id}" data-kind="job">
       <div class="sn-header">${orgLabel} Jobs ${year}<span class="sn-status ${recent ? 'sn-status-latest' : ''}">${statusLabel}</span></div>
       <table class="sn-table">
-        <tr><td class="sn-label">${hi ? 'पद का नाम' : 'Post Name'}</td><td>${esc(it.title)}</td></tr>
+        <tr><td class="sn-label">${hi ? 'पद का नाम' : 'Post Name'}</td><td>${esc(cTitle)}</td></tr>
         <tr><td class="sn-label">${hi ? 'योग्यता' : 'Qualification'}</td><td>${esc(qual.length > 100 ? qual.slice(0, 97) + '…' : qual) || na}</td></tr>
         <tr><td class="sn-label">${hi ? 'रिक्तियाँ' : 'No. of Vacancy'}</td><td>${it.vacancies ? esc(t('posts')(it.vacancies)) : na}</td></tr>
         <tr><td class="sn-label">${hi ? 'अंतिम तिथि' : 'Last Date to Apply'}</td><td>${validDate(it.lastDate) ? esc(fmtDate(it.lastDate)) : na}</td></tr>
@@ -576,7 +625,7 @@ function card(it) {
   return `<article class="sn-card" data-id="${it.id}" data-kind="${esc(it.kind)}">
     <div class="sn-header">${orgLabel} — ${kindLabel} ${year}</div>
     <table class="sn-table">
-      <tr><td class="sn-label">${hi ? 'शीर्षक' : 'Title'}</td><td>${esc(it.title)}</td></tr>
+      <tr><td class="sn-label">${hi ? 'शीर्षक' : 'Title'}</td><td>${esc(cTitle)}</td></tr>
       <tr><td class="sn-label">${hi ? 'श्रेणी' : 'Category'}</td><td>${kindLabel}</td></tr>
       <tr><td class="sn-label">${hi ? 'स्तर' : 'Level'}</td><td>${esc(t('lv')[it.level])}</td></tr>
       <tr><td class="sn-label">${hi ? 'तिथि' : 'Date'}</td><td>${esc(fmtDate(when(it)))}</td></tr>
