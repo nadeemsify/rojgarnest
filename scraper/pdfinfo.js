@@ -11,8 +11,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
-const MAX_NEW_PER_RUN = 80;           // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 2;             // badalne par purani cache dobara parse hogi
+const MAX_NEW_PER_RUN = 200;          // har run mein zyada se zyada nayi PDFs
+const PARSER_VERSION = 3;             // badalne par purani cache dobara parse hogi
 
 let pdfjs;
 async function pdfText(buf) {
@@ -45,11 +45,15 @@ function dateAfter(t, re) {
 }
 // Heading ke har maukе ko dekho; pehla woh lo jo `ok()` ko pass kare.
 // Heading ke baad ":" / naya line / "-" ho tabhi wo heading maana jata hai (vaakya ke beech wala shabd nahi).
+// Agle heading tak hi text lo — doosre section ka data mix nahi hoga.
 const BROKEN_HINDI = /[िीुूेैोौ्]{2,}|[a-z][ऀ-ॿ]|[ऀ-ॿ][a-z]/i; // galat font se bigda Hindi
+const NEXT_HEADING = /\n\s*(?:\d+\.\s*)?(?:essential|educational|eligibility|qualification|age\s*limit|application\s*fee|selection|how\s*to\s*apply|important\s*date|salary|pay|general\s*instructions?|note|disclaimer|अनिवार्य|आयु|शुल्क|चयन|वेतन|आवेदन)\b/i;
 function section(t, re, n = 280, ok = () => true) {
   const g = new RegExp(re.source + String.raw`\s*(?:\([^)\n]{0,40}\))?\s*(?:[:\-–]|\n)`, 'gi');
   for (const m of t.matchAll(g)) {
-    const rest = t.slice(m.index + m[0].length).replace(/^[\s:.\-–)]+/, '');
+    let rest = t.slice(m.index + m[0].length).replace(/^[\s:.\-–)]+/, '');
+    const nextH = rest.search(NEXT_HEADING);
+    if (nextH > 0) rest = rest.slice(0, nextH);
     const s = snip(rest, n);
     if (s.length < 10 || BROKEN_HINDI.test(s.slice(0, 80))) continue;
     if (ok(s)) return s;
@@ -112,31 +116,50 @@ export function extractInfo(raw) {
   info.lastDate = dateAfter(t, /(?:last|closing|end)\s*date(?:\s*(?:for|of)\s*(?:online\s*)?(?:submission|receipt|registration|applying|application)[^\n:]{0,40})?|अंतिम\s*(?:तिथि|तारीख)|till|up\s*to/);
   info.startDate = dateAfter(t, /(?:opening|start(?:ing)?|commencement)\s*(?:date)?(?:\s*(?:of|for)\s*(?:online\s*)?(?:application|registration|submission))?|आवेदन\s*प्रारंभ/);
   info.examDate = dateAfter(t, /(?:date\s*of\s*(?:written\s*)?(?:exam|examination|test)|(?:exam|cbt|written test)\s*date|परीक्षा\s*(?:की\s*)?तिथि)/);
-  // Umar seema
-  const age = t.match(/(?:age\s*(?:-\s*)?limit|age|आयु)[^\n]{0,120}?(\d{2})\s*(?:years?|yrs?|वर्ष)?\s*(?:to|-|–|से)\s*(\d{2})\s*(?:years?|yrs?|वर्ष)/i);
+  // Umar seema — zyada patterns se catch karo
+  const age = t.match(/(?:age\s*(?:-\s*)?limit|age\s*(?:criteria|requirement|eligibility)|age|आयु\s*(?:सीमा)?)[^\n]{0,120}?(\d{2})\s*(?:years?|yrs?|वर्ष)?\s*(?:to|-|–|से)\s*(\d{2})\s*(?:years?|yrs?|वर्ष)/i);
   if (age && +age[1] >= 14 && +age[2] <= 70 && +age[1] < +age[2]) info.age = `${age[1]}–${age[2]}`;
   else {
-    const max = t.match(/(?:maximum|upper|max\.?)\s*age(?:\s*-?\s*limit)?[^\d]{0,260}(\d{2})\s*(?:years?|yrs?)/i) || t.match(/(?:not\s*(?:more|exceed)\w*\s*than|below)\s*(\d{2})\s*years/i);
+    const max = t.match(/(?:maximum|upper|max\.?)\s*age(?:\s*-?\s*limit)?[^\d]{0,260}(\d{2})\s*(?:years?|yrs?)/i)
+      || t.match(/(?:not\s*(?:more|exceed)\w*\s*than|below|upto|up\s*to)\s*(\d{2})\s*(?:years?|yrs?)/i)
+      || t.match(/age[^\n]{0,60}?(?:should\s*(?:not|be)\s*(?:more|less|above|below|exceed)[^\d]{0,40}?)(\d{2})\s*(?:years?|yrs?)/i)
+      || t.match(/(?:age\s*(?:as\s*on|on\s*date)[^\n]{0,80}?)(\d{2})\s*(?:years?|yrs?)/i);
     if (max && +max[1] >= 18 && +max[1] <= 70) info.age = `≤ ${max[1]}`;
+    else {
+      const min = t.match(/(?:minimum|lower|min\.?)\s*age(?:\s*-?\s*limit)?[^\d]{0,80}?(\d{2})\s*(?:years?|yrs?)/i);
+      if (min && +min[1] >= 14 && +min[1] <= 45) info.age = `≥ ${min[1]}`;
+    }
   }
-  // Fees
-  // Fees: rakam (Rs/₹/Nil/exempt) shuru ke hisse mein honi chahiye
-  const fee = section(t, /(?:application|examination|exam)\s*fee[s]?(?:\s*\/\s*intimation charges)?|आवेदन\s*शुल्क|परीक्षा\s*शुल्क/i, 200,
-    s => /(rs\.?|₹|inr)\s*\d|\d{2,4}\s*\/-|\bnil\b|exempt|no fee|free of cost|निःशुल्क|शून्य|छूट/i.test(s.slice(0, 140)));
+  // Fees — zyada heading patterns
+  const fee = section(t, /(?:application|examination|exam|registration|processing)\s*fee[s]?(?:\s*(?:\/|and)\s*(?:intimation|processing)\s*charges?)?|fee\s*(?:details?|structure|particulars)|आवेदन\s*शुल्क|परीक्षा\s*शुल्क|शुल्क\s*विवरण/i, 200,
+    s => /(rs\.?|₹|inr)\s*\d|\d{2,4}\s*\/-|\bnil\b|exempt|no fee|free of cost|no\s*charges?|निःशुल्क|शून्य|छूट/i.test(s.slice(0, 140)));
   if (fee) info.fee = fee;
+  if (!fee) {
+    const feeInline = t.match(/(?:fee|charges?)\s*[:\-–]?\s*((?:rs\.?|₹|inr)\s*[\d,]+(?:\.\d+)?(?:\s*\/-)?)/i)
+      || t.match(/(?:fee|charges?)\s*[:\-–]?\s*(nil|exempt(?:ed)?|no\s*fee|free)/i);
+    if (feeInline) info.fee = cleanAmount(feeInline[1]);
+  }
   const fees = extractFees(t);
   if (Object.keys(fees).length) info.fees = fees;
-  // Yogyata: degree/class jaise shabd shuru mein hone chahiye ("eligibility criteria" wale aam vaakya nahi)
-  info.qual = section(t, /(?:essential|educational|minimum|academic|required)\s*qualifications?|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता/i, 320,
-    s => /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s)\b|mbbs|ph\.?\s?d|10th|12th|matric|class\s*(?:x|xii|10|12)|\biti\b|post.?graduate|उत्तीर्ण|स्नातक|डिग्री|डिप्लोमा/i.test(s.slice(0, 160)));
-  if (!info.qual) info.qual = section(t, /essential/i, 420,
-    s => /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s)\b|mbbs|ph\.?\s?d|10th|12th|matric|\biti\b/i.test(s.slice(0, 220)));
+  // Fee last date
+  info.feeLastDate = dateAfter(t, /(?:last\s*date\s*(?:for|of)\s*(?:fee|payment)|fee\s*(?:payment\s*)?(?:last|closing)\s*date)/);
+  // Yogyata: degree/class jaise shabd shuru mein hone chahiye
+  const QUAL_WORDS = /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s|phil)\b|mbbs|ph\.?\s?d|10th|12th|matric|class\s*(?:x|xii|10|12)|\biti\b|post.?graduate|master'?s|bachelor'?s|engineer|उत्तीर्ण|स्नातक|डिग्री|डिप्लोमा|इंजीनियरिंग/i;
+  info.qual = section(t, /(?:essential|educational|minimum|academic|required|desired|prescribed)\s*qualifications?(?:\s*(?:and|&|\/)?\s*(?:experience|eligibility))?|qualifications?\s*(?:and|&)\s*experience|eligibility\s*(?:criteria|conditions?|requirements?)|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता|पात्रता|अर्हता/i, 320,
+    s => QUAL_WORDS.test(s.slice(0, 160)));
+  if (!info.qual) info.qual = section(t, /(?:essential|eligibility|qualifications?)/i, 420,
+    s => QUAL_WORDS.test(s.slice(0, 220)));
+  if (!info.qual) info.qual = section(t, /(?:who\s*can\s*apply|eligible\s*candidates?)/i, 320,
+    s => QUAL_WORDS.test(s.slice(0, 160)));
   // Vetan: asli rakam / pay level ho tabhi
   const pay = t.match(/(?:pay\s*(?:band|level|scale|matrix)|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments)|emoluments|remuneration|salary|वेतनमान|वेतन|मानदेय)[^\n]{0,180}/i);
   const payS = pay ? snip(pay[0], 160) : '';
   if (payS && /\d{4,}|level\s*-?\s*\d{1,2}\b|₹\s*\d|rs\.?\s*\d/i.test(payS.replace(/,/g, ''))) info.pay = payS;
   const categories = extractCategoryVacancies(t);
   if (Object.keys(categories).length) info.categories = categories;
+  // Job/Role description
+  info.description = section(t, /(?:job|role|post)\s*description|duties\s*(?:and|&)\s*responsibilities|scope\s*of\s*work|nature\s*of\s*(?:work|duties)|कार्य\s*(?:विवरण|का\s*स्वरूप)/i, 400,
+    s => s.length >= 20 && !/^(the\s+candidate|as\s+per|will\s+be\s+notified)/i.test(s));
   // Chayan prakriya: test/interview jaise shabd hone chahiye
   info.selection = section(t, /(?:mode|method|scheme)\s*of\s*selection|selection\s*(?:process|procedure)|चयन\s*(?:प्रक्रिया|प्रणाली)/i, 220,
     s => /written|test|exam|interview|merit|skill|shortlist|cbt|परीक्षा|साक्षात्कार|मेरिट/i.test(s.slice(0, 120)) && !/^(will be|does not|a\. candidates)/i.test(s));
@@ -152,7 +175,7 @@ export function extractInfo(raw) {
 export async function enrichWithPdf(items) {
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { /* pehli baar */ }
-  const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind) && i.level !== 'private');
+  const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind));
   const todo = want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION).slice(0, MAX_NEW_PER_RUN);
   let ok = 0, scanned = 0, failed = 0;
   const work = async it => {
