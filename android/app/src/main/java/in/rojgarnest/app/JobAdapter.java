@@ -41,11 +41,19 @@ final class JobAdapter extends RecyclerView.Adapter<JobAdapter.Holder> {
         void bind(JobItem item) {
             title.setText(item.title);
             organisation.setText(item.organisation());
-            qualification.setText(item.qualification.isEmpty() ? "See notice" : item.qualification);
-            vacancies.setText(item.vacancies.isEmpty() ? "See notice" : item.vacancies);
-            date.setText(item.lastDate.isEmpty() ? (item.date.isEmpty() ? "See notice" : item.date) : item.lastDate);
+            showOrHide(qualification, item.qualification);
+            showOrHide(vacancies, item.vacancies);
+            date.setText(item.lastDate.isEmpty() ? (item.date.isEmpty() ? "" : item.date) : item.lastDate);
+            if (date.getText().length() == 0) ((View) date.getParent()).setVisibility(View.GONE);
+            else ((View) date.getParent()).setVisibility(View.VISIBLE);
             itemView.setOnClickListener(v -> listener.onJobClicked(item));
             details.setOnClickListener(v -> listener.onJobClicked(item));
+        }
+
+        private void showOrHide(TextView view, String value) {
+            View row = (View) view.getParent();
+            if (value == null || value.isEmpty()) { row.setVisibility(View.GONE); }
+            else { view.setText(value); row.setVisibility(View.VISIBLE); }
         }
     }
 }
