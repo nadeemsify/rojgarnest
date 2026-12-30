@@ -39,7 +39,7 @@ final class JobAdapter extends RecyclerView.Adapter<JobAdapter.Holder> {
             details = view.findViewById(R.id.detailsButton);
         }
         void bind(JobItem item) {
-            title.setText(item.title);
+            title.setText(item.postName.isEmpty() ? item.title : item.postName);
             organisation.setText(item.organisation());
             showOrHide(qualification, item.qualification);
             showOrHide(vacancies, item.vacancies);

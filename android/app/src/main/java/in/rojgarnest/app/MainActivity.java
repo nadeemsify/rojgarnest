@@ -250,9 +250,11 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
     @Override public void onJobClicked(JobItem item) {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheet = LayoutInflater.from(this).inflate(R.layout.sheet_job_detail, findViewById(android.R.id.content), false);
-        ((TextView) sheet.findViewById(R.id.detailTitle)).setText(item.title);
+        String displayTitle = item.postName.isEmpty() ? item.title : item.postName;
+        ((TextView) sheet.findViewById(R.id.detailTitle)).setText(displayTitle);
         ((TextView) sheet.findViewById(R.id.detailOrganisation)).setText(item.organisation());
-        ((TextView) sheet.findViewById(R.id.detailLocation)).setText(item.location());
+        String loc = !item.pdfLocation.isEmpty() ? item.pdfLocation : item.location();
+        ((TextView) sheet.findViewById(R.id.detailLocation)).setText(loc);
         ((TextView) sheet.findViewById(R.id.detailDate)).setText(item.dateLabel());
         ((TextView) sheet.findViewById(R.id.detailSalary)).setText(item.salary.isEmpty() ? getString(R.string.not_stated) : item.salary);
         setDetail(sheet.findViewById(R.id.detailVacancies), R.string.vacancies_label, item.vacancies);
@@ -263,6 +265,8 @@ public final class MainActivity extends AppCompatActivity implements JobAdapter.
         setDetail(sheet.findViewById(R.id.detailSelection), R.string.selection_label, item.selection);
         setDetail(sheet.findViewById(R.id.detailVenue), R.string.venue_label, item.venue);
         setDetail(sheet.findViewById(R.id.detailDescription), R.string.description_label, item.description);
+        setDetail(sheet.findViewById(R.id.detailApplicationMode), R.string.application_mode_label, item.applicationMode);
+        setDetail(sheet.findViewById(R.id.detailApplicationFee), R.string.application_fee_label, item.applicationFee);
         TextView sourceUrl = sheet.findViewById(R.id.detailSourceUrl);
         if (!item.url.isEmpty()) { sourceUrl.setText(getString(R.string.source_url_label, item.url)); sourceUrl.setVisibility(View.VISIBLE); } else { sourceUrl.setVisibility(View.GONE); }
         MaterialButton notification = sheet.findViewById(R.id.notificationButton);

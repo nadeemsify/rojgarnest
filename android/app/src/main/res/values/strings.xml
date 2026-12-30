@@ -74,6 +74,8 @@
     <string name="selection_label">Selection process: %1$s</string>
     <string name="venue_label">Location / venue: %1$s</string>
     <string name="description_label">Details: %1$s</string>
+    <string name="application_mode_label">Application mode: %1$s</string>
+    <string name="application_fee_label">Application fee: %1$s</string>
     <plurals name="jobs_found"><item quantity="one">%d current opening</item><item quantity="other">%d current openings</item></plurals>
 
     <!-- Disclaimer -->

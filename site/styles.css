@@ -123,7 +123,7 @@ button { font-family: inherit; cursor: pointer; }
 .tab.active .count { background: rgba(255,255,255,.22); color: #fff; }
 
 /* ---------- Filters ---------- */
-.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0 8px; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; margin: 18px 0 8px; }
 .select { position: relative; }
 .select select { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 10px 36px 10px 14px; border-radius: 12px; font-size: 14px; font-family: inherit; min-width: 190px; transition: border-color .2s; }
 .select select:focus { outline: 0; border-color: var(--brand); }

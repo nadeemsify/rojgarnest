@@ -3,7 +3,15 @@
   "short_name": "RojgarNest",
   "description": "Latest sarkari naukri, private jobs, admit cards, results, study material and free resume builder.",
   "start_url": "/?utm_source=pwa",
-  "display": "standalone",
+  "display": "minimal-ui",
+  "prefer_related_applications": true,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "in.rojgarnest.app",
+      "url": "https://play.google.com/store/apps/details?id=in.rojgarnest.app"
+    }
+  ],
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "orientation": "any",

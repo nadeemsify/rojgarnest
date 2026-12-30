@@ -8,7 +8,9 @@ import java.util.regex.Pattern;
 final class JobItem {
     final String title, source, level, kind, department, state, district, date, lastDate, salary, url, apply, category, searchText;
     final String vacancies, qualification, description, venue, experience, age, selection, fees;
+    final String postName, pdfLocation, applicationMode, applicationFee;
     final boolean isPdf;
+    final JSONArray postDetails;
 
     private static final Pattern DATE_PREFIX = Pattern.compile("^\\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s*", Pattern.CASE_INSENSITIVE);
     private static final Pattern SERIAL_PREFIX = Pattern.compile("^\\d{1,2}\\s+\\d+\\s+");
@@ -80,6 +82,11 @@ final class JobItem {
         String rawFees = value(json, "fees");
         fees = rawFees.isEmpty() && pdf != null ? value(pdf, "fee") : rawFees;
         vacancies = value(json, "vacancies");
+        postName = pdf != null ? value(pdf, "postName") : "";
+        pdfLocation = pdf != null ? value(pdf, "location") : "";
+        applicationMode = pdf != null ? value(pdf, "mode") : "";
+        applicationFee = pdf != null ? value(pdf, "fee") : "";
+        postDetails = pdf != null ? pdf.optJSONArray("postDetails") : null;
         StringBuilder tags = new StringBuilder();
         JSONArray array = json.optJSONArray("tags");
         if (array != null) for (int i = 0; i < array.length(); i++) tags.append(' ').append(array.optString(i));

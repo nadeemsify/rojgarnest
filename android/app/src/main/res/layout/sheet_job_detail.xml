@@ -50,6 +50,14 @@
                 <TextView android:id="@+id/detailSelection" style="@style/TableValue" />
             </LinearLayout>
             <LinearLayout style="@style/TableRow">
+                <TextView style="@style/TableLabel" android:text="Application Mode" />
+                <TextView android:id="@+id/detailApplicationMode" style="@style/TableValue" />
+            </LinearLayout>
+            <LinearLayout style="@style/TableRow">
+                <TextView style="@style/TableLabel" android:text="Application Fee" />
+                <TextView android:id="@+id/detailApplicationFee" style="@style/TableValue" />
+            </LinearLayout>
+            <LinearLayout style="@style/TableRow">
                 <TextView style="@style/TableLabel" android:text="Venue" />
                 <TextView android:id="@+id/detailVenue" style="@style/TableValue" />
             </LinearLayout>
