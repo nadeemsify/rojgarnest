@@ -108,7 +108,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- Category tabs ---------- */
 .tabs-wrap { position: sticky; top: 78px; z-index: 40; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); padding: 10px 0; }
 .tabs-wrap.compact { padding: 6px 0 4px; }
-.compact-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 4px 0 0; }
+.compact-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: center; margin: 4px 0 0; }
 .compact-filters .select select { padding: 5px 26px 5px 8px; font-size: 12px; min-width: 110px; border-radius: 6px; }
 .compact-filters .select::after { right: 8px; font-size: 10px; }
 .compact-filters .seg { gap: 0; }
