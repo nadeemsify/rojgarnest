@@ -12,7 +12,7 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
 const MAX_NEW_PER_RUN = 200;          // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 5;             // badalne par purani cache dobara parse hogi
+const PARSER_VERSION = 6;             // badalne par purani cache dobara parse hogi
 
 let pdfjs;
 async function pdfText(buf) {
@@ -38,20 +38,25 @@ async function pdfText(buf) {
 const DATE = String.raw`(\d{1,2}(?:st|nd|rd|th)?[\s./-]*(?:\d{1,2}|[A-Za-z]{3,9})[\s.,/-]*\d{2,4})`;
 const flat = s => s.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n');
 // Page number / "Contd." jaise kachre hatakar chhota tukda
-const snip = (s, n = 260) => s
-  .replace(/\bPage\s*\d+(\s*of\s*\d+)?\b|\(?contd\.?\)?/gi, ' ')
-  .replace(/\s+/g, ' ').trim()
-  .replace(/^[\s,;:.\-–)]+/, '') // leading punctuation hatao
-  .slice(0, n).replace(/\s\S*$/, '') + (s.length > n ? '…' : '');
+const snip = (s, n = 260) => {
+  const clean = s
+    .replace(/\bPage\s*\d+(\s*of\s*\d+)?\b|\(?contd\.?\)?/gi, ' ')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[\s,;:.\-–)]+/, '');
+  if (clean.length <= n) return clean;
+  const cut = clean.slice(0, n);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > n * 0.7 ? cut.slice(0, lastSpace) : cut) + '…';
+};
 function dateAfter(t, re) {
-  const m = t.match(new RegExp(re.source + String.raw`[^\n\d]{0,80}?` + DATE, 'i'));
+  const m = t.match(new RegExp(`(?:${re.source})` + String.raw`[^\n]{0,100}?` + DATE, 'i'));
   return m ? findDate(m[m.length - 1]) : null;
 }
 // Heading ke har maukе ko dekho; pehla woh lo jo `ok()` ko pass kare.
 // Heading ke baad ":" / naya line / "-" ho tabhi wo heading maana jata hai (vaakya ke beech wala shabd nahi).
 // Agle heading tak hi text lo — doosre section ka data mix nahi hoga.
 const BROKEN_HINDI = /[िीुूेैोौ्]{2,}|[a-z][ऀ-ॿ]|[ऀ-ॿ][a-z]/i; // galat font se bigda Hindi
-const NEXT_HEADING = /\n\s*(?:\d+\.\s*)?(?:essential|educational|eligibility|qualification|age\s*limit|application\s*fee|selection|how\s*to\s*apply|important\s*date|salary|pay|general\s*instructions?|note|disclaimer|अनिवार्य|आयु|शुल्क|चयन|वेतन|आवेदन)\b/i;
+const NEXT_HEADING = /\n\s*(?:\d+\.\s*)?(?:essential|educational|eligibility|qualification|age\s*limit|application\s*fee|selection|how\s*to\s*apply|important\s*date|salary|pay|emoluments?|remuneration|stipend|general\s*instructions?|note|disclaimer|the\s*last\s*date|closing\s*date|अनिवार्य|आयु|शुल्क|चयन|वेतन|आवेदन)|\n\s*₹\s*[\d,]/i;
 // Heading ke baad bache hue faaltu shabd hata do — ye heading ka hissa hote hain, content nahi
 const HEADING_TAIL = /^(?:[,;]?\s*(?:and|&|\/)\s*)?(?:experience|eligibility|qualifications?|criteria|requirements?|conditions?|skills?|terms?\s*&?\s*conditions?)\s*/i;
 const LEAD_JUNK = /^(?:namely|as\s+(?:follows|under|below|given\s+below)|are\s+as\s+(?:under|follows)|is\s+as\s+(?:under|follows)|mentioned\s+below|given\s+below|details?\s+(?:are|is)|should\s+be)\s*[:\-–.\s]*/i;
@@ -78,6 +83,169 @@ function section(t, re, n = 280, ok = () => true) {
     if (ok(s)) return s;
   }
   return null;
+}
+
+// ---------- Location extraction ----------
+const INDIAN_CITIES = /\b(?:New\s*Delhi|Delhi|Mumbai|Kolkata|Chennai|Bangalore|Bengaluru|Hyderabad|Ahmedabad|Pune|Jaipur|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Visakhapatnam|Pimpri|Patna|Vadodara|Ghaziabad|Ludhiana|Agra|Nashik|Faridabad|Meerut|Rajkot|Varanasi|Srinagar|Aurangabad|Dhanbad|Amritsar|Allahabad|Ranchi|Howrah|Coimbatore|Jabalpur|Gwalior|Vijayawada|Jodhpur|Madurai|Raipur|Kota|Chandigarh|Guwahati|Solapur|Hubli|Tiruchirappalli|Bareilly|Moradabad|Mysore|Mysuru|Tiruppur|Gurgaon|Gurugram|Aligarh|Jalandhar|Bhubaneswar|Salem|Warangal|Guntur|Bhiwandi|Saharanpur|Gorakhpur|Bikaner|Amravati|Noida|Jamshedpur|Bhilai|Cuttack|Firozabad|Kochi|Nellore|Bhavnagar|Dehradun|Durgapur|Asansol|Rourkela|Nanded|Kolhapur|Ajmer|Akola|Gulbarga|Latur|Dhule|Muzaffarnagar|Patiala|Tumkur|Rohtak|Panipat|Darbhanga|Muzaffarpur|Mathura|Shimla|Imphal|Shillong|Aizawl|Kohima|Itanagar|Gangtok|Agartala|Silvassa|Daman|Kavaratti|Port\s*Blair|Pondicherry|Puducherry|Thiruvananthapuram|Vijayanagaram|Tirupati|Navi\s*Mumbai|Greater\s*Noida|Mohali|Panchkula|Jammu|Surat|Udaipur|Mangalore|Mangaluru|Calicut|Kozhikode|Thrissur|Ernakulam|Karnal|Hisar|Sikar|Bhilwara|Alwar|Bharatpur|Tonk|Haldwani|Haridwar|Roorkee|Muzzafarpur|Siliguri|Bilaspur|Korba|Rewa|Satna|Ujjain|Dewas|Sagar)\b/i;
+const INDIAN_STATES = /\b(?:Andhra\s*Pradesh|Arunachal\s*Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s*Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s*Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s*Nadu|Telangana|Tripura|Uttar\s*Pradesh|Uttarakhand|West\s*Bengal|Jammu\s*(?:&|and)\s*Kashmir|Ladakh)\b/i;
+function extractLocation(t) {
+  const pinMatch = t.match(/([A-Z][a-zA-Z\s]+?)[\s\-–,]*(\d{6})/);
+  if (pinMatch) {
+    const city = pinMatch[1].replace(/[\s\-–,]+$/, '').trim();
+    if (city.length >= 3 && city.length <= 40 && INDIAN_CITIES.test(city)) return city;
+  }
+  const placeMatch = t.match(/(?:place\s*of\s*(?:posting|duty|work)|headquarters?|station|location|venue|address|office\s*at|based\s*(?:at|in)|posted\s*(?:at|in|to))\s*[:\-–]?\s*([A-Z][a-zA-Z\s,]+?)(?:\.|,\s*[A-Z]|\n|\s*\d{6})/i);
+  if (placeMatch) {
+    const loc = placeMatch[1].trim();
+    const cityM = loc.match(INDIAN_CITIES);
+    if (cityM) return cityM[0].trim();
+    const stateM = loc.match(INDIAN_STATES);
+    if (stateM) return stateM[0].trim();
+    if (loc.length >= 3 && loc.length <= 40) return loc;
+  }
+  const headerCity = t.slice(0, 600).match(INDIAN_CITIES);
+  if (headerCity) return toTitleCase(headerCity[0].trim());
+  return null;
+}
+function toTitleCase(s) {
+  return s.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+}
+
+// ---------- Advanced post name extraction from PDF ----------
+// Boilerplate jo post name ke saath chipak kar aata hai
+const POST_BOILERPLATE = /\b(?:applications?\s+(?:are|is)\s+(?:invited|sought|called)|recruitment\s+(?:of|for|to)|advertisement\s+(?:no|for)|advt\.?\s*(?:no|for)|notification\s+(?:no|for)|engagement\s+of|empanelment\s+of|filling\s+(?:up\s+)?(?:of\s+)?(?:the\s+)?(?:\d+\s+)?(?:posts?\s+of|vacanc))\s*/ig;
+const POST_TAIL_JUNK = /\s*(?:,?\s*(?:department|dept\.?)\s+of\s+[^\n,]{3,60}(?:,\s*[^\n,]{3,40})?|in\s+the\s+(?:pay\s+(?:band|level|scale|matrix)|level|grade)|(?:on|for)\s+(?:purely\s+)?(?:temporary|contractual|regular|permanent|deputation|contract|ad[\s-]*hoc|project|fixed\s*term)\s+basis|(?:through|by)\s+(?:direct\s+)?recruitment|under\s+(?:the\s+)?(?:scheme|project|department|ministry|office)|for\s+(?:a\s+)?period\s+of|on\s+(?:consolidated|fixed)\s+(?:salary|pay|remuneration)|against\s+(?:the\s+)?(?:sanctioned|vacant|temporary)|(?:purely|initially)\s+on\s+(?:temporary|contract))\b.*/ig;
+const POST_PREFIX_JUNK = /^(?:the\s+post\s+of|post\s+of|posts?\s*[:\-–]\s*|name\s+of\s+(?:the\s+)?posts?\s*[:\-–]?\s*|designation\s*[:\-–]?\s*|vacancy\s+(?:for|in)\s*[:\-–]?\s*)\s*/i;
+
+function extractPostName(t) {
+  const names = [];
+  // Pattern 1: "Name of Post(s):" or "Designation:" heading
+  const headingRe = /(?:name\s+of\s+(?:the\s+)?posts?\s*|designation\s*|post\s*name\s*|posts?\s+advertised\s*)[:\-–]\s*([^\n]{5,200})/gi;
+  for (const m of t.matchAll(headingRe)) {
+    const raw = m[1].replace(POST_TAIL_JUNK, '').replace(/\s*\(\s*\d+\s*(?:posts?|vacanc\w*)?\s*\)/gi, '').replace(/\s*[-–]\s*\d+\s*(?:posts?|vacanc\w*)/gi, '').trim();
+    if (raw.length >= 3 && raw.length <= 150 && !/^\d+$/.test(raw)) names.push(cleanField(raw));
+  }
+  if (names.length) return [...new Set(names)];
+
+  // Pattern 2: "post of Senior Manager" / "appointment to the post of X"
+  const postOfRe = /(?:(?:appointment|recruitment|selection)\s+(?:to|for)\s+)?(?:the\s+)?posts?\s+of\s+([A-Z][^\n]{3,150}?)(?:\s+in\s+the\s+(?:pay|grade|level)|(?:\s+on|\s+for)\s+(?:purely\s+)?(?:contract|temporary|regular|deputation)|[\s,]*\d{1,5}\s*(?:posts?|vacanc)|[.(\n])/gi;
+  for (const m of t.matchAll(postOfRe)) {
+    const raw = m[1].replace(POST_TAIL_JUNK, '').replace(/\s*\(\s*\d+\s*(?:posts?|vacanc\w*)?\s*\)/gi, '').trim();
+    if (raw.length >= 3 && raw.length <= 120 && !/^\d+$/.test(raw)) names.push(cleanField(raw));
+  }
+  if (names.length) return [...new Set(names)];
+
+  // Pattern 3: "Applications are invited for the [temporary] post of X"
+  const invitedRe = /(?:applications?\s+(?:are|is)\s+(?:invited|sought|called)\s+(?:for|from)[^\n]{0,80}?(?:posts?\s+of|following\s+posts?)\s*[:\-–]?\s*)([A-Z][^\n]{3,150}?)(?:\s+in\s+the\s+(?:pay|grade|level)|(?:\s+on|\s+for)\s+(?:purely\s+)?(?:contract|temporary|regular|deputation)|[.(\n])/gi;
+  for (const m of t.matchAll(invitedRe)) {
+    const raw = m[1].replace(POST_TAIL_JUNK, '').trim();
+    if (raw.length >= 3 && raw.length <= 120) names.push(cleanField(raw));
+  }
+  if (names.length) return [...new Set(names)];
+
+  return null;
+}
+
+// ---------- Multi-post table parsing (BECIL, ICSIL, etc.) ----------
+// Notifications with S.No | Post | Qualification | Vacancies | Salary
+function extractPostDetails(t) {
+  const details = [];
+  // Pattern: S.No/Sl.No table followed by rows like "1. Senior Manager ... 05 posts"
+  // or numbered list: "1. Post Name\nQualification: ...\nVacancies: ..."
+  const numberedRe = /(?:^|\n)\s*(?:(?:s\.?\s*no\.?|sl\.?\s*no\.?|sr\.?\s*no\.?)\s*\.?\s*)?(\d{1,2})\s*[.):\-–\s]+\s*([A-Z][A-Za-z\s\/&,.()\-–]+?)(?:\s*[-–:]\s*(\d{1,4})\s*(?:posts?|vacanc\w*|nos?\b)|\s*\((\d{1,4})\s*(?:posts?|vacanc\w*)?\)|\s*[-–]\s*(\d{1,4})\s*nos?\b|\s{2,}(\d{1,4})\s{2,})/gi;
+  for (const m of t.matchAll(numberedRe)) {
+    const name = m[2].replace(POST_TAIL_JUNK, '').replace(/\s+/g, ' ').trim();
+    const vac = +(m[3] || m[4] || m[5] || m[6]);
+    if (name.length >= 3 && name.length <= 120 && vac > 0 && vac < 10000) {
+      details.push({ name: cleanField(name), vacancies: vac });
+    }
+  }
+
+  // Pattern: Tabular "Post | Qualification | No | Pay" with numbers in columns
+  if (!details.length) {
+    const rows = t.split('\n');
+    let tableStart = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (/(?:s\.?\s*no|sl\.?\s*no|name\s+of\s+(?:the\s+)?post|designation|post\s*name)/i.test(rows[i]) &&
+          /(?:qualif|vacanc|no\.?\s*of\s*post|pay|salary|stipend|emolument|remunerat)/i.test(rows[i])) {
+        tableStart = i + 1;
+        break;
+      }
+    }
+    if (tableStart > 0) {
+      for (let i = tableStart; i < Math.min(tableStart + 50, rows.length); i++) {
+        const row = rows[i].trim();
+        if (!row || row.length < 5) continue;
+        if (/^(?:total|note|important|general|how\s*to|selection|application\s*fee|eligibility)/i.test(row)) break;
+        const postMatch = row.match(/^\s*\d{1,2}\s*[.):\-–\s]+\s*([A-Z][A-Za-z\s\/&,.()\-–]+?)(?:\s{2,}|\t)/);
+        if (postMatch) {
+          const name = postMatch[1].replace(POST_TAIL_JUNK, '').trim();
+          const vacMatch = row.match(/\b(\d{1,4})\s*(?:posts?|vacanc\w*|nos?\b)/i) || row.match(/(?:^|\s)(\d{1,3})(?:\s|$)/g);
+          const payMatch = row.match(/(?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?(?:\s*(?:to|–|-)\s*(?:₹|rs\.?|inr)?\s*[\d,]+)?(?:\s*(?:per\s+month|p\.?\s*m\.?|per\s+annum|p\.?\s*a\.?))?/i);
+          if (name.length >= 3 && name.length <= 120) {
+            const entry = { name: cleanField(name) };
+            if (vacMatch) {
+              const v = typeof vacMatch === 'string' ? +vacMatch : (vacMatch[1] ? +vacMatch[1] : null);
+              if (v && v > 0 && v < 10000) entry.vacancies = v;
+            }
+            if (payMatch) entry.pay = cleanField(payMatch[0]);
+            details.push(entry);
+          }
+        }
+      }
+    }
+  }
+
+  // Per-post qual/pay extraction — same line (table) or nearby text
+  for (const d of details) {
+    const nameEsc = d.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Same-line extraction (table style: "1. DEO  12  Graduation  ₹22,000")
+    const sameLine = t.match(new RegExp(nameEsc + String.raw`[^\n]{0,300}`, 'i'));
+    if (sameLine) {
+      const rest = sameLine[0].slice(d.name.length);
+      if (!d.qual) {
+        const qInline = rest.match(/(?:degree|graduat\w*|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s|ca)\b|12th|10th|10\+2|matric\w*|post.?graduat\w*|master|bachelor|mbbs|ph\.?\s?d|engineer\w*|\biti\b)[^\n₹]{0,150}/i);
+        if (qInline) d.qual = cleanField(snip(qInline[0], 150));
+      }
+      if (!d.pay) {
+        const pInline = rest.match(/(?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?(?:\s*\/-)?(?:\s*(?:per\s+month|p\.?\s*m\.?|per\s+annum|p\.?\s*a\.?))?/i);
+        if (pInline) d.pay = cleanField(pInline[0]);
+      }
+    }
+    // Multi-line: qual/pay on next lines
+    const afterPost = t.match(new RegExp(nameEsc + String.raw`[^\n]*\n([\s\S]{0,500})`, 'i'));
+    if (afterPost) {
+      const chunk = afterPost[1];
+      if (!d.qual) {
+        const qualMatch = chunk.match(/(?:qualif\w*|eligib\w*)\s*[:\-–]\s*([^\n]{10,200})/i);
+        if (qualMatch) {
+          const q = cleanField(snip(qualMatch[1], 150));
+          if (q.length >= 10 && /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d)\b|12th|10th|matric/i.test(q)) {
+            d.qual = q;
+          }
+        }
+      }
+      if (!d.pay) {
+        const payMatch = chunk.match(/(?:pay|salary|stipend|remunerat\w*|emolument\w*)\s*[:\-–]\s*([^\n]{5,160})/i);
+        if (payMatch && /\d{4,}|₹|rs\.?/i.test(payMatch[1])) d.pay = cleanField(snip(payMatch[1], 160));
+      }
+    }
+  }
+
+  return details.length >= 2 ? details : null;
+}
+
+// ---------- Clean extracted field text ----------
+function cleanField(s) {
+  if (!s) return '';
+  let r = s
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,;:.\-–)●•*&]+/, '')
+    .replace(/[\s,;:.\-–(●•*&]+$/, '')
+    .trim();
+  if (r.length < 3) return '';
+  r = r.charAt(0).toUpperCase() + r.slice(1);
+  return r;
 }
 
 const amount = String.raw`(?:₹\s*[\d,]+(?:\.\d+)?|(?:rs\.?|inr)\s*[\d,]+(?:\.\d+)?(?:\s*\/-)?|[\d,]+\s*\/-|nil|no\s+fee|exempt(?:ed)?)`;
@@ -124,15 +292,19 @@ function extractCategoryVacancies(t) {
 }
 
 export function extractInfo(raw) {
-  const t = flat(raw);
+  const rawNorm = raw.replace(/\r\n/g, '\n');
+  const t = flat(rawNorm);
   const info = {};
-  // Kul pad
-  const posts = t.match(/(?:number\s*of\s*posts?|no\.?\s*of\s*posts?)\s*[:\-–=]?\s*(\d{1,5})/i)
+  // Kul pad — "Number of Vacancies", "No. of Posts", "Total Posts" sab match karo
+  const posts = t.match(/(?:number\s*of\s*(?:posts?|vacanc\w*)|no\.?\s*of\s*(?:posts?|vacanc\w*))\s*[:\-–=]?\s*(\d{1,5})/i)
     || t.match(/(?:total|कुल)\s*(?:no\.?\s*of\s*)?(?:number\s*of\s*)?(?:posts?|vacanc\w*|पद|रिक्तियाँ|रिक्तियां)\s*[:\-–=]?\s*(\d{1,5})/i)
     || t.match(/(\d{1,5})\s*(?:\(\s*[^)]{1,30}\)\s*)?(?:posts|vacancies|पद)\b/i);
-  if (posts) { const n = +posts[1]; if (n > 0 && n < 100000) info.posts = n; }
-  // Tareekhein
-  info.lastDate = dateAfter(t, /(?:last|closing|end)\s*date(?:\s*(?:for|of)\s*(?:online\s*)?(?:submission|receipt|registration|applying|application)[^\n:]{0,40})?|अंतिम\s*(?:तिथि|तारीख)|till|up\s*to/);
+  if (posts) { const n = +(posts[1] || posts[2]); if (n > 0 && n < 100000) info.posts = n; }
+  // Tareekhein — direct match first, then dateAfter as fallback
+  const ldDirect = t.match(/(?:last|closing|end)\s*date[^\n]{0,80}?(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i)
+    || t.match(/(?:last|closing|end)\s*date[^\n]{0,80}?(\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+\d{4})/i)
+    || t.match(/(?:अंतिम\s*(?:तिथि|तारीख))[^\n]{0,60}?(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i);
+  info.lastDate = ldDirect ? findDate(ldDirect[1]) : dateAfter(t, /(?:last|closing|end)\s*date(?:\s*(?:for|of)\s*(?:online\s*)?(?:submission|receipt|registration|applying|application)[^\n:]{0,40}?)?|अंतिम\s*(?:तिथि|तारीख)|till|up\s*to/);
   info.startDate = dateAfter(t, /(?:opening|start(?:ing)?|commencement)\s*(?:date)?(?:\s*(?:of|for)\s*(?:online\s*)?(?:application|registration|submission))?|आवेदन\s*प्रारंभ/);
   info.examDate = dateAfter(t, /(?:date\s*of\s*(?:written\s*)?(?:exam|examination|test)|(?:exam|cbt|written test)\s*date|परीक्षा\s*(?:की\s*)?तिथि)/);
   // Umar seema — zyada patterns se catch karo
@@ -170,9 +342,10 @@ export function extractInfo(raw) {
   info.qual = section(t, /(?:essential|educational|minimum|academic|required|desired|prescribed)\s*qualifications?(?:\s*(?:and|&|\/)?\s*(?:experience|eligibility))?|qualifications?\s*(?:and|&)\s*experience|eligibility\s*(?:criteria|conditions?|requirements?)|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता|पात्रता|अर्हता/i, 320, qualOk);
   if (!info.qual) info.qual = section(t, /(?:essential|eligibility|qualifications?)/i, 420, qualOk);
   if (!info.qual) info.qual = section(t, /(?:who\s*can\s*apply|eligible\s*candidates?)/i, 320, qualOk);
-  // Vetan: asli rakam / pay level ho tabhi
-  const pay = t.match(/(?:pay\s*(?:band|level|scale|matrix)|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments)|emoluments|remuneration|salary|वेतनमान|वेतन|मानदेय)[^\n]{0,180}/i);
-  const payS = pay ? snip(pay[0], 160) : '';
+  // Vetan: asli rakam / pay level ho tabhi — ₹1,00,000 format bhi match karo
+  const pay = t.match(/(?:pay\s*(?:band|level|scale|matrix)|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments|pay)|emoluments|remuneration|salary|stipend|वेतनमान|वेतन|मानदेय)\s*[:\-–]?\s*[^\n]{0,200}/i)
+    || t.match(/(₹\s*[\d,]+(?:\.\d+)?\s*(?:per\s+month|p\.?\s*m\.?|per\s+annum|p\.?\s*a\.?)?\s*(?:to|–|-)\s*₹\s*[\d,]+(?:\.\d+)?[^\n]{0,60})/i);
+  const payS = pay ? snip(pay[0], 200) : '';
   if (payS && /\d{4,}|level\s*-?\s*\d{1,2}\b|₹\s*\d|rs\.?\s*\d/i.test(payS.replace(/,/g, ''))) info.pay = payS;
   const categories = extractCategoryVacancies(t);
   if (Object.keys(categories).length) info.categories = categories;
@@ -182,11 +355,31 @@ export function extractInfo(raw) {
   // Chayan prakriya: test/interview jaise shabd hone chahiye
   info.selection = section(t, /(?:mode|method|scheme)\s*of\s*selection|selection\s*(?:process|procedure)|चयन\s*(?:प्रक्रिया|प्रणाली)/i, 220,
     s => /written|test|exam|interview|merit|skill|shortlist|cbt|परीक्षा|साक्षात्कार|मेरिट/i.test(s.slice(0, 120)) && !/^(will be|does not|a\. candidates)/i.test(s));
+  // Multi-post details (BECIL/ICSIL style with individual qual/salary/vacancies)
+  // rawNorm preserves double spaces needed for table column detection
+  const postDetails = extractPostDetails(rawNorm);
+  if (postDetails) {
+    info.postDetails = postDetails;
+    info.postName = postDetails.map(d => d.name).join(', ');
+  }
+  // Post name(s) from PDF — actual role name, not department
+  if (!info.postName) {
+    const postNames = extractPostName(t);
+    if (postNames && postNames.length) {
+      info.postName = postNames.length === 1 ? postNames[0] : postNames.join(', ');
+    }
+  }
+  // Location
+  info.location = extractLocation(t);
   // Aavedan ka tareeka
-  if (/apply\s*online|online\s*application|online\s*mode|ऑनलाइन\s*आवेदन/i.test(t)) info.mode = 'online';
-  else if (/walk[\s-]*in/i.test(t)) info.mode = 'walkin';
-  else if (/by\s*(?:speed\s*)?post|offline|प्रारूप में/i.test(t)) info.mode = 'offline';
-  for (const k of Object.keys(info)) if (info[k] == null) delete info[k];
+  if (/apply\s*online|online\s*application|online\s*mode|ऑनलाइन\s*आवेदन/i.test(t)) info.mode = 'Online';
+  else if (/walk[\s-]*in/i.test(t)) info.mode = 'Walk-in';
+  else if (/by\s*(?:speed\s*)?post|offline|प्रारूप में/i.test(t)) info.mode = 'Offline';
+  // Clean all text fields — no dirty text, first letter capital
+  for (const k of ['qual', 'fee', 'pay', 'description', 'selection']) {
+    if (info[k]) info[k] = cleanField(info[k]);
+  }
+  for (const k of Object.keys(info)) if (info[k] == null || info[k] === '') delete info[k];
   return info;
 }
 

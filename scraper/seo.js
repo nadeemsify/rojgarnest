@@ -273,13 +273,13 @@ function seoSectorLabel(it) {
 }
 function itemHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || '';
-  const na = 'Not available';
+  const na = 'See official notification';
   const year = new Date().getFullYear();
   const hasPage = it.kind === 'job' && it.id && it.title && it.url;
   const link = hasPage ? `../jobs/${encodeURIComponent(it.id)}.html` : esc(it.url);
   const rel = hasPage ? '' : ' rel="nofollow noopener" target="_blank"';
   const qual = cleanQual(it.pdfInfo?.qual || it.qual) || '';
-  const loc = orgs[it.source]?.state || (it.level === 'central' ? 'All India' : '');
+  const loc = it.pdfInfo?.location || orgs[it.source]?.state || (it.level === 'central' ? 'All India' : '');
   const salary = it.salary || it.pdfInfo?.pay || '';
   const fee = cleanFee(it.pdfInfo?.fee || '');
   const age = it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '';
@@ -290,7 +290,7 @@ function itemHtml(it, orgs) {
   <table class="sn-table">
     ${r('Department / Company', org)}
     ${r('Sector / Type', seoSectorLabel(it))}
-    ${r('Post', cleanTitle(it.title) || `${org} — Recruitment`)}
+    ${r('Post', it.pdfInfo?.postName || cleanTitle(it.title) || `${org} — Recruitment`)}
     ${r('Location', loc)}
     ${r('Total Vacancies', extractVacancy(it))}
     ${r('Eligibility / Qualification', qual.length > 100 ? qual.slice(0, 97) + '…' : qual)}
@@ -299,7 +299,7 @@ function itemHtml(it, orgs) {
     ${r('Salary / Pay', salary)}
     ${r('Application Mode', mode)}
     ${r('Last Date', it.lastDate ? fmt(it.lastDate) : '')}
-  </table>
+  </table>${it.pdfInfo?.postDetails?.length ? `<table class="sn-table"><tr><td class="sn-label" colspan="2">Post-wise details</td></tr>${it.pdfInfo.postDetails.map(d => `<tr><td>${esc(d.name)}</td><td>${[d.vacancies ? d.vacancies + ' posts' : '', d.qual ? esc(d.qual.length > 80 ? d.qual.slice(0, 77) + '…' : d.qual) : '', d.pay ? esc(d.pay) : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>` : ''}
   <div class="sn-btn-wrap"><a href="${link}"${rel} class="sn-btn">View Full Details</a></div>
 </li>`;
 }
@@ -307,7 +307,7 @@ function itemHtml(it, orgs) {
 function jobPageHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || it.source;
   const officialSite = orgs[it.source]?.site || it.apply || it.url;
-  const title = cleanTitle(it.title) || `${org} — Recruitment`;
+  const title = it.pdfInfo?.postName || cleanTitle(it.title) || `${org} — Recruitment`;
   const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
   const posted = isoDate(it.date) || isoDate(it.firstSeen);
   const validThrough = isoDate(it.lastDate);

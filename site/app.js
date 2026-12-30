@@ -773,6 +773,8 @@ function sectorLabel(it) {
   return [d, k].filter(Boolean).join(' / ');
 }
 function locationLabel(it) {
+  const p = it.pdfInfo || {};
+  if (p.location) return p.location;
   const o = DATA.orgs[it.source];
   if (o && o.state) return o.state;
   if (it.level === 'central') return 'All India';
@@ -781,7 +783,7 @@ function locationLabel(it) {
 function jobFacts(it) {
   const p = it.pdfInfo || {};
   const hi = S.lang === 'hi';
-  const na = hi ? 'उपलब्ध नहीं' : 'Not available';
+  const na = hi ? 'आधिकारिक अधिसूचना देखें' : 'See official notification';
   const qual = cleanQual(p.qual || it.qual || '');
   const row = (label, value) => `<tr><th>${esc(label)}</th><td>${value ? esc(value) : `<span class="na">${na}</span>`}</td></tr>`;
   const age = p.age || [it.minAge && (hi ? 'न्यूनतम ' : 'Min ') + it.minAge, it.maxAge && (hi ? 'अधिकतम ' : 'Max ') + it.maxAge].filter(Boolean).join(' – ');
@@ -791,7 +793,7 @@ function jobFacts(it) {
   return `<table class="job-table">
     ${row(hi ? 'विभाग / संस्था' : 'Department / Company', orgName(it))}
     ${row(hi ? 'क्षेत्र / प्रकार' : 'Sector / Type', sectorLabel(it))}
-    ${row(hi ? 'पद का नाम' : 'Post', cleanTitle(it.title) || orgName(it) + ' — Recruitment')}
+    ${row(hi ? 'पद का नाम' : 'Post', p.postName || cleanTitle(it.title) || orgName(it) + ' — Recruitment')}
     ${row(hi ? 'स्थान' : 'Location', locationLabel(it))}
     ${row(hi ? 'कुल रिक्तियाँ' : 'Total Vacancies', extractVacancy(it))}
     ${row(hi ? 'योग्यता' : 'Eligibility / Qualification', qual.length > 150 ? qual.slice(0, 147) + '…' : qual)}
@@ -800,16 +802,16 @@ function jobFacts(it) {
     ${row(hi ? 'वेतन' : 'Salary / Pay', salary)}
     ${row(hi ? 'आवेदन का तरीका' : 'Application Mode', mode)}
     ${row(hi ? 'अंतिम तिथि' : 'Last Date', validDate(it.lastDate) ? fmtDate(it.lastDate) : '')}
-  </table>`;
+  </table>${p.postDetails && p.postDetails.length ? `<table class="job-table post-details"><tr><th colspan="2">${hi ? 'पदवार विवरण' : 'Post-wise details'}</th></tr>${p.postDetails.map(d => `<tr><td>${esc(d.name)}</td><td>${[d.vacancies ? d.vacancies + (hi ? ' पद' : ' posts') : '', d.qual ? esc(d.qual.length > 80 ? d.qual.slice(0, 77) + '…' : d.qual) : '', d.pay ? esc(d.pay) : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>` : ''}`;
 }
 function card(it) {
   const hi = S.lang === 'hi';
   const p = it.pdfInfo || {};
   const qual = cleanQual(p.qual || it.qual || '');
-  const na = hi ? 'उपलब्ध नहीं' : 'Not available';
+  const na = hi ? 'आधिकारिक अधिसूचना देखें' : 'See official notification';
   const orgLabel = esc(orgName(it));
   const year = new Date().getFullYear();
-  const cTitle = cleanTitle(it.title) || orgLabel + ' — Recruitment';
+  const cTitle = p.postName || cleanTitle(it.title) || orgLabel + ' — Recruitment';
 
   if (it.kind === 'job') {
     const href = `jobs/${encodeURIComponent(it.id)}.html`;
