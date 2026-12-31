@@ -16,6 +16,7 @@ const ALIASES = {
   Haryana: { Gurugram: /\b(gurgaon|gurugram)\b/i },
   'Uttar Pradesh': { 'Gautam Buddha Nagar': /\b(noida|greater noida|gautam buddha nagar)\b/i },
   Maharashtra: { 'Mumbai City': /\b(mumbai|bombay)\b/i },
+  Jharkhand: { 'East Singhbhum': /\b(?:purbi|east)\s+singhbhum\b/i, 'West Singhbhum': /\b(?:pashchimi|west)\s+singhbhum\b/i },
 };
 
 const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ -]+/g, '[\\s-]+');

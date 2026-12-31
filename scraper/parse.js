@@ -4,6 +4,7 @@ import { load } from 'cheerio';
 // job = nayi bharti / vacancy, admit = admit card, result, answerkey, notice = baaki suchnayein
 export function classify(text) {
   const t = text.toLowerCase();
+  if (/fake.{0,40}advertisement|fraudulent|recruitment rules|recruitment racket|culture at tata|employee volunteerism|भर्ती नियम/.test(t)) return 'notice';
   if (/answer ?key|key answer|उत्तर कुंजी|response sheet|submit objection|objection form|ಕೀ ಉತ್ತರ/.test(t)) return 'answerkey';
   // Padhai ki samagri: syllabus, purane question papers, exam plan
   if (/syllabus|question papers?|previous year|old question|exam plan|scheme of (the )?exam|पाठ्यक्रम|प्रश्न पत्र/.test(t)) return 'material';
@@ -32,6 +33,8 @@ const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8,
 function iso(d, m, y) {
   d = +d; m = +m; y = +y; if (y < 100) y += 2000;
   if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 2015 && y <= 2035)) return null;
+  const day = new Date(Date.UTC(y, m - 1, d));
+  if (day.getUTCFullYear() !== y || day.getUTCMonth() !== m - 1 || day.getUTCDate() !== d) return null;
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 export function findDate(str = '') {

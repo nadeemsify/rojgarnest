@@ -7,6 +7,8 @@
     "seo": "node scraper/seo.js",
     "index": "node scraper/search-indexer.js",
     "test": "node --test",
+    "test:parser": "node --test test/job-fields.test.js test/pdf-regression.test.js test/publish-gate.test.js",
+    "audit:jobs": "node scripts/validate-job-output.mjs",
     "serve": "npx -y http-server site -p 8765 -c-1"
   },
   "keywords": [],

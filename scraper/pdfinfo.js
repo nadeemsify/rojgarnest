@@ -2,17 +2,20 @@
 // kul pad, aavedan shuru / antim tithi, umar seema, fees, yogyata, vetan / pay level, chayan prakriya.
 // Jaankari apne aap nikaali jaati hai — website par saaf likha hota hai ki official PDF se milaan karein.
 import fs from 'node:fs';
+import '../site/job-fields.js';
+const fields = globalThis.RnJobFields;
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UA } from './fetch.js';
 import { findDate } from './parse.js';
+import { ocrPdf } from './gemini-ocr.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
-const MAX_PAGES = 8;                  // shuru ke pages mein hi zaroori jaankari hoti hai
+const MAX_PAGES = 100;                // Vacancy/eligibility annexures can be near the end.
 const MAX_NEW_PER_RUN = 200;          // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 6;             // badalne par purani cache dobara parse hogi
+const PARSER_VERSION = 8;             // badalne par purani cache dobara parse hogi
 
 let pdfjs;
 async function pdfText(buf) {
@@ -89,12 +92,7 @@ function section(t, re, n = 280, ok = () => true) {
 const INDIAN_CITIES = /\b(?:New\s*Delhi|Delhi|Mumbai|Kolkata|Chennai|Bangalore|Bengaluru|Hyderabad|Ahmedabad|Pune|Jaipur|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Visakhapatnam|Pimpri|Patna|Vadodara|Ghaziabad|Ludhiana|Agra|Nashik|Faridabad|Meerut|Rajkot|Varanasi|Srinagar|Aurangabad|Dhanbad|Amritsar|Allahabad|Ranchi|Howrah|Coimbatore|Jabalpur|Gwalior|Vijayawada|Jodhpur|Madurai|Raipur|Kota|Chandigarh|Guwahati|Solapur|Hubli|Tiruchirappalli|Bareilly|Moradabad|Mysore|Mysuru|Tiruppur|Gurgaon|Gurugram|Aligarh|Jalandhar|Bhubaneswar|Salem|Warangal|Guntur|Bhiwandi|Saharanpur|Gorakhpur|Bikaner|Amravati|Noida|Jamshedpur|Bhilai|Cuttack|Firozabad|Kochi|Nellore|Bhavnagar|Dehradun|Durgapur|Asansol|Rourkela|Nanded|Kolhapur|Ajmer|Akola|Gulbarga|Latur|Dhule|Muzaffarnagar|Patiala|Tumkur|Rohtak|Panipat|Darbhanga|Muzaffarpur|Mathura|Shimla|Imphal|Shillong|Aizawl|Kohima|Itanagar|Gangtok|Agartala|Silvassa|Daman|Kavaratti|Port\s*Blair|Pondicherry|Puducherry|Thiruvananthapuram|Vijayanagaram|Tirupati|Navi\s*Mumbai|Greater\s*Noida|Mohali|Panchkula|Jammu|Surat|Udaipur|Mangalore|Mangaluru|Calicut|Kozhikode|Thrissur|Ernakulam|Karnal|Hisar|Sikar|Bhilwara|Alwar|Bharatpur|Tonk|Haldwani|Haridwar|Roorkee|Muzzafarpur|Siliguri|Bilaspur|Korba|Rewa|Satna|Ujjain|Dewas|Sagar)\b/i;
 const INDIAN_STATES = /\b(?:Andhra\s*Pradesh|Arunachal\s*Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s*Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s*Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s*Nadu|Telangana|Tripura|Uttar\s*Pradesh|Uttarakhand|West\s*Bengal|Jammu\s*(?:&|and)\s*Kashmir|Ladakh)\b/i;
 function extractLocation(t) {
-  const pinMatch = t.match(/([A-Z][a-zA-Z\s]+?)[\s\-–,]*(\d{6})/);
-  if (pinMatch) {
-    const city = pinMatch[1].replace(/[\s\-–,]+$/, '').trim();
-    if (city.length >= 3 && city.length <= 40 && INDIAN_CITIES.test(city)) return city;
-  }
-  const placeMatch = t.match(/(?:place\s*of\s*(?:posting|duty|work)|headquarters?|station|location|venue|address|office\s*at|based\s*(?:at|in)|posted\s*(?:at|in|to))\s*[:\-–]?\s*([A-Z][a-zA-Z\s,]+?)(?:\.|,\s*[A-Z]|\n|\s*\d{6})/i);
+  const placeMatch = t.match(/(?:place\s*of\s*(?:posting|duty|work)|(?:job|work)\s*location|posted\s*(?:at|in|to))\s*[:\-–]?\s*([A-Z][a-zA-Z\s,]+?)(?:\.|,\s*[A-Z]|\n|\s*\d{6})/i);
   if (placeMatch) {
     const loc = placeMatch[1].trim();
     const cityM = loc.match(INDIAN_CITIES);
@@ -103,8 +101,6 @@ function extractLocation(t) {
     if (stateM) return stateM[0].trim();
     if (loc.length >= 3 && loc.length <= 40) return loc;
   }
-  const headerCity = t.slice(0, 600).match(INDIAN_CITIES);
-  if (headerCity) return toTitleCase(headerCity[0].trim());
   return null;
 }
 function toTitleCase(s) {
@@ -123,25 +119,25 @@ function extractPostName(t) {
   const headingRe = /(?:name\s+of\s+(?:the\s+)?posts?\s*|designation\s*|post\s*name\s*|posts?\s+advertised\s*)[:\-–]\s*([^\n]{5,200})/gi;
   for (const m of t.matchAll(headingRe)) {
     const raw = m[1].replace(POST_TAIL_JUNK, '').replace(/\s*\(\s*\d+\s*(?:posts?|vacanc\w*)?\s*\)/gi, '').replace(/\s*[-–]\s*\d+\s*(?:posts?|vacanc\w*)/gi, '').trim();
-    if (raw.length >= 3 && raw.length <= 150 && !/^\d+$/.test(raw)) names.push(cleanField(raw));
+    if (raw.length >= 3 && raw.length <= 150 && !/^\d+$/.test(raw)) names.push(fields.postName(cleanField(raw)));
   }
-  if (names.length) return [...new Set(names)];
+  if (names.some(Boolean)) return [...new Set(names.filter(Boolean))];
 
   // Pattern 2: "post of Senior Manager" / "appointment to the post of X"
   const postOfRe = /(?:(?:appointment|recruitment|selection)\s+(?:to|for)\s+)?(?:the\s+)?posts?\s+of\s+([A-Z][^\n]{3,150}?)(?:\s+in\s+the\s+(?:pay|grade|level)|(?:\s+on|\s+for)\s+(?:purely\s+)?(?:contract|temporary|regular|deputation)|[\s,]*\d{1,5}\s*(?:posts?|vacanc)|[.(\n])/gi;
   for (const m of t.matchAll(postOfRe)) {
     const raw = m[1].replace(POST_TAIL_JUNK, '').replace(/\s*\(\s*\d+\s*(?:posts?|vacanc\w*)?\s*\)/gi, '').trim();
-    if (raw.length >= 3 && raw.length <= 120 && !/^\d+$/.test(raw)) names.push(cleanField(raw));
+    if (raw.length >= 3 && raw.length <= 120 && !/^\d+$/.test(raw)) names.push(fields.postName(cleanField(raw)));
   }
-  if (names.length) return [...new Set(names)];
+  if (names.some(Boolean)) return [...new Set(names.filter(Boolean))];
 
   // Pattern 3: "Applications are invited for the [temporary] post of X"
   const invitedRe = /(?:applications?\s+(?:are|is)\s+(?:invited|sought|called)\s+(?:for|from)[^\n]{0,80}?(?:posts?\s+of|following\s+posts?)\s*[:\-–]?\s*)([A-Z][^\n]{3,150}?)(?:\s+in\s+the\s+(?:pay|grade|level)|(?:\s+on|\s+for)\s+(?:purely\s+)?(?:contract|temporary|regular|deputation)|[.(\n])/gi;
   for (const m of t.matchAll(invitedRe)) {
     const raw = m[1].replace(POST_TAIL_JUNK, '').trim();
-    if (raw.length >= 3 && raw.length <= 120) names.push(cleanField(raw));
+    if (raw.length >= 3 && raw.length <= 120) names.push(fields.postName(cleanField(raw)));
   }
-  if (names.length) return [...new Set(names)];
+  if (names.some(Boolean)) return [...new Set(names.filter(Boolean))];
 
   return null;
 }
@@ -154,10 +150,13 @@ function extractPostDetails(t) {
   // or numbered list: "1. Post Name\nQualification: ...\nVacancies: ..."
   const numberedRe = /(?:^|\n)\s*(?:(?:s\.?\s*no\.?|sl\.?\s*no\.?|sr\.?\s*no\.?)\s*\.?\s*)?(\d{1,2})\s*[.):\-–\s]+\s*([A-Z][A-Za-z\s\/&,.()\-–]+?)(?:\s*[-–:]\s*(\d{1,4})\s*(?:posts?|vacanc\w*|nos?\b)|\s*\((\d{1,4})\s*(?:posts?|vacanc\w*)?\)|\s*[-–]\s*(\d{1,4})\s*nos?\b|\s{2,}(\d{1,4})\s{2,})/gi;
   for (const m of t.matchAll(numberedRe)) {
+    // Bare numbers in numbered instructions are not vacancy counts. Require a
+    // nearby vacancy-table heading when there is no explicit posts/vacancies unit.
+    if (m[6] && !/(?:name\s+of\s+(?:the\s+)?post|designation|post\s*name)[\s\S]{0,600}(?:vacanc|no\.?\s*of\s*post)/i.test(t.slice(Math.max(0, m.index - 800), m.index))) continue;
     const name = m[2].replace(POST_TAIL_JUNK, '').replace(/\s+/g, ' ').trim();
     const vac = +(m[3] || m[4] || m[5] || m[6]);
     if (name.length >= 3 && name.length <= 120 && vac > 0 && vac < 10000) {
-      details.push({ name: cleanField(name), vacancies: vac });
+      if (fields.postName(name)) details.push({ name: fields.postName(name), vacancies: vac });
     }
   }
 
@@ -182,7 +181,7 @@ function extractPostDetails(t) {
           const name = postMatch[1].replace(POST_TAIL_JUNK, '').trim();
           const vacMatch = row.match(/\b(\d{1,4})\s*(?:posts?|vacanc\w*|nos?\b)/i) || row.match(/(?:^|\s)(\d{1,3})(?:\s|$)/g);
           const payMatch = row.match(/(?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?(?:\s*(?:to|–|-)\s*(?:₹|rs\.?|inr)?\s*[\d,]+)?(?:\s*(?:per\s+month|p\.?\s*m\.?|per\s+annum|p\.?\s*a\.?))?/i);
-          if (name.length >= 3 && name.length <= 120) {
+          if (fields.postName(name)) {
             const entry = { name: cleanField(name) };
             if (vacMatch) {
               const v = typeof vacMatch === 'string' ? +vacMatch : (vacMatch[1] ? +vacMatch[1] : null);
@@ -257,6 +256,7 @@ const categoryAliases = {
   ST: String.raw`(?:\bST\b|scheduled\s+tribe)`,
   'PwD (Divyang)': String.raw`(?:\bPwB?D\b|persons?\s+with\s+(?:benchmark\s+)?disabilit(?:y|ies)|divyang)`,
   Female: String.raw`(?:female|women\s+candidates?)`,
+  'All other categories': String.raw`all\s+other\s+categories`,
 };
 
 function cleanAmount(value) {
@@ -291,6 +291,19 @@ function extractCategoryVacancies(t) {
   return {};
 }
 
+function educationSections(t) {
+  const values = [];
+  const heading = /(?:^|\n)\s*(?:[A-Z0-9]+[.)]\s*)?(?:(?:essential|educational|education|minimum|required|academic|prescribed)\s+)?qualifications?(?:\s*(?:&|and)\s*(?:age|experience))?\s*(?::|\n)/gi;
+  for (const m of t.matchAll(heading)) {
+    let chunk = t.slice(m.index + m[0].length, m.index + m[0].length + 1800);
+    const stop = chunk.search(/\n\s*(?:[A-Z0-9]+[.)]\s*)?(?:experience\s*:|desirable\s*:|job responsibilities|roles?\s*(?:&|and)\s*responsibilities|skill required|how to apply|maximum age|age limit|application fee|application deadline|important dates?|last date|selection process|general (?:terms|instructions))/i);
+    if (stop >= 0) chunk = chunk.slice(0, stop);
+    const value = fields.qualification(chunk);
+    if (value && !values.includes(value)) values.push(value);
+  }
+  return values;
+}
+
 export function extractInfo(raw) {
   const rawNorm = raw.replace(/\r\n/g, '\n');
   const t = flat(rawNorm);
@@ -321,6 +334,9 @@ export function extractInfo(raw) {
       if (min && +min[1] >= 14 && +min[1] <= 45) info.age = `≥ ${min[1]}`;
     }
   }
+  const genderAge = /maximum\s*age\s*limit\s*for\s*(male|female)\s*candidates?\s*[:\-]?\s*(\d{2})\s*years/gi;
+  const ages = Object.fromEntries([...t.matchAll(genderAge)].map(m => [m[1].toLowerCase(), +m[2]]));
+  if (ages.male && ages.female) info.age = `Male: ≤ ${ages.male}; Female: ≤ ${ages.female}`;
   // Fees — zyada heading patterns
   const fee = section(t, /(?:application|examination|exam|registration|processing)\s*fee[s]?(?:\s*(?:\/|and)\s*(?:intimation|processing)\s*charges?)?|fee\s*(?:details?|structure|particulars)|आवेदन\s*शुल्क|परीक्षा\s*शुल्क|शुल्क\s*विवरण/i, 200,
     s => /(rs\.?|₹|inr)\s*\d|\d{2,4}\s*\/-|\bnil\b|exempt|no fee|free of cost|no\s*charges?|निःशुल्क|शून्य|छूट/i.test(s.slice(0, 140)));
@@ -330,7 +346,8 @@ export function extractInfo(raw) {
       || t.match(/(?:fee|charges?)\s*[:\-–]?\s*(nil|exempt(?:ed)?|no\s*fee|free)/i);
     if (feeInline) info.fee = cleanAmount(feeInline[1]);
   }
-  const fees = extractFees(t);
+  const feeBlocks = [...t.matchAll(/(?:application|examination|registration|processing)\s*fee[^\n]*(?:\n(?!\s*(?:salary|pay|qualification|selection|age limit))[^\n]*){0,10}/gi)].map(m => m[0]).join('\n');
+  const fees = extractFees(feeBlocks);
   if (Object.keys(fees).length) info.fees = fees;
   // Fee last date
   info.feeLastDate = dateAfter(t, /(?:last\s*date\s*(?:for|of)\s*(?:fee|payment)|fee\s*(?:payment\s*)?(?:last|closing)\s*date)/);
@@ -338,10 +355,13 @@ export function extractInfo(raw) {
   const QUAL_WORDS = /degree|graduat|diploma|\bb\.?\s?(?:e|tech|sc|a|com)\b|\bm\.?\s?(?:sc|tech|a|d|s|phil)\b|mbbs|ph\.?\s?d|10th|12th|matric|class\s*(?:x|xii|10|12)|\biti\b|post.?graduate|master'?s|bachelor'?s|engineer|उत्तीर्ण|स्नातक|डिग्री|डिप्लोमा|इंजीनियरिंग/i;
   // Qual reject patterns — ye content nahi hai, heading remnants / disclaimers hain
   const QUAL_REJECT = /^(?:etc\.|as\s+indicated|candidature|a\s+separate|for\s+each|shall\s+not|will\s+not|mere\s+|note\s*:|,\s*experience|on\s+the\s+date|proof\s+of|failing\s+which|otherwise|the\s+bank|canvass|summarily|in\s+case\s+of|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s+Co\s*nditions?)/i;
-  const qualOk = s => QUAL_WORDS.test(s.slice(0, 150)) && !QUAL_REJECT.test(s.trim());
+  const qualOk = s => Boolean(fields.qualification(s)) && !QUAL_REJECT.test(s.trim());
   info.qual = section(t, /(?:essential|educational|minimum|academic|required|desired|prescribed)\s*qualifications?(?:\s*(?:and|&|\/)?\s*(?:experience|eligibility))?|qualifications?\s*(?:and|&)\s*experience|eligibility\s*(?:criteria|conditions?|requirements?)|शैक्षिक\s*योग्यता|शैक्षणिक\s*अर्हता|न्यूनतम\s*योग्यता|पात्रता|अर्हता/i, 320, qualOk);
   if (!info.qual) info.qual = section(t, /(?:essential|eligibility|qualifications?)/i, 420, qualOk);
   if (!info.qual) info.qual = section(t, /(?:who\s*can\s*apply|eligible\s*candidates?)/i, 320, qualOk);
+  if (!info.qual) info.qual = section(t, /(?:education\s+)?qualifications?(?:\s*(?:&|and)\s*age)?/i, 420, qualOk);
+  const education = educationSections(t);
+  if (education.length) info.qual = education[0];
   // Vetan: asli rakam / pay level ho tabhi — ₹1,00,000 format bhi match karo
   const pay = t.match(/(?:pay\s*(?:band|level|scale|matrix)|level\s*-?\s*\d{1,2}\s*(?:of|in)\s*(?:the\s*)?(?:7th\s*)?(?:cpc\s*)?pay\s*matrix|consolidated\s*(?:salary|remuneration|emoluments|pay)|emoluments|remuneration|salary|stipend|वेतनमान|वेतन|मानदेय)\s*[:\-–]?\s*[^\n]{0,200}/i)
     || t.match(/(₹\s*[\d,]+(?:\.\d+)?\s*(?:per\s+month|p\.?\s*m\.?|per\s+annum|p\.?\s*a\.?)?\s*(?:to|–|-)\s*₹\s*[\d,]+(?:\.\d+)?[^\n]{0,60})/i);
@@ -372,24 +392,28 @@ export function extractInfo(raw) {
   // Location
   info.location = extractLocation(t);
   // Aavedan ka tareeka
-  if (/apply\s*online|online\s*application|online\s*mode|ऑनलाइन\s*आवेदन/i.test(t)) info.mode = 'Online';
-  else if (/walk[\s-]*in/i.test(t)) info.mode = 'Walk-in';
-  else if (/by\s*(?:speed\s*)?post|offline|प्रारूप में/i.test(t)) info.mode = 'Offline';
+  const how = t.match(/how\s*to\s*apply\s*[:\-]?([\s\S]{0,900})/i)?.[1] || '';
+  if (/(?:online\s+(?:google\s+)?form|online\s*application|apply\s*online|ऑनलाइन\s*आवेदन)/i.test(how)
+    || /(?:applications?[^\n]{0,100}online\s*mode|online\s*applications?|apply\s*online|ऑनलाइन\s*आवेदन)/i.test(t)) info.mode = 'online';
+  else if (/(?:submit|send|forward|email|e-mail)[\s\S]{0,400}[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(how)) info.mode = 'email';
+  else if (/(?:applications?[\s\S]{0,80}(?:by\s*(?:speed\s*)?post|offline)|send[\s\S]{0,80}hard\s*cop|प्रारूप में)/i.test(how || t)) info.mode = 'offline';
+  else if (/walk[\s-]*in\s*(?:interview)?/i.test(t)) info.mode = 'walkin';
   // Clean all text fields — no dirty text, first letter capital
   for (const k of ['qual', 'fee', 'pay', 'description', 'selection']) {
     if (info[k]) info[k] = cleanField(info[k]);
   }
   for (const k of Object.keys(info)) if (info[k] == null || info[k] === '') delete info[k];
-  return info;
+  return fields.pdfInfo(info);
 }
 
 // ---------- Cache ke saath sab items ke liye ----------
-export async function enrichWithPdf(items) {
+export async function enrichWithPdf(items, { maxNew = MAX_NEW_PER_RUN, concurrency = 4 } = {}) {
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(CACHE, 'utf8')); } catch { /* pehli baar */ }
-  const want = items.filter(i => i.isPdf && i.url && ['job', 'fair'].includes(i.kind));
-  const todo = want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION).slice(0, MAX_NEW_PER_RUN);
-  let ok = 0, scanned = 0, failed = 0;
+  const want = items.filter(i => (i.isPdf || /\/api\/v\d+\/files\/download\/\d+/i.test(i.url || '')) && i.url && ['job', 'fair'].includes(i.kind));
+  const todo = [...new Map(want.filter(i => !cache[i.url] || cache[i.url].parserVersion !== PARSER_VERSION
+    || (cache[i.url].error && Date.now() - cache[i.url].at > 864e5)).map(i => [i.url, i])).values()].slice(0, maxNew);
+  let ok = 0, scanned = 0, failed = 0, ocrOk = 0;
   const work = async it => {
     try {
       const r = await fetch(it.url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(40000) });
@@ -399,31 +423,57 @@ export async function enrichWithPdf(items) {
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > MAX_BYTES || buf.slice(0, 5).toString() !== '%PDF-') throw new Error('not pdf');
       const { text, pages } = await pdfText(buf);
-      if (text.replace(/\s/g, '').length < 200) { cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return; }
+      if (text.replace(/\s/g, '').length < 200) {
+        // Scanned/image PDF — Gemini se RAW text nikaalkar wahi deterministic parser mein daalo.
+        const ocr = await ocrPdf(buf);
+        if (ocr && ocr.replace(/\s/g, '').length >= 200) {
+          cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ocr: true, ...extractInfo(ocr) }; ocrOk++; return;
+        }
+        cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, scanned: true, pages }; scanned++; return;
+      }
       cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, pages, ...extractInfo(text) }; ok++;
     } catch (e) {
       cache[it.url] = { at: Date.now(), parserVersion: PARSER_VERSION, error: String(e.message).slice(0, 80) }; failed++;
     }
   };
   // 4-4 karke (sites par load na pade)
-  for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map(work));
+  for (let i = 0; i < todo.length; i += concurrency) await Promise.all(todo.slice(i, i + concurrency).map(work));
 
   // Items mein jodo; jo jaankari source ne pehle se di hai wo nahi badlo
   const live = new Set(items.map(i => i.url));
   for (const it of want) {
-    const c = cache[it.url]; if (!c || c.error) continue;
-    if (c.scanned) { it.pdfScanned = true; continue; }
-    const info = { ...c }; delete info.at; delete info.pages; delete info.parserVersion;
+    // Clear values promoted by the previous PDF parser before merging the new
+    // result. Otherwise a corrected extraction cannot replace a stale value.
+    const previous = it.pdfInfo;
+    if (previous) {
+      if (it.qual === previous.qual) delete it.qual;
+      if (it.salary === previous.pay) delete it.salary;
+      if (it.vacancies === previous.posts) delete it.vacancies;
+      if (it.lastDate === previous.lastDate) delete it.lastDate;
+      if (JSON.stringify(it.fees) === JSON.stringify(previous.fees)) delete it.fees;
+      delete it.pdfInfo;
+    }
+    const c = cache[it.url];
+    if (!c || c.error) { it.pdfReadStatus = 'unavailable'; continue; }
+    if (c.scanned) { it.pdfScanned = true; it.pdfReadStatus = 'scanned'; continue; }
+    it.pdfReadStatus = c.ocr ? 'ocr' : 'read';
+    const info = fields.pdfInfo(c); delete info.at; delete info.pages; delete info.parserVersion;
     if (Object.keys(info).length) it.pdfInfo = info;
     if (!it.vacancies && c.posts) it.vacancies = c.posts;
     if (!it.lastDate && c.lastDate && c.lastDate >= new Date().toISOString().slice(0, 10)) it.lastDate = c.lastDate;
-    if (!it.qual && c.qual) it.qual = c.qual;
-    if (!it.salary && c.pay) it.salary = c.pay;
-    if (!it.fees && c.fees) it.fees = c.fees;
+    if (!it.qual && info.qual) it.qual = info.qual;
+    if (!it.salary && info.pay) it.salary = info.pay;
+    if (!it.fees && info.fees) it.fees = info.fees;
   }
   // Purane URL cache se hatao (file chhoti rahe)
   for (const u of Object.keys(cache)) if (!live.has(u) && Date.now() - cache[u].at > 30 * 864e5) delete cache[u];
   fs.mkdirSync(path.dirname(CACHE), { recursive: true });
-  fs.writeFileSync(CACHE, JSON.stringify(cache));
-  console.log(`📄 PDF: ${ok} padhi, ${scanned} scan (text nahi), ${failed} fail, ${want.length - todo.length} cache se`);
+  // Windows par file kabhi (antivirus/lock se) thodi der busy ho sakti hai — atomic write + retry.
+  const payload = JSON.stringify(cache);
+  for (let i = 0; ; i++) {
+    try { fs.writeFileSync(CACHE + '.tmp', payload); fs.renameSync(CACHE + '.tmp', CACHE); break; }
+    catch (e) { if (i >= 5) throw e; await new Promise(r => setTimeout(r, 300 * (i + 1))); }
+  }
+  console.log(`📄 PDF: ${ok} padhi, ${ocrOk} OCR (Gemini), ${scanned} scan (text nahi), ${failed} fail, ${want.length - todo.length} cache se`);
+  return { parsed: ok, ocr: ocrOk, scanned, failed, attempted: todo.length, total: want.length };
 }

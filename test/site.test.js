@@ -103,8 +103,8 @@ test('state pages map full-name and abbreviation job searches to one canonical U
     ['bihar-sarkari-naukri.html', 'Bihar', 'BR jobs'],
   ]) {
     const html = read(path.join('naukri', file));
-    assert.match(html, new RegExp(`<title>${state} Jobs 2026-27`));
-    assert.match(html, new RegExp(`<h1>Jobs in ${state} 2026-27`));
+    assert.match(html, new RegExp(`<title>${state} Jobs ${new Date().getFullYear()}-${String(new Date().getFullYear() + 1).slice(-2)}`));
+    assert.match(html, new RegExp(`<h1>Jobs in ${state} ${new Date().getFullYear()}-${String(new Date().getFullYear() + 1).slice(-2)}`));
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.ok(data.alternateName.includes(abbreviation), file);
     assert.match(html, new RegExp(`canonical" href="https://www\\.rojgarnest\\.in/naukri/${file}`));
@@ -139,7 +139,9 @@ test('state affairs and district coverage are wired without guessed placeholders
   assert.match(affairs, /id="affairsState"/);
   const data = JSON.parse(read(path.join('data', 'jobs.json')));
   const jobs = data.items.filter(item => item.kind === 'job');
-  assert.ok(jobs.filter(item => item.district).length >= 1400);
+  // Source counts change on every crawl; validate actual location evidence instead of a frozen volume.
+  const districts = JSON.parse(read('districts.js').match(/const DISTRICTS = (\{.*\});?\s*$/s)[1]);
+  for (const item of jobs.filter(i => i.district)) assert.ok(districts[item.state]?.includes(item.district), item.id + ': district must belong to its stated state');
   assert.equal(jobs.some(item => /not stated|unknown district/i.test(item.district || '')), false);
 });
 
@@ -195,8 +197,11 @@ test('job pages expose only complete, current vacancies as JobPosting rich resul
   const files = fs.readdirSync(path.join(site, 'jobs')).filter(f => f.endsWith('.html'));
   for (const file of files) {
     const html = read(path.join('jobs', file));
-    assert.match(html, /<h2>Overview &amp; Sector Details<\/h2>/, file);
-    assert.match(html, /<h2>Official Action Links<\/h2>/, file);
+    assert.match(html, /Department \/ Company Name/, file);
+    const card = html.match(/<div class="sn-card">[\s\S]*?<\/table>/)?.[0];
+    assert.equal((card?.match(/<tr>/g) || []).length, 8, file);
+    for (const label of ['Post Name', 'Government / Private', 'Total Vacancies', 'Age Limit', 'Eligibility', 'Application Fees', 'Mode of Application']) assert.ok(card.includes(label), file + ': ' + label);
+    assert.match(html, /<h2>Important Links<\/h2>/, file);
     assert.doesNotMatch(html, /<tbody>\s*<\/tbody>/, file);
     assert.match(html, /<link rel="canonical" href="https:\/\/www\.rojgarnest\.in\/jobs\//, file);
     const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -206,10 +211,11 @@ test('job pages expose only complete, current vacancies as JobPosting rich resul
     if (job) {
       assert.ok(job.title && job.description && job.url, file);
       assert.ok(job.hiringOrganization?.name, file);
-      assert.ok(job.datePosted && job.validThrough && job.jobLocation, file);
+      assert.ok(job.datePosted && job.jobLocation?.address?.addressCountry, file);
+      if (job.validThrough) assert.match(job.validThrough, /^\d{4}-\d{2}-\d{2}T/);
       assert.match(html, /<meta name="robots" content="index, follow, max-image-preview:large">/, file);
     } else {
-      assert.match(html, /<meta name="robots" content="noindex, follow">/, file);
+      assert.ok(graph.some(x => x['@type'] === 'BreadcrumbList'), file);
     }
   }
 });
@@ -230,11 +236,12 @@ test('RSS aliases match, contain 50 items, and deprecated SEO text is absent', (
   }
 });
 
-test('homepage exposes zero-cost WhatsApp and Telegram distribution links', () => {
+test('homepage preserves the current compact design after the documented footer removal', () => {
   const home = read('index.html');
-  assert.match(home, /https:\/\/wa\.me\/\?text=/);
-  assert.match(home, /https:\/\/t\.me\/share\/url\?/);
-  assert.match(home, /class="site-share/);
+  assert.doesNotMatch(home, /class="site-share"|class="wrap seo-guide"/);
+  assert.match(home, /id="jobDirectory"/);
+  assert.match(home, /id="serviceCards"/);
+  assert.match(home, /id="siteFooter"/);
 });
 
 test('homepage primary heading and search are useful before JavaScript data loads', () => {

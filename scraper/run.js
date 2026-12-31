@@ -2,6 +2,7 @@
 // aur purani / expired / band ho chuki jobs apne aap hata deta hai.
 // Chalane ke liye:  npm run scrape        (sirf kuch sources:  node scraper/run.js ssc swiggy)
 import fs from 'node:fs';
+import '../site/job-fields.js';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { load } from 'cheerio';
@@ -504,7 +505,7 @@ await Promise.all(sources.map(async src => {
         date: listingDate(r.date), lastDate: listingDate(r.lastDate),
         location: r.location || null, team: r.team || null,
         // Poori jaankari (jahan source deta hai)
-        district: r.district || inferDistrict(place.state, r.location, r.title), company: r.company || null, vacancies: r.vacancies || null, salary: r.salary || null,
+        district: inferDistrict(place.state, r.district) || r.district || inferDistrict(place.state, r.location, r.title), company: r.company || null, vacancies: r.vacancies || null, salary: r.salary || null,
         exp: r.exp ?? null, qual: r.qual || null, maxAge: r.maxAge || null, minAge: r.minAge || null, desc: r.desc || null, venue: r.venue || null, pdf: r.pdf || null,
         // Private job jiski location "India"/remote/kai shehar ho — wo har state mein dikhegi
         panIndia: src.level === 'private' && !r.state && (!r.location || /^\s*india\s*$|remote|virtual|multiple|anywhere|pan.?india/i.test(r.location)) || undefined,
@@ -648,6 +649,9 @@ items = items.filter(i => { perSrc[i.source] = (perSrc[i.source] || 0) + 1; if (
 
 // Notification PDF se poori jaankari (pad, tareekh, umar, fees, yogyata, vetan) — cache ke saath
 try { await enrichWithPdf(items); } catch (e) { console.log('✘ pdf', e.message); }
+
+items = items.map(globalThis.RnJobFields.sanitize);
+for (const it of items) if (it.kind === 'job' && /fake.*advertisement|fraudulent|recruitment rules|recruitment racket|culture at tata|employee volunteerism|भर्ती नियम/i.test(it.title)) it.kind = 'notice';
 
 // Har item ki field category (medical, engineering, teaching...) — har run par dobara, taaki niyam badlein to sab par lagu ho
 for (const i of items) { i.cat = categorize(i); i.tags = tagItem(i); if (!i.tags.length) delete i.tags; }

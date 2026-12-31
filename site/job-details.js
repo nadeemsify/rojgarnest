@@ -1,6 +1,6 @@
 // Shared by the browser and the static job page generator.
 globalThis.RnVacancy = (() => {
-  const fallback = 'As per official notification';
+  const fallback = 'See official notification';
   function feeRows(it) {
     const p = it.pdfInfo || {};
     const note = [p.feeNote,it.feeNote].filter(Boolean).join(' ');

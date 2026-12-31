@@ -2,11 +2,17 @@
 // Har state, category (10th pass, bank, railway...) aur prakar (admit card, result...) ka alag HTML page banta hai,
 // jisme naukriyan seedhe HTML mein hoti hain — Google inhe aasaani se padh kar search results mein dikhata hai.
 import fs from 'node:fs';
+import '../site/job-fields.js';
+const fields = globalThis.RnJobFields;
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
+// Windows/OneDrive par file-lock (UNKNOWN errno -4094 / EBUSY / EPERM) se bachne ko sync retry wrapper.
+function _sleepSync(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
+function wfs(file, data, opts) { for (let i = 0; ; i++) { try { return fs.writeFileSync(file, data, opts); } catch (e) { if (i >= 6 || !['UNKNOWN', 'EBUSY', 'EPERM'].includes(e.code)) throw e; _sleepSync(200 * (i + 1)); } } }
+function cfs(src, dst) { for (let i = 0; ; i++) { try { return fs.copyFileSync(src, dst); } catch (e) { if (i >= 6 || !['UNKNOWN', 'EBUSY', 'EPERM'].includes(e.code)) throw e; _sleepSync(200 * (i + 1)); } } }
 export const BASE = 'https://www.rojgarnest.in/'; // domain lene par sirf yahan badlein
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || ''; // IndexNow key deploy workflow ke secret se aati hai (repo mein commit nahi hoti)
 const YEAR = new Date().getFullYear();
@@ -81,7 +87,7 @@ function richJobEligible(it, org) {
   const today = new Date().toISOString().slice(0, 10);
   // Google JobPosting ke required fields: title, datePosted, description, hiringOrganization, jobLocation.
   // Sirf expired (validThrough beet chuki) chhodte hain; qual/vacancies/apply optional enrichment hain.
-  return Boolean(posted && org && location && (!validThrough || validThrough >= today));
+  return Boolean(fields.title(it.title, it.pdfInfo?.postName) && posted && org && location && (!validThrough || validThrough >= today));
 }
 
 function sitemapUrl(loc, { lastmod = '', changefreq = '', priority = '' } = {}) {
@@ -94,170 +100,9 @@ function fileDate(relative, fallback) {
 }
 
 // Raw title se garbage strip karo — dates, file sizes, action text, internal codes
-function cleanTitle(raw) {
-  if (!raw) return '';
-  let t = raw;
-  // Phase 1: regex array cleanup (same as app.js _CT)
-  const pats = [
-    /^\d{1,2}(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*/i,
-    /^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},?\s*\d{2,4}\s*/i,
-    /^\d{1,2}\s+\d+\s+/,
-    /^\d{1,2}\s+(?=(?:VACC?ANC|NOTIFICATION|RECRUIT|FILLING|DOWNLOAD|EXTENSION|ENGAGEMENT|INVIT|PUBLIC))/i,
-    /(?:Reg)?NEW\s*\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i,
-    /\)?\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*\d{2,4}\s*$/i,
-    /\s*-?\s*\d{1,2}-\d{1,2}-\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*/g,
-    /\s*(?:DATED?:?\s*)?\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}\s*$/i,
-    /\s*(?:View\s*Apply|Click\s*Here)\s*$/i,
-    /\s*\(?\d+(?:\.\d+)?\s*(?:KB|MB)\)?\s*(?:\(?\s*(?:NEW|PDF|एड[^)]*)\s*\)?\s*)*/gi,
-    /\s*Download\s+Advertisement\.?\s*/gi,
-    /\s*APPLY\s+ONLINE\s*(?:\([^)]*\))?\s*/gi,
-    /\s*Click\s+(?:for|here\s+to)\s+(?:Notification|register|login|apply)\s*/gi,
-    /\s*Login\s+to\s+apply\.?\s*/gi,
-    /\s*\(NEW\)\s*/gi,
-    /\s*(?:CTC\s+NEGOTIATION\s+FORM|BIODATA)\s*/gi,
-    /\s*Notice\s*[-_]?\s*\d+[^.!?]*/gi,
-    /\.?PDF$/i,
-    /\s*\(\d+\)\s*$/,
-    /_[A-Z][^_]*_\d{3,}_\s*$/i,
-    /_(?:Ban|IN|MH|KL|GJ|TN|KA|DL|WB|HR|AP|RJ|UP|PB|MP|CH)\s*$/i,
-    /\s*_\d+\s*$/,
-    /^\/?\w+\s+(?:and\s+)?(?=Notice|[A-Z]{2})/i,
-    /^[,;:\s\/]+/,
-    /^(?:of|as)\s+(?=\d|[A-Z]{2,}|")/i,
-    /^(?:Detailed\s+)?Advertisement\.?\s*/i,
-    /^Application\s+Form\s*&\s*Fee\s+payment\s+Challan\s+of\s+/i,
-    /^(?:English|Hindi)\s*$/i,
-    /[\s:\-–.]*\bReg\s*$/i,
-    /\(\s*$/,
-    /^[\s:\-–.]+|[\s:\-–.]+$/g,
-    /^(?:Advt\.?\s*)?(?:No\.?\s*)?\d{1,4}\s*[:.\-]\s*/i,
-    /^(?:Advt|Advertisement)\s*(?:No\.?)?\s*[:.\-]?\s*/i,
-    /^(?:ADVERTISEMENT\s+NO:?\s*)[A-Z0-9\/\-()]+\s*/i,
-    /\s*(?:against\s+)?ADVERTISEMENT\s+NO:?\s*[A-Z0-9\/\-()]+.*/i,
-    /^Applications?\s+(?:are|is)\s+invited\s+.*$/i,
-    /^(?:Filling\s+up\s+of\s+)?(?:the\s+)?\d+\s+(?:vacant\s+)?posts?\s+of\s+/i,
-    /^Recruitment\s+(?:of|for|to)\s+(?:the\s+)?(?:posts?\s+of\s+)?/i,
-    /^Recruitment\s+(?:Notification|Drive)\s*(?:for\s+)?/i,
-    /^Notification\s+for\s+recruitment\s+of\s+/i,
-    /^(?:manpower|personnel|staff)\s+(?:purely\s+)?on\s+contract\s+basis\s*(?:for)?\s*/i,
-    /\s+on\s+(?:fixed\s+term|contract|deputation|regular|ad[\s-]*hoc|adhoc|tenure|temporary|contractual)\s+basis.*$/i,
-    /\s+(?:purely\s+)?on\s+(?:contract\w*|outsourc\w*)\s+(?:outsourc\w*\s+)?basis.*$/i,
-    /^the\s+posts?\s+of\s+/i,
-    /^(?:For|for)\s+(?:a|the)\s+(?:posts?\s+of\s+)?/i,
-    /\s*(?:Position|Positions?)\s*:\s+.*/i,
-    /^(?:Walk[\s-]*In[\s-]*Interview|Online\s+(?:interviews?|Challenge|application\s+window))\s+(?:on\s+.*?\s+)?(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)?/i,
-    /^(?:Result|Shortlisting|Link\s+to\s+view|Individual\s+Scorecard|IMPORTANT\s+ANNOUNCEMENT|CORRIGENDUM|ERRATUM|ADDENDUM|Extension\s+of\s+last\s+date)\s+.*?(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)/i,
-    /^(?:Announcement|Notice)\s+(?:for\s+)?(?:walk[\s-]?in\s+interview\s+)?(?:for\s+)?(?:the\s+)?(?:Contractual\s+)?(?:Position\s+of\s+|posts?\s+of\s+)?/i,
-    /\s*(?:sanctioned|appointed|engaged|working)\s+under\s+.*/i,
-    /\s+(?:against|under|vide)\s+(?:Advt|Advertisement|Notification|Ref)\b.*/i,
-    /\s+(?:at|in)\s+(?:E\d|Grade\s+[A-Z])\s+grade\b.*/i,
-    /\s*[-–]\s*(?:GNI|NLC|BHEL|CIL|SAIL|ONGC|IOCL|BPCL|HPCL|GAIL|NTPC|DHS|KVT|LSSSSB|MRU)\s*$/i,
-    /\s+in\s+(?:the\s+)?(?:Department|Centre|School|Division|Section|Ministry|Office|Directorate|Institute|University|College|Hospital|Organisation|Organization|CISF|MHA|I4C)\b.*/i,
-    /,\s*(?:New\s+Delhi|Mumbai|Chennai|Kolkata|Bangalore|Hyderabad|Noida|Gurgaon|Chandigarh|Lucknow|Jaipur|Bhopal|Patna|Pune|Ahmedabad|All\s+India)\b.*$/i,
-    /\s*\((?:Advt|Advertisement|Ref|RC|Notification|English|Hindi|Eng|Hin|Group)[^)]*\)\s*$/i,
-    /^RC\/[A-Z]+\/\d+\/\d+\s*\([^)]*\)\s*/i,
-    /^[A-Z]+-[A-Z]+-\w+-\w+-\d+-\d+\s+/,
-    /^(?:CMAML|CMRL|CISF|DRDO|ISRO|BEL|HAL|BHEL)\s*[-–]\s*/i,
-    /:\s+(?:Investigating|Exploring|Examining|Understanding|Developing|Designing|Analyzing|Assessing|Evaluating)\s+.*/i,
-    /^for\s+(?:temporary|permanent|contractual|regular)\s+posts?\s+(?:under|in|at|of)\s+/i,
-    /^(?:in|at|under|for)\s+(?:Internal\s+Audit|various|different)\b[^,]*/i,
-    /^(?:Detailed\s+)?(?:Employment\s+)?Notification\s*(?:No\.?)?\s*[A-Z0-9\-\/]+\s+(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)?/i,
-    /^Online\s+interviews?\s+(?:for\s+)?(?:the\s+)?(?:posts?\s+of\s+)?/i,
-    /\s*(?:\((?:English|Hindi|Eng|Hin)\)?\s*)*$/i,
-  ];
-  for (let i = 0; i < 4; i++) {
-    const b = t;
-    for (const rx of pats) t = t.replace(rx, '');
-    if (t === b) break;
-  }
-  t = t.replace(/\s+/g, ' ').trim();
-  const postOf = t.match(/(?:for|of)\s+(?:the\s+)?(?:posts?\s+of\s+|position\s+of\s+)(.+)/i);
-  if (postOf) t = postOf[1].trim();
-  const posMatch = t.match(/^(?:For\s+(?:a|the)\s+)?(.+?)\s+Position\s*(?::|$)/i);
-  if (posMatch && posMatch[1].length >= 3) t = posMatch[1].trim();
-  const invMatch = t.match(/(?:Invites?\s+applications?\s+for\s+(?:the\s+)?(?:Positions?\s+of\s+))(.+)/i);
-  if (invMatch) t = invMatch[1].trim();
-  t = t.replace(/\s+(?:purely\s+)?on\s+(?:a\s+)?(?:contract\w*|outsourc\w*|deputation|ad[\s-]*hoc|adhoc|tenure|temporary|fixed\s+term|regular)\s+(?:outsourc\w*\s+)?basis.*$/i, '')
-    .replace(/\s+(?:against|under|vide)\s+(?:Advt|Advertisement|Notification|Ref)\b.*/i, '')
-    .replace(/\s+in\s+(?:the\s+)?(?:Department|Centre|School|Division|Section|Ministry|Office|Directorate|Institute|University|College|Hospital|Organisation|Organization)\s+(?:of|for)\s+.*/i, '')
-    .replace(/,\s*(?:New\s+Delhi|Mumbai|Chennai|Kolkata|Bangalore|Hyderabad|Noida|Gurgaon|Chandigarh)\b.*$/i, '')
-    .replace(/\s*\((?:Advt|Advertisement|Ref|RC|Notification|English|Hindi|Eng|Hin|Group)[^)]*\)\s*$/i, '')
-    .replace(/^(?:Result|Declaration|Invit\w+|Exam\w*|Online\s+Challenge|Verification|APPOINTMENT)\s+.*?(?:(?:for|of)\s+(?:the\s+)?(?:posts?\s+of\s+))(.+)/i, '$1')
-    .replace(/^(?:Faculty|Staff|Doctors?|GDMOs?)\s*:[-–]?\s*/i, '')
-    .replace(/\s+Exam(?:ination)?\s*,?\s*\d{4}.*$/i, '')
-    .replace(/\s+Publish\s+Date\s+.*$/i, '')
-    .replace(/\s+upto\s+\d{1,2}[.\-]\d{1,2}[.\-]\d{4}\b.*$/i, '')
-    .replace(/\s*[-–]\s*(?:Advertisement|Advt|Declaration|Recruitment|reg)\b.*$/i, '')
-    .replace(/^APPOINTMENT\s+TO\s+(?:THE\s+)?(?:POSTS?\s+OF\s+)?/i, '')
-    .replace(/\s+(?:FOR|UNDER|IN)\s+(?:THE\s+)?(?:FORENSIC|HOME|MINISTRY|DEPARTMENT|OFFICE|DIRECTORATE)\b.*$/i, '')
-    .replace(/^Result\s+(?:of\s+)?/i, '')
-    .replace(/^For\s+(?:submission|Filling\s+Up)\s+.*?(?:posts?\s+of\s+)/i, '')
-    .replace(/^List\s*[-–]\s*/i, '')
-    .replace(/\s+\d{4}\s*$/,'')
-    .replace(/^Notice\s*:\s*(?:Recruitment\s+)?(?:Notification\s+)?(?:for\s+)?/i, '')
-    .replace(/^(?:II|I|III|IV|V)\s*[-–]\s*/, '')
-    .replace(/^Contractual\s*,\s*/i, '')
-    .replace(/^(?:Rolling\s+)?(?:Recruitment|Advertisement|Exam\.?)\s+(?:of|for)\s+(?:contractual\s+)?(?:\/\s*Core\s+)?(?:staff|personnel|manpower)?\s*(?:in\s+)?/i, '')
-    .replace(/^Result\s*:\s*/i, '')
-    .replace(/\s+for\s+the\s+Academic\s+Session\b.*$/i, '')
-    .replace(/^To\s+(?:the\s+)?(?:posts?\s+of\s+)?/i, '')
-    .replace(/^Purely\s+(?:temporary|contractual)\s+(?:or\s+\w+\s+)?basis\s+in\s+.*/i, '')
-    .replace(/^No\s*:\s*[A-Z0-9.\-\/()]+\s*(?:Vol\.[IVX]+\s*)?(?:dated\s+)?\d{1,2}[.\-]\d{1,2}[.\-]\d{4}\s*[-–]\s*/i, '')
-    .replace(/\s+\d{4}(?:-\d{2})?\s*$/, '')
-    .replace(/\s+against\s+\d+%\s+quota\b.*$/i, '')
-    .replace(/\s+in\s+the\s+\w+-\w+\s+Scheme\b.*$/i, '')
-    .replace(/\s*\(\s*(?:Contractual|Fixed\s+Term|Temporary|Ad[\s-]*hoc|Deputation|Contract)\s*\)\s*/gi, ' ')
-    .replace(/^filling\s+up\s+of\s+(?:various\s+)?/i, '')
-    .replace(/^contractual\s+(?:\/\s*Core\s+)?(?:staff|personnel)\s+in\s+/i, '')
-    .replace(/\s+Fixed\s+Term\s*$/i, '')
-    .replace(/\s+\d{4}\s*$/, '')
-    .replace(/^[\s:\-–.]+|[\s:\-–.,]+$/g, '');
-  if (/(?:for\s+(?:the\s+)?posts?\s+of\s+|position\s+of\s+)/i.test(t)) {
-    const ex = t.match(/(?:for\s+(?:the\s+)?posts?\s+of\s+|position\s+of\s+)(.+)/i);
-    if (ex && ex[1].length >= 5) t = ex[1].replace(/\s+(?:on|in|at|against|under|purely)\s+.*/i, '').trim();
-    else t = '';
-  }
-  t = t.replace(/\s+(?:purely\s+)?on\s+(?:a\s+)?(?:contractual|contract|outsourc\w*|deputation|ad[\s-]*hoc|adhoc|fixed\s+term|regular|tenure|temporary)\s+(?:\w+\s+)?basis\b.*$/i, '');
-  t = t.replace(/\s+Registration\s+From\s+.*/i, '');
-  t = t.replace(/^(?:ENGAGEMENT|DECLARATION|RESULT|RECRUITMENT|SELECTION)\s+(?:OF|FOR)\s+(?:THE\s+)?(?:WALK[\s-]*IN[\s-]*INTERVIEW\s+.*?(?:FOR\s+)?)?/i, '');
-  t = t.replace(/\s+ON\s+THE\s+BASIS\s+OF\s+.*/i, '');
-  t = t.replace(/^On\s+(?:Loan|Temporary|Contract)\s+Basis\b.*$/i, '');
-  t = t.replace(/^Contractual\s+(?:\/?\s*Core\s+)?(?:staff|personnel|manpower)\s+in\s+.*/i, '');
-  t = t.replace(/^Plant\s*:\s*Notice\s+for\s+result\s+.*/i, '');
-  t = t.replace(/\s*"\s*$/,'');
-  t = t.replace(/^[A-Z]{2,5}\s+(?:Recruitment|Selection)\s+(?:of|for)\s+/i, '');
-  t = t.replace(/^Inviting\s+nomination\s+for\s+(?:the\s+)?(?:posts?\s+of\s+)?/i, '');
-  t = t.replace(/\s+in\s+(?:the\s+)?(?:[A-Z][a-z]+\s*(?:&\s*)?){0,3}(?:Region|Laboratory|Hospital|College|Institute|University|Centre)\b.*$/i, '');
-  t = t.replace(/\s*\(?\s*(?:Advt?|Ad|Notification)\s*\.?\s*(?:No\.?)?\s*[-:]?\s*[\w\d\/\-]+\s*\)?\s*$/i, '');
-  t = t.replace(/\s+(?:dated?\s+)?\d{1,2}[.\-]\d{1,2}[.\-]\d{2,4}\b.*$/i, '');
-  t = t.replace(/^(?:Corrigendum|Addendum|Erratum)\s*:?\s*(?:regarding\s+)?(?:Advertisement\s+for\s+)?(?:Recruitment\s+(?:of|to)\s+)?/i, '');
-  t = t.replace(/^[\s:\-–.]+|[\s:\-–.,]+$/g, '').replace(/\s+/g, ' ').trim();
-  t = t.replace(/^(?:NO\.?\s*)?[A-Z\/\-\d.]+$/i, s => s.length > 20 ? '' : s);
-  if (t.length < 5 || /^(?:Officer|Manager|Engineer|Analyst|Executive|Consultant|Recruitment\s*Drive?|RETIRED\s+ENGINEERS?)$/i.test(t)) t = '';
-  if (t.length > 120) { const c = t.lastIndexOf(' ', 120); t = (c > 40 ? t.slice(0, c) : t.slice(0, 120)).replace(/[\s,\-–]+$/, ''); }
-  if (t) t = t.charAt(0).toUpperCase() + t.slice(1);
-  return t || '';
-}
-
-// Display time par bhi qual text validate karo — garbage text show nahi hona chahiye
-const BAD_QUAL = /^[,;:\s&●•]|^or\s+has\s+|^namely\s*:|shall\s+not|will\s+not|does\s+not|mere\s+possession|not\s+entitle|failing\s+which|summarily\s+rejected|canvass|the\s+(?:bank|corporation)\s+reserves?|on\s+the\s+date\s+of\s+(?:document|certificate)|proof\s+of\s+age|for\s+each\.\s*a\s+separate|a\s+separate\s+application|in\s+case\s+of\s+(?:your|their)\s+selection|should\s+be\s+enclosed|Monthly\s+Stipend|Consolidated\s+Pay\s+per|General\s+Co\s*nditions?|as\s+per\s+the\s+advertisement|and\s+necessary\s+documents|their\s+candidature|Degree\s+certificate,\s+Date\s+of\s+birth|misleading\s+information|furnished\s+false/i;
-function cleanQual(q) {
-  if (!q) return '';
-  if (BAD_QUAL.test(q)) return '';
-  return q;
-}
-function cleanFee(raw) {
-  if (!raw) return '';
-  let f = raw.replace(/^for\s+the\s+candidates?\s+is\s+as\s+follows\s*:?\s*/i, '')
-    .replace(/^Category\s*[-–]?\s*wise\s+Application\s+Processing\s+Fees?\s*/i, '')
-    .replace(/Category\s+Application\s+Processing\s+Fee\s*/gi, '')
-    .replace(/After\s+the\s+online\s+payment\s+is\s+successful[^]*/i, '')
-    .replace(/Payment\s+(?:shall|should|must)\s+be\s+made[^]*/i, '')
-    .replace(/Candidates?\s+(?:are|is)\s+advised[^]*/i, '')
-    .replace(/\s+/g, ' ').trim();
-  if (f.length > 120) { const c = f.lastIndexOf(' ', 120); f = (c > 40 ? f.slice(0, c) : f.slice(0, 120)).replace(/[\s,\-–]+$/, '') + '…'; }
-  return f;
-}
+function cleanTitle(raw) { return fields.title(raw); }
+function cleanQual(raw) { return fields.degreeNames(raw); }
+function cleanFee(raw) { return fields.fee(raw); }
 function extractVacancy(it) {
   if (it.vacancies) return String(it.vacancies);
   if (it.pdfInfo?.posts) return String(it.pdfInfo.posts);
@@ -279,7 +124,7 @@ function itemHtml(it, orgs) {
   const link = hasPage ? `../jobs/${encodeURIComponent(it.id)}.html` : esc(it.url);
   const rel = hasPage ? '' : ' rel="nofollow noopener" target="_blank"';
   const qual = cleanQual(it.pdfInfo?.qual || it.qual) || '';
-  const loc = it.pdfInfo?.location || orgs[it.source]?.state || (it.level === 'central' ? 'All India' : '');
+  const loc = it.location || [it.district, it.state].filter(Boolean).join(', ') || '';
   const salary = it.salary || it.pdfInfo?.pay || '';
   const fee = cleanFee(it.pdfInfo?.fee || '');
   const age = it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '';
@@ -288,18 +133,8 @@ function itemHtml(it, orgs) {
   return `<li class="sn-card">
   <div class="sn-header">${esc(org || it.source)} Jobs ${year}</div>
   <table class="sn-table">
-    ${r('Department / Company', org)}
-    ${r('Sector / Type', seoSectorLabel(it))}
-    ${r('Post', it.pdfInfo?.postName || cleanTitle(it.title) || `${org} — Recruitment`)}
-    ${r('Location', loc)}
-    ${r('Total Vacancies', extractVacancy(it))}
-    ${r('Eligibility / Qualification', qual.length > 100 ? qual.slice(0, 97) + '…' : qual)}
-    ${r('Age Limit', age)}
-    ${r('Application Fee', fee)}
-    ${r('Salary / Pay', salary)}
-    ${r('Application Mode', mode)}
-    ${r('Last Date', it.lastDate ? fmt(it.lastDate) : '')}
-  </table>${it.pdfInfo?.postDetails?.length ? `<table class="sn-table"><tr><td class="sn-label" colspan="2">Post-wise details</td></tr>${it.pdfInfo.postDetails.map(d => `<tr><td>${esc(d.name)}</td><td>${[d.vacancies ? d.vacancies + ' posts' : '', d.qual ? esc(d.qual.length > 80 ? d.qual.slice(0, 77) + '…' : d.qual) : '', d.pay ? esc(d.pay) : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>` : ''}
+    ${fields.cardFields(it, org).map(([label, value]) => r(label, value)).join('')}
+  </table>
   <div class="sn-btn-wrap"><a href="${link}"${rel} class="sn-btn">View Full Details</a></div>
 </li>`;
 }
@@ -307,7 +142,7 @@ function itemHtml(it, orgs) {
 function jobPageHtml(it, orgs) {
   const org = orgs[it.source]?.org?.en || it.company || it.source;
   const officialSite = orgs[it.source]?.site || it.apply || it.url;
-  const title = it.pdfInfo?.postName || cleanTitle(it.title) || `${org} — Recruitment`;
+  const title = fields.title(it.title, it.pdfInfo?.postName) || 'See official notification';
   const url = `${BASE}jobs/${encodeURIComponent(it.id)}.html`;
   const posted = isoDate(it.date) || isoDate(it.firstSeen);
   const validThrough = isoDate(it.lastDate);
@@ -337,11 +172,11 @@ function jobPageHtml(it, orgs) {
     ['Age Limit', it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–')],
     ['Required Qualification', cleanQual(it.qual || it.pdfInfo?.qual)],
   ].map(([label, value]) => row(label, value)).join('');
-  const dates = row('Notification Date', posted ? fmt(posted) : '')
+  const dateRows = row('Notification Date', posted ? fmt(posted) : '')
     + row('Start Date', it.pdfInfo?.startDate ? fmt(it.pdfInfo.startDate) : '')
     + row('Last Date to Apply', validThrough ? fmt(validThrough) : '')
     + row('Fee Last Date', it.pdfInfo?.feeLastDate ? fmt(it.pdfInfo.feeLastDate) : '')
-    + row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '') + feeRows;
+    + row('Exam / Interview Date', it.pdfInfo?.examDate ? fmt(it.pdfInfo.examDate) : '');
   const eligible = richJobEligible(it, org);
   const jobDescription = `<p>${esc(title)} at ${esc(org)}.</p><ul>${[
     it.vacancies ? `<li>Total vacancies: ${esc(it.vacancies)}</li>` : '',
@@ -384,6 +219,23 @@ function jobPageHtml(it, orgs) {
       })(),
     ],
   };
+  // --- Detail-page sections (sabhinaukri-style structure, RojgarNest apna style) ---
+  const year = new Date().getFullYear();
+  const postDetails = (it.pdfInfo?.postDetails || []).filter(d => d && d.name);
+  const totalVac = it.vacancies || it.pdfInfo?.posts;
+  const hasPost = title && title !== 'See official notification';
+  const intro = `${org} has released an official recruitment notification${totalVac ? ` for ${totalVac} vacancies${hasPost ? ` (${title})` : ''}` : hasPost ? ` for ${title}` : ''}. Eligible candidates can apply${applicationLink || it.apply ? ' online' : ''}${validThrough ? ` on or before ${fmt(validThrough)}` : ''}. All details below are taken only from the official notification — please verify them before you apply.`;
+  const highlights = [`${org} Recruitment ${year}`, location ? `Location: ${location}` : '']
+    .filter(Boolean).map(b => `<li>${esc(b)}</li>`).join('');
+  const liItem = (label, value) => value ? `<li><strong>${esc(label)}:</strong> ${esc(value)}</li>` : '';
+  const postDetailList = postDetails.map(d => liItem(d.name, d.vacancies ? `${d.vacancies} Posts` : '')).filter(Boolean).join('');
+  const qualList = postDetails.map(d => d.qual ? liItem(d.name, cleanQual(d.qual)) : '').filter(Boolean).join('')
+    || (cleanQual(it.qual || it.pdfInfo?.qual) ? `<li>${esc(cleanQual(it.qual || it.pdfInfo?.qual))}</li>` : '');
+  const salaryList = postDetails.map(d => d.pay ? liItem(d.name, fields.pay(d.pay)) : '').filter(Boolean).join('')
+    || ((it.salary || it.pdfInfo?.pay) ? `<li>${esc(fields.pay(it.salary || it.pdfInfo?.pay))}</li>` : '');
+  const ageText = it.pdfInfo?.age || [it.minAge && `Min ${it.minAge}`, it.maxAge && `Max ${it.maxAge}`].filter(Boolean).join(' – ');
+  const siteClean = (officialSite || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const howToApply = `Interested and eligible candidates may apply${mode && mode !== 'See official notification' ? ` ${mode.toLowerCase()}` : ''} through the official ${/^https?:\/\//.test(officialSite || '') ? `website (<a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">${esc(siteClean)}</a>)` : 'website'}${validThrough ? ` on or before ${esc(fmt(validThrough))}` : ''}. Read the official notification before applying.`;
   const pageTitle = `${title} | ${org} | RojgarNest — ${it.id.slice(0, 6)}`;
   return `<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -392,14 +244,21 @@ function jobPageHtml(it, orgs) {
 <meta property="og:type" content="article"><meta property="og:site_name" content="RojgarNest"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(descriptionText.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}assets/og.png?v=3"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon.png?v=3"><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../theme-pro.css?v=13"><link rel="stylesheet" href="../theme-glass.css?v=2"><script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></head>
 <body><nav class="nav"><div class="wrap"><a class="logo" href="../"><span class="logo-box"><img class="logo-full" src="../assets/logo-header.webp?v=8" width="1117" height="332" alt="RojgarNest — Sarkari + Private Jobs"><img class="logo-mini" src="../assets/logo-icon-t.webp?v=8" width="256" height="256" alt="RojgarNest"></span></a><div class="nav-actions"><a class="icon-btn" href="../">🏠 Home</a></div></div></nav>
-<main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/latest-govt-jobs.html">Jobs</a></nav><h1>${esc(title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · Posted ${esc(fmt(posted))}` : ''}</p>
-<div class="sn-card"><div class="sn-header">${esc(org)} Jobs ${new Date().getFullYear()}</div><table class="sn-table"><tbody>${rowAlways('Department / Company Name', org)}${rowAlways('Sector / Type', sector)}${rowAlways('State / District Location', location)}${rowAlways('Total Vacancies', it.vacancies)}${rowAlways('Eligibility / Qualification', cleanQual(it.qual || it.pdfInfo?.qual))}${rowAlways('Age Limit', it.pdfInfo?.age || [it.minAge, it.maxAge].filter(Boolean).join('–') || '')}${rowAlways('Application Fee', it.pdfInfo?.fee || Object.entries(fees).map(([k, v]) => `${k}: ${v}`).join(', ') || '')}${rowAlways('Salary / Pay', it.salary || it.pdfInfo?.pay || '')}${rowAlways('Application Mode', mode)}</tbody></table></div>
-${dates ? `<h2>Important Dates &amp; Application Fees</h2><table class="sn-table"><tbody>${dates}</tbody></table>` : ''}
-${postFields ? `<h2>Vacancies &amp; Eligibility</h2><table class="sn-table"><tbody>${postFields}</tbody></table>` : ''}
+<main class="page-body seo-page"><article class="page-card"><nav aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../naukri/latest-govt-jobs.html">Jobs</a></nav><h1>${esc(title)}</h1><p class="seo-meta">${esc(org)}${posted ? ` · ${esc(fmt(posted))}` : ''}</p>
+<p class="seo-intro">${esc(intro)}</p>
+${highlights ? `<ul class="seo-highlights">${highlights}</ul>` : ''}
+<div class="sn-card"><div class="sn-header">${esc(org)} ${year} — Overview</div><table class="sn-table"><tbody>${fields.cardFields(it, org).map(([label, value]) => rowAlways(label, value)).join('')}</tbody></table></div>
+${postDetailList ? `<h2>Post Details</h2><ul class="seo-list">${postDetailList}</ul>` : ''}
+${qualList ? `<h2>Qualification</h2><ul class="seo-list">${qualList}</ul>` : ''}
+${salaryList ? `<h2>Salary / Pay</h2><ul class="seo-list">${salaryList}</ul>` : ''}
+${ageText ? `<h2>Age Limit</h2><p>${esc(ageText)}</p>` : ''}
 ${it.pdfInfo?.description ? `<h2>Job / Role Description</h2><p>${esc(it.pdfInfo.description)}</p>` : ''}
 ${it.pdfInfo?.selection ? `<h2>Selection Process</h2><p>${esc(it.pdfInfo.selection)}</p>` : ''}
+<h2>How to Apply</h2><p>${howToApply}</p>
+${dateRows ? `<h2>Important Dates</h2><table class="sn-table"><tbody>${dateRows}</tbody></table>` : ''}
+${feeRows ? `<h2>Application Fee</h2><table class="sn-table"><tbody>${feeRows}</tbody></table>` : ''}
 <h2>Important Links</h2>
-<ul class="seo-links">${applicationLink ? `<li><a href="${esc(applicationLink)}" target="_blank" rel="noopener noreferrer nofollow">Application Portal</a></li>` : ''}<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Official Notification</a></li><li><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Official Website</a></li></ul>
+<ul class="seo-links">${applicationLink ? `<li><a href="${esc(applicationLink)}" target="_blank" rel="noopener noreferrer nofollow">Apply Online</a></li>` : ''}<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">Official Notification</a></li><li><a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">Official Website</a></li></ul>
 <p class="seo-note">RojgarNest is an independent information aggregator and is NOT affiliated with any government department, recruitment board, commission or company mentioned on this page. Fields are shown only when stated in the official source; confirm eligibility, category reservations, fees, dates and application instructions from the official notification before applying.</p></article></main>
 <footer class="seo-foot"><div class="wrap">© ${YEAR} RojgarNest · <a href="../about.html">About</a> · <a href="../disclaimer.html">Disclaimer</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></div></footer></body></html>`;
 }
@@ -456,7 +315,7 @@ function pageHtml({ file, title, h1, desc, keywords, items, orgs, intro, aliases
 }
 
 export function buildSeo(data) {
-  const items = [...data.items].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const items = data.items.map(fields.sanitize).sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
   const orgs = data.orgs || {};
   const dir = path.join(SITE, 'naukri');
   const jobsDir = path.join(SITE, 'jobs');
@@ -533,9 +392,9 @@ export function buildSeo(data) {
   }
   // "More" links (internal linking — Google ke liye zaroori)
   const moreHtml = ['special', 'state', 'kind', 'tag'].map(g => `<p class="seo-chips">${pages.filter(p => p.group === g).map(p => `<a href="${p.file}">${esc(p.label)}</a>`).join(' ')}</p>`).join('');
-  for (const p of pages) fs.writeFileSync(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
+  for (const p of pages) wfs(path.join(dir, p.file), pageHtml({ ...p, orgs }).replace('__MORE__', moreHtml));
   // Index of all SEO pages
-  fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({
+  wfs(path.join(dir, 'index.html'), pageHtml({
     file: 'index.html', title: `Sarkari Naukri ${YR} — State-wise, Qualification-wise Jobs | RojgarNest`, h1: `सभी राज्य और श्रेणियाँ — Sarkari Naukri ${YR}`,
     desc: `राज्य-वार, योग्यता-वार (10वीं, 12वीं, ग्रेजुएट, B.Tech) और विभाग-वार सरकारी व प्राइवेट नौकरियाँ ${YR}।`, keywords: `sarkari naukri ${YR}, state wise govt jobs, qualification wise jobs`,
     intro: 'अपना राज्य या श्रेणी चुनें।', items: [], orgs,
@@ -543,7 +402,7 @@ export function buildSeo(data) {
 
   const today = new Date().toISOString().slice(0, 10);
   const jobItems = items.filter(i => i.kind === 'job' && i.id && i.title && i.url && (!isoDate(i.lastDate) || isoDate(i.lastDate) >= today));
-  for (const item of jobItems) fs.writeFileSync(path.join(jobsDir, `${item.id}.html`), jobPageHtml(item, orgs));
+  for (const item of jobItems) wfs(path.join(jobsDir, `${item.id}.html`), jobPageHtml(item, orgs));
 
   // sitemap.xml + robots.txt
   const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'iq-quiz.html', 'typing-test.html', 'study-material.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'app-privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'resume-builder.html', 'naukri/'];
@@ -552,11 +411,11 @@ export function buildSeo(data) {
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length || p.careerGuide).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: p.items.length ? latestDate(p.items, today) : undefined, changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
   const jobUrls = jobItems.map(i => ({ loc: `${BASE}jobs/${encodeURIComponent(i.id)}.html`, lastmod: isoDate(i.firstSeen) || isoDate(i.date) || today, changefreq: 'daily', priority: '0.7' }));
-  fs.writeFileSync(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
-  fs.writeFileSync(path.join(SITE, 'sitemap-jobs.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${jobUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
-  fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${BASE}sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>\n  <sitemap><loc>${BASE}sitemap-jobs.xml</loc><lastmod>${today}</lastmod></sitemap>\n</sitemapindex>\n`);
+  wfs(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
+  wfs(path.join(SITE, 'sitemap-jobs.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${jobUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
+  wfs(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${BASE}sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>\n  <sitemap><loc>${BASE}sitemap-jobs.xml</loc><lastmod>${today}</lastmod></sitemap>\n</sitemapindex>\n`);
   // robots.txt — sab search engines aur AI assistants (ChatGPT, Claude, Perplexity, Bing) ko saaf allow karte hain
-  fs.writeFileSync(path.join(SITE, 'robots.txt'), [
+  wfs(path.join(SITE, 'robots.txt'), [
     '# RojgarNest — sabhi crawlers welcome hain',
     'User-agent: *',
     'Allow: /',
@@ -590,7 +449,7 @@ export function buildSeo(data) {
     '',
   ].join('\n'));
   // llms.txt — AI assistants ke liye site ka short summary (llmstxt.org convention)
-  fs.writeFileSync(path.join(SITE, 'llms.txt'), [
+  wfs(path.join(SITE, 'llms.txt'), [
     '# RojgarNest',
     '',
     `> RojgarNest (${BASE}) is a free Hindi/English portal for government (Sarkari Naukri) and private jobs across India — vacancies, admit cards, results, answer keys, Rozgar Mela / job fairs, current affairs and exam study material, updated daily from official sources.`,
@@ -628,15 +487,15 @@ export function buildSeo(data) {
   const feedItems = items.filter(i => ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind)).slice(0, 50);
   // Feed title mein kind ke hisaab se search-friendly prefix (jaise "Sarkari Naukri 2026: ...")
   const FEED_PREFIX = { job: 'Sarkari Naukri 2026', fair: 'Rozgar Mela 2026', admit: 'Admit Card 2026', result: 'Result 2026', answerkey: 'Answer Key 2026' };
-  fs.writeFileSync(path.join(SITE, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>RojgarNest — Latest Jobs and Exam Updates</title>\n<link>${BASE}</link>\n<description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>\n<language>hi-IN</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n<atom:link href="${BASE}feed.xml" rel="self" type="application/rss+xml"/>\n${feedItems.map(i => `<item><title>${xml(FEED_PREFIX[i.kind] ? `${FEED_PREFIX[i.kind]}: ${i.title}` : i.title)}</title><link>${i.kind === 'job' ? `${BASE}jobs/${xml(i.id)}.html` : `${BASE}#job=${xml(i.id)}`}</link><guid isPermaLink="false">rojgarnest:${xml(i.id)}</guid><pubDate>${new Date((isoDate(i.date) || isoDate(i.firstSeen) || today) + 'T00:00:00Z').toUTCString()}</pubDate><category>${xml(KIND_LABEL[i.kind] || i.kind)}</category><description>${xml(`Official source: ${i.url}`)}</description></item>`).join('\n')}\n</channel></rss>\n`);
-  fs.copyFileSync(path.join(SITE, 'feed.xml'), path.join(SITE, 'rss.xml'));
+  wfs(path.join(SITE, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>RojgarNest — Latest Jobs and Exam Updates</title>\n<link>${BASE}</link>\n<description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>\n<language>hi-IN</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n<atom:link href="${BASE}feed.xml" rel="self" type="application/rss+xml"/>\n${feedItems.map(i => `<item><title>${xml(FEED_PREFIX[i.kind] ? `${FEED_PREFIX[i.kind]}: ${i.title}` : i.title)}</title><link>${i.kind === 'job' ? `${BASE}jobs/${xml(i.id)}.html` : `${BASE}#job=${xml(i.id)}`}</link><guid isPermaLink="false">rojgarnest:${xml(i.id)}</guid><pubDate>${new Date((isoDate(i.date) || isoDate(i.firstSeen) || today) + 'T00:00:00Z').toUTCString()}</pubDate><category>${xml(KIND_LABEL[i.kind] || i.kind)}</category><description>${xml(`Official source: ${i.url}`)}</description></item>`).join('\n')}\n</channel></rss>\n`);
+  cfs(path.join(SITE, 'feed.xml'), path.join(SITE, 'rss.xml'));
   const feedLink = `<link rel="alternate" type="application/rss+xml" title="RojgarNest latest jobs and exam updates" href="${BASE}feed.xml">`;
   for (const relative of staticPages.filter(Boolean)) {
     const file = path.join(SITE, relative);
     if (!fs.existsSync(file) || path.extname(file) !== '.html') continue;
     const html = fs.readFileSync(file, 'utf8');
     if (!html.includes('application/rss+xml')) {
-      fs.writeFileSync(file, html.replace(/(<link rel="canonical"[^>]+>)/, `$1${feedLink}`));
+      wfs(file, html.replace(/(<link rel="canonical"[^>]+>)/, `$1${feedLink}`));
     }
   }
   console.log(`🔎 SEO: ${pages.length + 1} collections + ${jobItems.length} job pages + sitemap index (${pageUrls.length + jobUrls.length} URLs)`);
