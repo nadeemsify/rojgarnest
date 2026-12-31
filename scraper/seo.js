@@ -243,7 +243,14 @@ function jobPageHtml(it, orgs) {
   const ageText = it.pdfInfo?.age || [it.minAge && `Min ${it.minAge}`, it.maxAge && `Max ${it.maxAge}`].filter(Boolean).join(' – ');
   const siteClean = (officialSite || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
   const howToApply = `Interested and eligible candidates may apply${mode && mode !== 'See official notification' ? ` ${mode.toLowerCase()}` : ''} through the official ${/^https?:\/\//.test(officialSite || '') ? `website (<a href="${esc(officialSite)}" target="_blank" rel="noopener noreferrer nofollow">${esc(siteClean)}</a>)` : 'website'}${validThrough ? ` on or before ${esc(fmt(validThrough))}` : ''}. Read the official notification before applying.`;
-  const pageTitle = `${title} | ${org} | RojgarNest — ${it.id.slice(0, 6)}`;
+  // SEO-friendly long-tail <title> (search-result/tab text only — no visible page/design change):
+  // "{org} Recruitment {year} — {vacancies} {post} Posts, Last Date {date} | RojgarNest"
+  const jobYear = (posted || '').slice(0, 4) || String(year);
+  const titleDatePart = validThrough ? `, Last Date ${fmt(validThrough)}` : '';
+  const titleCore = hasPost ? (totalVac ? `${totalVac} ${title} Posts` : title) : (totalVac ? `${totalVac} Vacancies` : '');
+  const pageTitle = (titleCore
+    ? `${org} Recruitment ${jobYear} — ${titleCore}${titleDatePart}`
+    : `${org} Recruitment ${jobYear}${titleDatePart}`) + ' | RojgarNest';
   return `<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(pageTitle)}</title><meta name="description" content="${esc(descriptionText.slice(0, 300))}">
