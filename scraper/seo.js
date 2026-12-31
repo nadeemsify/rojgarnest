@@ -57,6 +57,13 @@ const TAGS = {
   apprentice: ['apprentice-jobs', 'Apprentice & Internship', 'अप्रेंटिस'], jr: ['junior-resident-jobs', 'Junior Resident Jobs', 'जूनियर रेज़िडेंट'],
   sr: ['senior-resident-jobs', 'Senior Resident Jobs', 'सीनियर रेज़िडेंट'],
 };
+// User-requested exam/role sub-terms — shown ONLY on the specific category page each belongs to
+// (in the visible intro + meta description, where Google actually reads them).
+const TAG_EXTRA_HI = {
+  ssc: 'SSC CGL, CHSL, MTS और GD कांस्टेबल भर्तियाँ भी शामिल।',
+  clerk: 'डेटा एंट्री ऑपरेटर (DEO) की रिक्तियाँ भी।',
+  police: 'भारतीय सेना, नौसेना, वायुसेना और अग्निवीर भर्ती भी।',
+};
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const xml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -385,9 +392,9 @@ export function buildSeo(data) {
       file: `${file}.html`, group: 'tag', label: `${en} (${hi})`,
       title: `${en} ${YR} — ${hi} | Govt & Private Vacancies | RojgarNest`,
       h1: `${en} ${YR} — ${hi}`,
-      desc: `${hi} ${YR}: सरकारी और प्राइवेट ${en} की नई भर्तियाँ — योग्यता, पद, अंतिम तिथि और आधिकारिक आवेदन लिंक के साथ।`,
+      desc: `${hi} ${YR}: सरकारी और प्राइवेट ${en} की नई भर्तियाँ — योग्यता, पद, अंतिम तिथि और आधिकारिक आवेदन लिंक के साथ।${TAG_EXTRA_HI[t] ? ' ' + TAG_EXTRA_HI[t] : ''}`,
       keywords: `${en.toLowerCase()} %Y%, ${en.toLowerCase()} govt, ${en.toLowerCase()} private, ${hi}, latest ${en.toLowerCase()}, sarkari naukri ${en.toLowerCase()}`,
-      intro: `${hi} — केंद्र, राज्य और प्राइवेट कंपनियों की ताज़ा रिक्तियाँ।`, items: items.filter(i => (i.tags || []).includes(t) && ['job', 'fair'].includes(i.kind)),
+      intro: `${hi} — केंद्र, राज्य और प्राइवेट कंपनियों की ताज़ा रिक्तियाँ।${TAG_EXTRA_HI[t] ? ' ' + TAG_EXTRA_HI[t] : ''}`, items: items.filter(i => (i.tags || []).includes(t) && ['job', 'fair'].includes(i.kind)),
     });
   }
   // "More" links (internal linking — Google ke liye zaroori)
