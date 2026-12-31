@@ -15,7 +15,7 @@ const CACHE = path.join(ROOT, 'scraper', 'cache', 'pdf-info.json');
 const MAX_BYTES = 12 * 1024 * 1024;   // isse badi PDF nahi
 const MAX_PAGES = 100;                // Vacancy/eligibility annexures can be near the end.
 const MAX_NEW_PER_RUN = 200;          // har run mein zyada se zyada nayi PDFs
-const PARSER_VERSION = 8;             // badalne par purani cache dobara parse hogi
+const PARSER_VERSION = 9;             // badalne par purani cache dobara parse hogi
 
 let pdfjs;
 async function pdfText(buf) {
@@ -313,6 +313,18 @@ export function extractInfo(raw) {
     || t.match(/(?:total|कुल)\s*(?:no\.?\s*of\s*)?(?:number\s*of\s*)?(?:posts?|vacanc\w*|पद|रिक्तियाँ|रिक्तियां)\s*[:\-–=]?\s*(\d{1,5})/i)
     || t.match(/(\d{1,5})\s*(?:\(\s*[^)]{1,30}\)\s*)?(?:posts|vacancies|पद)\b/i);
   if (posts) { const n = +(posts[1] || posts[2]); if (n > 0 && n < 100000) info.posts = n; }
+  // Single-post (deputation) notifications: "01 post of Director", "02 posts of Chief Engineer",
+  // "(01 post)". Sirf jab upar koi count na mila ho; reservation sub-count (against/earmarked) chhodo.
+  if (!info.posts) {
+    for (const m of t.matchAll(/(\d{1,4})\s*posts?\s+of\s+[A-Z]/gi)) {
+      if (/(?:against|earmarked|reserved|horizontal|backlog|carried\s*forward)\s+\S{0,15}$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
+      const n = +m[1]; if (n > 0 && n < 10000) { info.posts = n; break; }
+    }
+    if (!info.posts) {
+      const p = t.match(/\(\s*0*(\d{1,4})\s*posts?\s*\)/i);
+      if (p && +p[1] > 0 && +p[1] < 10000) info.posts = +p[1];
+    }
+  }
   // Tareekhein — direct match first, then dateAfter as fallback
   const ldDirect = t.match(/(?:last|closing|end)\s*date[^\n]{0,80}?(\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4})/i)
     || t.match(/(?:last|closing|end)\s*date[^\n]{0,80}?(\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+\d{4})/i)
