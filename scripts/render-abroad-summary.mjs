@@ -7,6 +7,7 @@ const data = JSON.parse(fs.readFileSync(path.join(root, 'data/jobs.json')));
 function save(file, value) { fs.writeFileSync(file + '.render-tmp', value); fs.renameSync(file + '.render-tmp', file); }
 const homePath = path.join(root, 'index.html');
 let home = fs.readFileSync(homePath, 'utf8');
+if (!home.includes('id="resume-builder"')) home = home.replace('  <!-- Latest Jobs', `  <section class="section" id="resume-builder">\n    <div class="container">\n      <h2>RojgarNest Resume Builder</h2>\n      <p class="section-subtitle">Create and download a basic resume for free. Optional paid templates are available in the builder.</p>\n      <a class="btn btn-primary" href="https://www.rojgarnest.in/resume-builder.html">Build Your Resume &#8594;</a>\n    </div>\n  </section>\n\n  <!-- Latest Jobs`);
 home = home.replace('Explore verified international career opportunities across 14+ countries. From Engineers to Helpers, Doctors to Drivers — every skill, every level.', 'Browse current employer-published international vacancies by country and sector. Check each official posting for full eligibility and work-authorisation requirements.');
 home = home.replace('14+ Countries', '14 Destinations').replace('<p>Verified Opportunities</p>', '<p>Browse by Country</p>');
 home = home.replace(/<h4(?: id="verified-float-count")?>(?:500\+ Jobs Daily|\d+ Checked Listings)<\/h4>/, `<h4>${data.jobs.length} Checked Listings</h4>`).replace('<p>All Skill Levels</p>', '<p>Official Employer Sources</p>');
@@ -51,7 +52,7 @@ function walk(dir) {
     html = html.replace(/<nav class="nav">[\s\S]*?<\/nav>/, `<nav class="nav">\n        <a href="${homeLink}"${file === homePath ? ' class="active"' : ''}>Home</a>\n        <a href="${homeLink}#countries">Countries</a>\n        <a href="${homeLink}#sectors">Sectors</a>\n        <a href="${homeLink}#latest-jobs">Jobs</a>\n        <a href="${pageLinks}free-courses.html">Free Courses</a>\n      </nav>`);
     if (!html.includes('class="nav-toggle"')) html = html.replace('</nav>', '</nav><button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>');
     html = html.replace(/(<div class="legal-links">)([\s\S]*?)(<\/div>)/, (_, start, links, end) => {
-      const entries = [['https://www.rojgarnest.in/', 'RojgarNest Home'], [pageLinks + 'scam-alert-guide.html', 'Scam Alert'], [pageLinks + 'contact.html', 'Contact Us'], [pageLinks + 'advertise.html', 'Advertise']];
+      const entries = [['https://www.rojgarnest.in/', 'RojgarNest Home'], ['https://www.rojgarnest.in/resume-builder.html', 'Resume Builder'], [pageLinks + 'scam-alert-guide.html', 'Scam Alert'], [pageLinks + 'contact.html', 'Contact Us'], [pageLinks + 'advertise.html', 'Advertise']];
       for (const [href, label] of entries) if (!links.includes('>' + label + '</a>') && !(label === 'Advertise' && links.includes('>Advertise With Us</a>'))) links += `\n        <a href="${href}">${label}</a>`;
       return start + links.replace(/[ \t]+(?=\r?$)/gm, '') + end;
     });

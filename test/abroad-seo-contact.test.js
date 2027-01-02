@@ -23,6 +23,9 @@ test('header stays compact, support links are in the footer and contact styling 
   const contact = load(read('pages/contact.html'));
   assert.notEqual(contact('input[name="_honey"]').attr('hidden'), undefined);
   assert.equal(contact('.contact-form-grid label').length, 4);
+  const home = load(read('index.html'));
+  assert.equal(home('#resume-builder a').attr('href'), 'https://www.rojgarnest.in/resume-builder.html');
+  assert.equal(home('footer a[href="https://www.rojgarnest.in/resume-builder.html"]').length, 1);
 });
 
 test('international sitemap contains only useful canonical pages and all listings are crawlable without JavaScript', () => {
