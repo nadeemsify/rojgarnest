@@ -10,6 +10,7 @@ const SITE = {
 // Header ka main menu — teen alag hisse: Naukriyan / Railway / Flights
 const MAIN_NAV = [
   { href: './', icon: '💼', hi: 'नौकरियाँ', en: 'Jobs' },
+  { href: '/abroad-jobs/', icon: '🌍', hi: 'विदेश की नौकरियाँ', en: 'Jobs Abroad' },
   { href: 'railway.html', icon: '🚆', hi: 'रेलवे', en: 'Railway' },
   { href: 'flights.html', icon: '✈️', hi: 'फ़्लाइट', en: 'Flights' },
 ];
@@ -21,6 +22,7 @@ function mainNavHtml() {
 // Home page par bade service cards (Railway / Flights / Study)
 function serviceCardsHtml() {
   const cards = [
+    { href: '/abroad-jobs/', cls: 'news', icon: '🌍', hi: ['विदेश की नौकरियाँ', 'आधिकारिक नियोक्ता की रिक्तियाँ · देश और क्षेत्र के अनुसार'], en: ['Jobs Abroad', 'Official employer vacancies · browse by country and sector'] },
     { href: 'current-affairs.html', cls: 'news', icon: '📰', hi: ['डेली करेंट अफेयर्स', 'आज की देश-दुनिया की मुख्य ख़बरें · श्रेणी के हिसाब से'], en: ['Daily Current Affairs', 'National & world events of the day · category-wise'] },
     { href: 'mock-test.html', cls: 'mock', icon: '📝', hi: ['फ्री मॉक टेस्ट', 'GK · संविधान · विज्ञान · गणित — उत्तर व व्याख्या के साथ'], en: ['Free Mock Tests', 'GK · Polity · Science · Maths — with answers'] },
     { href: 'iq-quiz.html', cls: 'iq', icon: '🧠', hi: ['IQ और GK क्विज़', 'GK · गणित · इतिहास · मेडिकल · करेंट अफेयर्स — Easy से Advanced'], en: ['IQ & GK Quiz', 'GK · Maths · History · Medical · Current Affairs — Easy to Advanced'] },

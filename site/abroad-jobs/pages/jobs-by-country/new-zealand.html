@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse checked employer vacancies for New Zealand. See official role, location, eligibility and application details. No guaranteed availability.">
+  <meta name="base-path" content="../..">
+  <title>New Zealand Jobs — GlobalyApproach</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="canonical" href="https://www.rojgarnest.in/abroad-jobs/pages/jobs-by-country/new-zealand.html">
+  <meta property="og:title" content="New Zealand Jobs — GlobalyApproach">
+  <meta property="og:description" content="Browse checked employer vacancies for New Zealand. See official role, location, eligibility and application details. No guaranteed availability.">
+  <meta property="og:url" content="https://www.rojgarnest.in/abroad-jobs/pages/jobs-by-country/new-zealand.html">
+  <meta property="og:image" content="https://www.rojgarnest.in/abroad-jobs/assets/images/hero-global-career.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header class="header">
+    <div class="header-top"></div>
+    <div class="header-inner">
+      <a href="../../index.html" class="logo"><img src="../../assets/images/logo-globaly-sharp.png" alt="Globally Approach — Global Outreach by Rojgarnest.in" class="logo-img"></a>
+      <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <nav class="nav">
+        <a href="../../index.html">Home</a>
+        <a href="../../index.html#countries" class="active">Countries</a>
+        <a href="../../index.html#sectors">Sectors</a>
+        <a href="../scam-alert-guide.html">Scam Alert</a>
+        <a href="../disclaimer.html">Disclaimer</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="breadcrumb">
+    <div class="container">
+      <a href="../../index.html">Home</a> <span>&#8250;</span>
+      <a href="../../index.html#countries">Countries</a> <span>&#8250;</span>
+      <span class="current">&#127475;&#127487; New Zealand</span>
+    </div>
+  </div>
+
+  <section class="page-header">
+    <h1>&#127475;&#127487; New Zealand Jobs</h1>
+    <p>Browse checked employer vacancies for New Zealand. Availability varies by role and location; no job offer, work authorisation or visa sponsorship is guaranteed.</p>
+  </section>
+
+  <div class="container">
+    <div class="emigration-banner" style="margin-top:1.5rem;">
+      <span class="icon">&#128737;</span>
+      <p><strong>Safety First:</strong> We are NOT a recruiting agency and charge zero fees. Check visa requirements on <a href="https://www.immigration.govt.nz" target="_blank" rel="nofollow noopener noreferrer">NZ Immigration</a>. <strong>Official Portal:</strong> <a href="https://www.jobs.govt.nz" target="_blank" rel="nofollow noopener noreferrer">Jobs.govt.nz</a></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="latest-jobs-header">
+        <div>
+          <h2>Latest New Zealand Jobs</h2>
+          <p id="job-count" style="color:var(--text-light);font-size:0.9rem;">Loading...</p>
+        </div>
+        <a href="../../index.html#countries" class="btn btn-outline btn-sm">&#8592; All Countries</a>
+      </div>
+
+      <div class="filter-bar">
+        <select id="filter-sector">
+          <option value="">All Sectors</option>
+          <option value="hospitality">Hotels &amp; Hospitality</option>
+          <option value="construction">Construction &amp; Infrastructure</option>
+          <option value="oil-gas">Oil, Gas &amp; Petrochemical</option>
+          <option value="healthcare">Healthcare &amp; Medical</option>
+          <option value="it-software">IT &amp; Software</option>
+          <option value="engineering">Engineering</option>
+          <option value="factory">Factory &amp; Manufacturing</option>
+          <option value="shipping">Shipping &amp; Logistics</option>
+          <option value="security">Security, Retail &amp; Cleaning</option>
+          <option value="automotive">Automotive &amp; Petrol</option>
+          <option value="education">Education &amp; Training</option>
+          <option value="finance">Finance &amp; Banking</option>
+        </select>
+        <input type="text" id="filter-search" placeholder="Search by keyword...">
+      </div>
+
+      <div id="job-list" class="job-list"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p>&copy; 2027 GlobalyApproach. Free informational portal. Not a recruiting agency.</p>
+      <div class="legal-links">
+        <a href="../disclaimer.html">Disclaimer</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../takedown.html">Takedown</a>
+        <a href="../scam-alert-guide.html">Scam Alert</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" aria-label="Scroll to top">&#8593;</button>
+  <script src="../../js/job-policy.js"></script>
+  <script src="../../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      loadJobs({ country: 'New Zealand' });
+      const sectorFilter = document.getElementById('filter-sector');
+      const searchInput = document.getElementById('filter-search');
+      function applyFilters() {
+        loadJobs({ country: 'New Zealand', sector: sectorFilter.value, search: searchInput.value });
+      }
+      sectorFilter.addEventListener('change', applyFilters);
+      let timeout;
+      searchInput.addEventListener('input', () => { clearTimeout(timeout); timeout = setTimeout(applyFilters, 300); });
+    });
+  </script>
+</body>
+</html>

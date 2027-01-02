@@ -18,6 +18,29 @@ const NOISE = /rules|act,|act \d|rti\b|tender|policy|faq|contact|about us|archiv
 const CURRENT_YEAR = new Date().getFullYear();
 
 export const SOURCES = [
+  // Registered official feeds consumed by the specialised parsers in run.js.
+  { id: 'bhu', type: 'bhuTempVacancies', level: 'central', dept: 'education', state: 'Uttar Pradesh', clearOnEmpty: true,
+    org: { en: 'Banaras Hindu University', hi: 'Banaras Hindu University' }, site: 'https://bhu.ac.in', url: 'https://bhu.ac.in/Site/TempVacancy/1_2_16' },
+  { id: 'iit-madras', type: 'iitMadras', level: 'central', dept: 'education', state: 'Tamil Nadu', clearOnEmpty: true,
+    org: { en: 'Indian Institute of Technology Madras', hi: 'Indian Institute of Technology Madras' }, site: 'https://www.iitm.ac.in', url: 'https://icandsr.iitm.ac.in/careers/current-openings' },
+  { id: 'iit-ropar', type: 'iitRopar', level: 'central', dept: 'education', state: 'Punjab', clearOnEmpty: true,
+    org: { en: 'Indian Institute of Technology Ropar', hi: 'Indian Institute of Technology Ropar' }, site: 'https://www.iitrpr.ac.in', url: 'https://www.iitrpr.ac.in/project-positions' },
+  { id: 'iit-jodhpur', type: 'iitJodhpur', level: 'central', dept: 'education', state: 'Rajasthan', clearOnEmpty: true,
+    org: { en: 'Indian Institute of Technology Jodhpur', hi: 'Indian Institute of Technology Jodhpur' }, site: 'https://www.iitj.ac.in', url: 'https://erponline.iitj.ac.in/RnDOutside/projectTemporaryAppointment.htm' },
+  { id: 'iit-goa', type: 'html', level: 'central', dept: 'education', state: 'Goa',
+    org: { en: 'Indian Institute of Technology Goa', hi: 'Indian Institute of Technology Goa' }, site: 'https://iitgoa.ac.in', url: 'https://iitgoa.ac.in/project-position/', include: /recruit|advertis|\.pdf/i, exclude: NOISE },
+  { id: 'iim-lucknow', type: 'html', level: 'central', dept: 'education', state: 'Uttar Pradesh',
+    org: { en: 'Indian Institute of Management Lucknow', hi: 'Indian Institute of Management Lucknow' }, site: 'https://www.iiml.ac.in', url: 'https://www.iiml.ac.in/index.php/job-detail', include: /\.pdf/i, exclude: NOISE, lastDateFromRow: true },
+  ...[
+    ['mazagon-dock', 'Mazagon Dock Shipbuilders Limited', 'https://mazagondock.in', 'https://mazagondock.in/English/career.aspx'],
+    ['cochin-shipyard', 'Cochin Shipyard Limited', 'https://cochinshipyard.in', 'https://cochinshipyard.in/Careers'],
+    ['goa-shipyard', 'Goa Shipyard Limited', 'https://goashipyard.in', 'https://goashipyard.in/careers/'],
+    ['hsl-visakhapatnam', 'Hindustan Shipyard Limited', 'https://hslvizag.in', 'https://hslvizag.in/careers'],
+  ].map(([id, name, site, url]) => ({ id, type: 'html', level: 'central', dept: 'psu', org: { en: name, hi: name }, site, url, include: /\.pdf/i, exclude: NOISE })),
+  { id: 'indian-coast-guard', type: 'html', level: 'central', dept: 'defence',
+    org: { en: 'Indian Coast Guard', hi: 'Indian Coast Guard' }, site: 'https://indiancoastguard.gov.in', url: 'https://indiancoastguard.gov.in/recruitments', include: /recruit|vacanc|\.pdf/i, exclude: NOISE },
+  { id: 'income-tax-vacancies', type: 'html', level: 'central', dept: 'civil',
+    org: { en: 'Income Tax Department', hi: 'Income Tax Department' }, site: 'https://incometaxindia.gov.in', url: 'https://incometaxindia.gov.in/Pages/recruitment-notices.aspx', include: /recruit|vacanc|\.pdf/i, exclude: NOISE },
   // ---------------- Union Territories ----------------
   { id: 'jkpsc', type: 'html', level: 'state', state: 'Jammu & Kashmir', dept: 'spsc',
     org: { en: 'J&K Public Service Commission (JKPSC)', hi: 'जम्मू-कश्मीर लोक सेवा आयोग (JKPSC)' }, site: 'https://jkpsc.nic.in',

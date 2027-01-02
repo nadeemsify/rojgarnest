@@ -7,7 +7,7 @@ const f = globalThis.RnJobFields;
 const root = path.resolve(import.meta.dirname, '..');
 export function validateJobOutput(data, readHtml) {
   const errors = [], seen = new Set();
-  const labels = ['Department / Company Name', 'Post Name', 'Sector / Type', 'Total Vacancies', 'Eligibility / Qualification', 'Age Limit', 'Application Fee', 'Application Mode'];
+  const labels = ['Department / Company Name', 'Post Name', 'Government / Private', 'Total Vacancies', 'Eligibility', 'Age Limit', 'Application Fees', 'Mode of Application'];
   for (const it of data.items || []) {
     const fail = message => errors.push(`${it.id}: ${message}`);
     if (!it.id || seen.has(it.id)) fail('missing or duplicate ID');

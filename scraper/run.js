@@ -134,6 +134,17 @@ const PARSERS = {
       vacancies: row.no_of_vacancy || null, exp: row.exp_required || null,
     }));
   },
+  async iitJodhpur() {
+    const rows = await fetchJSON('https://erponline.iitj.ac.in/RnDOutside/getProjTempAppointData.htm');
+    if (!Array.isArray(rows)) throw new Error('IIT Jodhpur: official vacancy schema changed');
+    return rows.filter(row => row.ref_no && row.position && listingDate(row.application_deadline?.split(' at ')[0]) >= today).map(row => {
+      const apply = `https://erponline.iitj.ac.in/RnDOutside/candidateLogIn.htm?app_link=${encodeURIComponent(row.ref_no)}`;
+      return { title: row.position, url: apply, apply, kind: 'job', date: listingDate(row.ref_date),
+        lastDate: listingDate(row.application_deadline.split(' at ')[0]), location: 'Jodhpur, Rajasthan', state: 'Rajasthan',
+        vacancies: row.no_of_post, qual: row.essn_qual_exp, salary: row.consolidate_compensation, maxAge: row.age_limit,
+        team: row.dept_name };
+    });
+  },
   async iitRopar() {
     const payload = await fetchJSON('https://www.iitrpr.ac.in/api/v2/public/advertisements?status=1');
     return (payload?.advertisements || []).filter(row => row.status === 1 && row.closing_date >= today).map(row => {

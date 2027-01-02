@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free job information portal for Indian citizens seeking private sector jobs in Gulf, Canada, UK, US, Germany and more. 100% free, no fees, no recruitment.">
+  <meta name="base-path" content="/abroad-jobs">
+  <title>GlobalyApproach — Give Wings to Your Global Career</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="canonical" href="https://www.rojgarnest.in/abroad-jobs/">
+  <meta property="og:title" content="GlobalyApproach — Give Wings to Your Global Career">
+  <meta property="og:description" content="Free job information portal for Indian citizens seeking private sector jobs in Gulf, Canada, UK, US, Germany and more. 100% free, no fees, no recruitment.">
+  <meta property="og:url" content="https://www.rojgarnest.in/abroad-jobs/">
+  <meta property="og:image" content="https://www.rojgarnest.in/abroad-jobs/assets/images/hero-global-career.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top"></div>
+    <div class="header-inner">
+      <a href="index.html" class="logo"><img src="assets/images/logo-globaly-sharp.png" alt="Globally Approach — Global Outreach by Rojgarnest.in" class="logo-img"></a>
+      <nav class="nav">
+        <a href="/">RojgarNest Home</a>
+        <a href="index.html" class="active">Home</a>
+        <a href="#countries">Countries</a>
+        <a href="#sectors">Sectors</a>
+        <a href="#latest-jobs">Jobs</a>
+        <a href="pages/scam-alert-guide.html">Scam Alert</a>
+      </nav>
+      <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+    </div>
+  </header>
+
+  <!-- Hero (Jobox split layout) -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1>Give Wings to<br><span class="highlight">Your Global Career</span></h1>
+        <p>Browse current employer-published international vacancies by country and sector. Check each official posting for full eligibility and work-authorisation requirements.</p>
+
+        <div class="hero-search-bar">
+          <div class="search-field">
+            <span class="field-icon">&#128270;</span>
+            <input type="text" id="hero-search" placeholder="Job title or keyword..." aria-label="Search keyword">
+          </div>
+          <div class="search-field">
+            <span class="field-icon">&#127758;</span>
+            <select id="hero-country" aria-label="Select country">
+              <option value="">All Countries</option>
+              <option value="UAE">UAE</option>
+              <option value="Saudi Arabia">Saudi Arabia</option>
+              <option value="Qatar">Qatar</option>
+              <option value="Canada">Canada</option>
+              <option value="UK">UK</option>
+              <option value="Germany">Germany</option>
+              <option value="US">US</option>
+              <option value="Oman">Oman</option>
+              <option value="Kuwait">Kuwait</option>
+              <option value="Bahrain">Bahrain</option>
+              <option value="Australia">Australia</option>
+              <option value="New Zealand">New Zealand</option>
+              <option value="Singapore">Singapore</option>
+              <option value="Malaysia">Malaysia</option>
+            </select>
+          </div>
+          <button class="search-btn" id="hero-submit" type="button">Search</button>
+        </div>
+
+        <div class="popular-searches">
+          <span>Popular:</span>
+          <a href="#latest-jobs">Civil Engineer</a>
+          <a href="#latest-jobs">Nurse</a>
+          <a href="#latest-jobs">Chef</a>
+          <a href="#latest-jobs">Welder</a>
+          <a href="#latest-jobs">Software Developer</a>
+          <a href="#latest-jobs">Electrician</a>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <div class="hero-illustration">
+          <img src="assets/images/hero-global-career.png" alt="Professional ready for global career" style="width:100%;height:100%;object-fit:cover;border-radius:18px;">
+
+          <div class="hero-float-card card-1">
+            <div class="card-icon green">&#10003;</div>
+            <div class="card-text">
+              <h4>14 Destinations</h4>
+              <p>Browse by Country</p>
+            </div>
+          </div>
+          <div class="hero-float-card card-2">
+            <div class="card-icon blue">&#128188;</div>
+            <div class="card-text">
+              <h4 id="verified-float-count">48 Checked Listings</h4>
+              <p>Official Employer Sources</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats (Jobox style with icons) -->
+  <section class="stats">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-icon icon-blue">&#127758;</div>
+        <div class="stat-info">
+          <div class="number" data-count="14">14</div>
+          <div class="label">Country Categories</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon icon-green">&#128188;</div>
+        <div class="stat-info">
+          <div class="number" data-count="12">12</div>
+          <div class="label">Job Sectors</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon icon-purple">&#128203;</div>
+        <div class="stat-info">
+          <div class="number" id="verified-job-total" data-live-count="true" data-count="48">48</div>
+          <div class="label">Jobs Listed</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon icon-orange">&#128170;</div>
+        <div class="stat-info">
+          <div class="number" data-count="100" data-suffix="%">100%</div>
+          <div class="label">Free to Browse</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browse by Category / Sector (Jobox style grid with icons) -->
+  <section class="section section-alt" id="sectors">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">OUR CATEGORIES</div>
+        <h2 class="section-title">Browse by Sector</h2>
+        <p class="section-subtitle">Choose a sector to view currently checked employer vacancies. Availability varies.</p>
+      </div>
+      <div class="category-grid">
+        <a href="pages/jobs-by-sector/hospitality.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/hospitality.png?v=20270102-clean" alt="Hotels &amp; Hospitality" width="1036" height="518" loading="lazy">
+            <span class="cat-badge">39 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Hotels & Hospitality</h3>
+            <p>Chefs, Waiters, Housekeeping, Front Desk, Bartenders, Hotel Managers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/construction.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/construction.png?v=20270102-clean" alt="Construction &amp; Infrastructure" width="1078" height="539" loading="lazy">
+            <span class="cat-badge">0 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Construction & Infrastructure</h3>
+            <p>Civil Engineers, Masons, Carpenters, Painters, Scaffolders, Project Managers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/oil-gas.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/oil-gas.png?v=20270102-clean" alt="Oil, Gas &amp; Petrochemical" width="1098" height="501" loading="lazy">
+            <span class="cat-badge">0 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Oil, Gas & Petrochemical</h3>
+            <p>Petroleum Engineers, HSE Officers, Welders, Rig Workers, QA/QC Engineers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/healthcare.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/healthcare.png?v=20270102-clean" alt="Healthcare &amp; Medical" width="1152" height="576" loading="lazy">
+            <span class="cat-badge">0 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Healthcare & Medical</h3>
+            <p>Doctors, Nurses, Pharmacists, Lab Technicians, Physiotherapists, Dentists</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/it-software.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/it-software.png?v=20270102-clean" alt="IT &amp; Software" width="1036" height="518" loading="lazy">
+            <span class="cat-badge">0 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>IT & Software</h3>
+            <p>Developers, Data Scientists, Cloud Engineers, Cybersecurity, AI/ML Engineers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/engineering.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/engineering.png?v=20270102-clean" alt="Engineering" width="1152" height="576" loading="lazy">
+            <span class="cat-badge">4 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Engineering</h3>
+            <p>Mechanical, Electrical, MEP Engineers, Structural, HVAC, Design Engineers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/factory.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/factory.png?v=20270102-clean" alt="Factory &amp; Manufacturing" width="1152" height="475" loading="lazy">
+            <span class="cat-badge">0 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Factory & Manufacturing</h3>
+            <p>Machine Operators, CNC, Quality Inspectors, Assembly, Production Supervisors</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/shipping.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/shipping.png?v=20270102-clean" alt="Shipping &amp; Logistics" width="1076" height="438" loading="lazy">
+            <span class="cat-badge">1 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Shipping & Logistics</h3>
+            <p>Seafarers, Marine Engineers, Warehouse Staff, Supply Chain, Drivers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/security.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/security.png?v=20270102-clean" alt="Security, Retail &amp; Cleaning" width="1036" height="473" loading="lazy">
+            <span class="cat-badge">0 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Security, Retail & Cleaning</h3>
+            <p>Security Guards, Retail Sales, Cashiers, Cleaners, Facility Managers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/automotive.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/automotive.png?v=20270102-clean" alt="Automotive &amp; Petrol" width="1036" height="518" loading="lazy">
+            <span class="cat-badge">2 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Automotive & Petrol</h3>
+            <p>Auto Mechanics, Fuel Attendants, Lube Technicians, Service Advisors</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/education.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/education.png?v=20270102-clean" alt="Education &amp; Training" width="1036" height="518" loading="lazy">
+            <span class="cat-badge">1 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Education & Training</h3>
+            <p>Teachers, Professors, Tutors, Academic Coordinators, Training Managers</p>
+          </div>
+        </a>
+        <a href="pages/jobs-by-sector/finance.html" class="category-card">
+          <div class="category-visual category-visual-photo">
+            <img src="assets/images/categories/finance.png?v=20270102-clean" alt="Finance &amp; Banking" width="1076" height="595" loading="lazy">
+            <span class="cat-badge">1 Jobs</span>
+          </div>
+          <div class="category-info">
+            <h3>Finance & Banking</h3>
+            <p>Accountants, Auditors, Financial Analysts, Bank Officers, Insurance</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browse by Country -->
+  <section class="section" id="countries">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">DESTINATIONS</div>
+        <h2 class="section-title">Browse Jobs by Country</h2>
+        <p class="section-subtitle">Browse 14 destinations. Vacancy availability varies; only checked employer listings are displayed.</p>
+      </div>
+      <div class="country-grid">
+        <a href="pages/jobs-by-country/uae.html" class="country-card cg-gulf">
+          <img class="country-photo" src="assets/images/countries/uae.png" alt="UAE skyline" width="1076" height="610" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127462;&#127466;</div>
+            <span class="country-tag">Gulf</span>
+          </div>
+          <div class="name">UAE</div>
+          <div class="cities">Dubai, Abu Dhabi, Sharjah</div>
+          <div class="country-jobs">View Verified Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/saudi-arabia.html" class="country-card cg-gulf">
+          <img class="country-photo" src="assets/images/countries/saudi-arabia.png" alt="Saudi Arabia skyline" width="1032" height="544" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127480;&#127462;</div>
+            <span class="country-tag">Gulf</span>
+          </div>
+          <div class="name">Saudi Arabia</div>
+          <div class="cities">Riyadh, Jeddah, Dammam</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/qatar.html" class="country-card cg-gulf">
+          <img class="country-photo" src="assets/images/countries/qatar.png" alt="Qatar skyline" width="1146" height="639" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127478;&#127462;</div>
+            <span class="country-tag">Gulf</span>
+          </div>
+          <div class="name">Qatar</div>
+          <div class="cities">Doha, Al Wakrah</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/oman.html" class="country-card cg-gulf">
+          <img class="country-photo" src="assets/images/countries/oman.png" alt="Oman skyline" width="1034" height="596" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127476;&#127474;</div>
+            <span class="country-tag">Gulf</span>
+          </div>
+          <div class="name">Oman</div>
+          <div class="cities">Muscat, Salalah</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/kuwait.html" class="country-card cg-gulf">
+          <img class="country-photo" src="assets/images/countries/kuwait.png" alt="Kuwait skyline" width="1032" height="533" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127472;&#127484;</div>
+            <span class="country-tag">Gulf</span>
+          </div>
+          <div class="name">Kuwait</div>
+          <div class="cities">Kuwait City</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/bahrain.html" class="country-card cg-gulf">
+          <img class="country-photo" src="assets/images/countries/bahrain.png" alt="Bahrain skyline" width="1070" height="567" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127463;&#127469;</div>
+            <span class="country-tag">Gulf</span>
+          </div>
+          <div class="name">Bahrain</div>
+          <div class="cities">Manama, Riffa</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/canada.html" class="country-card cg-west">
+          <img class="country-photo" src="assets/images/countries/canada.png" alt="Canada skyline" width="1036" height="556" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127464;&#127462;</div>
+            <span class="country-tag tag-west">Western</span>
+          </div>
+          <div class="name">Canada</div>
+          <div class="cities">Toronto, Vancouver, Montreal</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/uk.html" class="country-card cg-west">
+          <img class="country-photo" src="assets/images/countries/uk.png" alt="United Kingdom skyline" width="1036" height="558" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127468;&#127463;</div>
+            <span class="country-tag tag-west">Western</span>
+          </div>
+          <div class="name">United Kingdom</div>
+          <div class="cities">London, Manchester, Birmingham</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/germany.html" class="country-card cg-west">
+          <img class="country-photo" src="assets/images/countries/germany.png" alt="Germany skyline" width="1062" height="596" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127465;&#127466;</div>
+            <span class="country-tag tag-west">Western</span>
+          </div>
+          <div class="name">Germany</div>
+          <div class="cities">Berlin, Munich, Frankfurt</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/us.html" class="country-card cg-west">
+          <img class="country-photo" src="assets/images/countries/us.png" alt="United States skyline" width="1076" height="570" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127482;&#127480;</div>
+            <span class="country-tag tag-west">Western</span>
+          </div>
+          <div class="name">United States</div>
+          <div class="cities">New York, Houston, Chicago</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/australia.html" class="country-card cg-apac">
+          <img class="country-photo" src="assets/images/countries/australia.png" alt="Australia skyline" width="1036" height="550" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127462;&#127482;</div>
+            <span class="country-tag tag-apac">Asia-Pacific</span>
+          </div>
+          <div class="name">Australia</div>
+          <div class="cities">Sydney, Melbourne, Brisbane</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/new-zealand.html" class="country-card cg-apac">
+          <img class="country-photo" src="assets/images/countries/new-zealand.png" alt="New Zealand skyline" width="1092" height="627" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127475;&#127487;</div>
+            <span class="country-tag tag-apac">Asia-Pacific</span>
+          </div>
+          <div class="name">New Zealand</div>
+          <div class="cities">Auckland, Wellington</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/singapore.html" class="country-card cg-apac">
+          <img class="country-photo" src="assets/images/countries/singapore.png" alt="Singapore skyline" width="1034" height="532" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127480;&#127468;</div>
+            <span class="country-tag tag-apac">Asia-Pacific</span>
+          </div>
+          <div class="name">Singapore</div>
+          <div class="cities">Singapore City</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+        <a href="pages/jobs-by-country/malaysia.html" class="country-card cg-apac">
+          <img class="country-photo" src="assets/images/countries/malaysia.png" alt="Malaysia skyline" width="860" height="557" loading="lazy">
+          <div class="country-top">
+            <div class="flag">&#127474;&#127486;</div>
+            <span class="country-tag tag-apac">Asia-Pacific</span>
+          </div>
+          <div class="name">Malaysia</div>
+          <div class="cities">Kuala Lumpur, Penang, Johor</div>
+          <div class="country-jobs">Browse Vacancies <span class="arrow">&#8594;</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works (Jobox style with connecting line) -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">PROCESS</div>
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Find the type of work you need and get started</p>
+      </div>
+      <div class="steps-container">
+        <div class="steps-grid">
+          <div class="step">
+            <div class="step-icon">
+              <span class="step-emoji">&#128270;</span>
+              <span class="step-num">01</span>
+            </div>
+            <h3>Browse Jobs</h3>
+            <p>Filter by country, sector or keyword to find matching vacancies.</p>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <span class="step-emoji">&#128196;</span>
+              <span class="step-num">02</span>
+            </div>
+            <h3>Read Details</h3>
+            <p>Review salary, requirements, and source information for each listing.</p>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <span class="step-emoji">&#127919;</span>
+              <span class="step-num">03</span>
+            </div>
+            <h3>Apply on Official Portal</h3>
+            <p>Click through to the official government or employer portal to apply directly.</p>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <span class="step-emoji">&#128737;</span>
+              <span class="step-num">04</span>
+            </div>
+            <h3>Verify & Stay Safe</h3>
+            <p>Always verify agents on emigrate.gov.in before paying any fees.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Jobs (Jobox style cards with Apply Now) -->
+  <section class="section" id="latest-jobs">
+    <div class="container">
+      <div class="latest-jobs-header">
+        <div>
+          <h2>Find Your Dream Job</h2>
+          <p id="job-count">Know your worth and find the job that qualifies your life</p>
+        </div>
+        <a href="#countries" class="btn btn-outline">View All Countries</a>
+      </div>
+
+      <div class="filter-bar">
+        <select id="filter-country">
+          <option value="">All Countries</option>
+          <option value="UAE">&#127462;&#127466; UAE</option>
+          <option value="Saudi Arabia">&#127480;&#127462; Saudi Arabia</option>
+          <option value="Qatar">&#127478;&#127462; Qatar</option>
+          <option value="Oman">&#127476;&#127474; Oman</option>
+          <option value="Kuwait">&#127472;&#127484; Kuwait</option>
+          <option value="Bahrain">&#127463;&#127469; Bahrain</option>
+          <option value="Canada">&#127464;&#127462; Canada</option>
+          <option value="UK">&#127468;&#127463; UK</option>
+          <option value="Germany">&#127465;&#127466; Germany</option>
+          <option value="US">&#127482;&#127480; US</option>
+          <option value="Australia">&#127462;&#127482; Australia</option>
+          <option value="New Zealand">&#127475;&#127487; New Zealand</option>
+          <option value="Singapore">&#127480;&#127468; Singapore</option>
+          <option value="Malaysia">&#127474;&#127486; Malaysia</option>
+        </select>
+        <select id="filter-sector">
+          <option value="">All Sectors</option>
+          <option value="hospitality">Hotels & Hospitality</option>
+          <option value="construction">Construction & Infrastructure</option>
+          <option value="oil-gas">Oil, Gas & Petrochemical</option>
+          <option value="healthcare">Healthcare & Medical</option>
+          <option value="it-software">IT & Software</option>
+          <option value="engineering">Engineering</option>
+          <option value="factory">Factory & Manufacturing</option>
+          <option value="shipping">Shipping & Logistics</option>
+          <option value="security">Security, Retail & Cleaning</option>
+          <option value="automotive">Automotive & Petrol</option>
+          <option value="education">Education & Training</option>
+          <option value="finance">Finance & Banking</option>
+        </select>
+        <input type="text" id="filter-search" placeholder="Search by keyword...">
+      </div>
+
+      <div id="job-list" class="job-list"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <h4>GlobalyApproach</h4>
+        <p>A 100% free job information portal for Indian citizens seeking overseas employment. We are NOT a recruiting agency and charge zero fees. Current vacancy records link to individual employer postings. Salary and visa sponsorship are not inferred.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="#countries">Browse by Country</a></li>
+          <li><a href="#sectors">Browse by Sector</a></li>
+          <li><a href="pages/scam-alert-guide.html">Scam Alert Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Gulf Countries</h4>
+        <ul class="footer-links">
+          <li><a href="pages/jobs-by-country/uae.html">UAE Jobs</a></li>
+          <li><a href="pages/jobs-by-country/saudi-arabia.html">Saudi Arabia Jobs</a></li>
+          <li><a href="pages/jobs-by-country/qatar.html">Qatar Jobs</a></li>
+          <li><a href="pages/jobs-by-country/oman.html">Oman Jobs</a></li>
+          <li><a href="pages/jobs-by-country/kuwait.html">Kuwait Jobs</a></li>
+          <li><a href="pages/jobs-by-country/bahrain.html">Bahrain Jobs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Other Countries</h4>
+        <ul class="footer-links">
+          <li><a href="pages/jobs-by-country/canada.html">Canada Jobs</a></li>
+          <li><a href="pages/jobs-by-country/uk.html">UK Jobs</a></li>
+          <li><a href="pages/jobs-by-country/germany.html">Germany Jobs</a></li>
+          <li><a href="pages/jobs-by-country/us.html">US Jobs</a></li>
+          <li><a href="pages/jobs-by-country/australia.html">Australia Jobs</a></li>
+          <li><a href="pages/jobs-by-country/new-zealand.html">New Zealand Jobs</a></li>
+          <li><a href="pages/jobs-by-country/singapore.html">Singapore Jobs</a></li>
+          <li><a href="pages/jobs-by-country/malaysia.html">Malaysia Jobs</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2027 GlobalyApproach — A <a href="https://www.rojgarnest.in" target="_blank" rel="noopener noreferrer" style="color:var(--green);">RojgarNest.in</a> Initiative. Free informational portal for Indian job seekers. Not a recruiting agency.</p>
+      <div class="legal-links">
+        <a href="https://www.rojgarnest.in/about.html">About</a>
+        <a href="pages/disclaimer.html">Disclaimer</a>
+        <a href="pages/privacy-policy.html">Privacy Policy</a>
+        <a href="pages/terms.html">Terms of Use</a>
+        <a href="pages/takedown.html">Takedown Policy</a>
+        <a href="pages/scam-alert-guide.html">Scam Alert</a>
+        <a href="https://www.rojgarnest.in/sitemap.html">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" aria-label="Scroll to top">&#8593;</button>
+
+  <script src="js/job-policy.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      loadJobs();
+      setupFilters();
+      function searchFromHero() {
+        var search = document.getElementById('hero-search').value;
+        var country = document.getElementById('hero-country').value;
+        document.getElementById('filter-search').value = search;
+        document.getElementById('filter-country').value = country;
+        loadJobs({ search: search, country: country });
+        document.getElementById('latest-jobs').scrollIntoView({ behavior: 'smooth' });
+      }
+      document.getElementById('hero-submit').addEventListener('click', searchFromHero);
+      document.getElementById('hero-search').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') { event.preventDefault(); searchFromHero(); }
+      });
+    });
+  </script>
+</body>
+</html>

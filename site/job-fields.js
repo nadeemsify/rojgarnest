@@ -167,12 +167,12 @@ globalThis.RnJobFields = (() => {
     const rows = [
       [hi ? 'विभाग / कंपनी का नाम' : 'Department / Company Name', it.company || organization],
       [hi ? 'पद का नाम' : 'Post Name', title(it.title, p.postName)],
-      [hi ? 'क्षेत्र / प्रकार' : 'Sector / Type', sector],
+      [hi ? 'क्षेत्र / प्रकार' : 'Government / Private', sector],
       [hi ? 'कुल रिक्तियाँ' : 'Total Vacancies', total],
-      [hi ? 'योग्यता' : 'Eligibility / Qualification', degreeNames(it.qual || p.qual)],
+      [hi ? 'योग्यता' : 'Eligibility', degreeNames(it.qual || p.qual)],
       [hi ? 'आयु सीमा' : 'Age Limit', p.age || [it.minAge && `Min ${it.minAge}`, it.maxAge && `Max ${it.maxAge}`].filter(Boolean).join(' – ')],
-      [hi ? 'आवेदन शुल्क' : 'Application Fee', feeValue],
-      [hi ? 'आवेदन का तरीका' : 'Application Mode', mode],
+      [hi ? 'आवेदन शुल्क' : 'Application Fees', feeValue],
+      [hi ? 'आवेदन का तरीका' : 'Mode of Application', mode],
     ];
     return rows.map(([label, value]) => [label, value ? text(value) : missing]);
   }

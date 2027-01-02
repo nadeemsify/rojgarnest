@@ -25,20 +25,34 @@ jobs:
       # Aapke PC se aaya data ("[local-data]" commit) — dobara scrape mat karo, seedha publish karo.
       # (GitHub ke videshi server se kai Bharatiya sarkari sites nahi khulti; PC wala data zyada poora hota hai.)
       - run: npm ci
-        if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
+      - name: Verify parser regression checks
+        run: npm run test:parser
       - run: npm run scrape
         if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      - name: Refresh individually verified overseas vacancies
+        if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
+        run: node scripts/sync-abroad-jobs.mjs
+      - name: Update abroad vacancy counts
+        run: node scripts/render-abroad-summary.mjs
+      - name: Validate overseas vacancy evidence
+        run: node scripts/validate-abroad-jobs.mjs
+      - name: Verify complete site regression suite
+        run: npm test
+      - name: Validate generated job output
+        run: npm run audit:jobs
       - name: Naya data commit karein
         if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
         run: |
           git config user.name "rojgarnest-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/flight-history.json site/data/affairs.json site/data/admissions.json scraper/cache/pdf-info.json site/naukri site/jobs site/sitemap.xml site/sitemap-pages.xml site/sitemap-jobs.xml site/robots.txt site/feed.xml site/rss.xml
+          git add site/data/jobs.json site/data/flights.json site/data/routes.json site/data/flight-history.json site/data/affairs.json site/data/admissions.json scraper/cache/pdf-info.json site/naukri site/jobs site/sitemap.xml site/sitemap-pages.xml site/sitemap-jobs.xml site/robots.txt site/feed.xml site/rss.xml site/abroad-jobs
           git diff --cached --quiet || git commit -m "Update jobs data"
-          git pull --rebase -X theirs origin main || true
+          git pull --rebase origin main
           git push
+      - name: Verify final deployment tree
+        run: npm run test:parser && npm run audit:jobs && node scripts/validate-abroad-jobs.mjs && npm test
       # IndexNow verifies ownership through a public key file. It is generated
       # from the repository secret only in the Pages artifact, never committed.
       - name: Prepare IndexNow verification file
