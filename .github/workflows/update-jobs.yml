@@ -75,27 +75,40 @@ jobs:
         run: printf '%s' "$GITHUB_SHA" > site/deploy-version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with:
+          path: site
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       # GitHub kabhi-kabhi artifact turant nahi dhoondh pata — fail ho to 30 sec rukkar dobara
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
         continue-on-error: true
       - if: steps.deploy.outcome == 'failure'
         run: sleep 30
       - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify revision on canonical live domain
         shell: bash
         run: |
-          for attempt in {1..24}; do
-            live_revision="$(curl --fail --silent --show-error --location --max-time 15 "https://www.rojgarnest.in/deploy-version.txt?revision=${GITHUB_SHA}&attempt=${attempt}" || true)"
+          for attempt in {1..60}; do
+            live_revision="$(curl --fail --silent --show-error --location --header 'Cache-Control: no-cache' --max-time 15 "https://www.rojgarnest.in/deploy-version.txt?revision=${GITHUB_SHA}&run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}&attempt=${attempt}&stamp=$(date +%s)" || true)"
             if [[ "$live_revision" == "$GITHUB_SHA" ]]; then
               echo "Verified live revision: $live_revision"
               exit 0
             fi
+            if (( attempt % 12 == 0 )); then
+              if [[ "$live_revision" =~ ^[a-f0-9]{40}$ ]]; then
+                echo "Waiting for canonical domain; observed revision: $live_revision"
+              else
+                echo "Waiting for canonical domain; no valid revision received"
+              fi
+            fi
             sleep 5
           done
-          echo "Canonical domain did not serve revision $GITHUB_SHA within 120 seconds" >&2
+          echo "Canonical domain did not serve revision $GITHUB_SHA during 60 checks" >&2
           exit 1
       - name: Notify IndexNow after deployment
         env:
