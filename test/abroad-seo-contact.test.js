@@ -19,6 +19,7 @@ test('header stays compact, support links are in the footer and contact styling 
     for (const label of ['Contact Us', 'Scam Alert', 'RojgarNest Home']) assert.ok(dom('footer a').toArray().some(el => dom(el).text() === label), `${file}: ${label}`);
     assert.match(dom('link[href*="css/style.css"]').attr('href'), /\?v=20270102-compact-header/);
     assert.equal(dom('.nav-toggle').length, 1);
+    assert.match(dom('header .logo-img').attr('src'), /logo-globaly-sharp\.png\?v=20270102-compact-header/);
   }
   const contact = load(read('pages/contact.html'));
   assert.notEqual(contact('input[name="_honey"]').attr('hidden'), undefined);
