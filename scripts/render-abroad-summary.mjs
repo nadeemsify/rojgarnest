@@ -57,7 +57,8 @@ function walk(dir) {
     });
     html = html.replace(/(<input type="text" name="_honey")(?! hidden)([^>]*>)/, '$1 hidden$2');
     if (!html.includes('>Free Courses &amp; Guides</a>')) html = html.replace(/(<div class="legal-links">)/, `$1\n        <a href="${pageLinks}free-courses.html">Free Courses &amp; Guides</a>`);
-    html = html.replace(/(href="(?:\.\.\/)*css\/style\.css)(?:\?[^"\s]*)?"/g, '$1?v=20270102-header-form"');
+    html = html.replace(/(href="(?:\.\.\/)*css\/style\.css)(?:\?[^"\s]*)?"/g, '$1?v=20270102-compact-header"');
+    html = html.replace(/(src="(?:\.\.\/)*assets\/images\/logo-globaly-sharp\.png)(?:\?[^"\s]*)?"/g, '$1?v=20270102-compact-header"');
     html = html.replace(/(src="(?:\.\.\/)*js\/(?:main|job-policy|contact)\.js)(?:\?[^"\s]*)?"/g, '$1?v=20270102-header-form"');
     if (!html.includes('js/job-policy.js')) html = html.replace(/(<script src="(?:\.\.\/)*js\/main\.js"><\/script>)/, `<script src="${assets}js/job-policy.js"></script>\n  $1`);
     html = html.replace(/Legal cap: (?:₹|&#8377;)30,000 \+ GST\./g, 'Check current recruitment guidance on the official eMigrate portal.');

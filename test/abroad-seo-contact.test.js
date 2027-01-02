@@ -17,7 +17,7 @@ test('header stays compact, support links are in the footer and contact styling 
     const dom = load(read(file));
     assert.deepEqual(dom('.nav a').map((i, el) => dom(el).text()).get(), ['Home', 'Countries', 'Sectors', 'Jobs', 'Free Courses']);
     for (const label of ['Contact Us', 'Scam Alert', 'RojgarNest Home']) assert.ok(dom('footer a').toArray().some(el => dom(el).text() === label), `${file}: ${label}`);
-    assert.match(dom('link[href*="css/style.css"]').attr('href'), /\?v=20270102-header-form/);
+    assert.match(dom('link[href*="css/style.css"]').attr('href'), /\?v=20270102-compact-header/);
     assert.equal(dom('.nav-toggle').length, 1);
   }
   const contact = load(read('pages/contact.html'));
