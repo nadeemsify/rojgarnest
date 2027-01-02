@@ -73,8 +73,14 @@ export function buildAbroadSeo() {
   save(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map(url => `  <url><loc>${esc(url)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   const sitemapIndex = path.resolve(root, '../sitemap.xml');
   let index = fs.readFileSync(sitemapIndex, 'utf8');
-  if (!index.includes(base + 'sitemap.xml')) index = index.replace('</sitemapindex>', `  <sitemap><loc>${base}sitemap.xml</loc><lastmod>${lastmod}</lastmod></sitemap>\n</sitemapindex>`);
+  const entry = `<sitemap><loc>${base}sitemap.xml</loc><lastmod>${lastmod}</lastmod></sitemap>`;
+  if (index.includes(base + 'sitemap.xml')) index = index.replace(/<sitemap><loc>https:\/\/www\.rojgarnest\.in\/abroad-jobs\/sitemap\.xml<\/loc><lastmod>[^<]*<\/lastmod><\/sitemap>/, entry);
+  else index = index.replace('</sitemapindex>', `  ${entry}\n</sitemapindex>`);
   save(sitemapIndex, index);
+  const robotsPath = path.resolve(root, '../robots.txt');
+  let robots = fs.readFileSync(robotsPath, 'utf8');
+  if (!robots.includes('Sitemap: ' + base + 'sitemap.xml')) robots = robots.trimEnd() + '\nSitemap: ' + base + 'sitemap.xml\n';
+  save(robotsPath, robots);
   console.log(`Abroad SEO: ${report.length} pages reviewed, ${sitemap.length} useful URLs in dedicated sitemap, ${jobs.length} statically rendered checked vacancies`);
   return report;
 }

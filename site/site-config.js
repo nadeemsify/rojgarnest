@@ -101,7 +101,7 @@ function adHtml(slot) {
       <img src="${a.img}" alt="${(a.alt && (a.alt.en || a.alt.hi)) || 'Advertisement'}" loading="lazy"></a></div>`;
   }
   // Koi ad nahi: advertisers ke liye chhota sa box
-  return `<a class="ad-house" href="advertise.html">📣 <span class="only-hi">अपनी कोचिंग, किताबें या कोर्स लाखों नौकरी खोजने वालों तक पहुँचाएँ — <b>यहाँ विज्ञापन दें →</b></span><span class="only-en">Reach job seekers across India with your coaching, books or courses — <b>Advertise here →</b></span></a>`;
+  return `<a class="ad-house" href="advertise.html">📣 <span class="only-hi">अपनी कोचिंग, किताबें या कोर्स नौकरी खोजने वालों तक पहुँचाएँ — <b>यहाँ विज्ञापन दें →</b></span><span class="only-en">Reach job seekers across India with your coaching, books or courses — <b>Advertise here →</b></span></a>`;
 }
 function renderAds() { document.querySelectorAll('[data-ad-slot]').forEach(el => { el.innerHTML = adHtml(el.dataset.adSlot); }); }
 

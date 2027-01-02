@@ -62,6 +62,7 @@ test('international sitemap contains only useful canonical pages and all listing
   assert.equal(home('#job-list').attr('data-limit'), '12');
   assert.match(home('h1').text(), /International Jobs.*Abroad/);
   assert.match(fs.readFileSync(new URL('../site/sitemap.xml', import.meta.url), 'utf8'), /abroad-jobs\/sitemap\.xml/);
+  assert.match(fs.readFileSync(new URL('../site/robots.txt', import.meta.url), 'utf8'), /Sitemap: https:\/\/www\.rojgarnest\.in\/abroad-jobs\/sitemap\.xml/);
 });
 
 test('contact form uses the existing RojgarNest destination and accurately discloses voluntary contact data', () => {
