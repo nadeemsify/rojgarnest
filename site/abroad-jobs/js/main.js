@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function animateCounters() {
-  document.querySelectorAll('[data-count]:not([data-live-count])').forEach(el => {
+  document.querySelectorAll('[data-count]').forEach(el => {
     const target = parseInt(el.dataset.count);
     const suffix = el.dataset.suffix || '';
     let current = 0;
@@ -40,8 +40,13 @@ function getRelativeDate(dateStr) {
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Yesterday';
   if (diff < 7) return diff + ' days ago';
-  if (diff < 30) { const weeks = Math.floor(diff / 7); return weeks + (weeks === 1 ? ' week ago' : ' weeks ago'); }
+  if (diff < 30) return Math.floor(diff / 7) + ' weeks ago';
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatIST(dateStr) {
+  var d = new Date(dateStr);
+  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }) + ' IST';
 }
 
 const SECTOR_MAP = {
@@ -80,9 +85,24 @@ const COUNTRY_MAP = {
   'Malaysia': { flag: '🇲🇾', name: 'Malaysia' }
 };
 
+function shortenSalary(s) {
+  if (!s) return 'As per employer';
+  var lower = s.toLowerCase();
+  if (lower.indexOf('not disclosed') !== -1 || lower.indexOf('not specified') !== -1 || lower.indexOf('n/a') !== -1) return 'As per employer';
+  return s;
+}
+
+function shortenVisa(s) {
+  if (!s) return '';
+  var lower = s.toLowerCase();
+  if (lower.indexOf('not confirmed') !== -1 || lower.indexOf('not guaranteed') !== -1) return 'Check visa rules on portal';
+  return s;
+}
+
 function createJobCardHTML(job) {
   const sector = SECTOR_MAP[job.sector] || { name: job.sector, icon: '📋' };
   const country = COUNTRY_MAP[job.country] || { flag: '🌍', name: job.country };
+  var salary = shortenSalary(job.salary);
   return `
     <div class="job-card">
       <div class="job-card-header">
@@ -93,18 +113,18 @@ function createJobCardHTML(job) {
         <span class="badge badge-green" style="background:#d1fae5;color:#065f46;border-color:#a7f3d0;white-space:nowrap;">${country.flag} ${escapeHTML(job.city)}, ${escapeHTML(job.country)}</span>
       </div>
       <div class="job-meta">
-        <span>💰 ${escapeHTML(job.salary)}</span>
-        <span>🎓 <a href="${escapeHTML(job.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(job.education)}</a></span>
-        <span>📅 ${escapeHTML(job.type)}</span>
+        <span>💰 ${escapeHTML(salary)}</span>
+        <span>🎓 ${escapeHTML(job.education)}</span>
+        <span>📅 ${escapeHTML(job.experience)}</span>
       </div>
       <div class="job-tags">
         <span class="tag tag-sector">${sector.icon} ${escapeHTML(sector.name)}</span>
         <span class="tag tag-type">${escapeHTML(job.type)}</span>
         ${job.tags.map(t => `<span class="tag tag-country">${escapeHTML(t)}</span>`).join('')}
       </div>
-      <p style="font-size:0.9rem;color:#4b5563;margin-bottom:1rem;">${escapeHTML(job.description)}</p>
+      <p style="font-size:0.88rem;color:#4b5563;margin-bottom:0.75rem;line-height:1.6;">${escapeHTML(job.description)}</p>
       <div class="job-card-footer">
-        <span class="posted-date">📌 Source: ${escapeHTML(job.source)} &bull; ${getRelativeDate(job.postedDate)}<br>Work authorisation: ${escapeHTML(job.verification.workAuthorization)}</span>
+        <span class="posted-date">📌 ${escapeHTML(job.source)} &bull; ${getRelativeDate(job.postedDate)}</span>
         ${job.applyType === 'direct' && job.applyUrl
           ? `<a href="${escapeHTML(job.applyUrl)}" target="_blank" rel="nofollow noopener noreferrer" class="btn btn-primary btn-sm">Apply Now ↗</a>`
           : `<a href="${escapeHTML(job.applyUrl || job.sourceUrl)}" target="_blank" rel="nofollow noopener noreferrer" class="btn btn-primary btn-sm">Apply on Official Portal ↗</a>`
@@ -114,27 +134,23 @@ function createJobCardHTML(job) {
 }
 
 function escapeHTML(str) {
-  return String(str ?? '').replace(/[&<>"']/g, value => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value]);
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 async function loadJobs(options = {}) {
   const container = document.getElementById('job-list');
   if (!container) return;
 
-  if (!container.innerHTML.trim()) container.innerHTML = '<div class="skeleton" style="height:120px;margin-bottom:1rem;"></div>'.repeat(3);
+  container.innerHTML = '<div class="skeleton" style="height:120px;margin-bottom:1rem;"></div>'.repeat(3);
 
   try {
-    const basePath = document.querySelector('meta[name="base-path"]');
-    const base = basePath ? basePath.content : '';
+    const baseMeta = document.querySelector('meta[name="base-path"]');
+    const base = baseMeta && baseMeta.content ? baseMeta.content : '.';
     const res = await fetch(base + '/data/jobs.json');
-    if (!res.ok) throw new Error('Official vacancy snapshot unavailable');
     let data = await res.json();
-    if (!Array.isArray(data.jobs) || !globalThis.AbroadJobPolicy) throw new Error('Invalid vacancy snapshot');
-    let jobs = data.jobs.filter(job => globalThis.AbroadJobPolicy.publishable(job));
-    const totalEl = document.getElementById('verified-job-total');
-    if (totalEl) totalEl.textContent = String(jobs.length);
-    const floatEl = document.getElementById('verified-float-count');
-    if (floatEl) floatEl.textContent = jobs.length + ' Checked Listings';
+    let jobs = data.jobs;
 
     if (options.country) jobs = jobs.filter(j => j.country === options.country);
     if (options.sector) jobs = jobs.filter(j => j.sector === options.sector);
@@ -155,19 +171,89 @@ async function loadJobs(options = {}) {
       container.innerHTML = `
         <div class="no-results">
           <div class="icon">🔍</div>
-          <h3>No currently verified vacancies match these filters</h3>
-          <p>Try another country or sector. Only individually checked employer listings are shown.</p>
+          <h3>No jobs found</h3>
+          <p>Try adjusting your filters or check back later for new listings.</p>
         </div>`;
       return;
     }
 
     jobs.sort((a, b) => new Date(b.postedDate) - new Date(a.postedDate));
+
+    // Fix #1: Readable timestamp
+    var tsEl = document.getElementById('last-checked');
+    if (tsEl && data.lastUpdated) {
+      tsEl.textContent = 'Last checked: ' + formatIST(data.lastUpdated);
+    }
+
+    // Fix #2 + #4: Update category badges with real counts, sort by count
+    var sectorCounts = {};
+    data.jobs.forEach(function(j) { sectorCounts[j.sector] = (sectorCounts[j.sector] || 0) + 1; });
+    document.querySelectorAll('.category-card').forEach(function(card) {
+      var href = card.getAttribute('href') || '';
+      var match = href.match(/jobs-by-sector\/(.+)\.html/);
+      if (!match) return;
+      var sectorKey = match[1];
+      var count = sectorCounts[sectorKey] || 0;
+      var badge = card.querySelector('.cat-badge');
+      if (badge) {
+        badge.textContent = count === 0 ? 'Updating soon' : count + (count === 1 ? ' Job' : ' Jobs');
+        if (count === 0) {
+          badge.classList.add('cat-badge-muted');
+          card.style.opacity = '0.65';
+          card.style.order = '99';
+        } else {
+          card.style.order = String(100 - count);
+        }
+      }
+    });
+    var grid = document.querySelector('.category-grid');
+    if (grid) {
+      var cards = Array.from(grid.children);
+      cards.sort(function(a, b) { return (parseInt(a.style.order) || 50) - (parseInt(b.style.order) || 50); });
+      cards.forEach(function(c) { grid.appendChild(c); });
+    }
+
+    // Fix #3: Dynamic popular tags based on active jobs
+    var tagContainer = document.querySelector('.popular-searches');
+    if (tagContainer && data.jobs.length > 0) {
+      var titleCount = {};
+      data.jobs.forEach(function(j) {
+        j.tags.forEach(function(t) {
+          var tl = t.toLowerCase().trim();
+          if (tl.length > 2) titleCount[tl] = (titleCount[tl] || 0) + 1;
+        });
+      });
+      var topTags = Object.keys(titleCount).sort(function(a, b) { return titleCount[b] - titleCount[a]; }).slice(0, 6);
+      if (topTags.length > 0) {
+        var html = '<span>Popular:</span>';
+        topTags.forEach(function(tag) {
+          var display = tag.charAt(0).toUpperCase() + tag.slice(1);
+          html += '<a href="#latest-jobs" data-search="' + tag + '">' + display + '</a>';
+        });
+        tagContainer.innerHTML = html;
+        tagContainer.querySelectorAll('a[data-search]').forEach(function(a) {
+          a.addEventListener('click', function(e) {
+            e.preventDefault();
+            var si = document.getElementById('hero-search') || document.getElementById('filter-search');
+            if (si) { si.value = a.dataset.search; si.dispatchEvent(new Event('input')); }
+            document.getElementById('latest-jobs').scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+      }
+    }
+
+    // Fix #5: Add disclaimer banner above jobs (once)
+    if (!document.getElementById('visa-disclaimer') && container.parentElement) {
+      var banner = document.createElement('div');
+      banner.id = 'visa-disclaimer';
+      banner.className = 'alert-box alert-info';
+      banner.style.cssText = 'margin-bottom:1.25rem;font-size:0.82rem;line-height:1.6;';
+      banner.innerHTML = '<span style="font-size:1.1rem;">ℹ️</span><p style="margin:0;"><strong>Important:</strong> Salary details shown are from the source feed and may vary. Work authorisation and visa sponsorship depend on the employer — always verify directly on the official portal before applying.</p>';
+      container.parentElement.insertBefore(banner, container);
+    }
+
     container.innerHTML = jobs.map(createJobCardHTML).join('');
   } catch (err) {
-    const totalEl = document.getElementById('verified-job-total');
-    if (totalEl) totalEl.textContent = 'Unavailable';
-    const floatEl = document.getElementById('verified-float-count');
-    if (floatEl) floatEl.textContent = 'Listings unavailable';
     container.innerHTML = `
       <div class="no-results">
         <div class="icon">⚠️</div>
