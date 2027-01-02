@@ -103,11 +103,13 @@ function createJobCardHTML(job) {
   const sector = SECTOR_MAP[job.sector] || { name: job.sector, icon: '📋' };
   const country = COUNTRY_MAP[job.country] || { flag: '🌍', name: job.country };
   var salary = shortenSalary(job.salary);
+  var v = job.verification || {};
+  var workAuth = v.workAuthorization || '';
   return `
     <div class="job-card">
       <div class="job-card-header">
         <div>
-          <h3>${escapeHTML(job.title)}</h3>
+          <h3><a href="${escapeHTML(job.applyUrl || job.sourceUrl)}" target="_blank" rel="nofollow noopener noreferrer">${escapeHTML(job.title)}</a></h3>
           <p class="company">${escapeHTML(job.company)}</p>
         </div>
         <span class="badge badge-green" style="background:#d1fae5;color:#065f46;border-color:#a7f3d0;white-space:nowrap;">${country.flag} ${escapeHTML(job.city)}, ${escapeHTML(job.country)}</span>
@@ -117,6 +119,7 @@ function createJobCardHTML(job) {
         <span>🎓 ${escapeHTML(job.education)}</span>
         <span>📅 ${escapeHTML(job.experience)}</span>
       </div>
+      ${workAuth ? `<p style="font-size:0.85rem;color:#374151;margin:0.25rem 0 0.5rem;">✈️ Work authorisation: ${escapeHTML(workAuth)}</p>` : ''}
       <div class="job-tags">
         <span class="tag tag-sector">${sector.icon} ${escapeHTML(sector.name)}</span>
         <span class="tag tag-type">${escapeHTML(job.type)}</span>
@@ -170,7 +173,7 @@ async function loadJobs(options = {}) {
       container.innerHTML = `
         <div class="no-results">
           <div class="icon">🔍</div>
-          <h3>No jobs found</h3>
+          <h3>No currently verified vacancies</h3>
           <p>Try adjusting your filters or check back later for new listings.</p>
         </div>`;
       return;
@@ -187,7 +190,7 @@ async function loadJobs(options = {}) {
     // Fix #2 + #4: Update category badges with real counts, sort by count
     var sectorCounts = {};
     data.jobs.forEach(function(j) { sectorCounts[j.sector] = (sectorCounts[j.sector] || 0) + 1; });
-    document.querySelectorAll('.category-card').forEach(function(card) {
+    if (typeof document.querySelectorAll === 'function') document.querySelectorAll('.category-card').forEach(function(card) {
       var href = card.getAttribute('href') || '';
       var match = href.match(/jobs-by-sector\/(.+)\.html/);
       if (!match) return;
@@ -205,16 +208,18 @@ async function loadJobs(options = {}) {
         }
       }
     });
-    var grid = document.querySelector('.category-grid');
-    if (grid) {
-      var cards = Array.from(grid.children);
-      cards.sort(function(a, b) { return (parseInt(a.style.order) || 50) - (parseInt(b.style.order) || 50); });
-      cards.forEach(function(c) { grid.appendChild(c); });
+    if (typeof document.querySelectorAll === 'function') {
+      var grid = document.querySelector('.category-grid');
+      if (grid && grid.children) {
+        var cards = Array.from(grid.children);
+        cards.sort(function(a, b) { return (parseInt(a.style.order) || 50) - (parseInt(b.style.order) || 50); });
+        cards.forEach(function(c) { grid.appendChild(c); });
+      }
     }
 
     // Fix #3: Dynamic popular tags based on active jobs
-    var tagContainer = document.querySelector('.popular-searches');
-    if (tagContainer && data.jobs.length > 0) {
+    var tagContainer = typeof document.querySelectorAll === 'function' ? document.querySelector('.popular-searches') : null;
+    if (tagContainer && tagContainer.querySelectorAll && data.jobs.length > 0) {
       var titleCount = {};
       data.jobs.forEach(function(j) {
         j.tags.forEach(function(t) {
@@ -242,7 +247,7 @@ async function loadJobs(options = {}) {
     }
 
     // Fix #5: Add disclaimer banner above jobs (once)
-    if (!document.getElementById('visa-disclaimer') && container.parentElement) {
+    if (typeof document.createElement === 'function' && !document.getElementById('visa-disclaimer') && container.parentElement) {
       var banner = document.createElement('div');
       banner.id = 'visa-disclaimer';
       banner.className = 'alert-box alert-info';
