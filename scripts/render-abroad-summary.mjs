@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { buildAbroadSeo } from './lib/abroad-seo.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/abroad-jobs');
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data/jobs.json')));
+const assetVersion = file => createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex').slice(0, 12);
 function save(file, value) { fs.writeFileSync(file + '.render-tmp', value); fs.renameSync(file + '.render-tmp', file); }
 const homePath = path.join(root, 'index.html');
 let home = fs.readFileSync(homePath, 'utf8');
@@ -58,10 +60,13 @@ function walk(dir) {
     });
     html = html.replace(/(<input type="text" name="_honey")(?! hidden)([^>]*>)/, '$1 hidden$2');
     if (!html.includes('>Free Courses &amp; Guides</a>')) html = html.replace(/(<div class="legal-links">)/, `$1\n        <a href="${pageLinks}free-courses.html">Free Courses &amp; Guides</a>`);
-    html = html.replace(/(href="(?:\.\.\/)*css\/style\.css)(?:\?[^"\s]*)?"/g, '$1?v=20270102-compact-header"');
+    html = html.replace(/(href="(?:\.\.\/)*css\/style\.css)(?:\?[^"\s]*)?"/g, `$1?v=${assetVersion('css/style.css')}"`);
     html = html.replace(/(src="(?:\.\.\/)*assets\/images\/)logo\.png"/g, '$1logo-globaly-sharp.png"');
     html = html.replace(/(src="(?:\.\.\/)*assets\/images\/logo-globaly-sharp\.png)(?:\?[^"\s]*)?"/g, '$1?v=20270102-compact-header"');
-    html = html.replace(/(src="(?:\.\.\/)*js\/(?:main|job-policy|contact)\.js)(?:\?[^"\s]*)?"/g, '$1?v=20270102-header-form"');
+    html = html.replaceAll('data-shared-visits', 'data-international-visits');
+    if (!html.includes('data-international-visits')) html = html.replace('<div class="footer-bottom">', '<div class="footer-bottom">\n      <p class="visitor-count" data-international-visits hidden aria-live="polite"></p>');
+    if (!html.includes('js/counter.js')) html = html.replace('</body>', `<script defer src="${assets}js/counter.js"></script>\n</body>`);
+    html = html.replace(/(src="(?:\.\.\/)*js\/(main|job-policy|contact|counter)\.js)(?:\?[^"\s]*)?"/g, (_, start, script) => `${start}?v=${assetVersion('js/' + script + '.js')}"`);
     if (!html.includes('js/job-policy.js')) html = html.replace(/(<script src="(?:\.\.\/)*js\/main\.js"><\/script>)/, `<script src="${assets}js/job-policy.js"></script>\n  $1`);
     html = html.replace(/Legal cap: (?:₹|&#8377;)30,000 \+ GST\./g, 'Check current recruitment guidance on the official eMigrate portal.');
     html = html.replaceAll('All 12 Sectors ', 'Browse Vacancies ');

@@ -61,7 +61,9 @@ if (rateLimited || !verified.length) {
 }
 for (const job of verified) if (!globalThis.AbroadJobPolicy.publishable(job)) throw new Error(`Generated vacancy failed publication rules: ${job.id}`);
 verified.sort((a, b) => b.postedDate.localeCompare(a.postedDate) || a.id.localeCompare(b.id));
-const output = { lastUpdated: new Date().toISOString(), totalJobs: verified.length, verificationPolicy: 'Only published, individually checked employer vacancies. No salary, nationality eligibility or visa guarantee is inferred.', jobs: verified };
+const partners = JSON.parse(fs.readFileSync(target)).jobs.filter(job => job.verification?.employer && globalThis.AbroadJobPolicy.publishable(job));
+const combined = [...verified, ...partners].sort((a, b) => b.postedDate.localeCompare(a.postedDate) || a.id.localeCompare(b.id));
+const output = { lastUpdated: new Date().toISOString(), totalJobs: combined.length, verificationPolicy: 'Only published, individually checked employer vacancies. No salary, nationality eligibility or visa guarantee is inferred.', jobs: combined };
 const tmp = target + '.tmp';
 fs.writeFileSync(tmp, JSON.stringify(output, null, 2));
 fs.renameSync(tmp, target);

@@ -40,7 +40,7 @@ test('Indian and international datasets remain separate in storage and publicati
   const internationalIds = new Set(snapshot.jobs.map(job => job.id));
   assert.equal(indian.items.some(item => internationalIds.has(item.id)), false);
   assert.equal(snapshot.jobs.some(job => job.country === 'India'), false);
-  for (const item of snapshot.jobs) assert.ok(item.verification.evidenceUrl.includes('/rotana-hotels/jobs/'));
+  for (const item of snapshot.jobs) assert.match(item.verification.evidenceUrl, /^https:\/\/(?:apply\.workable\.com\/api\/v2\/accounts\/rotana-hotels\/jobs\/|api\.smartrecruiters\.com\/v1\/companies\/)/);
   assert.equal(fs.existsSync(new URL('../site/jobs/' + snapshot.jobs[0].id + '.html', import.meta.url)), false);
 });
 
@@ -51,6 +51,27 @@ test('maintenance and safety role names do not create false IT or security class
   assert.equal(policy.sectorFor('Learning & Development Officer'), 'education');
   assert.equal(policy.sectorFor('Materials Buyer'), 'shipping');
   assert.equal(policy.sectorFor('IT Manager'), 'it-software');
+  assert.equal(policy.sectorFor('Account Manager', 'bosch'), null);
+  assert.equal(policy.sectorFor('Microbiologist I (Food Testing)', 'sgs'), null);
+  assert.equal(policy.sectorFor('Front Office Receptionist', 'radisson'), 'hospitality');
+  assert.equal(policy.sectorFor('Software Engineer', 'bosch'), 'it-software');
+  assert.equal(policy.sectorFor('Warehouse Operative', 'sgs'), 'shipping');
+  for (const title of ['Waiter (Indonesian National)', 'Security Officer - Saudi only', 'Social Worker - UAEN', 'Tamheer - Procurement', 'Purchasing Supervisor (Saudi)']) assert.equal(policy.restricted(title), true, title);
+});
+
+test('partner publication requires a matching employer, active record, complete evidence and unexpired closing date', () => {
+  const valid = snapshot.jobs.find(job => job.verification.employer);
+  assert.ok(valid, 'At least one independently checked partner vacancy must be exercised');
+  assert.equal(policy.publishable(valid), true);
+  for (const verification of [
+    { ...valid.verification, employer: 'unapproved-board' },
+    { ...valid.verification, sourceActive: false },
+    { ...valid.verification, visibility: 'PRIVATE' },
+    { ...valid.verification, requirementsChecked: false },
+    { ...valid.verification, expiresAt: '2020-01-01T00:00:00Z' },
+    { ...valid.verification, evidenceUrl: valid.verification.evidenceUrl.replace('/companies/', '/wrong/') },
+  ]) assert.equal(policy.publishable({ ...valid, verification }), false);
+  assert.equal(policy.publishable({ ...valid, title: 'Engineer - US citizenship required' }), false);
 });
 
 test('homepage links and photo mappings work under the same-domain subdirectory', () => {

@@ -17,7 +17,7 @@ test('header stays compact, support links are in the footer and contact styling 
     const dom = load(read(file));
     assert.deepEqual(dom('.nav a').map((i, el) => dom(el).text()).get(), ['Home', 'Countries', 'Sectors', 'Jobs', 'Free Courses', 'Resume Builder']);
     for (const label of ['Contact Us', 'Scam Alert', 'RojgarNest Home']) assert.ok(dom('footer a').toArray().some(el => dom(el).text() === label), `${file}: ${label}`);
-    assert.match(dom('link[href*="css/style.css"]').attr('href'), /\?v=20270102-compact-header/);
+    assert.match(dom('link[href*="css/style.css"]').attr('href'), /\?v=[a-f0-9]{12}$/);
     assert.equal(dom('.nav-toggle').length, 1);
     assert.match(dom('header .logo-img').attr('src'), /logo-globaly-sharp\.png\?v=20270102-compact-header/);
   }
@@ -52,7 +52,7 @@ test('international sitemap contains only useful canonical pages and all listing
       assert.equal(graph.some(node => node['@type'] === 'JobPosting'), false, 'Collection pages must not impersonate individual job pages');
       if (dom('#job-list').length) {
         assert.equal(graph[0].mainEntity.numberOfItems, dom('.job-card').length, file);
-        assert.equal(dom('.job-card a[href^="https://careers.rotana.com/_/j/"]').length, dom('.job-card').length * 2, file);
+        assert.equal(dom('.job-card a[href^="https://careers.rotana.com/_/j/"], .job-card a[href^="https://jobs.smartrecruiters.com/"]').length, dom('.job-card').length * 2, file);
       }
     }
   }

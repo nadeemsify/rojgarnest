@@ -64,4 +64,34 @@ Use a normal reviewed `git revert RELEASE_SHA` on an up-to-date checkout, rerun 
 
 ## External completion limits
 
+## International source expansion and separate counter
+
+The owner requested new vacancies in all supported countries/sectors and explicitly chose SEPARATE public visit counters. The international counter uses namespace `rojgarnest-abroad-jobs` and browser day marker `ga_visit_day`; it never uses the main-site namespace or marker. Main `site/counter.js` remains unchanged. The footer labels this an approximate count. HTTP 200 plus CORS support was verified on read-only counter requests; test traffic did not increment the service. Tests mock hit/get requests and verify unavailable service responses do not display fake zero counts.
+
+The reviewed snapshot contains 420 active-source-checked vacancies, spanning all fourteen supported countries and all twelve category sectors overall. Counts in every country/sector intersection are in `International-Jobs-Coverage.csv`; some intersections genuinely contain zero jobs. Do not invent entries to fill them.
+
+Added public SmartRecruiters employer sources: Bosch Group, AECOM, SGS, AccorHotel, Eurofins, H&M Group, University of Auckland, NMC Healthcare and Radisson Hotel Group. A registered source may return zero eligible jobs; this is not a fault to hide. Combined with Rotana, the current snapshot has nine publishing employers. Country-filtered posting lists and individual active/public records are both checked. Requirements, country/city, exact reference/company, dates, closing date and nationality/clearance restrictions are screened. Published cards link to individual employer records; salaries are linked to their source without invented amounts. Source evidence hashes/check times are stored per vacancy; additional raw evidence remains under ignored `work/abroad-evidence/`.
+
+```powershell
+node scripts/sync-abroad-jobs.mjs
+node scripts/sync-abroad-partners.mjs
+# Optional scoped refresh, preserving other still-valid sources:
+node scripts/sync-abroad-partners.mjs --employer=radisson
+# Additional full detail and expiry audit, or append --employer=radisson:
+node scripts/audit-abroad-partners.mjs
+node scripts/render-abroad-summary.mjs
+node scripts/validate-abroad-jobs.mjs
+npm run test:parser
+npm run audit:jobs
+npm test
+```
+
+Scheduled two-hour deployments now run both source importers. Rotana refresh preserves valid partner records rather than overwriting them. HTTP 429 stops requests and prevents partial source snapshots from replacing verified data. Never bypass provider rate limits. Expired or unsupported records fail publication and the client-side display gate. The shared policy contains the approved employer/board mapping; do not accept arbitrary hosts or unrelated job-board search links.
+
+Restriction checks include Tamheer, UAEN, country-national and citizenship-only labels. Generic equal-opportunity national-origin wording is not itself evidence of a restriction. Tamheer eligibility was checked against the official HRDF programme guide: https://www.hrdf.org.sa/media/qucnluum/program-guide-for-individuals-2026-en.pdf . No visa sponsorship or Indian-national eligibility is inferred.
+
+CSS and section script URLs now contain content hashes. Always run the renderer after editing these assets so old cached policy/scripts cannot hide new sources or reuse the prior layout. Removed the duplicate manually embedded GA4 snippet on Free Courses; the approved deployment injector supplies the single site-wide configuration. This does not prove GA4 event receipt in the account.
+
+Validation for this batch: 89 full tests passed, 12 parser tests passed, 420 international records passed validation, and the unchanged India feed passed its separate output audit. Real employer sample links responded HTTP 200, but JS application forms and account analytics remain untested because browser automation is unavailable. No job applications, emails, or payments were submitted.
+
 AdSense publisher configuration already exists; account review was pending Google approval when last inspected. Do not claim approval or ad delivery from the code alone. Google Search Console sitemap submission and URL inspection require account UI confirmation; a sitemap file does not itself prove indexing. Contact form mocked success/error tests do not prove inbox receipt; no real test email was sent. Do not send one without explicit authorization. These outcomes must be reported separately from deployment success.

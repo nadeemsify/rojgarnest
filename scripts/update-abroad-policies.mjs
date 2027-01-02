@@ -10,6 +10,7 @@ const content = {
       <p>Contact form details are used to respond to your enquiry. Messages are processed through <a href="https://web3forms.com/privacy">Web3Forms</a>.</p>
       <p>Job applications are handled on employer websites under their own privacy policies.</p>
       <p>Google and its partners may use cookies and usage data for advertising and analytics. Read <a href="https://policies.google.com/technologies/partner-sites">Google's privacy information</a>.</p>
+      <p>The international visit counter uses browser storage and an external counting service. Its approximate count is separate from the main RojgarNest website.</p>
       <p><a href="https://www.rojgarnest.in/privacy.html">RojgarNest Privacy Policy</a> · ${contact}</p>`,
   'disclaimer.html': `
       <h2>Job information and verification</h2>

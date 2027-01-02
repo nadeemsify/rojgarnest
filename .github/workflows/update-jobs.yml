@@ -33,7 +33,7 @@ jobs:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - name: Refresh individually verified overseas vacancies
         if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
-        run: node scripts/sync-abroad-jobs.mjs
+        run: node scripts/sync-abroad-jobs.mjs && node scripts/sync-abroad-partners.mjs
       - name: Update abroad vacancy counts
         run: node scripts/render-abroad-summary.mjs
       - name: Validate overseas vacancy evidence

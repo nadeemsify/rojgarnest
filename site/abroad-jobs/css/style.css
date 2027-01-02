@@ -89,6 +89,7 @@ img { max-width: 100%; height: auto; }
 }
 .contact-form .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; }
 .contact-note { font-size: 0.85rem; color: var(--text-light); }
+.visitor-count { font-size: 0.75rem; line-height: 1.6; margin: 0.5rem 0; }
 @media (max-width: 600px) { .contact-form-grid { grid-template-columns: 1fr; } }
 
 .logo-img {
