@@ -1,9 +1,10 @@
-# Har din 3 baar official websites se naya data laata hai aur site ko GitHub Pages par publish karta hai.
+# Main jobs refresh every two hours; international sources refresh twice daily.
 name: Update jobs & deploy
 
 on:
   schedule:
-    - cron: '30 */2 * * *'       # every 2 hours (UTC minute 30)
+    - cron: '30 2-10/2,14-22/2 * * *' # Main feed, excluding the two combined runs below.
+    - cron: '30 0,12 * * *'          # Combined refresh: 06:00 and 18:00 IST.
   workflow_dispatch:            # GitHub par "Run workflow" button se haath se bhi chala sakte hain
   push:
     branches: [main]
@@ -32,7 +33,7 @@ jobs:
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - name: Refresh individually verified overseas vacancies
-        if: ${{ !contains(github.event.head_commit.message, '[local-data]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[local-data]') && (github.event_name != 'schedule' || github.event.schedule == '30 0,12 * * *') }}
         run: node scripts/sync-abroad-jobs.mjs && node scripts/sync-abroad-partners.mjs
       - name: Update abroad vacancy counts
         run: node scripts/render-abroad-summary.mjs
