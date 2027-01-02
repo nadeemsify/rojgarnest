@@ -35,7 +35,7 @@ test('international sitemap contains only useful canonical pages and all listing
       assert.equal(graph.some(node => node['@type'] === 'JobPosting'), false, 'Collection pages must not impersonate individual job pages');
       if (dom('#job-list').length) {
         assert.equal(graph[0].mainEntity.numberOfItems, dom('.job-card').length, file);
-        assert.equal(dom('.job-card a[href^="https://careers.rotana.com/j/"]').length, dom('.job-card').length * 2, file);
+        assert.equal(dom('.job-card a[href^="https://careers.rotana.com/_/j/"]').length, dom('.job-card').length * 2, file);
       }
     }
   }

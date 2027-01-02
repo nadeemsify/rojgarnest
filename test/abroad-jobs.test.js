@@ -25,6 +25,7 @@ test('publication fails closed for missing evidence, stale checks, unapproved UR
     { ...valid, verification: undefined },
     { ...valid, company: 'Via Approved Employer' },
     { ...valid, applyUrl: 'javascript:alert(1)' },
+    { ...valid, applyUrl: `https://careers.rotana.com/j/${valid.verification.vacancyReference}/` },
     { ...valid, city: '' },
     { ...valid, country: 'India' },
     { ...valid, salary: 'AED 8000 - 12000' },

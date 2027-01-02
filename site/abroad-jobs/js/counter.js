@@ -47,15 +47,17 @@
       reelEl.style.transform = 'translateY(-' + (n * 10) + '%)';
       d.classList.toggle('lead', !!s && i < len - String(value).length);
     });
+    if (value == null) { box.textContent = 'Unavailable'; }
+    if (value == null) { box.textContent = 'Unavailable'; }
     if (value == null) box.closest('.vc-box').classList.add('vc-off');
   }
 
   function shell(el) {
     el.innerHTML =
-      '<div class="vc" title="Live visitors">' +
+      '<div class="vc" title="Browser visits, not unique people">' +
         '<span class="vc-live"></span>' +
-        '<div class="vc-box"><span class="vc-label">Today</span><div class="vc-digits" data-k="day">' + digitsHtml(4) + '</div></div>' +
-        '<div class="vc-box vc-total"><span class="vc-label">Total</span><div class="vc-digits" data-k="total">' + digitsHtml(6) + '</div></div>' +
+        '<div class="vc-box"><span class="vc-label">Visits today</span><div class="vc-digits" data-k="day">' + digitsHtml(4) + '</div></div>' +
+        '<div class="vc-box vc-total"><span class="vc-label">Total visits</span><div class="vc-digits" data-k="total">' + digitsHtml(6) + '</div></div>' +
       '</div>';
     el.hidden = false;
   }

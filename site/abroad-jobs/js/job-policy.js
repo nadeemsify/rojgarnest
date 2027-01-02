@@ -24,7 +24,7 @@ globalThis.AbroadJobPolicy = (() => {
     for (const key of ['sourceUrl', 'applyUrl']) {
       try {
         const u = new URL(job?.[key]);
-        if (u.protocol !== 'https:' || u.hostname !== 'careers.rotana.com' || u.pathname !== `/j/${v?.vacancyReference}/`) issues.push(`Unapproved ${key}`);
+        if (u.protocol !== 'https:' || u.hostname !== 'careers.rotana.com' || u.pathname !== `/_/j/${v?.vacancyReference}/`) issues.push(`Unapproved ${key}`);
       } catch { issues.push(`Invalid ${key}`); }
     }
     if (job?.company !== 'Rotana Hotels' || v?.evidenceUrl !== `https://apply.workable.com/api/v2/accounts/rotana-hotels/jobs/${v?.vacancyReference}`) issues.push('Employer and evidence mismatch');

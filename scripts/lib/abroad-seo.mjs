@@ -38,7 +38,7 @@ export function buildAbroadSeo() {
       const sector = relative.includes('/jobs-by-sector/');
       const listing = home || country || sector;
       const slug = path.basename(file, '.html');
-      const evergreen = ['scam-alert-guide', 'advertise'].includes(slug);
+      const evergreen = ['scam-alert-guide', 'advertise', 'free-courses'].includes(slug);
       const subset = country ? jobs.filter(job => job.country === countries[slug]) : sector ? jobs.filter(job => job.sector === slug) : jobs;
       const canonical = base + (home ? '' : relative);
       const label = home ? 'International Jobs Abroad' : dom('h1').text().replace(/^[^A-Za-z]+/, '').trim();
@@ -47,7 +47,7 @@ export function buildAbroadSeo() {
       html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
       if (home) html = html.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>International Jobs<br><span class="highlight">Abroad</span></h1>');
       for (const [key, value, property] of [['description', description, false], ['robots', home || subset.length > 0 && listing || evergreen ? 'index, follow, max-image-preview:large' : 'noindex, follow', false], ['og:title', title, true], ['og:description', description, true], ['og:url', canonical, true], ['og:type', 'website', true], ['og:site_name', 'Globally Approach by RojgarNest', true], ['twitter:card', 'summary_large_image', false]]) html = meta(html, key, value, property);
-      html = html.replace(/<script type="application\/ld\+json" data-abroad-seo>[\s\S]*?<\/script>\s*/g, '');
+      html = html.replace(/<script type="application\/ld\+json" data-abroad-seo(?:="")?>[\s\S]*?<\/script>\s*/g, '');
       const graph = [
         { '@type': listing ? 'CollectionPage' : 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description, inLanguage: 'en', isPartOf: { '@id': 'https://www.rojgarnest.in/#website' }, ...(listing ? { mainEntity: { '@type': 'ItemList', numberOfItems: subset.length, itemListElement: subset.map((job, i) => ({ '@type': 'ListItem', position: i + 1, name: job.title, url: job.sourceUrl })) } } : {}) },
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'RojgarNest', item: 'https://www.rojgarnest.in/' }, { '@type': 'ListItem', position: 2, name: 'International Jobs', item: base }, ...(!home ? [{ '@type': 'ListItem', position: 3, name: label, item: canonical }] : [])] },

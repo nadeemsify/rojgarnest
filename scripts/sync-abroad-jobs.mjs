@@ -41,7 +41,7 @@ await Promise.all(Array.from({ length: 2 }, async () => {
       const country = countries[detail.location?.countryCode];
       if (detail.state !== 'published' || detail.isInternal || detail.shortcode !== listed.shortcode || detail.title !== listed.title || !country || !detail.location.city || !requirements || !text(detail.description) || !/^\d{4}-\d{2}-\d{2}T/.test(detail.published)) throw new Error('Missing or inconsistent official vacancy details');
       if (globalThis.AbroadJobPolicy.restricted(`${detail.title} ${requirements} ${text(detail.description)}`)) throw new Error('Nationality-restricted vacancy excluded from international audience');
-      const applyUrl = `https://careers.rotana.com/j/${detail.shortcode}/`;
+      const applyUrl = `https://careers.rotana.com/_/j/${detail.shortcode}/`;
       const sector = globalThis.AbroadJobPolicy.sectorFor(detail.title);
       verified.push({
         id: `rotana-${detail.shortcode}`, title: detail.title, company: 'Rotana Hotels', property: detail.department?.join(', ') || '',
