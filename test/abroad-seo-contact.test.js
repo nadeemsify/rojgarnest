@@ -58,7 +58,8 @@ test('international sitemap contains only useful canonical pages and all listing
   }
   walk(root);
   const home = load(read('index.html'));
-  assert.equal(home('.job-card').length, snapshot.jobs.length);
+  assert.equal(home('.job-card').length, Math.min(12, snapshot.jobs.length));
+  assert.equal(home('#job-list').attr('data-limit'), '12');
   assert.match(home('h1').text(), /International Jobs.*Abroad/);
   assert.match(fs.readFileSync(new URL('../site/sitemap.xml', import.meta.url), 'utf8'), /abroad-jobs\/sitemap\.xml/);
 });

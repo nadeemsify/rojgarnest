@@ -162,7 +162,10 @@ async function loadJobs(options = {}) {
     }
 
     jobs.sort((a, b) => new Date(b.postedDate) - new Date(a.postedDate));
-    container.innerHTML = jobs.map(createJobCardHTML).join('');
+    const limit = Number(options.limit || container.dataset?.limit || 0);
+    const visible = Number.isInteger(limit) && limit > 0 ? jobs.slice(0, limit) : jobs;
+    if (countEl && visible.length < jobs.length) countEl.textContent = `Showing ${visible.length} latest jobs of ${jobs.length} matches`;
+    container.innerHTML = visible.map(createJobCardHTML).join('');
   } catch (err) {
     const totalEl = document.getElementById('verified-job-total');
     if (totalEl) totalEl.textContent = 'Unavailable';

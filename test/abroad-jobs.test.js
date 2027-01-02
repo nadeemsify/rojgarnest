@@ -128,6 +128,18 @@ test('data fetch failure is shown instead of reusing a different jobs dataset', 
   assert.equal(h.context.escapeHTML('"<tag>&'), '&quot;&lt;tag&gt;&amp;');
 });
 
+test('homepage limits the latest results without truncating country and sector browsing', async () => {
+  const home = harness(snapshot.jobs);
+  home.elements['job-list'].dataset = { limit: '12' };
+  await home.context.loadJobs();
+  assert.equal((home.elements['job-list'].innerHTML.match(/class="job-card"/g) || []).length, Math.min(12, snapshot.jobs.length));
+  assert.match(home.elements['job-count'].textContent, /Showing 12 latest jobs/);
+  const category = harness(snapshot.jobs);
+  const country = snapshot.jobs[0].country;
+  await category.context.loadJobs({ country });
+  assert.equal((category.elements['job-list'].innerHTML.match(/class="job-card"/g) || []).length, snapshot.jobs.filter(job => job.country === country).length);
+});
+
 test('all HTML entry points load policy before main and scheduled deployments validate the snapshot', () => {
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

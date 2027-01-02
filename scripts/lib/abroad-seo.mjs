@@ -40,6 +40,8 @@ export function buildAbroadSeo() {
       const slug = path.basename(file, '.html');
       const evergreen = ['scam-alert-guide', 'advertise', 'free-courses'].includes(slug);
       const subset = country ? jobs.filter(job => job.country === countries[slug]) : sector ? jobs.filter(job => job.sector === slug) : jobs;
+      const visible = home ? subset.slice(0, 12) : subset;
+      if (home) html = html.replace(/<div id="job-list" class="job-list"(?: data-limit="\d+")?>/, '<div id="job-list" class="job-list" data-limit="12">').replace('<h2>Find Your Dream Job</h2>', '<h2>Latest International Jobs</h2>');
       const canonical = base + (home ? '' : relative);
       const label = home ? 'International Jobs Abroad' : dom('h1').text().replace(/^[^A-Za-z]+/, '').trim();
       const title = home ? 'International Jobs Abroad | Globally Approach by RojgarNest' : listing ? `${label}${sector ? ' Jobs Abroad' : ''} | Globally Approach` : `${label} | Globally Approach by RojgarNest`;
@@ -49,16 +51,16 @@ export function buildAbroadSeo() {
       for (const [key, value, property] of [['description', description, false], ['robots', home || subset.length > 0 && listing || evergreen ? 'index, follow, max-image-preview:large' : 'noindex, follow', false], ['og:title', title, true], ['og:description', description, true], ['og:url', canonical, true], ['og:type', 'website', true], ['og:site_name', 'Globally Approach by RojgarNest', true], ['twitter:card', 'summary_large_image', false]]) html = meta(html, key, value, property);
       html = html.replace(/<script type="application\/ld\+json" data-abroad-seo(?:="")?>[\s\S]*?<\/script>\s*/g, '');
       const graph = [
-        { '@type': listing ? 'CollectionPage' : 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description, inLanguage: 'en', isPartOf: { '@id': 'https://www.rojgarnest.in/#website' }, ...(listing ? { mainEntity: { '@type': 'ItemList', numberOfItems: subset.length, itemListElement: subset.map((job, i) => ({ '@type': 'ListItem', position: i + 1, name: job.title, url: job.sourceUrl })) } } : {}) },
+        { '@type': listing ? 'CollectionPage' : 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description, inLanguage: 'en', isPartOf: { '@id': 'https://www.rojgarnest.in/#website' }, ...(listing ? { mainEntity: { '@type': 'ItemList', numberOfItems: visible.length, itemListElement: visible.map((job, i) => ({ '@type': 'ListItem', position: i + 1, name: job.title, url: job.sourceUrl })) } } : {}) },
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'RojgarNest', item: 'https://www.rojgarnest.in/' }, { '@type': 'ListItem', position: 2, name: 'International Jobs', item: base }, ...(!home ? [{ '@type': 'ListItem', position: 3, name: label, item: canonical }] : [])] },
       ];
       const structured = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
       html = html.replace('</head>', `  <script type="application/ld+json" data-abroad-seo>${structured}</script>\n</head>`);
       if (listing) {
-        const content = subset.length ? subset.map(job => context.createJobCardHTML(job)).join('\n') : '<div class="no-results"><h3>No currently verified vacancies match this category</h3><p>Check another country or sector. No availability is assumed.</p></div>';
+        const content = visible.length ? visible.map(job => context.createJobCardHTML(job)).join('\n') : '<div class="no-results"><h3>No currently verified vacancies match this category</h3><p>Check another country or sector. No availability is assumed.</p></div>';
         const staticHtml = `<!-- abroad-static-start -->\n<p class="snapshot-note">Employer status checked: <time datetime="${esc(data.lastUpdated)}">${esc(data.lastUpdated)}</time>. Vacancies can change; read the current employer posting.</p>\n${content}\n<!-- abroad-static-end -->`;
         html = /<!-- abroad-static-start -->/.test(html) ? html.replace(/<!-- abroad-static-start -->[\s\S]*?<!-- abroad-static-end -->/, () => staticHtml) : html.replace('<div id="job-list" class="job-list"></div>', () => `<div id="job-list" class="job-list">${staticHtml}</div>`);
-        html = html.replace(/(<p[^>]*id="job-count"[^>]*>)[\s\S]*?(<\/p>)/, (_, start, end) => `${start}${subset.length} job${subset.length === 1 ? '' : 's'} found${end}`);
+        html = html.replace(/(<p[^>]*id="job-count"[^>]*>)[\s\S]*?(<\/p>)/, (_, start, end) => `${start}${visible.length < subset.length ? `Showing ${visible.length} latest jobs of ${subset.length} matches` : `${subset.length} job${subset.length === 1 ? '' : 's'} found`}${end}`);
       }
       const indexable = home || listing && subset.length > 0 || evergreen;
       if (indexable) sitemap.push(canonical);
