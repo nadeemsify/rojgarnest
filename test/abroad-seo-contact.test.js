@@ -69,6 +69,7 @@ test('contact form uses the existing RojgarNest destination and accurately discl
   const privacy = load(read('pages/privacy-policy.html'))('.legal-content').text();
   assert.match(privacy, /Contact form/);
   assert.match(privacy, /Web3Forms/);
+  assert.doesNotMatch(privacy, /\b(?:aapka|bhejte|maangte|zaroori|padhein|hota hai)\b/i, 'Public privacy copy must be English');
   assert.doesNotMatch(privacy, /Hum is section mein aapka naam.*collect nahi karte/);
 });
 

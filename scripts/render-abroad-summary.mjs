@@ -53,7 +53,7 @@ function walk(dir) {
     html = html.replace(/(<div class="legal-links">)([\s\S]*?)(<\/div>)/, (_, start, links, end) => {
       const entries = [['https://www.rojgarnest.in/', 'RojgarNest Home'], [pageLinks + 'scam-alert-guide.html', 'Scam Alert'], [pageLinks + 'contact.html', 'Contact Us'], [pageLinks + 'advertise.html', 'Advertise']];
       for (const [href, label] of entries) if (!links.includes('>' + label + '</a>') && !(label === 'Advertise' && links.includes('>Advertise With Us</a>'))) links += `\n        <a href="${href}">${label}</a>`;
-      return start + links + end;
+      return start + links.replace(/[ \t]+(?=\r?$)/gm, '') + end;
     });
     html = html.replace(/(<input type="text" name="_honey")(?! hidden)([^>]*>)/, '$1 hidden$2');
     if (!html.includes('>Free Courses &amp; Guides</a>')) html = html.replace(/(<div class="legal-links">)/, `$1\n        <a href="${pageLinks}free-courses.html">Free Courses &amp; Guides</a>`);

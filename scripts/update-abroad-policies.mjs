@@ -6,10 +6,10 @@ const contact = '<a href="https://www.rojgarnest.in/contact.html">RojgarNest con
 const content = {
   'privacy-policy.html': `
       <h2>Your personal details</h2>
-      <p>Jobs browse karne ke liye hum aapka naam, mobile number, email, resume ya application details nahi maangte.</p>
-      <p>Contact form se aap apni marzi se jo naam, email aur message bhejte hain, unka use aapki enquiry ka jawab dene ke liye hota hai. Sandesh hamari existing email form service, <a href="https://web3forms.com/privacy">Web3Forms</a>, ke through bheja jata hai. Sensitive documents ya job applications is form par na bhejein.</p>
-      <p>Job application sambandhit employer ki website par hoti hai. Wahan personal information dene se pehle us employer ki privacy policy padhein.</p>
-      <p>Advertisements aur analytics ke liye Google aur uske partners cookies ya technical usage data process kar sakte hain. Jahan consent zaroori hai, aapko apni choices dene ka option milna chahiye. Details: <a href="https://policies.google.com/technologies/partner-sites">Google ki data-use information</a>.</p>
+      <p>You can browse jobs without an account or providing personal details.</p>
+      <p>Contact form details are used to respond to your enquiry. Messages are processed through <a href="https://web3forms.com/privacy">Web3Forms</a>.</p>
+      <p>Job applications are handled on employer websites under their own privacy policies.</p>
+      <p>Google and its partners may use cookies and usage data for advertising and analytics. Read <a href="https://policies.google.com/technologies/partner-sites">Google's privacy information</a>.</p>
       <p><a href="https://www.rojgarnest.in/privacy.html">RojgarNest Privacy Policy</a> · ${contact}</p>`,
   'disclaimer.html': `
       <h2>Job information and verification</h2>
