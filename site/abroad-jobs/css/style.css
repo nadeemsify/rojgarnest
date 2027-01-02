@@ -76,7 +76,11 @@ img { max-width: 100%; height: auto; }
 .snapshot-note { grid-column: 1 / -1; font-size: 0.85rem; color: var(--text-light); }
 .contact-form { display: grid; gap: 1rem; margin: 1.5rem 0; }
 .contact-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.contact-form label { display: grid; gap: 0.4rem; font-weight: 600; }
+.contact-form label { display: grid; gap: 0.4rem; font-weight: 600; min-width: 0; }
+.contact-form-grid { align-items: start; }
+.contact-form textarea { resize: vertical; min-height: 150px; }
+.contact-form button[type="submit"] { justify-self: start; }
+.contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 2px solid var(--green); outline-offset: 2px; }
 .contact-form input, .contact-form select, .contact-form textarea {
   width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px;
   background: var(--white); color: var(--text); font: inherit;

@@ -48,9 +48,17 @@ function walk(dir) {
     const assets = prefix ? prefix + '/' : '';
     const homeLink = assets + 'index.html';
     const pageLinks = assets + 'pages/';
-    html = html.replace(/<nav class="nav">[\s\S]*?<\/nav>/, `<nav class="nav">\n        <a href="${homeLink}"${file === homePath ? ' class="active"' : ''}>Home</a>\n        <a href="${homeLink}#countries">Countries</a>\n        <a href="${homeLink}#sectors">Sectors</a>\n        <a href="${homeLink}#latest-jobs">Jobs</a>\n        <a href="${pageLinks}scam-alert-guide.html">Scam Alert</a>\n      </nav>`);
+    html = html.replace(/<nav class="nav">[\s\S]*?<\/nav>/, `<nav class="nav">\n        <a href="${homeLink}"${file === homePath ? ' class="active"' : ''}>Home</a>\n        <a href="${homeLink}#countries">Countries</a>\n        <a href="${homeLink}#sectors">Sectors</a>\n        <a href="${homeLink}#latest-jobs">Jobs</a>\n        <a href="${pageLinks}free-courses.html">Free Courses</a>\n      </nav>`);
+    if (!html.includes('class="nav-toggle"')) html = html.replace('</nav>', '</nav><button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>');
+    html = html.replace(/(<div class="legal-links">)([\s\S]*?)(<\/div>)/, (_, start, links, end) => {
+      const entries = [['https://www.rojgarnest.in/', 'RojgarNest Home'], [pageLinks + 'scam-alert-guide.html', 'Scam Alert'], [pageLinks + 'contact.html', 'Contact Us'], [pageLinks + 'advertise.html', 'Advertise']];
+      for (const [href, label] of entries) if (!links.includes('>' + label + '</a>') && !(label === 'Advertise' && links.includes('>Advertise With Us</a>'))) links += `\n        <a href="${href}">${label}</a>`;
+      return start + links + end;
+    });
+    html = html.replace(/(<input type="text" name="_honey")(?! hidden)([^>]*>)/, '$1 hidden$2');
     if (!html.includes('>Free Courses &amp; Guides</a>')) html = html.replace(/(<div class="legal-links">)/, `$1\n        <a href="${pageLinks}free-courses.html">Free Courses &amp; Guides</a>`);
     html = html.replace(/(href="(?:\.\.\/)*css\/style\.css)(?:\?[^"\s]*)?"/g, '$1?v=20270102-header-form"');
+    html = html.replace(/(src="(?:\.\.\/)*js\/(?:main|job-policy|contact)\.js)(?:\?[^"\s]*)?"/g, '$1?v=20270102-header-form"');
     if (!html.includes('js/job-policy.js')) html = html.replace(/(<script src="(?:\.\.\/)*js\/main\.js"><\/script>)/, `<script src="${assets}js/job-policy.js"></script>\n  $1`);
     html = html.replace(/Legal cap: (?:₹|&#8377;)30,000 \+ GST\./g, 'Check current recruitment guidance on the official eMigrate portal.');
     html = html.replaceAll('All 12 Sectors ', 'Browse Vacancies ');
