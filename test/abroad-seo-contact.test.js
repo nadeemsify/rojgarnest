@@ -15,7 +15,7 @@ const urls = sitemap('loc').map((i, el) => sitemap(el).text()).get();
 test('header stays compact, support links are in the footer and contact styling bypasses stale caches', () => {
   for (const file of ['index.html', 'pages/contact.html', 'pages/advertise.html', 'pages/free-courses.html']) {
     const dom = load(read(file));
-    assert.deepEqual(dom('.nav a').map((i, el) => dom(el).text()).get(), ['Home', 'Countries', 'Sectors', 'Jobs', 'Free Courses']);
+    assert.deepEqual(dom('.nav a').map((i, el) => dom(el).text()).get(), ['Home', 'Countries', 'Sectors', 'Jobs', 'Free Courses', 'Resume Builder']);
     for (const label of ['Contact Us', 'Scam Alert', 'RojgarNest Home']) assert.ok(dom('footer a').toArray().some(el => dom(el).text() === label), `${file}: ${label}`);
     assert.match(dom('link[href*="css/style.css"]').attr('href'), /\?v=20270102-compact-header/);
     assert.equal(dom('.nav-toggle').length, 1);

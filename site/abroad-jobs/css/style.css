@@ -115,6 +115,11 @@ img { max-width: 100%; height: auto; }
 .nav a:hover { color: var(--navy); background: var(--navy-50); }
 .nav a.active { color: var(--white); background: var(--navy); }
 
+@media (min-width: 769px) and (max-width: 1024px) {
+  .header .logo-img { width: 180px; }
+  .nav a { padding: 0.5rem; }
+}
+
 .nav-toggle {
   display: none;
   background: none;

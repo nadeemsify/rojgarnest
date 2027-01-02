@@ -49,7 +49,7 @@ function walk(dir) {
     const assets = prefix ? prefix + '/' : '';
     const homeLink = assets + 'index.html';
     const pageLinks = assets + 'pages/';
-    html = html.replace(/<nav class="nav">[\s\S]*?<\/nav>/, `<nav class="nav">\n        <a href="${homeLink}"${file === homePath ? ' class="active"' : ''}>Home</a>\n        <a href="${homeLink}#countries">Countries</a>\n        <a href="${homeLink}#sectors">Sectors</a>\n        <a href="${homeLink}#latest-jobs">Jobs</a>\n        <a href="${pageLinks}free-courses.html">Free Courses</a>\n      </nav>`);
+    html = html.replace(/<nav class="nav">[\s\S]*?<\/nav>/, `<nav class="nav">\n        <a href="${homeLink}"${file === homePath ? ' class="active"' : ''}>Home</a>\n        <a href="${homeLink}#countries">Countries</a>\n        <a href="${homeLink}#sectors">Sectors</a>\n        <a href="${homeLink}#latest-jobs">Jobs</a>\n        <a href="${pageLinks}free-courses.html">Free Courses</a>\n        <a href="https://www.rojgarnest.in/resume-builder.html">Resume Builder</a>\n      </nav>`);
     if (!html.includes('class="nav-toggle"')) html = html.replace('</nav>', '</nav><button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>');
     html = html.replace(/(<div class="legal-links">)([\s\S]*?)(<\/div>)/, (_, start, links, end) => {
       const entries = [['https://www.rojgarnest.in/', 'RojgarNest Home'], ['https://www.rojgarnest.in/resume-builder.html', 'Resume Builder'], [pageLinks + 'scam-alert-guide.html', 'Scam Alert'], [pageLinks + 'contact.html', 'Contact Us'], [pageLinks + 'advertise.html', 'Advertise']];
