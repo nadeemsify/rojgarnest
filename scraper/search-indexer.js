@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sitemapFiles = ['sitemap-pages.xml', 'sitemap-jobs.xml'];
+const sitemapFiles = ['sitemap-pages.xml', 'sitemap-jobs.xml', 'abroad-jobs/sitemap.xml'].filter(file => fs.existsSync(path.join(ROOT, 'site', file)));
 const key = process.env.INDEXNOW_KEY?.trim();
 const keyLocation = process.env.INDEXNOW_KEY_LOCATION?.trim()
   || (key ? `https://www.rojgarnest.in/${encodeURIComponent(key)}.txt` : '');

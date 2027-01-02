@@ -40,7 +40,7 @@ function getRelativeDate(dateStr) {
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Yesterday';
   if (diff < 7) return diff + ' days ago';
-  if (diff < 30) return Math.floor(diff / 7) + ' weeks ago';
+  if (diff < 30) { const weeks = Math.floor(diff / 7); return weeks + (weeks === 1 ? ' week ago' : ' weeks ago'); }
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -121,7 +121,7 @@ async function loadJobs(options = {}) {
   const container = document.getElementById('job-list');
   if (!container) return;
 
-  container.innerHTML = '<div class="skeleton" style="height:120px;margin-bottom:1rem;"></div>'.repeat(3);
+  if (!container.innerHTML.trim()) container.innerHTML = '<div class="skeleton" style="height:120px;margin-bottom:1rem;"></div>'.repeat(3);
 
   try {
     const basePath = document.querySelector('meta[name="base-path"]');

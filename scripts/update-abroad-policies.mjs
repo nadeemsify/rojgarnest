@@ -6,8 +6,10 @@ const contact = '<a href="https://www.rojgarnest.in/contact.html">RojgarNest con
 const content = {
   'privacy-policy.html': `
       <h2>Your personal details</h2>
-      <p>Hum is section mein aapka naam, mobile number, email, resume ya application details collect nahi karte.</p>
+      <p>Jobs browse karne ke liye hum aapka naam, mobile number, email, resume ya application details nahi maangte.</p>
+      <p>Contact form se aap apni marzi se jo naam, email aur message bhejte hain, unka use aapki enquiry ka jawab dene ke liye hota hai. Sandesh hamari existing email form service, <a href="https://web3forms.com/privacy">Web3Forms</a>, ke through bheja jata hai. Sensitive documents ya job applications is form par na bhejein.</p>
       <p>Job application sambandhit employer ki website par hoti hai. Wahan personal information dene se pehle us employer ki privacy policy padhein.</p>
+      <p>Advertisements aur analytics ke liye Google aur uske partners cookies ya technical usage data process kar sakte hain. Jahan consent zaroori hai, aapko apni choices dene ka option milna chahiye. Details: <a href="https://policies.google.com/technologies/partner-sites">Google ki data-use information</a>.</p>
       <p><a href="https://www.rojgarnest.in/privacy.html">RojgarNest Privacy Policy</a> · ${contact}</p>`,
   'disclaimer.html': `
       <h2>Job information and verification</h2>

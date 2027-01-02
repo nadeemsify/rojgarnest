@@ -266,7 +266,7 @@ export function buildSeo(data) {
   for (const item of jobItems) fs.writeFileSync(path.join(jobsDir, `${item.id}.html`), jobPageHtml(item, orgs));
 
   // sitemap.xml + robots.txt
-  const staticPages = ['', 'abroad-jobs/', 'current-affairs.html', 'mock-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
+  const staticPages = ['', 'current-affairs.html', 'mock-test.html', 'admissions.html', 'railway.html', 'flights.html', 'about.html', 'disclaimer.html', 'terms.html', 'privacy.html', 'editorial-policy.html', 'advertise.html', 'contact.html', 'sitemap.html', 'naukri/index.html'];
   const pageUrls = [...staticPages.filter(u => !u || fs.existsSync(path.join(SITE, u))).map(u => ({ loc: BASE + u, lastmod: u === '' ? latestDate(items, today) : fileDate(u, today), changefreq: u === '' ? 'hourly' : 'monthly', priority: u === '' ? '1.0' : '0.5' })),
     // Khaali pages sitemap mein nahi (Google "thin content" pasand nahi karta)
     ...pages.filter(p => p.items.length).map(p => ({ loc: BASE + 'naukri/' + p.file, lastmod: latestDate(p.items, today), changefreq: 'daily', priority: p.group === 'state' || p.group === 'kind' ? '0.9' : '0.8' }))];
@@ -274,6 +274,11 @@ export function buildSeo(data) {
   fs.writeFileSync(path.join(SITE, 'sitemap-pages.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(SITE, 'sitemap-jobs.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${jobUrls.map(u => sitemapUrl(u.loc, u)).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${BASE}sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>\n  <sitemap><loc>${BASE}sitemap-jobs.xml</loc><lastmod>${today}</lastmod></sitemap>\n</sitemapindex>\n`);
+  if (fs.existsSync(path.join(SITE, 'abroad-jobs/sitemap.xml'))) {
+    const indexPath = path.join(SITE, 'sitemap.xml');
+    const index = fs.readFileSync(indexPath, 'utf8').replace('</sitemapindex>', `  <sitemap><loc>${BASE}abroad-jobs/sitemap.xml</loc><lastmod>${today}</lastmod></sitemap>\n</sitemapindex>`);
+    fs.writeFileSync(indexPath, index);
+  }
   fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
   const feedItems = items.filter(i => ['job', 'fair', 'admit', 'result', 'answerkey'].includes(i.kind)).slice(0, 50);
   fs.writeFileSync(path.join(SITE, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>RojgarNest — Latest Jobs and Exam Updates</title>\n<link>${BASE}</link>\n<description>Latest government and private jobs, admit cards, results, answer keys and job fairs from official sources.</description>\n<language>hi-IN</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n<atom:link href="${BASE}feed.xml" rel="self" type="application/rss+xml"/>\n${feedItems.map(i => `<item><title>${xml(i.title)}</title><link>${i.kind === 'job' ? `${BASE}jobs/${xml(i.id)}.html` : `${BASE}#job=${xml(i.id)}`}</link><guid isPermaLink="false">rojgarnest:${xml(i.id)}</guid><pubDate>${new Date((isoDate(i.date) || isoDate(i.firstSeen) || today) + 'T00:00:00Z').toUTCString()}</pubDate><category>${xml(KIND_LABEL[i.kind] || i.kind)}</category><description>${xml(`Official source: ${i.url}`)}</description></item>`).join('\n')}\n</channel></rss>\n`);

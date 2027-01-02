@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildAbroadSeo } from './lib/abroad-seo.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/abroad-jobs');
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data/jobs.json')));
 function save(file, value) { fs.writeFileSync(file + '.render-tmp', value); fs.renameSync(file + '.render-tmp', file); }
@@ -65,4 +66,5 @@ function walk(dir) {
   }
 }
 walk(root);
+buildAbroadSeo();
 console.log(`Updated abroad summary from ${data.jobs.length} individually checked vacancies`);

@@ -21,6 +21,12 @@ Data is refreshed by scripts/sync-abroad-jobs.mjs during the existing scheduled 
 The deployment workflow runs parser, output and full regression checks on both scheduled and local-data releases. A final check runs after any workflow data commit/rebase, before upload.
 
 ## Scope and rollback
-The same-domain navigation, 12 category images, 14 country images and original-pixel transparent logo are included. Source registrations, generated metadata and the shared eight-field job renderer were repaired to satisfy the existing production tests. Page text, policies and stale availability claims were reviewed for all 36 new section pages.
+The same-domain navigation, 12 category images, 14 country images and original-pixel transparent logo are included. Source registrations, generated metadata and the shared eight-field job renderer were repaired to satisfy the existing production tests. Page text, policies and stale availability claims were reviewed for all 38 section pages.
 
 Rollback should restore the reviewed paths from the previous production commit using a new commit. Do not reset other people's work or change DNS. The previous production revision and final deployed revision are recorded in the release report under the task's outputs directory.
+## SEO and contact pages
+The international pages have unique metadata, canonical URLs and CollectionPage/BreadcrumbList markup. Vacancy cards are generated into HTML for visitors and crawlers without JavaScript; listing pages do not emit individual JobPosting markup. Empty vacancy categories are noindex/follow and excluded from the dedicated abroad-jobs/sitemap.xml. The root sitemap index and IndexNow path include this sitemap.
+
+Contact uses contact@rojgarnest.in and the existing RojgarNest Web3Forms public client configuration. Candidate applications remain on employer websites. Contact and advertising enquiries voluntarily transmit name, reply email and message; the privacy page discloses this. No paid attachment feature or new service subscription was added. Actual inbox delivery requires a user-approved real submission and receipt confirmation; automated tests mock the provider and never send mail.
+
+Advertise With Us welcomes national and international campaign enquiries, with rates on request, clear ad labels, prohibited categories and no invented reach statistics. AdSense uses the parent domain's existing publisher configuration and ads.txt. Approval and consent-message status must be confirmed in the live AdSense account; code installation alone is not ad approval.

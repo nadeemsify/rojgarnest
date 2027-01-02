@@ -73,6 +73,18 @@ img { max-width: 100%; height: auto; }
 
 .logo { display: flex; align-items: center; }
 
+.snapshot-note { grid-column: 1 / -1; font-size: 0.85rem; color: var(--text-light); }
+.contact-form { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.contact-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.contact-form label { display: grid; gap: 0.4rem; font-weight: 600; }
+.contact-form input, .contact-form select, .contact-form textarea {
+  width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--white); color: var(--text); font: inherit;
+}
+.contact-form .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; }
+.contact-note { font-size: 0.85rem; color: var(--text-light); }
+@media (max-width: 600px) { .contact-form-grid { grid-template-columns: 1fr; } }
+
 .logo-img {
   width: min(390px, 62vw);
   height: auto;
