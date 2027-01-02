@@ -46,6 +46,11 @@ function walk(dir) {
     let html = fs.readFileSync(file, 'utf8');
     const prefix = path.relative(path.dirname(file), root).replaceAll('\\', '/');
     const assets = prefix ? prefix + '/' : '';
+    const homeLink = assets + 'index.html';
+    const pageLinks = assets + 'pages/';
+    html = html.replace(/<nav class="nav">[\s\S]*?<\/nav>/, `<nav class="nav">\n        <a href="${homeLink}"${file === homePath ? ' class="active"' : ''}>Home</a>\n        <a href="${homeLink}#countries">Countries</a>\n        <a href="${homeLink}#sectors">Sectors</a>\n        <a href="${homeLink}#latest-jobs">Jobs</a>\n        <a href="${pageLinks}scam-alert-guide.html">Scam Alert</a>\n      </nav>`);
+    if (!html.includes('>Free Courses &amp; Guides</a>')) html = html.replace(/(<div class="legal-links">)/, `$1\n        <a href="${pageLinks}free-courses.html">Free Courses &amp; Guides</a>`);
+    html = html.replace(/(href="(?:\.\.\/)*css\/style\.css)(?:\?[^"\s]*)?"/g, '$1?v=20270102-header-form"');
     if (!html.includes('js/job-policy.js')) html = html.replace(/(<script src="(?:\.\.\/)*js\/main\.js"><\/script>)/, `<script src="${assets}js/job-policy.js"></script>\n  $1`);
     html = html.replace(/Legal cap: (?:₹|&#8377;)30,000 \+ GST\./g, 'Check current recruitment guidance on the official eMigrate portal.');
     html = html.replaceAll('All 12 Sectors ', 'Browse Vacancies ');

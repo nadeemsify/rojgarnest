@@ -95,6 +95,7 @@ img { max-width: 100%; height: auto; }
 .nav { display: flex; gap: 0.25rem; align-items: center; }
 
 .nav a {
+  white-space: nowrap;
   padding: 0.5rem 0.85rem;
   border-radius: var(--radius);
   color: var(--text-secondary);
